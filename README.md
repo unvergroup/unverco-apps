@@ -14,9 +14,9 @@ https://unvergroup.github.io/unverco-apps/guide/test-website-iphone-safari-witho
 
 The `.github/workflows/qa-*.yml` files in this repository are the workflows we use for our own apps.
 
-## Hosted apps
+## UNVERCO on Etsy
 
-The folders in this repository are the hosted versions of UNVERCO apps sold on Etsy: https://www.etsy.com/shop/UNVERCO
+https://unverco.etsy.com
 
 - Blog: https://unvercoapps.blogspot.com/
 - DEV: https://dev.to/unverco

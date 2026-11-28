@@ -38,6 +38,23 @@ def denetle(apps, apps_json, wf_metin):
     return eksik
 
 
+NOINDEX = re.compile(r'<meta\s+name="robots"\s+content="[^"]*noindex', re.I)
+YASAK_README = ("hosted versions", "sold on etsy")
+
+
+def gizlilik(kok, apps):
+    """Satilan uygulamalar arama motoruna kapali mi, README onlari ilan ediyor mu (28 Kas 2026, hata defteri 29)."""
+    eksik = []
+    for d in apps:
+        if not NOINDEX.search(open(os.path.join(kok, d, "index.html"), encoding="utf-8").read()):
+            eksik.append(f"{d}: index.html'de noindex yok")
+    rd = os.path.join(kok, "README.md")
+    if os.path.isfile(rd):
+        m = open(rd, encoding="utf-8").read().lower()
+        eksik += [f"README: '{y}' gecmemeli" for y in YASAK_README if y in m]
+    return eksik
+
+
 def oku():
     apps_json = json.load(open(os.path.join(KOK, "qa", "apps.json"), encoding="utf-8"))
     wf = {n: open(p, encoding="utf-8").read() for n, p in WF.items()}
@@ -55,9 +72,19 @@ if __name__ == "__main__":
         for ad, args in (("web-yol", (apps, aj, m1)), ("ios-checkout", (apps, aj, m2)), ("apps.json", (apps, m3, wf)),
                          ("yeni-klasor", (apps + ["yeni-uygulama"], aj, wf))):
             assert denetle(*args), f"mutasyon yakalanmadi: {ad}"
-        print("kapsam-kontrol: TEST GECTI (4 mutasyon yakalandi)")
+        import shutil, tempfile
+        assert gizlilik(KOK, apps) == [], gizlilik(KOK, apps)
+        t = tempfile.mkdtemp()
+        os.makedirs(os.path.join(t, "x"))
+        open(os.path.join(t, "x", "index.html"), "w").write('<meta charset="utf-8">')
+        assert gizlilik(t, ["x"]), "mutasyon yakalanmadi: noindex"
+        open(os.path.join(t, "x", "index.html"), "w").write('<meta name="robots" content="noindex, nofollow">')
+        open(os.path.join(t, "README.md"), "w").write("The folders are the hosted versions of apps sold on Etsy")
+        assert gizlilik(t, ["x"]), "mutasyon yakalanmadi: README"
+        shutil.rmtree(t)
+        print("kapsam-kontrol: TEST GECTI (6 mutasyon yakalandi)")
         sys.exit(0)
-    e = denetle(apps, aj, wf)
+    e = denetle(apps, aj, wf) + gizlilik(KOK, apps)
     for x in e:
         print("  EKSIK", x)
     print(f"kapsam-kontrol: {len(apps)} uygulama, {'TAMAM' if not e else str(len(e)) + ' eksik'}")
