@@ -1,0 +1,21 @@
+# UNVERCO
+
+> UNVERCO is a small software studio. It makes offline apps for small businesses and everyday life that you buy once on Etsy: no subscription, no account, data stays on your device, works on iPhone, Android and computer. Shop: https://unverco.etsy.com
+
+## Apps (each link is the Etsy listing)
+- [Bakery Pricing Calculator App: recipe cost, orders, deposits](https://unverco.etsy.com/listing/4625689800): Bakery pricing calculator app for home bakers. Recipe cost per piece, suggested price, orders with deposits, weekly bake plan and shopping list. Works offline.
+- [Bill Tracker & Subscription Tracker App: offline, no subscription | PayLog](https://unverco.etsy.com/listing/4624256584): Bill tracker and subscription tracker app. Due dates, payment calendar, free-trial alerts and unused-subscription check. One-time purchase, works offline.
+- [Car Maintenance Tracker App: no subscription, works offline | AutoLog](https://unverco.etsy.com/listing/4623960018): Car maintenance tracker app for your phone and computer. Service schedule, costs, expiry dates and printable history. One-time purchase, offline, no account.
+- [Daily Budget Planner App: your spendable amount today | Offline](https://unverco.etsy.com/listing/4626783911): Daily budget planner app that works out what you can spend today from your pay schedule and bills. Envelopes, savings funds, bank CSV import. Works offline.
+- [Habit Tracker App 2027: streaks and year heat map | Offline](https://unverco.etsy.com/listing/4626781005): Habit tracker app for 2027. Daily check-ins, streaks, rest days, a month calendar and a year heat map. One-time purchase, works offline, no account.
+- [Homeschool Planner App: attendance, hours, grades | Offline](https://unverco.etsy.com/listing/4625678351): Homeschool planner app for your phone and computer. Daily lessons for each child, attendance, hours, grades and printable records. One-time purchase, offline.
+- [Income and Expense Tracker App for Small Business | Offline](https://unverco.etsy.com/listing/4625692752): Income and expense tracker app for small business and freelancers. Categories, receipt photos, bank CSV import, mileage log, reports. Works offline.
+- [Pet Business App for Groomers, Sitters and Dog Walkers | Offline](https://unverco.etsy.com/listing/4624513679): Pet business app for groomers, pet sitters and dog walkers. Appointments, clients, reminders, income and expenses, vaccine dates. One-time purchase, offline.
+- [Quote and Invoice Maker App: deposits and payments, offline](https://unverco.etsy.com/listing/4625538862): Quote and invoice maker app for freelancers and tradespeople. Make a quote, ask for a deposit, turn it into an invoice, track payments. Offline.
+- [Repair Shop Ticket Tracker App: check-in, board, pickup | Claimtag](https://unverco.etsy.com/listing/4625523061): Repair shop ticket tracker app for phone and computer repair shops. Check-in forms, job board, customer messages, pickup slips, warranty. Offline.
+- [Small Business Toolkit App: pricing, quotes, rate card, shifts](https://unverco.etsy.com/listing/4625536726): Small business toolkit app with four tools in one: a price calculator, quotes and invoices, a creator rate card and a shift board. Offline, one-time purchase.
+- [Wedding Planner App: guest list, tables, place cards to print](https://unverco.etsy.com/listing/4625533896): Wedding planner app that turns your guest list into a seating sign, place cards and a caterer sheet. One-time purchase, works offline on phone and computer.
+
+## More
+- All apps on Etsy: https://unverco.etsy.com
+- Blog with how-to guides: https://unvercoapps.blogspot.com/
