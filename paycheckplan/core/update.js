@@ -53,7 +53,12 @@ export async function checkForUpdate({ currentVersion, versionUrl, app, win = gl
   }
   if (reg) {
     if (nav.onLine === false) return { kind: "offline" };
-    try { await reg.update(); } catch { return { kind: "offline" }; } // ag yok / sunucuya ulasilamadi: hata degil
+    // ag yok / sunucuya ulasilamadi / takildi (zaman asimi): hata degil, "offline"
+    try {
+      let timer;
+      const slow = new Promise((_, no) => { timer = setTimeout(() => no(new Error("timeout")), timeoutMs); });
+      try { await Promise.race([reg.update(), slow]); } finally { clearTimeout(timer); }
+    } catch { return { kind: "offline" }; }
     const waiting = reg.waiting || (await waitInstalled(reg.installing, 10000));
     if (waiting && sw.controller) return { kind: "sw-available", apply: () => applyWaiting(waiting, win) };
     return { kind: "latest", version: currentVersion };

@@ -177,7 +177,7 @@ export default {
   "bills.kind": "Tür",
   "bills.kindHint": "Kart ya da kredi için ödemeyi düşündüğün asgari tutarı gir. Uygulama tutar önermez.",
   "bills.repeat": "Tekrar",
-  "bills.firstDue": "Sonraki son ödeme tarihi",
+  "bills.firstDue": "İlk vade tarihi",
   "bills.everyN": "Kaç ayda bir",
   "bills.end": "Bitiş (isteğe bağlı)",
   "bills.endHint": "Devam ediyorsa boş bırak.",
