@@ -18,8 +18,10 @@ WF = {n: os.path.join(KOK, ".github", "workflows", n) for n in ("qa-web.yml", "q
 
 
 def uygulamalar(kok):
+    # ".tasindi" dosyasi olan klasor tasinmis eski adrestir (yonlendirme + onbellek temizleyici), uygulama degildir.
     return sorted(d for d in os.listdir(kok)
-                  if os.path.isfile(os.path.join(kok, d, "index.html")) and os.path.isfile(os.path.join(kok, d, "sw.js")))
+                  if os.path.isfile(os.path.join(kok, d, "index.html")) and os.path.isfile(os.path.join(kok, d, "sw.js"))
+                  and not os.path.isfile(os.path.join(kok, d, ".tasindi")))
 
 
 def denetle(apps, apps_json, wf_metin):
@@ -81,8 +83,14 @@ if __name__ == "__main__":
         open(os.path.join(t, "x", "index.html"), "w").write('<meta name="robots" content="noindex, nofollow">')
         open(os.path.join(t, "README.md"), "w").write("The folders are the hosted versions of apps sold on Etsy")
         assert gizlilik(t, ["x"]), "mutasyon yakalanmadi: README"
+        # tasindi isareti yalniz isaretli klasoru dislar; isaretsiz klasor uygulama sayilir
+        os.makedirs(os.path.join(t, "eski")); open(os.path.join(t, "eski", "sw.js"), "w").write("")
+        open(os.path.join(t, "eski", "index.html"), "w").write("")
+        assert uygulamalar(t) == ["eski", "x"] or uygulamalar(t) == ["eski"], uygulamalar(t)
+        open(os.path.join(t, "eski", ".tasindi"), "w").write("")
+        assert "eski" not in uygulamalar(t), "mutasyon yakalanmadi: tasindi"
         shutil.rmtree(t)
-        print("kapsam-kontrol: TEST GECTI (6 mutasyon yakalandi)")
+        print("kapsam-kontrol: TEST GECTI (7 mutasyon yakalandi)")
         sys.exit(0)
     e = denetle(apps, aj, wf) + gizlilik(KOK, apps)
     for x in e:

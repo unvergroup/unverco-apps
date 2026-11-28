@@ -139,8 +139,8 @@
     },
     {
       "id": "budget",
-      "name": "Daily Budget Planner",
-      "dir": "daily-budget-planner",
+      "name": "PaycheckPlan",
+      "dir": "paycheckplan",
       "version_regex": "VERSION\\s*=\\s*\"([^\"]+)\"",
       "version_file": "sw.js",
       "main": "#screen",
@@ -156,14 +156,14 @@
           "click": "#setup-sample"
         },
         {
-          "label": "Bugun ekrani",
+          "label": "Ana ekran",
           "wait": "#spendable",
           "sleep": 500,
           "check": true,
-          "shot": "02-bugun"
+          "shot": "02-ana"
         },
         {
-          "label": "Faturalar ekrani",
+          "label": "Faturalar (maasa gore)",
           "click": [
             "#bn-bills",
             "#nav-bills"
@@ -173,31 +173,32 @@
           "shot": "03-faturalar"
         },
         {
-          "label": "Butce ekrani",
+          "label": "Hedefler ve borclar",
           "click": [
-            "#bn-budget",
-            "#nav-budget"
+            "#bn-goals",
+            "#nav-goals"
           ],
           "sleep": 800,
           "check": true,
-          "shot": "04-butce"
+          "shot": "04-hedefler"
+        },
+        {
+          "label": "Butce ekrani",
+          "goto": "#/budget",
+          "sleep": 800,
+          "check": true,
+          "shot": "05-butce"
         },
         {
           "label": "Hareketler ekrani",
-          "click": [
-            "#bn-activity",
-            "#nav-activity"
-          ],
+          "goto": "#/activity",
           "sleep": 800,
           "check": true,
-          "shot": "05-hareketler"
+          "shot": "06-hareketler"
         },
         {
-          "label": "Bugune don",
-          "click": [
-            "#bn-today",
-            "#nav-today"
-          ],
+          "label": "Ana ekrana don",
+          "goto": "#/today",
           "wait": "#spendable"
         }
       ],
