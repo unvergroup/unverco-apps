@@ -4,6 +4,7 @@ import { isIsoDate } from "../../../core/dates.js";
 import { FREQUENCIES } from "../logic/schema.js";
 import { loadSample, savePlan } from "../logic/actions.js";
 import { disclaimerNote, readMoney } from "./common.js";
+import { LANGS, LANG_DEFAULTS, LANG_NAMES } from "../../../core/i18n.js";
 
 export async function mountSetup(ctx, root, { state, today }) {
   const { t } = ctx.i18n;
@@ -11,7 +12,13 @@ export async function mountSetup(ctx, root, { state, today }) {
   const d = { step: 1, frequency: old?.frequency ?? "", anchorDate: old?.anchorDate || today, semi1: String(old?.semiDays?.[0] ?? 1), semi2: String(old?.semiDays?.[1] ?? 15), monthDay: String(old?.monthDay ?? 1), next: old?.nextOverride ?? "", amount: "", balance: "" };
   const card = h("section", { class: "card glass wizard", "aria-labelledby": "setup-q" });
   const steps = h("div", { class: "steps", role: "img" });
+  // Dil secimi ilk ekranda: kurulum bitmeden alici dili degistirebilmeli (tarih/sayi bicimi dile gore, para birimi degismez).
+  const langSel = h("select", { id: "setup-lang", class: "lang-pick", "aria-label": t("set.lang") },
+    LANGS.map((l) => h("option", { value: l, text: LANG_NAMES[l] })));
+  langSel.value = ctx.prefs.lang;
+  langSel.addEventListener("change", () => ctx.setPrefs({ lang: langSel.value, locale: LANG_DEFAULTS[langSel.value].locale }));
   root.append(
+    h("div", { class: "setup-lang" }, h("label", { for: "setup-lang", text: t("set.lang") }), langSel),
     h("div", { class: "hello" }, h("h1", { text: t("setup.title") }), h("p", { text: t("setup.sub") })),
     steps, card,
     h("div", { class: "setup-foot" },

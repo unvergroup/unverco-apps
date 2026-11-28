@@ -492,6 +492,9 @@ dialog.dlg .grab { display: none; }
 /* Kurulum */
 body.bare .sidebar, body.bare .bottomnav { display: none !important; }
 body.bare .main { margin: 0 auto; max-width: 620px; padding: 16px 16px 40px; }
+.setup-lang { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin: 0 0 4px; font-size: var(--fs-sm); color: var(--text-2); }
+.setup-lang select { min-height: var(--tap); padding: 0 12px; border-radius: 12px; background: var(--glass-2); border: 1px solid var(--glass-edge); color: var(--text-1); font: inherit; }
+.setup-lang select option { background: var(--bg-2); color: var(--text-1); }
 .steps { display: flex; gap: 8px; margin: 6px 0 16px; }
 .steps i { flex: 1; height: 6px; border-radius: 4px; background: var(--glass-3); }
 .steps i.on { background: var(--grad-mint); }

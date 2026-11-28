@@ -134,7 +134,14 @@ async function main() {
   };
 
   /** Ekranin sag ust eylemleri (telefonda marka yaninda). */
-  ctx.setActions = (...nodes) => topbar.replaceChildren(brand("top"), h("div", { class: "actions" }, ...nodes));
+  // Ayarlar disligi her ekranda (ayarlar haric) eklenir: telefonda alt menude Ayarlar yok. Kurulumda yan menu de
+  // gizli oldugu icin orada her genislikte gorunur. Ekran kendi disligini verdiyse ikinci kez eklenmez.
+  ctx.setActions = (...nodes) => {
+    const hasGear = nodes.some((n) => n && n.id === "top-settings");
+    const gear = route.name === "settings" || hasGear ? null
+      : h("a", { class: route.name === "setup" ? "iconbtn" : "iconbtn show-sm", href: "#/settings", id: "top-settings", "aria-label": ctx.i18n.t("nav.settings") }, icon("settings"));
+    topbar.replaceChildren(brand("top"), h("div", { class: "actions" }, ...nodes, gear));
+  };
 
   const show = async (to, { keepFocus = false } = {}) => {
     const mine = ++shown;
