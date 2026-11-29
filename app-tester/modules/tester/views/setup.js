@@ -1,5 +1,5 @@
 // Kurulum sihirbazi: 5 adim, bir seferde bir adim; maliyet notu ve gereksinimler. Adim yalniz bellekte tutulur.
-import { h, button } from "../../../core/ui.js";
+import { h, button, setChildren } from "../../../core/ui.js";
 import { icon } from "../../../core/icons.js";
 import { honestyNote, openImportDialog } from "./common.js";
 
@@ -12,11 +12,11 @@ export async function mountSetup(ctx, root) {
   const dots = h("ol", { class: "steps", "aria-label": t("setup.title") });
 
   function paint() {
-    dots.replaceChildren(...Array.from({ length: STEPS }, (_, i) => {
+    setChildren(dots, ...Array.from({ length: STEPS }, (_, i) => {
       const n = i + 1;
       return h("li", {}, h("button", { type: "button", class: `step-dot${n === step ? " is-current" : ""}${n < step ? " is-done" : ""}`, id: `step-dot-${n}`, "aria-current": n === step ? "step" : null, "aria-label": t("setup.progress", { n, total: STEPS }), on: { click: () => { step = n; paint(); } } }, n < step ? icon("check", { size: 16, sw: 3 }) : String(n)));
     }));
-    body.replaceChildren(
+    setChildren(body, 
       h("p", { class: "eyebrow", id: "step-progress", text: t("setup.progress", { n: step, total: STEPS }) }),
       h("h2", { id: "step-title", tabindex: "-1", text: t(`setup.step${step}.title`) }),
       h("p", { class: "step-text", text: t(`setup.step${step}.text`) }),
@@ -27,7 +27,7 @@ export async function mountSetup(ctx, root) {
   }
   const focusTitle = () => document.getElementById("step-title")?.focus({ preventScroll: true });
 
-  root.replaceChildren(
+  setChildren(root, 
     h("h1", { text: t("setup.title") }),
     h("p", { class: "lead", text: t("setup.intro") }),
     dots, body,

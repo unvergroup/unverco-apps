@@ -1,5 +1,5 @@
 // Ayarlar: dil, tema, verileri disa aktar / sil, hakkinda (surum, lisans, marka bildirimi, YZ notu).
-import { h, button } from "../../../core/ui.js";
+import { h, button, setChildren } from "../../../core/ui.js";
 import { downloadText } from "../../../core/files.js";
 import { honestyNote } from "./common.js";
 
@@ -11,7 +11,7 @@ export async function mountSettings(ctx, root) {
     const el = h("select", { id, on: { change: () => onChange(el.value) } }, options.map((o) => h("option", { value: o.value, text: o.label, selected: o.value === value })));
     return h("div", { class: "field" }, h("label", { for: id, text: label }), el);
   };
-  root.replaceChildren(
+  setChildren(root, 
     h("h1", { text: t("settings.title") }),
     h("section", { class: "card stack" },
       sel("set-lang", t("settings.language"), ctx.settings.lang, ctx.langOptions(), (v) => ctx.setSettings({ lang: v })),

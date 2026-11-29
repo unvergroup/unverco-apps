@@ -1,5 +1,5 @@
 // Gecmis: onceki ice aktarimlar (cihazda, en cok 50); ac, sil, hepsini sil.
-import { h, button } from "../../../core/ui.js";
+import { h, button, setChildren } from "../../../core/ui.js";
 import { effectiveVerdict } from "../logic/verdict.js";
 import { honestyNote, verdictBadge } from "./common.js";
 
@@ -22,7 +22,7 @@ export async function mountHistory(ctx, root) {
           try { ctx.history.remove(e.id); ctx.notify(t("history.deleted"), "success"); await ctx.refresh(); } catch (err) { ctx.fail(err); }
         } })));
   });
-  root.replaceChildren(
+  setChildren(root, 
     h("h1", { text: t("history.title") }),
     list.length ? h("ul", { class: "hist-list", id: "history-list" }, rows) : h("section", { class: "card empty-hero" }, h("p", { id: "history-empty", text: t("history.empty") })),
     h("p", { class: "muted", text: t("history.limit") }),
