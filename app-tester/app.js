@@ -5,7 +5,7 @@ import { LANGS, LANG_NAMES, createI18n, getMessages, loadMessages, matchLang } f
 import { initPwa } from "./core/pwa.js";
 import { errorKey } from "./core/safe.js";
 import { parseRoute, keyOf } from "./core/route.js";
-import { clearToasts, confirmDialog, h, toast } from "./core/ui.js";
+import { clearToasts, confirmDialog, h, setChildren, toast } from "./core/ui.js";
 import { icon } from "./core/icons.js";
 import { createHistory, pickStorage } from "./modules/tester/logic/history.js";
 import { validateResults } from "./modules/tester/logic/validate.js";
@@ -125,9 +125,9 @@ async function main() {
     const brand = h("div", { class: "brand" }, appIcon("brand-icon"), h("div", {}, h("b", { text: t("app.short") }), h("small", { text: "ÜNVERCO" })));
     const foot = h("div", { class: "side-foot", id: "side-foot" }, icon("shield", { size: 16, cls: "foot-ico" }), h("span", { text: t("side.stays") }));
     nav.setAttribute("aria-label", t("nav.main"));
-    nav.replaceChildren(logo("side-logo"), brand, ...NAV.map((s) => navLink(s, "side-link")), foot);
+    setChildren(nav, logo("side-logo"), brand, ...NAV.map((s) => navLink(s, "side-link")), foot);
     tabbar.setAttribute("aria-label", t("nav.main"));
-    tabbar.replaceChildren(...NAV.map((s) => navLink(s, "tab")));
+    setChildren(tabbar, ...NAV.map((s) => navLink(s, "tab")));
     const vol = document.getElementById("volatile-note");
     vol.hidden = !history.volatile;
     vol.textContent = t("storage.volatile");
@@ -140,8 +140,8 @@ async function main() {
     const t = i18n.t;
     if (!pwaBanner || !pwa) { pwaBar.replaceChildren(); return; }
     const close = h("button", { class: "btn btn-ghost", type: "button", id: "pwa-dismiss", text: t("pwa.dismiss"), on: { click: () => { pwaBanner = null; paintPwa(); } } });
-    if (pwaBanner === "update") pwaBar.replaceChildren(h("div", { class: "banner", role: "status" }, h("span", { text: t("pwa.update") }), h("button", { class: "btn btn-primary", type: "button", id: "pwa-refresh", text: t("pwa.refresh"), on: { click: () => pwa.applyUpdate() } }), close));
-    else pwaBar.replaceChildren(h("div", { class: "banner", role: "status" }, h("span", { text: t("pwa.installText") }), h("button", { class: "btn btn-primary", type: "button", id: "pwa-install", text: t("pwa.install"), on: { click: async () => { await pwa.promptInstall(); pwaBanner = null; paintPwa(); } } }), close));
+    if (pwaBanner === "update") setChildren(pwaBar, h("div", { class: "banner", role: "status" }, h("span", { text: t("pwa.update") }), h("button", { class: "btn btn-primary", type: "button", id: "pwa-refresh", text: t("pwa.refresh"), on: { click: () => pwa.applyUpdate() } }), close));
+    else setChildren(pwaBar, h("div", { class: "banner", role: "status" }, h("span", { text: t("pwa.installText") }), h("button", { class: "btn btn-primary", type: "button", id: "pwa-install", text: t("pwa.install"), on: { click: async () => { await pwa.promptInstall(); pwaBanner = null; paintPwa(); } } }), close));
   }
 
   async function show(to) {
@@ -151,7 +151,7 @@ async function main() {
     if (unmount) { try { unmount(); } catch (e) { console.error(e); } unmount = null; }
     paintChrome();
     const root = h("div", { class: `screen screen-${to.name}` });
-    panel.replaceChildren(root);
+    setChildren(panel, root);
     try {
       const mount = (NAV.find((s) => s.id === to.name) ?? NAV[0]).mount;
       const cleanup = await mount(ctx, root, to.param);
@@ -159,7 +159,7 @@ async function main() {
       if (typeof cleanup === "function") unmount = cleanup;
     } catch (e) {
       if (mine !== shown) return;
-      panel.replaceChildren(h("p", { class: "banner banner-error", role: "alert", text: i18n.t("error.load") }));
+      setChildren(panel, h("p", { class: "banner banner-error", role: "alert", text: i18n.t("error.load") }));
       console.error(e);
     }
   }
@@ -194,5 +194,5 @@ main().catch((e) => {
   console.error(e);
   if (globalThis.__unvercoBoot) globalThis.__unvercoBoot.fail();
   const text = getMessages(document.documentElement.lang)["error.start"] ?? "Something went wrong while starting the app. Reload the page and try again.";
-  document.getElementById("panel")?.replaceChildren(h("p", { class: "banner banner-error", role: "alert", text }));
+  { const pn = document.getElementById("panel"); if (pn) setChildren(pn, h("p", { class: "banner banner-error", role: "alert", text })); }
 });

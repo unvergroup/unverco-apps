@@ -1,5 +1,5 @@
 // Ana sayfa: son ice aktarilan sonuc (karar, sayilar, ortam kartlari) ya da bos durum (kurulum / ice aktar / ornek).
-import { h, button } from "../../../core/ui.js";
+import { h, button, setChildren } from "../../../core/ui.js";
 import { SAMPLES } from "../logic/sample.js";
 import { effectiveVerdict, VERDICT_KEY } from "../logic/verdict.js";
 import { counts, envCards, honestyNote, metaList, openImportDialog, verdictBadge } from "./common.js";
@@ -8,7 +8,7 @@ export async function mountHome(ctx, root) {
   const { t } = ctx;
   const entry = ctx.history.latest();
   if (!entry) {
-    root.replaceChildren(
+    setChildren(root, 
       h("h1", { text: t("home.title") }),
       h("section", { class: "card empty-hero" },
         h("h2", { text: t("home.empty.title") }),
@@ -25,7 +25,7 @@ export async function mountHome(ctx, root) {
   }
   const ev = effectiveVerdict(entry.data);
   const adjusted = ev.adjusted ? h("p", { class: "banner banner-warn", id: "verdict-adjusted", role: "status", text: t(`verdict.adjusted.${ev.reason}`) }) : null;
-  root.replaceChildren(
+  setChildren(root, 
     h("h1", { text: t("home.title") }),
     h("section", { class: "card hero", "aria-labelledby": "latest-h" },
       h("div", { class: "hero-top" },

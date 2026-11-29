@@ -1,5 +1,5 @@
 // Ortak gorunum parcalari: karar rozeti, sayac satiri, ortam kartlari, dürüstlük notu, ice aktarma penceresi. Kullanici verisi YALNIZ textContent ile yazilir (h()).
-import { h, button } from "../../../core/ui.js";
+import { h, button, setChildren } from "../../../core/ui.js";
 import { icon } from "../../../core/icons.js";
 import { pickTextFile } from "../../../core/files.js";
 import { errorKey } from "../../../core/safe.js";
@@ -51,7 +51,7 @@ export function openImportDialog(ctx) {
   let busy = false;
   const show = (code, params) => {
     const key = code === "read" ? "import.err.read" : errorKey({ code });
-    err.replaceChildren(h("b", { text: t("import.errTitle") }), h("p", { text: t(key, params ?? {}) }));
+    setChildren(err, h("b", { text: t("import.errTitle") }), h("p", { text: t(key, params ?? {}) }));
     err.scrollIntoView?.({ block: "nearest" });
   };
   const run = async (text, name, source) => {

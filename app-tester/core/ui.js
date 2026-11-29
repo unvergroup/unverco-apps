@@ -45,6 +45,15 @@ function append(el, children) {
   }
 }
 
+// Yerel replaceChildren/append null, undefined ve false degerlerini "null"/"undefined"/"false" METNI olarak basar (hata defteri 34).
+// Ekrana cocuk yazan her yer bunu kullanir; bos degerler atilir, ic ice diziler duzlestirilir.
+export function setChildren(el, ...children) {
+  const out = [];
+  const add = (c) => { if (c === null || c === undefined || c === false) return; if (Array.isArray(c)) c.forEach(add); else out.push(c instanceof Node ? c : document.createTextNode(String(c))); };
+  children.forEach(add);
+  el.replaceChildren(...out);
+}
+
 let uid = 0;
 export const nextId = (p = "id") => `${p}-${++uid}`;
 

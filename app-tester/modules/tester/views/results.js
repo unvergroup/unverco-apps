@@ -1,5 +1,5 @@
 // Sonuclar: hata listesi (P0 -> P1 -> P2), ortam / oncelik suzgeci, her hata icin yeniden uretme adimlari ve tek dokunusla "Copy fix prompt".
-import { h, button } from "../../../core/ui.js";
+import { h, button, setChildren } from "../../../core/ui.js";
 import { requestPrint } from "../../../core/print.js";
 import { copyText } from "../logic/clipboard.js";
 import { effectiveVerdict, failureEnvironments, filterFailures, sortFailures, VERDICT_KEY } from "../logic/verdict.js";
@@ -37,7 +37,7 @@ export async function mountResults(ctx, root, id) {
   const { t, i18n } = ctx;
   const entry = id ? ctx.history.get(id) : ctx.history.latest();
   if (!entry) {
-    root.replaceChildren(h("h1", { text: t("results.title") }), h("section", { class: "card empty-hero" }, h("p", { id: "results-none", text: t("results.none") }), button({ id: "results-import", label: t("results.noneAction"), variant: "primary", glyph: "upload", onClick: () => openImportDialog(ctx) })), honestyNote(t));
+    setChildren(root, h("h1", { text: t("results.title") }), h("section", { class: "card empty-hero" }, h("p", { id: "results-none", text: t("results.none") }), button({ id: "results-import", label: t("results.noneAction"), variant: "primary", glyph: "upload", onClick: () => openImportDialog(ctx) })), honestyNote(t));
     return;
   }
   if (filterFor !== entry.id) { filters.environment = "all"; filters.priority = "all"; filterFor = entry.id; }
@@ -52,14 +52,14 @@ export async function mountResults(ctx, root, id) {
   function paintList() {
     const shown = filterFailures(all, filters);
     info.textContent = t("results.showing", { shown: i18n.formatNumber(shown.length), total: i18n.formatNumber(all.length) });
-    list.replaceChildren(...(shown.length ? shown.map((f) => failureCard(ctx, f)) : [h("p", { class: "muted", id: "results-nomatch", text: t(all.length ? "results.noMatch" : "results.noFailures") })]));
+    setChildren(list, ...(shown.length ? shown.map((f) => failureCard(ctx, f)) : [h("p", { class: "muted", id: "results-nomatch", text: t(all.length ? "results.noMatch" : "results.noFailures") })]));
   }
   const sel = (id, label, value, options, onChange) => {
     const el = h("select", { id, on: { change: () => onChange(el.value) } }, options.map((o) => h("option", { value: o.value, text: o.label, selected: o.value === value })));
     return h("div", { class: "field" }, h("label", { for: id, text: label }), el);
   };
 
-  root.replaceChildren(
+  setChildren(root, 
     h("header", { class: "results-head" },
       h("h1", { text: t("results.title") }),
       button({ id: "results-print", label: t("results.print"), variant: "secondary", glyph: "printer", onClick: () => requestPrint({ build: () => buildPrintReport(ctx, entry), title: `${ctx.config.fileSlug}-report` }) })),
