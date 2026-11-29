@@ -3,6 +3,7 @@
 # Kullanim:  qa/telefon-test.sh [--hizli] [app_ref]
 #   Varsayilan: web + Android + iOS Simulatoru (Appium + Mobile Safari, macos-15). --hizli: yalniz web + Android.
 #   app_ref  (istege bagli) uygulama klasorlerini bu commit/etiketten al (bos = main'in guncel hali)
+# QA_IOS_APPS: iOS simulatorunde yalniz bu uygulamalar (virgullu kimlik; bos=hepsi). Yayin oncesinde urunun kendisi.
 # Ortam degiskenleri: QA_REF (dal, vars. main) QA_ONLY ("web,android,ios" alt kumesi) QA_TIMEOUT (sn, vars. 3300)
 #   QA_QUEUE_LIMIT (macOS/runner kuyruk siniri sn, vars. 2700) QA_MACOS (vars. macos-15) QA_REPO
 # Cikis kodu: 0 hepsi gecti | 1 urun hatasi (KALDI) | 2 altyapi ya da zaman asimi. Gerekli: gh (giris yapmis), jq, python3.
@@ -22,6 +23,7 @@ for t in gh jq python3; do command -v $t >/dev/null || { echo "Eksik arac: $t" >
 for k in ${ONLY//,/ }; do
   args=(-f "ref=$REF" -f "inputs[istek]=$ID" -f "inputs[app_ref]=$APP_REF")
   [ "$k" = ios ] && args+=(-f "inputs[macos_runner]=$MACOS")
+  [ "$k" = ios ] && [ -n "${QA_IOS_APPS:-}" ] && args+=(-f "inputs[apps]=$QA_IOS_APPS")
   if gh api -X POST "repos/$REPO/actions/workflows/${FILE[$k]}/dispatches" "${args[@]}" >/dev/null 2>"$D/err"; then log "tetiklendi: $k (${FILE[$k]}, ref=$REF, app_ref=${APP_REF:-guncel})"
   else log "TETIKLENEMEDI $k: $(head -c 300 "$D/err")"; echo "tetiklenemedi: $(head -c 200 "$D/err")" > "$D/$k.not"; fi
 done
