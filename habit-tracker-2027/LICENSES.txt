@@ -1,5 +1,5 @@
-ÜNVERCO 2027 Habit Tracker
-Copyright (c) 2026 ÜNVER GROUP GLOBAL PAZARLAMA A.Ş. (ÜNVERCO). All rights reserved.
+UNVERCO 2027 Habit Tracker
+Copyright (c) 2026 UNVERCO. All rights reserved.
 This app is licensed for personal use by the buyer. Do not share, resell or redistribute the file.
 
 Third-party notices

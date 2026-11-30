@@ -127,8 +127,8 @@ async function main() {
   const iconSrc = document.getElementById("app-icon-src");
   // Logo (orijinal, ®'siz takim; yalniz olceklenmis): koyu temada altin, acik temada mavi, dogrudan cam uzerinde (kutu yok).
   ctx.logo = (cls) => {
-    const gold = h("img", { class: "logo-gold", alt: "ÜNVERCO" }); gold.src = logoSrc.src;
-    const blue = h("img", { class: "logo-blue", alt: "ÜNVERCO" }); blue.src = logoBlueSrc.src;
+    const gold = h("img", { class: "logo-gold", alt: "UNVERCO" }); gold.src = logoSrc.src;
+    const blue = h("img", { class: "logo-blue", alt: "UNVERCO" }); blue.src = logoBlueSrc.src;
     return h("span", { class: `brand-logo ${cls}` }, gold, blue);
   };
   ctx.appIcon = (cls, alt = "") => { const im = h("img", { class: cls, alt }); im.src = iconSrc.src; return im; };
@@ -139,10 +139,10 @@ async function main() {
   async function paintChrome() {
     const t = i18n.t;
     document.documentElement.lang = i18n.lang;
-    document.title = `${t("app.name")} · ÜNVERCO`;
+    document.title = `${t("app.name")} · UNVERCO`;
     document.querySelector(".skip-link").textContent = t("nav.skip");
     document.body.dataset.screen = route.name;
-    const brand = h("div", { class: "brand" }, ctx.appIcon("brand-icon"), h("div", {}, h("b", { text: t("app.short") }), h("small", { text: "ÜNVERCO" })));
+    const brand = h("div", { class: "brand" }, ctx.appIcon("brand-icon"), h("div", {}, h("b", { text: t("app.short") }), h("small", { text: "UNVERCO" })));
     let foot = null;
     try {
       const prefs = await repo.getPrefs();

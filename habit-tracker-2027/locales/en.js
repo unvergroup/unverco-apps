@@ -247,7 +247,7 @@ export default {
   "doc.myMonthSub": "Your check-ins",
   "doc.blankMonthSub": "Write a habit on each line and check off the days.",
   "doc.habitLine": "Habit:",
-  "doc.footer": "ÜNVERCO 2027 Habit Tracker",
+  "doc.footer": "UNVERCO 2027 Habit Tracker",
   "doc.restLetter": "R",
   "rem.h": "Reminders",
   "rem.text": "Your phone's calendar will remind you. This app can't send notifications.",
@@ -302,7 +302,7 @@ export default {
   "about.version": "Version {v}",
   "about.privacy": "Your data never leaves this device unless you export it.",
   "about.license": "One purchase, yours to keep. For personal use; please don't share or resell the file.",
-  "about.icons": "Icons: some from Lucide (ISC License, © Lucide Contributors), others drawn by ÜNVERCO.",
+  "about.icons": "Icons: some from Lucide (ISC License, © Lucide Contributors), others drawn by UNVERCO.",
 
   "pwa.update": "A new version is ready.",
   "pwa.refresh": "Refresh",

@@ -1,7 +1,7 @@
 // Pet Business Tracker Turkce metinleri. en.js ile AYNI anahtar kumesi; {ad} yer tutuculari degismez; ".one" tekil bicimdir (Turkcede sayidan sonra tekil kullanilir).
 export default {
   // ===== app =====
-  "app.title": "ÜNVERCO",
+  "app.title": "UNVERCO",
   "app.subtitle": "Evcil Hayvan Bakım İşletmesi Takibi",
 
   // ===== nav =====
@@ -391,7 +391,7 @@ export default {
   "unvercopbt.err.phone": "Geçerli bir telefon numarası girin (6 ile 15 rakam).",
   "unvercopbt.privacy.text": "Müşterileriniz, hayvanlarınız ve randevularınız bu cihazda kalır. Pet Business Tracker'te hesap, sunucu ve izleme yoktur; verilerinizi hiçbir yere göndermez. WhatsApp, SMS, e-posta ve arama düğmeleri yalnızca dokunduğunuzda kendi uygulamalarınızı açar.",
   "unvercopbt.license.product": "Pet Business Tracker yalnızca cihazınızın sistem yazı tiplerini kullanır ve üçüncü taraf kod içermez.",
-  "unvercopbt.license.copyright": "Telif hakkı © 2026 ÜNVER GROUP GLOBAL PAZARLAMA ANONİM ŞİRKETİ. Tüm hakları saklıdır.",
+  "unvercopbt.license.copyright": "Telif hakkı (c) 2026 UNVERCO. Tüm hakları saklıdır.",
   "unvercopbt.license.grant": "Kullanım hakkı: alıcı bu yazılımı kendi işletmesinde, kendi cihazlarında sınırsız sayıda olmak üzere kişisel ve ticari amaçla kullanabilir.",
   "unvercopbt.license.resale": "Kısıtlamalar: bu yazılımı ya da herhangi bir kopyasını, tamamen veya kısmen, ücretli ya da ücretsiz olarak yeniden satamaz, dağıtamaz, paylaşamaz, alt lisanslayamaz, yayımlayamaz veya başkasına veremezsiniz.",
   "unvercopbt.license.warranty": "Garanti yok: yazılım 'olduğu gibi' sunulur; açık ya da zımni hiçbir garanti verilmez. Yasaların izin verdiği ölçüde telif sahibi, kullanımdan doğan veri kaybından, kâr kaybından veya diğer zararlardan sorumlu değildir. Verilerinizi düzenli yedekleyin.",
@@ -578,9 +578,9 @@ export default {
   "business.logoRemove": "Logoyu kaldır",
   "business.logoRemoved": "Logo kaldırıldı.",
   "business.logoError": "Bu görsel kullanılamadı. PNG ya da JPEG bir dosya seçin.",
-  "unvercopbt.set.brandMark": "Yazdırılan belgelerde ÜNVERCO imzası görünsün",
+  "unvercopbt.set.brandMark": "Yazdırılan belgelerde UNVERCO imzası görünsün",
   "unvercopbt.set.brandMarkHint": "Varsayılan olarak kapalı. Açıkken altbilgiye tek satır metin eklenir; logo basılmaz.",
-  "print.brandMark": "ÜNVERCO Pet Business Tracker ile hazırlandı",
+  "print.brandMark": "UNVERCO Pet Business Tracker ile hazırlandı",
   "income.emptyAll.title": "Bu dönemde para hareketi yok",
   "income.emptyAll.text": "Bir randevu oluşturun, sonra açıp Tamamla'ya dokunun. Tahsil edilen, ödeme bekleyen ve planlanan tutarlar burada görünür.",
   "cash.emptyTitle": "Bu dönemde kasa hareketi yok",

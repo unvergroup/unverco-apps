@@ -1,7 +1,7 @@
 // Pet Business Tracker Fransizca metinleri. en.js ile AYNI anahtar kumesi; {ad} yer tutuculari degismez; ".one" tekil bicimdir (Fransizcada 0 da tekil sayilir).
 export default {
   // ===== app =====
-  "app.title": "ÜNVERCO",
+  "app.title": "UNVERCO",
   "app.subtitle": "Gestion d'activité de soins pour animaux",
 
   // ===== nav =====
@@ -391,7 +391,7 @@ export default {
   "unvercopbt.err.phone": "Saisissez un numéro de téléphone valide (6 à 15 chiffres).",
   "unvercopbt.privacy.text": "Vos clients, animaux et rendez-vous restent sur cet appareil. Pet Business Tracker n'a ni compte, ni serveur, ni suivi, et n'envoie jamais vos données où que ce soit. Les boutons WhatsApp, SMS, e-mail et appel n'ouvrent vos propres applications que lorsque vous les touchez.",
   "unvercopbt.license.product": "Pet Business Tracker n'utilise que les polices système de votre appareil et ne contient aucun code tiers.",
-  "unvercopbt.license.copyright": "Copyright © 2026 ÜNVER GROUP GLOBAL PAZARLAMA ANONİM ŞİRKETİ. Tous droits réservés.",
+  "unvercopbt.license.copyright": "Copyright (c) 2026 UNVERCO. Tous droits réservés.",
   "unvercopbt.license.grant": "Droit d'utilisation : l'acheteur peut utiliser ce logiciel à des fins personnelles et commerciales dans sa propre entreprise, sur un nombre illimité de ses propres appareils.",
   "unvercopbt.license.resale": "Restrictions : vous ne pouvez pas revendre, redistribuer, partager, sous-licencier, publier ou donner ce logiciel ni aucune copie, en tout ou partie, gratuitement ou contre paiement.",
   "unvercopbt.license.warranty": "Aucune garantie : le logiciel est fourni « tel quel », sans garantie d'aucune sorte, expresse ou implicite. Dans la mesure permise par la loi, le titulaire des droits n'est pas responsable de la perte de données, de bénéfices ou de tout autre dommage lié à son utilisation. Sauvegardez régulièrement vos données.",
@@ -578,9 +578,9 @@ export default {
   "business.logoRemove": "Retirer le logo",
   "business.logoRemoved": "Logo retiré.",
   "business.logoError": "Cette image n'a pas pu être utilisée. Choisissez un fichier PNG ou JPEG.",
-  "unvercopbt.set.brandMark": "Afficher la mention ÜNVERCO sur les impressions",
+  "unvercopbt.set.brandMark": "Afficher la mention UNVERCO sur les impressions",
   "unvercopbt.set.brandMarkHint": "Désactivé par défaut. Une fois activé, une seule ligne de texte est ajoutée au pied de page ; aucun logo n'est imprimé.",
-  "print.brandMark": "Réalisé avec ÜNVERCO Pet Business Tracker",
+  "print.brandMark": "Réalisé avec UNVERCO Pet Business Tracker",
   "income.emptyAll.title": "Aucun mouvement d'argent sur cette période",
   "income.emptyAll.text": "Créez un rendez-vous, puis ouvrez-le et appuyez sur Terminer. Les encaissements, les paiements en attente et le travail réservé apparaissent ici.",
   "cash.emptyTitle": "Aucun mouvement de caisse sur cette période",

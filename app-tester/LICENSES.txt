@@ -1,5 +1,5 @@
-ÜNVERCO App Tester
-Copyright (c) 2026 ÜNVER GROUP GLOBAL PAZARLAMA A.Ş. (ÜNVERCO). All rights reserved.
+UNVERCO App Tester
+Copyright (c) 2026 UNVERCO. All rights reserved.
 This app is licensed to the buyer for their own use (one person or one business). Do not share, resell or redistribute the files.
 
 Third-party notices

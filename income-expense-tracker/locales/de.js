@@ -1,6 +1,6 @@
 // Deutsch (KI-gestützte Übersetzung). Gleiche Schlüssel und {Platzhalter} wie en.js.
 export default {
-  "app.title": "ÜNVERCO",
+  "app.title": "UNVERCO",
   "app.subtitle": "Einnahmen & Ausgaben",
   "nav.dashboard": "Übersicht",
   "nav.entries": "Einnahmen & Ausgaben",
@@ -332,7 +332,7 @@ export default {
   "set.paper": "Papierformat",
   "set.paper.letter": "US Letter",
   "set.paper.a4": "A4",
-  "set.brandMark": "Kleine ÜNVERCO-Zeile unten auf gedruckten Berichten zeigen",
+  "set.brandMark": "Kleine UNVERCO-Zeile unten auf gedruckten Berichten zeigen",
   "set.brandMarkHint": "Standardmäßig aus. Ihre Berichte tragen nur Ihren Geschäftsnamen.",
   "set.format": "Sprache und Format",
   "set.data": "Ihre Daten",
@@ -367,11 +367,11 @@ export default {
   "settings.privacy": "Datenschutz: Ihre Daten bleiben auf diesem Gerät. Kein Konto, keine Cloud, kein Tracking, keine KI. Nichts wird gesendet.",
   "settings.privacyFile": "Sie haben die App als Datei geöffnet: Ihr Browser speichert die Daten für diese Datei nur auf diesem Gerät. Sichern Sie oft.",
 
-  "license.copyright": "© 2026 ÜNVER GROUP GLOBAL PAZARLAMA A.Ş. (ÜNVERCO). Alle Rechte vorbehalten.",
+  "license.copyright": "Copyright (c) 2026 UNVERCO. Alle Rechte vorbehalten.",
   "license.grant": "Mit dem Kauf dürfen Sie diese App für Ihre eigenen Geschäfte auf Ihren eigenen Geräten nutzen.",
   "license.resale": "Sie dürfen die App-Datei nicht weiterverkaufen, weitergeben oder veröffentlichen.",
   "license.warranty": "Die App wird ohne Gewähr bereitgestellt. Prüfen Sie Ihre Zahlen; Sie sind für Ihre Aufzeichnungen und Erklärungen verantwortlich.",
-  "about.trademarks": "ÜNVERCO ist eine eingetragene Marke. Andere Namen gehören ihren Inhabern.",
+  "about.trademarks": "UNVERCO ist eine eingetragene Marke. Andere Namen gehören ihren Inhabern.",
 
   "backup.download": "Sicherung herunterladen",
   "backup.done": "Sicherung heruntergeladen.",
@@ -428,5 +428,5 @@ export default {
   "pwa.refresh": "Aktualisieren",
   "pwa.dismiss": "Schließen",
   "print.error": "Der Druck konnte nicht gestartet werden. Bitte erneut versuchen.",
-  "print.brandMark": "Erstellt mit ÜNVERCO Income & Expense Tracker",
+  "print.brandMark": "Erstellt mit UNVERCO Income & Expense Tracker",
 };

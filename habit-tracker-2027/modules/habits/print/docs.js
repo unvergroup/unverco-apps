@@ -22,7 +22,7 @@ export function fit(text, fnt, maxW, measure) {
 
 function page(paper) { const P = PAPERS[paper] ?? PAPERS.letter; return { width: P.w, height: P.h, ops: [] }; }
 
-/** Altbilgi: ÜNVERCO logosu (oran korunur) + "ÜNVERCO 2027 Habit Tracker" satiri, sayfa altinda ortali. */
+/** Altbilgi: UNVERCO logosu (oran korunur) + "UNVERCO 2027 Habit Tracker" satiri, sayfa altinda ortali. */
 function footer(pg, L, measure) {
   const y = pg.height - M + 30;
   const fnt = font(24);

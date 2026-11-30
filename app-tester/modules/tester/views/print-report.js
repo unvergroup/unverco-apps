@@ -14,7 +14,7 @@ export function buildPrintReport(ctx, entry) {
   const shown = failures.slice(0, PRINT_MAX_FAILURES);
   const meta = [i18n.formatDateTime(d.generated_at), d.repo, d.commit && `${t("home.commit")} ${d.commit}`, d.kit_version && `${t("home.kit")} ${d.kit_version}`].filter(Boolean).join(" · ");
   return h("section", { class: "p-report" },
-    h("h1", { text: `ÜNVERCO ${t("app.name")} · ${t("print.title")}` }),
+    h("h1", { text: `UNVERCO ${t("app.name")} · ${t("print.title")}` }),
     h("div", { class: "p-verdict", text: t(VERDICT_KEY[ev.verdict]) }),
     h("p", { class: "p-meta", text: meta }),
     h("p", { class: "p-counts", text: `${t("count.passed")}: ${s.passed} · ${t("count.failed")}: ${s.failed} · ${t("count.warnings")}: ${s.warnings} · ${t("count.skipped")}: ${s.skipped}` }),

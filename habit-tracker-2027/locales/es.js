@@ -247,7 +247,7 @@ export default {
   "doc.myMonthSub": "Tus marcas",
   "doc.blankMonthSub": "Escribe un hábito en cada línea y marca los días.",
   "doc.habitLine": "Hábito:",
-  "doc.footer": "ÜNVERCO 2027 Habit Tracker",
+  "doc.footer": "UNVERCO 2027 Habit Tracker",
   "doc.restLetter": "D",
   "rem.h": "Avisos",
   "rem.text": "El calendario de tu móvil te avisará. Esta app no puede enviar notificaciones.",
@@ -302,7 +302,7 @@ export default {
   "about.version": "Versión {v}",
   "about.privacy": "Tus datos nunca salen de este dispositivo salvo que los exportes.",
   "about.license": "Una sola compra, tuya para siempre. Uso personal; no compartas ni revendas el archivo.",
-  "about.icons": "Iconos: algunos de Lucide (licencia ISC, © Lucide Contributors) y otros dibujados por ÜNVERCO.",
+  "about.icons": "Iconos: algunos de Lucide (licencia ISC, © Lucide Contributors) y otros dibujados por UNVERCO.",
 
   "pwa.update": "Hay una versión nueva lista.",
   "pwa.refresh": "Actualizar",

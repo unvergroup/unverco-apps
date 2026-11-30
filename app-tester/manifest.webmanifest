@@ -1,7 +1,7 @@
 {
-  "name": "ÜNVERCO App Tester",
+  "name": "UNVERCO App Tester",
   "short_name": "App Tester",
-  "description": "Report panel for the ÜNVERCO App Tester kit. Import your results file and see SHIP or DON'T SHIP. Works offline; your data stays on your device.",
+  "description": "Report panel for the UNVERCO App Tester kit. Import your results file and see SHIP or DON'T SHIP. Works offline; your data stays on your device.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

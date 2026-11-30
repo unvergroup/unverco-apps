@@ -4,7 +4,7 @@
 // Kural: {ad} yer tutuculari ceviride AYNEN kalir; ".one" anahtarlari tekil bicimdir (tn).
 export default {
   // ===== app =====
-  "app.title": "ÜNVERCO",
+  "app.title": "UNVERCO",
   "app.subtitle": "Pet Business Tracker",
 
   // ===== nav =====
@@ -394,7 +394,7 @@ export default {
   "unvercopbt.err.phone": "Enter a valid phone number (6 to 15 digits).",
   "unvercopbt.privacy.text": "Your clients, pets and appointments stay on this device. Pet Business Tracker has no account, no server and no tracking, and it never sends your data anywhere. WhatsApp, SMS, email and call buttons only open your own apps when you tap them.",
   "unvercopbt.license.product": "Pet Business Tracker uses only your device's system fonts and contains no third-party code.",
-  "unvercopbt.license.copyright": "Copyright © 2026 ÜNVER GROUP GLOBAL PAZARLAMA ANONİM ŞİRKETİ. All rights reserved.",
+  "unvercopbt.license.copyright": "Copyright (c) 2026 UNVERCO. All rights reserved.",
   "unvercopbt.license.grant": "License grant: the purchaser may use this software for personal and commercial purposes in the purchaser's own business, on an unlimited number of the purchaser's own devices.",
   "unvercopbt.license.resale": "Restrictions: you may not resell, redistribute, share, sublicense, publish or give away this software or any copy of it, in whole or in part, free of charge or for payment.",
   "unvercopbt.license.warranty": "No warranty: the software is provided 'as is', without warranty of any kind, express or implied. To the extent permitted by law, the copyright holder is not liable for any loss of data, loss of profit or other damage arising from its use. Back up your data regularly.",
@@ -581,9 +581,9 @@ export default {
   "business.logoRemove": "Remove logo",
   "business.logoRemoved": "Logo removed.",
   "business.logoError": "This image could not be used. Choose a PNG or JPEG file.",
-  "unvercopbt.set.brandMark": "Show ÜNVERCO mark on printouts",
+  "unvercopbt.set.brandMark": "Show UNVERCO mark on printouts",
   "unvercopbt.set.brandMarkHint": "Off by default. When on, one line of text is added to the footer; no logo is printed.",
-  "print.brandMark": "Made with ÜNVERCO Pet Business Tracker",
+  "print.brandMark": "Made with UNVERCO Pet Business Tracker",
   "income.emptyAll.title": "No money recorded in this period",
   "income.emptyAll.text": "Create an appointment, then open it and tap Complete. Collected income, money awaiting payment and booked work all appear here.",
   "cash.emptyTitle": "No cash movement in this period",
