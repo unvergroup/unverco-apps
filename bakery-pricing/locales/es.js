@@ -1,7 +1,7 @@
 // es: scripts/dil-uret.py ile uretildi; elle duzenleme (kaynak: scripts/dil/).
 export default {
   "app.subtitle": "Precios y pedidos de repostería",
-  "app.title": "ÜNVERCO",
+  "app.title": "UNVERCO",
   "backup.autoBackup": "Descargar antes una copia de mis datos actuales",
   "backup.currencyDiffers": "Esta copia se hizo en {backup}, pero la aplicación está configurada en {current}.",
   "backup.currencyKeepNote": "Los importes nunca se convierten. Si no cambia de moneda, se mostrarán los mismos números en {current} y los céntimos pueden redondearse.",
@@ -35,11 +35,11 @@ export default {
   "bk.err.pct": "Escribe un porcentaje de 0 a {max}.",
   "bk.err.phone": "Escribe un teléfono válido.",
   "bk.err.required": "Este campo es obligatorio.",
-  "bk.license.copyright": "© 2026 ÜNVERCO. Todos los derechos reservados.",
+  "bk.license.copyright": "Copyright (c) 2026 UNVERCO. Todos los derechos reservados.",
   "bk.license.grant": "Tu compra te permite usar esta app para tu propio negocio en tus dispositivos.",
   "bk.license.product": "Bakery Pricing & Orders solo usa código propio; no incluye fuentes, scripts ni datos de terceros.",
   "bk.license.resale": "No revendas, compartas ni publiques el archivo de la app.",
-  "bk.license.warranty": "La app se ofrece tal cual. Revisa tú mismo las cifras importantes; ÜNVERCO no responde de las decisiones tomadas con ella.",
+  "bk.license.warranty": "La app se ofrece tal cual. Revisa tú mismo las cifras importantes; UNVERCO no responde de las decisiones tomadas con ella.",
   "bk.limit.sizeNear": "Los datos se acercan al límite de {max} MB ({mb} MB).",
   "bk.privacy.text": "Tus datos se quedan en este dispositivo. Sin cuenta, sin servidor, sin nube, sin rastreo y sin IA. Nada de lo que escribes se envía.",
   "bk.repaired": "{n} registro(s) dañado(s) se repararon u omitieron al restaurar.",

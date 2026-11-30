@@ -29,7 +29,7 @@ export async function mountSettings(ctx, root) {
         } }))),
     h("section", { class: "card stack", "aria-labelledby": "about-h" },
       h("h2", { id: "about-h", text: t("about.title") }),
-      h("p", {}, h("b", { text: `ÜNVERCO ${t("app.name")}` }), " · ", h("span", { id: "about-version", text: t("about.version", { version: ctx.config.version }) })),
+      h("p", {}, h("b", { text: `UNVERCO ${t("app.name")}` }), " · ", h("span", { id: "about-version", text: t("about.version", { version: ctx.config.version }) })),
       h("p", { text: t("about.license") }),
       h("p", { id: "about-trademarks", text: t("about.trademarks") }),
       h("p", { text: t("about.third") }),

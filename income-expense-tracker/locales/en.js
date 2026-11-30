@@ -1,6 +1,6 @@
 // English (original language). Every other locale file carries exactly the same keys and {placeholders}.
 export default {
-  "app.title": "ÜNVERCO",
+  "app.title": "UNVERCO",
   "app.subtitle": "Income & Expense Tracker",
   "nav.dashboard": "Dashboard",
   "nav.entries": "Income & expenses",
@@ -332,7 +332,7 @@ export default {
   "set.paper": "Paper size",
   "set.paper.letter": "US Letter",
   "set.paper.a4": "A4",
-  "set.brandMark": "Show a small ÜNVERCO line at the bottom of printed reports",
+  "set.brandMark": "Show a small UNVERCO line at the bottom of printed reports",
   "set.brandMarkHint": "Off by default. Your reports carry only your business name.",
   "set.format": "Language and format",
   "set.data": "Your data",
@@ -367,11 +367,11 @@ export default {
   "settings.privacy": "Privacy: your records stay on this device. There is no account, no cloud, no tracking and no AI. Nothing is sent anywhere.",
   "settings.privacyFile": "You opened the app as a file: your browser keeps its data for this file on this device only. Back up often.",
 
-  "license.copyright": "© 2026 ÜNVER GROUP GLOBAL PAZARLAMA A.Ş. (ÜNVERCO). All rights reserved.",
+  "license.copyright": "Copyright (c) 2026 UNVERCO. All rights reserved.",
   "license.grant": "Your purchase lets you use this app for your own businesses on your own devices.",
   "license.resale": "You may not resell, share or publish the app file.",
   "license.warranty": "The app is provided as is. Check your numbers; you are responsible for your records and filings.",
-  "about.trademarks": "ÜNVERCO is a registered trademark. Other names belong to their owners.",
+  "about.trademarks": "UNVERCO is a registered trademark. Other names belong to their owners.",
 
   "backup.download": "Download backup",
   "backup.done": "Backup downloaded.",
@@ -428,5 +428,5 @@ export default {
   "pwa.refresh": "Refresh",
   "pwa.dismiss": "Dismiss",
   "print.error": "Printing could not be started. Please try again.",
-  "print.brandMark": "Made with ÜNVERCO Income & Expense Tracker",
+  "print.brandMark": "Made with UNVERCO Income & Expense Tracker",
 };

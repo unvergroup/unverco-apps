@@ -1,4 +1,4 @@
-// ÜNVERCO App Tester kabugu: dil, tema, hash yonlendirme, kenar cubugu / alt sekme cubugu, ice aktarma, PWA bildirimleri.
+// UNVERCO App Tester kabugu: dil, tema, hash yonlendirme, kenar cubugu / alt sekme cubugu, ice aktarma, PWA bildirimleri.
 // Kabuk ile ekranlar arasindaki sozlesme ctx nesnesidir. Dil degisince TUM kabuk ve acik ekran yeniden cizilir. Ag istegi yok.
 import config from "./config.js";
 import { LANGS, LANG_NAMES, createI18n, getMessages, loadMessages, matchLang } from "./core/i18n.js";
@@ -108,8 +108,8 @@ async function main() {
   const logoBlueSrc = document.getElementById("brand-logo-blue-src");
   const iconSrc = document.getElementById("app-icon-src");
   const logo = (cls) => {
-    const gold = h("img", { class: "logo-gold", alt: "ÜNVERCO" }); gold.src = logoSrc.src;
-    const blue = h("img", { class: "logo-blue", alt: "ÜNVERCO" }); blue.src = logoBlueSrc.src;
+    const gold = h("img", { class: "logo-gold", alt: "UNVERCO" }); gold.src = logoSrc.src;
+    const blue = h("img", { class: "logo-blue", alt: "UNVERCO" }); blue.src = logoBlueSrc.src;
     return h("span", { class: `brand-logo ${cls}` }, gold, blue);
   };
   const appIcon = (cls) => { const im = h("img", { class: cls, alt: "" }); im.src = iconSrc.src; return im; };
@@ -119,10 +119,10 @@ async function main() {
   function paintChrome() {
     const t = i18n.t;
     document.documentElement.lang = i18n.lang;
-    document.title = `${t("app.name")} · ÜNVERCO`;
+    document.title = `${t("app.name")} · UNVERCO`;
     document.querySelector(".skip-link").textContent = t("nav.skip");
     document.body.dataset.screen = route.name;
-    const brand = h("div", { class: "brand" }, appIcon("brand-icon"), h("div", {}, h("b", { text: t("app.short") }), h("small", { text: "ÜNVERCO" })));
+    const brand = h("div", { class: "brand" }, appIcon("brand-icon"), h("div", {}, h("b", { text: t("app.short") }), h("small", { text: "UNVERCO" })));
     const foot = h("div", { class: "side-foot", id: "side-foot" }, icon("shield", { size: 16, cls: "foot-ico" }), h("span", { text: t("side.stays") }));
     nav.setAttribute("aria-label", t("nav.main"));
     setChildren(nav, logo("side-logo"), brand, ...NAV.map((s) => navLink(s, "side-link")), foot);
