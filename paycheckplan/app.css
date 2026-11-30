@@ -1,6 +1,6 @@
-/* ÜNVERCO PaycheckPlan. Tasarim jetonlari + ekran kurallari, ardindan uygulama ekleri. Harici kaynak yok: sistem yazi tipi, satir ici SVG. */
+/* UNVERCO PaycheckPlan. Tasarim jetonlari + ekran kurallari, ardindan uygulama ekleri. Harici kaynak yok: sistem yazi tipi, satir ici SVG. */
 
-/* ÜNVERCO PaycheckPlan 2.0 — canli neon (28 Kasim 2026, Murat'in karari). Koyu tema varsayilan, acik tema ikinci.
+/* UNVERCO PaycheckPlan 2.0 — canli neon (28 Kasim 2026, Murat'in karari). Koyu tema varsayilan, acik tema ikinci.
    Neon YALNIZ vurgu / kenar / simge / cubuk / isimada; metin rengi neon degil (AA her iki temada; e2e/tasarim_e2e.py olcer).
    Degisken adlari 1.x ile ayni (--mint = neon yesil vurgu, --gold = bilgi sari-turuncu, --coral = uyari neon mercan). */
 :root,
@@ -419,7 +419,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 h1, h2, h3, p { overflow-wrap: anywhere; }
 input, select, textarea { font: inherit; color: var(--text-1); }
 
-/* Marka: uygulama simgesi + orijinal ÜNVERCO logosu (koyu cam pastil uzerinde; logo yeniden cizilmez, oran korunur) */
+/* Marka: uygulama simgesi + orijinal UNVERCO logosu (koyu cam pastil uzerinde; logo yeniden cizilmez, oran korunur) */
 .brand .appicon { width: 36px; height: 36px; border-radius: 10px; box-shadow: 0 0 0 1px var(--glass-edge), 0 6px 18px -6px rgba(34,255,178,.5); flex: none; }
 .sidebar .brand .appicon { width: 44px; height: 44px; border-radius: 12px; }
 .topbar .actions { display: flex; gap: 10px; align-items: center; }
@@ -602,7 +602,7 @@ dialog.dlg.wide { width: min(780px, calc(100vw - 24px)); }
   .envgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 #main:focus { outline: none; } /* programla odaklanan ana bolge cerceve gostermez (etkilesimli degil) */
-/* Logo: ® isaretsiz orijinal ÜNVERCO logosu dogrudan cam ustunde (pastil yok). */
+/* Logo: ® isaretsiz orijinal UNVERCO logosu dogrudan cam ustunde (pastil yok). */
 .brand .brandlogo { display: block; height: 18px; width: auto; margin-bottom: 2px; box-shadow: none; border-radius: 0; }
 .sidebar .brand .brandlogo { height: 32px; width: auto; border-radius: 0; box-shadow: none; }
 img.logo-lg { height: 56px; width: auto; display: block; }

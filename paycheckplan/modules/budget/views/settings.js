@@ -1,5 +1,5 @@
 // Settings: maas takvimi, gorunum, dil, para birimi ve bicim (yalniz gorunum), yazdirma, veriler (yedek / geri yukleme / CSV /
-// ornek veri / hepsini sil), gizlilik, uyari cumlesi, hakkinda (orijinal ÜNVERCO logosu), lisans.
+// ornek veri / hepsini sil), gizlilik, uyari cumlesi, hakkinda (orijinal UNVERCO logosu), lisans.
 import { h, btn, field } from "../../../core/ui.js";
 import { icon } from "../../../core/icons.js";
 import { CURRENCIES, LANGS, LANG_DEFAULTS, LANG_NAMES, LOCALES } from "../../../core/i18n.js";
@@ -107,7 +107,7 @@ export async function mountSettings(ctx, root, { state }) {
   // ---- Gizlilik, uyari, hakkinda ----
   grid.append(card("set-privacy", t("set.privacy"), h("p", { text: t("set.privacyText") }), h("p", { text: t("disclaimer") })));
   grid.append(card("set-about", t("set.about"), h("div", { class: "about" },
-    h("img", { src: ctx.logoSrc(), alt: "ÜNVERCO", id: "about-logo", class: "logo-lg" }),
+    h("img", { src: ctx.logoSrc(), alt: "UNVERCO", id: "about-logo", class: "logo-lg" }),
     h("p", { class: "about-name" }, h("b", { text: t("app.name") }), ` · ${t("app.subtitle")}`),
     h("p", { id: "about-version", text: t("set.version", { v: ctx.config.version }) }),
     keyNotes(ctx, "about-notes"),

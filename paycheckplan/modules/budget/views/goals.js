@@ -159,7 +159,7 @@ export function openFundMoney(ctx, fund, kind, today) {
   const d = openDialog({ title: t(kind === "add" ? "fund.addMoneyTitle" : "fund.spendTitle", { name: fund.name }), id: "fundmoney-dlg", closeLabel: t("common.close") });
   const amt = field({ label: t("tx.amount"), id: "fm-amount", attrs: { inputmode: "decimal", autocomplete: "off" }, hint: kind === "spend" ? t("fund.spendHint") : t("fund.addHint") });
   const note = kind === "spend" ? field({ label: t("tx.note"), id: "fm-note", attrs: { maxlength: 120 } }) : null;
-  d.body.append(amt.el, note ? note.el : null);
+  d.body.append(...[amt.el, note?.el].filter(Boolean)); // null yerel append'te "null" METNI olur
   d.foot.append(btn({ label: t("common.cancel"), id: "fm-cancel", onClick: () => d.close() }), btn({ label: t("common.save"), cls: "primary", id: "fm-save", onClick: async () => {
     const v = readMoney(amt.input.value);
     if (!(Number.isInteger(v) && v > 0)) { amt.setError(t("setup.err.amount")); return; }

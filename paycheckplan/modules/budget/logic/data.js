@@ -11,9 +11,11 @@ export function backupDue(state, now) {
 }
 
 /** Geri yukleme: dogrulama BASARISIZSA mevcut veri hic degismez (once parse + temizlik, sonra tek atomik yazma). */
-export async function restoreFromText(store, text, appId) {
+export async function restoreFromText(store, text, appId, now = new Date()) {
   const parsed = parseBackup(text, { appId, schemaVersion: store.schemaVersion });
   const data = sanitizeBackupData(parsed.data);
+  // Yedek, "son yedek" tarihi yazilmadan ONCE alinir; geri yuklenen dosya kullanicinin elindeki yedektir, "yedek yok" uyarisi cikmaz.
+  data.prefs = [{ id: "prefs", ...(data.prefs?.[0] ?? {}), lastBackupAt: now.toISOString() }];
   await store.importAll(data, { schemaVersion: parsed.schemaVersion });
   return Object.values(data).reduce((n, l) => n + l.length, 0);
 }
