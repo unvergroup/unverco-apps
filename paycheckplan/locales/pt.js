@@ -1,6 +1,6 @@
 // Português. Uretildi: scripts/dil/pt.txt -> python3 -I scripts/dil-uret.py (elle duzenleme).
 export default {
-  "app.name": "ÜNVERCO PaycheckPlan",
+  "app.name": "UNVERCO PaycheckPlan",
   "app.subtitle": "Planejador de orçamento e contas por salário",
   "disclaimer": "Este app ajuda você a planejar e registrar. Ele não dá aconselhamento financeiro.",
   "nav.main": "Principal",

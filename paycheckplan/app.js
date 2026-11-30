@@ -66,7 +66,7 @@ async function main() {
 
   const ctx = {
     config, store, sync,
-    // Orijinal ÜNVERCO logosu (ABD'ye donuk urun: ® isaretsiz takim). Koyu tema: altin; acik tema ve beyaz kagit: mavi.
+    // Orijinal UNVERCO logosu (ABD'ye donuk urun: ® isaretsiz takim). Koyu tema: altin; acik tema ve beyaz kagit: mavi.
     logoSrc: (on = document.documentElement.dataset.theme) => document.getElementById(on === "light" || on === "paper" ? "logo-blue" : "logo-gold").src,
     appIconSrc: () => document.getElementById("appicon-src").src,
     today: () => todayIso(new Date()),
@@ -117,10 +117,10 @@ async function main() {
     },
   };
 
-  // Marka: uygulama simgesi + orijinal ÜNVERCO logosu (oran korunur, yeniden cizilmez, ® yok) + "PaycheckPlan" (cevrilmez).
+  // Marka: uygulama simgesi + orijinal UNVERCO logosu (oran korunur, yeniden cizilmez, ® yok) + "PaycheckPlan" (cevrilmez).
   const brand = (cls = "") => h("div", { class: `brand ${cls}` },
     h("img", { class: "appicon", src: ctx.appIconSrc(), alt: "" }),
-    h("div", {}, h("img", { src: ctx.logoSrc(), alt: "ÜNVERCO", class: "brandlogo" }),
+    h("div", {}, h("img", { src: ctx.logoSrc(), alt: "UNVERCO", class: "brandlogo" }),
       h("span", { class: "wordmark", "aria-label": "PaycheckPlan" }, "Paycheck", h("em", { text: "Plan" })),
       cls === "side" ? h("small", { class: "tagline", text: ctx.i18n.t("app.subtitle") }) : null));
 

@@ -1,6 +1,6 @@
 // Türkçe. Uretildi: scripts/dil/tr.txt -> python3 -I scripts/dil-uret.py (elle duzenleme).
 export default {
-  "app.name": "ÜNVERCO PaycheckPlan",
+  "app.name": "UNVERCO PaycheckPlan",
   "app.subtitle": "Maaş Bütçe ve Fatura Planlayıcı",
   "disclaimer": "Bu uygulama planlamana ve kayıt tutmana yardım eder. Finansal tavsiye vermez.",
   "nav.main": "Ana menü",

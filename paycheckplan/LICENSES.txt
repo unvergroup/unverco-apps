@@ -1,12 +1,12 @@
-ÜNVERCO PaycheckPlan 2.0.0 — third-party licenses
+UNVERCO PaycheckPlan 2.0.2 — third-party licenses
 ==================================================
 
-The app code, texts and the ÜNVERCO name and logo belong to ÜNVER GROUP GLOBAL PAZARLAMA A.Ş. The logo may not be reused.
+The app code, texts and the UNVERCO name and logo are copyright (c) 2026 UNVERCO. All rights reserved. The logo may not be reused.
 No fonts, scripts or images are loaded from the internet. The app uses system fonts.
 
 Icons: Lucide (lucide-static 1.81.0), embedded as inline SVG paths in core/icons.js.
 
-Lucide icons (icons inside the app; the app icon itself is an original ÜNVERCO drawing)
+Lucide icons (icons inside the app; the app icon itself is an original UNVERCO drawing)
 ISC License
 
 Copyright (c) 2026 Lucide Icons and Contributors

@@ -1,6 +1,6 @@
-// English (source). ÜNVERCO PaycheckPlan 2.0. Other languages translate these keys; a missing key falls back to English.
+// English (source). UNVERCO PaycheckPlan 2.0. Other languages translate these keys; a missing key falls back to English.
 export default {
-  "app.name": "ÜNVERCO PaycheckPlan",
+  "app.name": "UNVERCO PaycheckPlan",
   "app.subtitle": "Paycheck Budget & Bill Planner",
   "disclaimer": "This app helps you plan and record. It does not give financial advice.",
 

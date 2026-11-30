@@ -192,7 +192,7 @@ export function layoutPlan(model, paper = "letter", measure, logo = null) {
     text(cx + 14, cy + 30, fit(d, font(19), cellW - 28), font(19), MUTED);
   });
   y += Math.ceil(model.days.length / cols) * cellH;
-  // Altbilgi: uyari + marka (beyaz kagitta mavi ÜNVERCO logosu, oran korunur; logo yeniden cizilmez)
+  // Altbilgi: uyari + marka (beyaz kagitta mavi UNVERCO logosu, oran korunur; logo yeniden cizilmez)
   const footY = H - M - 70;
   line(L, footY - 14, R, footY - 14, RULE, 2);
   const lgH = 70, lgW = logo ? Math.round((logo.w / logo.h) * lgH) : 0;
