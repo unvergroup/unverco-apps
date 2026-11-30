@@ -146,7 +146,7 @@ export function kidPicker(ctx, { students, selected, onPick, allLabel, id = "kid
       : [s.id ? kidDot(s) : null, h("span", { text: s.name })]))));
 }
 
-// Bos ekran cizimi (ÜNVERCO'ya ait ozgun SVG): acik defter, uc cocuk rengi, arti rozeti. Renkler belirteclerden ve cocuk renklerinden gelir; iki temada calisir.
+// Bos ekran cizimi (UNVERCO'ya ait ozgun SVG): acik defter, uc cocuk rengi, arti rozeti. Renkler belirteclerden ve cocuk renklerinden gelir; iki temada calisir.
 const ART = [
   ["ellipse", { cx: 84, cy: 118, rx: 64, ry: 6, fill: "currentColor", opacity: ".08" }],
   ["path", { d: "M84 30c-14-9-34-11-54-8v82c20-3 40-1 54 8z", fill: "var(--surface)", stroke: "currentColor", "stroke-width": "2.5" }],
