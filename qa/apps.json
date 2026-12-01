@@ -1222,6 +1222,198 @@
         "ready": "#panel"
       },
       "_profil": "duman testi: tum gezinme ekranlari + dil kaliciligi (28 Kas 2026)"
+    },
+    {
+      "id": "subfinder",
+      "name": "Subscription Finder",
+      "dir": "subscription-finder",
+      "version_regex": "VERSION\\s*=\\s*\"([^\"]+)\"",
+      "version_file": "sw.js",
+      "main": "#screen",
+      "journey": [
+        {
+          "label": "Ilk acilis",
+          "wait": "#load-sample",
+          "check": true,
+          "shot": "01-ilk-acilis"
+        },
+        {
+          "label": "Ornek veriyi yukle",
+          "click": "#load-sample"
+        },
+        {
+          "label": "Sonuc ekrani",
+          "wait": "#hero-meta",
+          "sleep": 1500,
+          "check": true,
+          "shot": "02-sonuc"
+        },
+        {
+          "label": "Upcoming",
+          "click": [
+            "#bn-upcoming",
+            "#nav-upcoming"
+          ],
+          "wait": "#calendar",
+          "sleep": 600,
+          "check": true,
+          "shot": "03-upcoming"
+        },
+        {
+          "label": "Report",
+          "click": [
+            "#bn-report",
+            "#nav-report"
+          ],
+          "wait": "#print-preview",
+          "sleep": 800,
+          "check": true,
+          "shot": "04-report"
+        },
+        {
+          "label": "Settings",
+          "click": "#top-settings",
+          "wait": "#set-delete-all",
+          "sleep": 600,
+          "check": true,
+          "shot": "05-settings"
+        },
+        {
+          "label": "Found'a don",
+          "click": [
+            "#bn-found",
+            "#nav-found"
+          ],
+          "wait": "#hero-meta"
+        }
+      ],
+      "persistence": {
+        "label": "Bir karti Cancel isaretle, sayfayi yenile",
+        "steps": [
+          {
+            "click": "[data-key=tunebox] [data-dec=cancel]"
+          },
+          {
+            "sleep": 900
+          }
+        ],
+        "probe": "#hero-meta",
+        "ready": "#hero-meta"
+      },
+      "offline": {
+        "ready": "#hero-meta"
+      },
+      "print": [
+        {
+          "label": "Rapor, Letter belge",
+          "steps": [
+            {
+              "goto": "#/report"
+            },
+            {
+              "wait": "#print-go"
+            },
+            {
+              "select": [
+                "#print-paper",
+                "letter"
+              ]
+            },
+            {
+              "click": "#print-go"
+            },
+            {
+              "sleep": 1300
+            }
+          ],
+          "pages": 1,
+          "papers": [
+            "Letter",
+            "8.5x10.8in"
+          ]
+        },
+        {
+          "label": "Rapor, A4 belge",
+          "steps": [
+            {
+              "goto": "#/report"
+            },
+            {
+              "wait": "#print-go"
+            },
+            {
+              "select": [
+                "#print-paper",
+                "a4"
+              ]
+            },
+            {
+              "click": "#print-go"
+            },
+            {
+              "sleep": 1300
+            }
+          ],
+          "pages": 1,
+          "papers": [
+            "A4"
+          ]
+        },
+        {
+          "label": "Rapor, Letter belge A4 kagida (uyumsuz kagit)",
+          "steps": [
+            {
+              "goto": "#/report"
+            },
+            {
+              "wait": "#print-go"
+            },
+            {
+              "select": [
+                "#print-paper",
+                "letter"
+              ]
+            },
+            {
+              "click": "#print-go"
+            },
+            {
+              "sleep": 1300
+            }
+          ],
+          "pages": 1,
+          "papers": [
+            "A4"
+          ]
+        },
+        {
+          "label": "Rapor, A4 belge Letter kagida (uyumsuz kagit)",
+          "steps": [
+            {
+              "goto": "#/report"
+            },
+            {
+              "wait": "#print-go"
+            },
+            {
+              "select": [
+                "#print-paper",
+                "a4"
+              ]
+            },
+            {
+              "click": "#print-go"
+            },
+            {
+              "sleep": 1300
+            }
+          ],
+          "pages": 1,
+          "papers": [
+            "Letter"
+          ]
+        }
+      ]
     }
   ]
 }

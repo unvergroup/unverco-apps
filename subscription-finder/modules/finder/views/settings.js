@@ -1,0 +1,86 @@
+// Settings: gorunum, para birimi ve bicim, tarih sirasi, gizlilik, yedek (al / geri yukle), ornek veri, hepsini sil, surum, guncelle, hakkinda.
+import { h, btn, field } from "../../../core/ui.js";
+import { icon } from "../../../core/icons.js";
+import { CURRENCIES, LOCALES } from "../../../core/i18n.js";
+import { backupFileName, exportBackupText, parseBackup } from "../../../core/backup.js";
+import { downloadText, pickTextFile } from "../../../core/files.js";
+import { ensureSeed, loadSample, removeSampleData, restoreFromText, savePrefs } from "../data.js";
+import { disclaimerNote, hello, isDemo } from "./common.js";
+
+export async function backupNow(ctx) {
+  try {
+    const text = await exportBackupText(ctx.store, { appId: ctx.config.appId });
+    if (!downloadText(backupFileName(ctx.config.fileSlug, new Date()), text)) return false;
+    await savePrefs(ctx.store, { lastBackupAt: new Date().toISOString() });
+    ctx.notify(ctx.i18n.t("backup.done"));
+    return true;
+  } catch (e) { ctx.fail(e); return false; }
+}
+
+async function restore(ctx) {
+  const { t } = ctx.i18n;
+  const file = await pickTextFile(".json,application/json", 10 * 1024 * 1024);
+  if (!file) return;
+  if (file.tooLarge) { ctx.notify(t("err.too_large"), "error"); return; }
+  try { parseBackup(file.text, { appId: ctx.config.appId, schemaVersion: ctx.store.schemaVersion }); } catch (e) { ctx.fail(e); return; }
+  if (!(await ctx.confirm({ title: t("set.restoreTitle"), message: t("set.restoreMsg"), confirmLabel: t("set.restore") }))) return;
+  try { await ctx.change(() => restoreFromText(ctx.store, file.text, ctx.config.appId), t("set.restored")); ctx.navigate("found"); } catch (e) { ctx.fail(e); }
+}
+
+export function backupButtons(ctx) {
+  const { t } = ctx.i18n;
+  return h("div", { class: "btnrow" },
+    btn({ label: t("set.backup"), cls: "primary", icon: "download", id: "set-backup", onClick: async () => { if (await backupNow(ctx)) ctx.refresh(); } }),
+    btn({ label: t("set.restore"), icon: "upload", id: "set-restore", onClick: () => restore(ctx) }));
+}
+
+export function keyNotes(ctx, id) {
+  const { t } = ctx.i18n;
+  return h("ul", { class: "keynotes", id }, [["check", "note.oneTime"], ["lock", "note.noAccount"], ["wifi", "note.offline"], ["ban", "note.noBank"]].map(([ic, k]) => h("li", {}, h("span", { class: "kn-ico" }, icon(ic)), h("span", { text: t(k) }))));
+}
+
+export async function mountSettings(ctx, root, { state }) {
+  const { t } = ctx.i18n;
+  const p = state.prefs;
+  root.append(hello(t("set.title"), t("set.sub")));
+  const grid = h("div", { class: "settings-grid" });
+  root.append(grid);
+  const card = (id, title, ...kids) => h("section", { class: "card glass", id, "aria-labelledby": `${id}-h` }, h("h2", { id: `${id}-h`, text: title }), ...kids);
+
+  const seg = h("div", { class: "seg", role: "group", "aria-label": t("set.theme") }, ["dark", "light", "system"].map((v) =>
+    h("button", { type: "button", id: `theme-${v}`, "aria-pressed": String(p.theme === v), on: { click: () => ctx.setPrefs({ theme: v }) } }, icon(v === "dark" ? "moon" : v === "light" ? "sun" : "eye"), t(`set.theme.${v}`))));
+  grid.append(card("set-look", t("set.appearance"), h("p", { text: t("set.theme") }), seg));
+
+  const cur = field({ label: t("set.currency"), id: "set-currency", value: p.currency, options: CURRENCIES.map((c) => ({ value: c, label: c })), hint: t("set.currencyHint") });
+  const loc = field({ label: t("set.locale"), id: "set-locale", value: p.locale, options: LOCALES.map((l) => ({ value: l.id, label: l.label })) });
+  const ord = field({ label: t("set.dateOrder"), id: "set-dateorder", value: p.dateOrder, options: [{ value: "MDY", label: "MM/DD/YYYY" }, { value: "DMY", label: "DD/MM/YYYY" }], hint: t("set.dateOrderHint") });
+  cur.input.addEventListener("change", () => ctx.setPrefs({ currency: cur.input.value }));
+  loc.input.addEventListener("change", () => ctx.setPrefs({ locale: loc.input.value }));
+  ord.input.addEventListener("change", () => ctx.setPrefs({ dateOrder: ord.input.value }));
+  grid.append(card("set-money", t("set.money"), cur.el, loc.el, ord.el));
+
+  const priv = h("input", { type: "checkbox", id: "set-privacy-card", checked: p.privacy });
+  priv.addEventListener("change", () => ctx.setPrefs({ privacy: priv.checked }));
+  const paper = field({ label: t("set.paper"), id: "set-paper", value: p.paper, options: [{ value: "letter", label: "US Letter" }, { value: "a4", label: "A4" }] });
+  paper.input.addEventListener("change", () => ctx.setPrefs({ paper: paper.input.value }));
+  grid.append(card("set-share", t("set.sharing"), h("label", { class: "check" }, priv, t("share.privacy")), h("p", { class: "field-hint", text: t("share.privacyHint") }), paper.el));
+
+  const every = field({ label: t("set.remind"), id: "set-remind", value: String(p.backupEveryDays), options: [0, 3, 7, 14, 30].map((n) => ({ value: String(n), label: n ? t("set.remindDays", { n }) : t("set.remindOff") })) });
+  every.input.addEventListener("change", () => ctx.setPrefs({ backupEveryDays: Number(every.input.value) }));
+  grid.append(card("set-data", t("set.data"), h("p", { text: t("set.dataHint") }), backupButtons(ctx), every.el,
+    h("div", { class: "btnrow" },
+      btn({ label: t("set.loadSample"), icon: "sparkle", id: "set-sample", onClick: async () => { try { await ctx.change(() => loadSample(ctx.store, ctx.today()), t("start.sampleLoaded")); ctx.navigate("found"); } catch (e) { ctx.fail(e); } } }),
+      p.sampleLoaded ? btn({ label: t("set.removeSample"), icon: "trash", id: "set-sample-remove", onClick: async () => { try { await ctx.change(() => removeSampleData(ctx.store), t("set.sampleRemoved")); ctx.refresh(); } catch (e) { ctx.fail(e); } } }) : null,
+      btn({ label: t("set.deleteAll"), cls: "danger", icon: "trash", id: "set-delete-all", onClick: async () => {
+        if (!(await ctx.confirm({ title: t("set.deleteAllTitle"), message: t("set.deleteAllMsg"), confirmLabel: t("set.deleteAll") }))) return;
+        try { await ctx.change(async () => { await ctx.store.clearAll(); await ensureSeed(ctx.store, { theme: p.theme, currency: p.currency, locale: p.locale, dateOrder: p.dateOrder, privacy: p.privacy, paper: p.paper }); }, t("done.deletedAll")); ctx.navigate("found"); } catch (e) { ctx.fail(e); }
+      } }))));
+
+  grid.append(card("set-privacy", t("set.privacy"), h("p", { text: t("set.privacyText") }), h("p", { text: t("disclaimer") })));
+  grid.append(card("set-about", t("set.about"), h("div", { class: "about" },
+    h("img", { src: ctx.logoSrc(), alt: "UNVERCO", id: "about-logo", class: "logo-lg" }),
+    h("p", { class: "about-name" }, h("b", { text: t("app.name") }), ` · ${t("app.subtitle")}`),
+    h("p", { id: "about-version", text: t(isDemo(ctx) ? "set.versionDemo" : "set.version", { v: ctx.config.version }) }),
+    keyNotes(ctx, "about-notes"), h("p", { text: t("set.updateHow") }), h("p", { text: t("set.license") }), h("p", { text: t("set.icons") }))));
+  root.append(disclaimerNote(ctx));
+}
