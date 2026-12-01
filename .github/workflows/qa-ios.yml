@@ -1,5 +1,10 @@
 name: qa-ios
-# iOS QA (macos-latest, standart runner; herkese acik depoda ucretsiz).
+# iOS QA (standart macOS runner; herkese acik depoda ucretsiz).
+# MAC ORDUSU: qa/telefon-test.sh ayni istegi birden cok etikete ayni anda gonderir (vars. macos-15-intel + macos-15).
+#  Ilk makine alan kosar; digeri makine aldiginda "Makine yarisi" adiminda kendini iptal eder, kazanan da kuyrukta
+#  bekleyen kardesi iptal eder (qa/ios/yaris.py). GitHub'in arm64 Mac kapasitesi gunduz yetmiyor
+#  ("The job was not acquired by Runner of type hosted even after multiple attempts"); Intel havuzu aninda makine veriyor.
+#  macos-14 emekli (2 Kas 2026), macos-26/macos-latest arm64 ayni kapasite sorununu yasiyor: listede yok.
 #  (a) Playwright WebKit + iPhone profilleri  -> ortam turu "Masaustu taklidi"
 #  (b) Gercek iOS Simulatoru + Mobile Safari  -> ortam turu "Gercek motor/simulator"
 # Gercek cihaz testi YOKTUR.
@@ -11,8 +16,8 @@ on:
         description: 'Uygulama klasorlerini bu commit/etiketten al (bos=bu commit)'
         default: ''
       macos_runner:
-        description: 'macOS runner etiketi: macos-15 (arm64, hizli; macos-latest/26 ve macos-14 kuyrukta/emekli)'
-        default: 'macos-15'
+        description: 'macOS runner etiketi: macos-15-intel (x64, aninda makine) | macos-15 (arm64, hizli ama gunduz kuyrukta) | macos-26-intel (yedek)'
+        default: 'macos-15-intel'
       istek:
         description: 'qa/telefon-test.sh bu kimlikle kosuyu bulur (elle kosuda bos birakin)'
         default: ''
@@ -20,10 +25,11 @@ on:
         description: 'Simulatorde denenecek uygulama kimlikleri (virgullu, bos=hepsi). Yayin oncesinde yalniz yayina cikan urun.'
         default: ''
 
-run-name: qa-ios ${{ github.event.inputs.istek || github.event_name }}
+run-name: qa-ios ${{ github.event.inputs.istek || github.event_name }} ${{ github.event.inputs.macos_runner }}
 
 permissions:
   contents: read
+  actions: write   # yalniz makine yarisi: kaybeden kosu kendini, kazanan kuyruktaki kardesi iptal eder
 
 # Yalniz AYNI workflow'un ESKI push/PR kosusu iptal edilir; workflow_dispatch kosulari benzersiz grupta, iptal edilmez.
 # macOS kuyrugu kisitli oldugundan push kosusu yigilmasin diye eski push kosusunu iptal etmek ozellikle onemli.
@@ -33,11 +39,17 @@ concurrency:
 
 jobs:
   simulator:
-    runs-on: ${{ github.event.inputs.macos_runner || 'macos-15' }}
-    timeout-minutes: 60
+    runs-on: ${{ github.event.inputs.macos_runner || 'macos-15-intel' }}
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
+      - name: Makine yarisi (Mac ordusu) - once baslayan kardes varsa bu kosu kendini iptal eder
+        id: yaris
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ISTEK: ${{ github.event.inputs.istek }}
+        run: python3 qa/ios/yaris.py
       - name: Uygulama surumunu sec
         if: ${{ github.event.inputs.app_ref != '' }}
         run: git checkout "${{ github.event.inputs.app_ref }}" -- app-tester autolog bakery-pricing claimtag paycheckplan subscription-finder move-report challenge-studio habit-tracker-2027 homeschool-planner income-expense-tracker paylog pet-business-tracker quote-and-invoice wedding-guest-list workbench
@@ -65,30 +77,40 @@ jobs:
       - name: iOS Simulatoru + Mobile Safari (Appium)
         id: appium
         continue-on-error: true
-        timeout-minutes: 45
+        timeout-minutes: 55
         run: python qa/ios/appium_run.py --out qa-out/ios-sim --apps "${{ github.event.inputs.apps }}"
-      - name: WDA onbellegini kaydet
-        if: always()
+      - name: WDA onbellegini kaydet (yalniz Appium basariliysa; yarim derleme onbellege girmesin)
+        if: ${{ steps.appium.outcome == 'success' }}
         uses: actions/cache/save@v4
         with:
           path: ~/wda-derived
           key: wda-${{ runner.os }}-${{ runner.arch }}-${{ steps.ver.outputs.k }}-${{ github.run_id }}
       - name: Yedek - simctl openurl + ekran goruntusu (yalniz Appium kurulamadiysa)
         if: ${{ steps.appium.outcome == 'failure' }}
-        timeout-minutes: 4
+        # Intel'de simulator acilisi 3-4 dk surer: yedek, Appium'un zaten actigi iPhone'u kullanir (run_sim.py) ve 12 dk sinirlidir.
+        timeout-minutes: 12
         run: |
           echo "[ALTYAPI] Appium yolu basarisiz, yedek simctl denetimi calisiyor"
           python qa/ios/run_sim.py --out qa-out/ios-sim-yedek
       - name: Rapor (artifact'siz, log'a tam metin)
         if: always()
-        run: python qa/report/make_report.py --in qa-out --out qa-rapor-job --title "ios-simulator" > /dev/null; cat qa-rapor-job/mobil-uyumluluk-raporu.md 2>/dev/null || true
+        # Sonuc satiri yoksa make_report 2 doner; bu adim bilgi amaclidir, kirmizi olmaz (asil karar 'rapor' isindeki Kapi).
+        run: |
+          python qa/report/make_report.py --in qa-out --out qa-rapor-job --title "ios-simulator" > /dev/null \
+            || echo "[ALTYAPI] iOS simulatorunden sonuc satiri cikmadi (Appium ve yedek calismadi); urun hatasi sayilmaz"
+          cat qa-rapor-job/mobil-uyumluluk-raporu.md 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: qa-ios-sim, path: qa-out/, retention-days: 14 }
+        with: { name: qa-ios-sim, path: qa-out/, retention-days: 14, if-no-files-found: ignore }
+      - name: Simulator ve Appium sureclerini kapat (is kapanisi uzamasin)
+        if: always()
+        run: |
+          xcrun simctl shutdown all || true
+          pkill -f xcodebuild || true; pkill -f appium || true
 
   rapor:
     needs: [simulator]
-    if: always()
+    if: ${{ !cancelled() }}   # yarisi kaybedip kendini iptal eden kosuda rapor isi calismaz
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

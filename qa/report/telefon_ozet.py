@@ -4,10 +4,11 @@ Girdi dizini: <wf>.run.json, <wf>.jobs.json, <wf>.log, <wf>.not (altyapi notlari
 Cikis kodu: 0 hepsi gecti, 1 urun hatasi (KALDI), 2 altyapi/zaman asimi (urun hatasi yoksa)."""
 import collections, json, pathlib, re, sys, datetime as dt
 
-WF = [("web", "qa-web"), ("android", "qa-android"), ("ios", "qa-ios")]
+WF = [("web", "qa-web"), ("android", "qa-android"), ("ios", "qa-ios"), ("windows", "qa-windows")]
 ROW = re.compile(r"^\[(GEÇTİ|KALDI|UYARI|ATLANDI)\] (.*)$")
 TS = re.compile(r"^\d{4}-\d\d-\d\dT[\d:.]+Z ?")
-ORTAM = {"web": "Masaüstü taklidi", "android": "Emülatör", "webkit-iphone": "Masaüstü taklidi", "simulator": "Simülatör (iOS+Safari)"}
+ORTAM = {"web": "Masaüstü taklidi", "android": "Emülatör", "webkit-iphone": "Masaüstü taklidi", "simulator": "Simülatör (iOS+Safari)",
+         "windows": "Windows tarayıcı"}
 
 
 def ortam(job):
@@ -45,15 +46,21 @@ def main(d):
     for key, name in WF:
         if key not in sec: continue
         runf = d / f"{key}.run.json"
-        if not runf.exists():
-            notlar.append(f"{name}: çalıştırma bulunamadı/tetiklenemedi (altyapı)"); infra = True; continue
-        run = json.loads(runf.read_text())
-        jobs = json.loads((d / f"{key}.jobs.json").read_text()) if (d / f"{key}.jobs.json").exists() else []
-        rows, alt = parse_log(d / f"{key}.log")
         extra = [l.strip() for l in (d / f"{key}.not").read_text().splitlines()] if (d / f"{key}.not").exists() else []
         for n in extra:
             if key == "ios" and ("macOS kuyruğu" in n or "günlük okunamadı" in n): bilgi.append(f"{name}: {n}"); continue
             notlar.append(f"{name}: {n}"); infra = True
+        if not runf.exists():
+            if not extra:
+                notlar.append(f"{name}: çalıştırma bulunamadı/tetiklenemedi (altyapı)"); infra = True
+            elif key == "ios" and all("macOS kuyruğu" in n for n in extra):
+                tablo.append(("Simülatör (iOS+Safari)", f"{name}/simulator", "-", 0, 0, 0, 0, "ATLANDI", "-"))
+            continue
+        run = json.loads(runf.read_text())
+        jobs = json.loads((d / f"{key}.jobs.json").read_text()) if (d / f"{key}.jobs.json").exists() else []
+        rows, alt = parse_log(d / f"{key}.log")
+        if key == "ios" and (d / "ios.etiket").exists():
+            bilgi.append(f"{name}: Mac ordusu — koşan makine {(d / 'ios.etiket').read_text().strip()} (run {run.get('id')})")
         for j in jobs:
             if j["name"] in ("rapor",): continue
             r = rows.get(j["name"], [])

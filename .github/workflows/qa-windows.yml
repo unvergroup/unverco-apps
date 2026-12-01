@@ -1,0 +1,117 @@
+name: qa-windows
+# Windows QA (4. ayak): windows-latest uzerinde Playwright ile Microsoft Edge (msedge kanali), Google Chrome (chrome kanali)
+# ve Firefox. Ayni uygulama listesi (qa/apps.json), ayni profiller ve AYNI test betikleri (qa/web/run_web.py, qa/selftest.py).
+# Ortam turu "Masaustu taklidi" (gercek Windows tarayicisi, taklit edilmis mobil gorunum). Gercek cihaz testi YOKTUR.
+# Herkese acik depoda standart runner ucretsizdir. Yalniz elle / qa/telefon-test.sh ile tetiklenir.
+on:
+  workflow_dispatch:
+    inputs:
+      apps:
+        description: 'Uygulama kimlikleri (virgullu, bos=hepsi)'
+        default: ''
+      app_ref:
+        description: 'Uygulama klasorlerini bu commit/etiketten al (bos=bu commit)'
+        default: ''
+      istek:
+        description: 'qa/telefon-test.sh bu kimlikle kosuyu bulur (elle kosuda bos birakin)'
+        default: ''
+
+run-name: qa-windows ${{ github.event.inputs.istek || github.event_name }}
+
+permissions:
+  contents: read
+
+# Kendi grubu: web/android/ios kosularini hicbir zaman iptal etmez, onlardan da etkilenmez.
+concurrency:
+  group: qa-windows-${{ github.run_id }}
+  cancel-in-progress: false
+
+env:
+  PYTHONUTF8: '1'          # Windows konsol kod sayfasi (cp1252) Turkce GEÇTİ/KALDI satirlarinda hata vermesin
+  PYTHONIOENCODING: utf-8
+
+jobs:
+  windows:
+    name: windows-${{ matrix.browser }}
+    runs-on: windows-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { browser: edge,    engine: chromium, channel: msedge }
+          - { browser: chrome,  engine: chromium, channel: chrome }
+          - { browser: firefox, engine: firefox,  channel: '' }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Uygulama surumunu sec (isteğe bağlı)
+        if: ${{ github.event.inputs.app_ref != '' }}
+        run: git checkout "${{ github.event.inputs.app_ref }}" -- app-tester autolog bakery-pricing claimtag paycheckplan subscription-finder move-report challenge-studio habit-tracker-2027 homeschool-planner income-expense-tracker paylog pet-business-tracker quote-and-invoice wedding-guest-list workbench
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: qa/requirements-web.txt
+      - name: Playwright kur (Edge/Chrome runner'da kurulu; Firefox indirilir)
+        run: |
+          pip install -r qa/requirements-web.txt
+          if [ -z "${{ matrix.channel }}" ]; then python -m playwright install ${{ matrix.engine }}; fi
+      - name: Tarayici surumu
+        run: |
+          python - <<'EOF'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              kw = {"channel": "${{ matrix.channel }}"} if "${{ matrix.channel }}" else {}
+              b = getattr(p, "${{ matrix.engine }}").launch(**kw)
+              print("TARAYICI ${{ matrix.browser }}:", b.version)
+              b.close()
+          EOF
+      - name: Denetimlerin kendi testi
+        run: python qa/selftest.py ${{ matrix.engine }} ${{ matrix.channel }}
+      - name: Windows QA
+        run: python qa/web/run_web.py --engine ${{ matrix.engine }} --channel "${{ matrix.channel }}" --label ${{ matrix.browser }}-windows --runner windows-latest --apps "${{ github.event.inputs.apps }}" --out qa-out/windows-${{ matrix.browser }}
+      - name: Rapor (artifact'siz, log'a tam metin)
+        if: always()
+        run: |
+          python qa/report/make_report.py --in qa-out --out qa-rapor-job --title "windows-${{ matrix.browser }}" > /dev/null || echo "[ALTYAPI] Windows ${{ matrix.browser }}: sonuc satiri cikmadi"
+          cat qa-rapor-job/mobil-uyumluluk-raporu.md 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-windows-${{ matrix.browser }}
+          path: qa-out/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  rapor:
+    needs: windows
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: qa-windows-*
+          path: qa-in
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Rapor uret (GEÇTİ/KALDI tablosu job özetine yazılır)
+        run: |
+          python qa/report/make_report.py --in qa-in --out qa-rapor --title "Windows QA raporu (Edge, Chrome, Firefox)" > /dev/null
+          cat qa-rapor/mobil-uyumluluk-raporu.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-windows-rapor
+          path: |
+            qa-rapor/
+            qa-in/
+          retention-days: 14
+      - name: Kapı (KALDI varsa kırmızı)
+        run: python qa/report/make_report.py --in qa-in --out qa-rapor --gate --summary /dev/null > /dev/null

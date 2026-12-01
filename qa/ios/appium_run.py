@@ -15,6 +15,9 @@ def sh(cmd, check=True, timeout=300):
     if check and r.returncode: raise RuntimeError(f"komut basarisiz ({r.returncode}): {cmd}")
     return r.stdout
 
+# WDA derleme + baslatma icin ust sinir (sn). arm64 onbellekli ~3 dk, Intel onbelleksiz 10+ dk.
+WDA_SN = int(__import__("os").environ.get("QA_WDA_SN", "1500"))
+
 def pick_device(want):
     data = json.loads(sh("xcrun simctl list -j devices available", timeout=60))
     sdk = sh("xcrun --sdk iphonesimulator --show-sdk-version", check=False).strip()
@@ -60,7 +63,10 @@ def main():
     dev = pick_device(a.device)
     label = f"{dev['name']} (iOS {dev['ios']} simülatör)"
     log = open(out / "appium.log", "w")
-    srv = subprocess.Popen(["appium", "--port", "4723", "--log-no-colors"], stdout=log, stderr=subprocess.STDOUT)
+    # --keep-alive-timeout: Appium varsayilani 600 sn. Intel runner'da (macos-15-intel) onbelleksiz WDA derleme + ilk baslatma
+    # 10 dk'yi asiyor; sunucu POST /session baglantisini 600. sn'de kesiyordu (RemoteDisconnected, kosu 46724811701).
+    srv = subprocess.Popen(["appium", "--port", "4723", "--log-no-colors", "--keep-alive-timeout", str(WDA_SN + 300)],
+                           stdout=log, stderr=subprocess.STDOUT)
     try:
         for _ in range(300):
             try: urllib.request.urlopen("http://127.0.0.1:4723/status", timeout=2); break
@@ -76,7 +82,8 @@ def main():
         o.platform_name = "iOS"; o.browser_name = "Safari"
         o.set_capability("appium:deviceName", dev["name"]); o.set_capability("appium:platformVersion", dev["ios"])
         o.set_capability("appium:udid", dev["udid"]); o.set_capability("appium:derivedDataPath", a.wda_cache)
-        o.set_capability("appium:wdaLaunchTimeout", 600000); o.set_capability("appium:wdaConnectionTimeout", 600000)
+        o.set_capability("appium:wdaLaunchTimeout", WDA_SN * 1000); o.set_capability("appium:wdaConnectionTimeout", WDA_SN * 1000)
+        o.set_capability("appium:showXcodeLog", True)  # WDA derleme/baslatma ilerlemesi appium.log'a (artifact) yazilsin
         o.set_capability("appium:newCommandTimeout", 600); o.set_capability("appium:safariIgnoreFraudWarning", True)
         o.set_capability("appium:autoAcceptAlerts", True)
         # Onbellekte derlenmis WDA varsa yeniden derleme (xcodebuild) yapma: ~9 dk -> ~1 dk

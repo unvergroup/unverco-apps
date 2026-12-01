@@ -4,7 +4,7 @@
 Kok dizinde index.html + sw.js tasiyan her klasor bir uygulamadir. Her biri icin:
   1. qa/apps.json'da bir profilin "path"i o klasoru gosterir
   2. qa-web.yml ve qa-android.yml push yollarinda '<klasor>/**' var
-  3. uc workflow'un app_ref checkout satirinda klasor adi var
+  3. dort workflow'un (web, android, ios, windows) app_ref checkout satirinda klasor adi var
 Yeni uygulama eklenip teste baglanmazsa bu betik KIRMIZI verir (28 Kas 2026: 10 uygulama
 push'ta test edilmiyordu; hata defteri 25).
 
@@ -14,7 +14,7 @@ Kullanim: python3 qa/kapsam-kontrol.py         -> 0 tamam, 1 eksik
 import json, os, re, sys
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-WF = {n: os.path.join(KOK, ".github", "workflows", n) for n in ("qa-web.yml", "qa-android.yml", "qa-ios.yml")}
+WF = {n: os.path.join(KOK, ".github", "workflows", n) for n in ("qa-web.yml", "qa-android.yml", "qa-ios.yml", "qa-windows.yml")}
 
 
 def uygulamalar(kok):
