@@ -1,5 +1,5 @@
 import { announce, burstFrom, countUp, fxNow, rain, star } from "./fx.js";
-import { btn, h, ic, topbar } from "./ui.js";
+import { btn, h, ic, streakText, topbar } from "./ui.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const BIG = ["m30", "m50", "m75", "m100", "finish"];
@@ -13,7 +13,7 @@ function svgEl(tag, attrs = {}, kids = []) {
 }
 const stop = (o, c, op) => svgEl("stop", { offset: o, "stop-color": c, ...(op === undefined ? {} : { "stop-opacity": op }) });
 
-function badgeSvg(num, daysLabel) {
+function badgeSvg(num, daysLabel, lang) {
   const rays = svgEl("g", { class: "rays", opacity: ".9" });
   for (let i = 0; i < 16; i++) {
     const long = i % 2 === 0;
@@ -27,7 +27,7 @@ function badgeSvg(num, daysLabel) {
     svgEl("linearGradient", { id: "bshine", x1: 0, y1: 0, x2: 1, y2: 0 }, [stop(0, "#fff", 0), stop(0.5, "#fff", 0.55), stop(1, "#fff", 0)]),
     svgEl("clipPath", { id: "bclip" }, [svgEl("circle", { cx: 100, cy: 100, r: 70 })])]);
   const t1 = svgEl("text", { x: 100, y: 124, "text-anchor": "middle", fill: "#FFF3EC", class: "bn" }); t1.textContent = String(num);
-  const t2 = svgEl("text", { x: 100, y: 144, "text-anchor": "middle", fill: "#FFC94A", class: "bl" }); t2.textContent = daysLabel.toUpperCase();
+  const t2 = svgEl("text", { x: 100, y: 144, "text-anchor": "middle", fill: "#FFC94A", class: "bl" }); t2.textContent = daysLabel.toLocaleUpperCase(lang);
   const use = svgEl("use", { href: "#star4", x: 88, y: 46, width: 24, height: 24, fill: "#FFF3EC" });
   const shine = svgEl("g", { class: "shine" }, [svgEl("rect", { x: 40, y: 0, width: 56, height: 200, fill: "url(#bshine)", transform: "skewX(-20)" })]);
   return svgEl("svg", { class: "badge", viewBox: "0 0 200 200", "aria-hidden": "true" }, [defs, rays, svgEl("circle", { cx: 100, cy: 100, r: 78, fill: "url(#bgr)" }), svgEl("circle", { cx: 100, cy: 100, r: 70, fill: "url(#bdisc)" }), ticks, use, t1, t2, svgEl("g", { "clip-path": "url(#bclip)" }, [shine])]);
@@ -48,10 +48,10 @@ export function showCelebration(ctx, c, kind) {
     if (i === 0) { sp.style.left = a; sp.style.top = b; } else if (i === 1) { sp.style.right = a; sp.style.top = b; } else if (i === 2) { sp.style.right = a; sp.style.bottom = b; } else { sp.style.left = a; sp.style.bottom = b; }
     return sp;
   });
-  const bw = h("div", { class: "badge-wrap", role: "img", "aria-label": `${badgeName}, ${ctx.tn("cele.nDays", n)}` }, badgeSvg(n, t("cele.days")), ...sparks);
+  const bw = h("div", { class: "badge-wrap", role: "img", "aria-label": `${badgeName}, ${ctx.tn("cele.nDays", n)}` }, badgeSvg(n, t("cele.days"), ctx.i18n.lang), ...sparks);
   const title = h("h1", { class: "cele-title h1focus", id: "h-cele", tabindex: "-1", text: finished ? t(s.completed >= s.plannedDays ? "finish.complete" : "finish.partial") : t("cele.dayTitle", { n }) });
   const fu = (el, d) => { el.classList.add("fade-up"); el.style.animationDelay = `${d}s`; return el; };
-  const sub = fu(h("p", { class: "cele-sub", text: finished ? t("cele.finishSub", { name: c.name }) : t("cele.msSub", { n, name: c.name }) }), 0.45);
+  const sub = fu(h("p", { class: "cele-sub", text: finished ? t("cele.finishSub", { name: c.name }) : ctx.tn("cele.msSub", n, { name: c.name }) }), 0.45);
   const unlock = fu(h("div", { class: "unlock", id: "unlockChip" }, ic("trophy"), t("badge.earned", { name: badgeName })), 0.55);
   const stat = (v, l, id) => h("div", {}, h("b", { class: "num", id, "data-count": String(v), text: String(v) }), h("span", { text: l }));
   const stats = fu(h("div", { class: "cstats", id: "celeStats" }, stat(st.days, t("cele.daysDone"), "cs-days"), stat(st.bestStreak, t("cele.bestStreak"), "cs-streak"), stat(st.tasks, t("cele.tasksDone"), "cs-tasks")), 0.65);
@@ -85,7 +85,7 @@ export function onDayComplete(ctx, c, res, ringNode) {
   const pend = res.celebrations ?? [], s = res.summary;
   const kinds = pend.map((p) => p.kind);
   const big = kinds.find((k) => BIG.includes(k)), mid = kinds.find((k) => MID.includes(k));
-  const msg = t("cele.dayComplete", { n: s.dayNumber, streak: t("streak.days", { n: s.streak }) });
+  const msg = t("cele.dayComplete", { n: s.dayNumber, streak: streakText(ctx, s.streak) });
   const share = { id: "toast-share", label: t("cele.shareShort"), onClick: () => { ctx.sel = c.id; ctx.go("#/share"); } };
   if (big) { announce(`${msg} ${t("badge.earned", { name: t(`badge.kind.${big}`) })}`); showCelebration(ctx, c, big); return; }
   if (mid) {

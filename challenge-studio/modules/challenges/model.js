@@ -188,7 +188,7 @@ export function createModel({ store, config, ids, adapterKind, purgeCorrupt = nu
     },
 
     async savePrefs(patch) {
-      await store.transact("prefs", (list) => ({ list: [{ ...defaultPrefs(), ...(list[0] ?? {}), ...patch, id: "prefs" }], result: null }));
+      await store.transact("prefs", (list) => ({ list: [{ ...defaultPrefs(), ...S.prefs, ...(list[0] ?? {}), ...patch, id: "prefs" }], result: null }));
       S.prefs = { ...S.prefs, ...patch };
     },
     async makeBackup({ includePhotos }) {

@@ -3,7 +3,7 @@ import { downloadBlob } from "../../../core/files.js";
 import { needsFileDelivery, requestPrint } from "../../../core/print.js";
 import { validateCertName } from "../logic/validate.js";
 import { openSheet } from "../dialogs.js";
-import { btn, h, segment } from "../ui.js";
+import { btn, h, segment, streakText } from "../ui.js";
 import { CERT_SIZE, POSTER_SIZE, certificateDoc, posterDoc } from "./docs.js";
 
 async function ensureFonts() {
@@ -16,18 +16,18 @@ export function posterModel(ctx, c, { blank, ink }) {
   const upcoming = c.startDate > model.today();
   return { name: c.name, tasks: c.tasks.map((x) => x.text), blank, ink,
     grid: s.grid.map((g) => { const rec = recs.find((r) => r.date === g.date); return { day: g.day, status: g.status, part: g.status === "partial" ? `${rec?.doneTaskIds.length ?? 0}/${c.tasks.length}` : "" }; }),
-    labels: { brand: "UNVERCO", tagline: t("poster.tagline"), footer: t("share.footer"), duration: t("poster.duration", { n: s.totalDays }),
+    labels: { brand: "UNVERCO", lang: i18n.lang, restMark: t("poster.restMark"), tagline: t("poster.tagline"), footer: t("share.footer"), duration: ctx.tn("poster.duration", s.totalDays),
       start: t(upcoming ? "poster.startsOn" : "poster.startedOn", { date: i18n.formatDate(c.startDate, { dateStyle: "medium" }) }),
-      streak: t("streak.days", { n: s.streak }), startBlank: t("poster.startBlank"), streakBlank: t("poster.streakBlank"), hintBlank: t("poster.hintBlank"),
+      streak: streakText(ctx, s.streak), startBlank: t("poster.startBlank"), streakBlank: t("poster.streakBlank"), hintBlank: t("poster.hintBlank", { mark: t("poster.restMark") }),
       legend: [["done", "day.done"], ["partial", "day.someTasks"], ["rest", "day.rest"], ["today", "day.today"], ["missed", "day.missed"], ["future", "day.future"]].map(([k, key]) => [k, i18n.cap(t(key))]) } };
 }
 
-export function certificateModel(ctx, c, name) {
+export function certificateModel(ctx, c, name, ink = "full") {
   const { t, i18n, model } = ctx;
   const s = model.summary(c), fmt = (d) => i18n.formatDate(d, { dateStyle: "medium" });
   const end = s.finishedOn || c.finishedOn || s.grid[s.grid.length - 1]?.date || c.startDate;
-  return { name, challenge: c.name, labels: { brand: "UNVERCO", heading: t("cert.heading"), awarded: t("cert.awarded"), completed: t("cert.completed"),
-    daysOf: t("cert.daysOf", { n: s.completed, m: s.plannedDays }), range: t("cert.range", { start: fmt(c.startDate), end: fmt(end) }), footer: t("share.footer"), days: t("cele.days"), number: String(s.completed) } };
+  return { name, challenge: c.name, ink, labels: { brand: "UNVERCO", lang: i18n.lang, approved: t("cert.approved"), sealTop: ctx.config.appName, sealBottom: t("cert.sealBottom"), heading: t("cert.heading"), awarded: t("cert.awarded"), completed: t("cert.completed"),
+    daysOf: ctx.tn("cert.daysOf", s.plannedDays, { n: s.completed, m: s.plannedDays }), range: t("cert.range", { start: fmt(c.startDate), end: fmt(end) }), footer: t("share.footer"), days: t("cele.days"), number: String(s.completed) } };
 }
 
 function previewCanvas(id, label) {
@@ -83,7 +83,7 @@ export function openPoster(ctx, c, opener = null) {
 
 export function openCertificate(ctx, c, opener = null) {
   const { t, model } = ctx;
-  const st = { name: validateCertName(model.state.prefs.certName).value };
+  const st = { name: validateCertName(model.state.prefs.certName).value, ink: "full" };
   return openSheet(ctx, { title: t("cert.title"), id: "cert-dlg", opener, sheet: false, build(body, dlg) {
     const pv = previewCanvas("certPreview", t("cert.preview"));
     let token = 0;
@@ -91,8 +91,10 @@ export function openCertificate(ctx, c, opener = null) {
       const my = (token += 1);
       await ensureFonts();
       if (my !== token || !dlg.isConnected) return;
-      drawPreview(pv, certificateDoc(certificateModel(ctx, c, st.name), canvasMeasure()));
+      drawPreview(pv, certificateDoc(certificateModel(ctx, c, st.name, st.ink), canvasMeasure()));
     };
+    const ink = h("input", { type: "checkbox", id: "certInk" });
+    ink.addEventListener("change", () => { st.ink = ink.checked ? "saver" : "full"; paint(); });
     const err = h("p", { class: "field-error", id: "err-cert", role: "alert" });
     const nm = h("input", { id: "certName", type: "text", maxlength: "40", value: st.name, autocomplete: "off", "aria-describedby": "err-cert" });
     nm.addEventListener("input", () => { const v = validateCertName(nm.value); err.textContent = v.ok ? "" : t("cert.nameBad"); if (v.ok) { st.name = v.value; paint(); } });
@@ -100,14 +102,14 @@ export function openCertificate(ctx, c, opener = null) {
     const slug = `UNVERCO-${ctx.config.fileSlug}-certificate`;
     const go = btn(t("print.go"), { glyph: "printer", id: "certPrint", onClick: async () => {
       go.disabled = true;
-      await printVia(ctx, { build: () => certificateDoc(certificateModel(ctx, c, st.name), canvasMeasure()), paper: model.state.prefs.paper === "a4" ? "a4" : "letter", filename: slug, title: t("cert.heading") });
+      await printVia(ctx, { build: () => certificateDoc(certificateModel(ctx, c, st.name, st.ink), canvasMeasure()), paper: model.state.prefs.paper === "a4" ? "a4" : "letter", filename: slug, title: t("cert.heading") });
       go.disabled = false;
     } });
     const png = btn(t("share.download"), { variant: "s", glyph: "download", id: "certPng", onClick: async () => {
       png.disabled = true;
       try {
         await ensureFonts();
-        const doc = certificateDoc(certificateModel(ctx, c, st.name), canvasMeasure());
+        const doc = certificateDoc(certificateModel(ctx, c, st.name, st.ink), canvasMeasure());
         const cv = document.createElement("canvas"); cv.width = CERT_SIZE.w; cv.height = CERT_SIZE.h;
         paintPage(cv.getContext("2d"), doc.pages[0], null);
         const blob = await new Promise((r) => cv.toBlob(r, "image/png"));
@@ -120,7 +122,7 @@ export function openCertificate(ctx, c, opener = null) {
     } });
     body.append(h("p", { class: "hint", text: c.name }),
       h("div", { class: "field" }, h("label", { for: "certName", text: t("cert.name") }), nm, err, h("p", { class: "hint", text: t("cert.nameHint") })),
-      pv, h("div", { class: "dialog-actions" }, go, png, btn(t("common.close"), { variant: "g", id: "certClose", onClick: () => dlg.close() })));
+      h("label", { class: "check", for: "certInk" }, ink, t("poster.ink")), pv, h("div", { class: "dialog-actions" }, go, png, btn(t("common.close"), { variant: "g", id: "certClose", onClick: () => dlg.close() })));
     paint();
   } });
 }
