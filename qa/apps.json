@@ -1222,6 +1222,332 @@
         "ready": "#panel"
       },
       "_profil": "duman testi: tum gezinme ekranlari + dil kaliciligi (28 Kas 2026)"
+    },
+    {
+      "id": "subfinder",
+      "name": "Subscription Finder",
+      "dir": "subscription-finder",
+      "version_regex": "VERSION\\s*=\\s*\"([^\"]+)\"",
+      "version_file": "sw.js",
+      "main": "#screen",
+      "journey": [
+        {
+          "label": "Ilk acilis",
+          "wait": "#load-sample",
+          "check": true,
+          "shot": "01-ilk-acilis"
+        },
+        {
+          "label": "Ornek veriyi yukle",
+          "click": "#load-sample"
+        },
+        {
+          "label": "Sonuc ekrani",
+          "wait": "#hero-meta",
+          "sleep": 1500,
+          "check": true,
+          "shot": "02-sonuc"
+        },
+        {
+          "label": "Upcoming",
+          "click": [
+            "#bn-upcoming",
+            "#nav-upcoming"
+          ],
+          "wait": "#calendar",
+          "sleep": 600,
+          "check": true,
+          "shot": "03-upcoming"
+        },
+        {
+          "label": "Report",
+          "click": [
+            "#bn-report",
+            "#nav-report"
+          ],
+          "wait": "#print-preview",
+          "sleep": 800,
+          "check": true,
+          "shot": "04-report"
+        },
+        {
+          "label": "Settings",
+          "click": "#top-settings",
+          "wait": "#set-delete-all",
+          "sleep": 600,
+          "check": true,
+          "shot": "05-settings"
+        },
+        {
+          "label": "Found'a don",
+          "click": [
+            "#bn-found",
+            "#nav-found"
+          ],
+          "wait": "#hero-meta"
+        }
+      ],
+      "persistence": {
+        "label": "Bir karti Cancel isaretle, sayfayi yenile",
+        "steps": [
+          {
+            "click": "[data-key=tunebox] [data-dec=cancel]"
+          },
+          {
+            "sleep": 900
+          }
+        ],
+        "probe": "#hero-meta",
+        "ready": "#hero-meta"
+      },
+      "offline": {
+        "ready": "#hero-meta"
+      },
+      "print": [
+        {
+          "label": "Rapor, Letter belge",
+          "steps": [
+            {
+              "goto": "#/report"
+            },
+            {
+              "wait": "#print-go"
+            },
+            {
+              "select": [
+                "#print-paper",
+                "letter"
+              ]
+            },
+            {
+              "click": "#print-go"
+            },
+            {
+              "sleep": 1300
+            }
+          ],
+          "pages": 1,
+          "papers": [
+            "Letter",
+            "8.5x10.8in"
+          ]
+        },
+        {
+          "label": "Rapor, A4 belge",
+          "steps": [
+            {
+              "goto": "#/report"
+            },
+            {
+              "wait": "#print-go"
+            },
+            {
+              "select": [
+                "#print-paper",
+                "a4"
+              ]
+            },
+            {
+              "click": "#print-go"
+            },
+            {
+              "sleep": 1300
+            }
+          ],
+          "pages": 1,
+          "papers": [
+            "A4"
+          ]
+        },
+        {
+          "label": "Rapor, Letter belge A4 kagida (uyumsuz kagit)",
+          "steps": [
+            {
+              "goto": "#/report"
+            },
+            {
+              "wait": "#print-go"
+            },
+            {
+              "select": [
+                "#print-paper",
+                "letter"
+              ]
+            },
+            {
+              "click": "#print-go"
+            },
+            {
+              "sleep": 1300
+            }
+          ],
+          "pages": 1,
+          "papers": [
+            "A4"
+          ]
+        },
+        {
+          "label": "Rapor, A4 belge Letter kagida (uyumsuz kagit)",
+          "steps": [
+            {
+              "goto": "#/report"
+            },
+            {
+              "wait": "#print-go"
+            },
+            {
+              "select": [
+                "#print-paper",
+                "a4"
+              ]
+            },
+            {
+              "click": "#print-go"
+            },
+            {
+              "sleep": 1300
+            }
+          ],
+          "pages": 1,
+          "papers": [
+            "Letter"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "movereport",
+      "name": "UNVERCO Move-In Move-Out Report",
+      "dir": "move-report",
+      "version_regex": "VERSION\\s*=\\s*\"([^\"]+)\"",
+      "version_file": "sw.js",
+      "main": "#screen",
+      "journey": [
+        {
+          "label": "Ilk acilis",
+          "wait": "#load-sample",
+          "sleep": 500,
+          "check": true,
+          "shot": "01-ilk-acilis"
+        },
+        {
+          "label": "Ornek veri yukle",
+          "click": "#load-sample"
+        },
+        {
+          "label": "Rapor (ornek veriyle acilir)",
+          "wait": "#report-head",
+          "sleep": 600
+        },
+        {
+          "label": "Ana sayfa",
+          "goto": "#/home",
+          "wait": ".propcard",
+          "sleep": 500,
+          "check": true,
+          "shot": "02-ana-sayfa"
+        },
+        {
+          "label": "Rapor ozeti",
+          "click": ".reportrow",
+          "wait": "#report-head",
+          "sleep": 600,
+          "check": true,
+          "shot": "03-rapor-ozeti"
+        },
+        {
+          "label": "Oda kalemleri",
+          "click": ".roomcard",
+          "wait": "#items .item",
+          "sleep": 600,
+          "check": true,
+          "shot": "04-oda-kalemleri"
+        },
+        {
+          "label": "Karsilastirma",
+          "goto": "#/compare",
+          "wait": "#cmp-go",
+          "sleep": 400
+        },
+        {
+          "label": "Karsilastirma sonucu",
+          "click": "#cmp-go",
+          "wait": "#compare-summary",
+          "sleep": 800,
+          "check": true,
+          "shot": "05-karsilastirma"
+        },
+        {
+          "label": "Ayarlar",
+          "click": "#top-settings",
+          "wait": "#set-data",
+          "sleep": 600,
+          "check": true,
+          "shot": "06-ayarlar"
+        },
+        {
+          "label": "Ana sayfaya don",
+          "goto": "#/home",
+          "wait": ".propcard"
+        }
+      ],
+      "persistence": {
+        "label": "Bir kalemin durumunu Damaged yap, sayfayi yenile",
+        "steps": [
+          {
+            "click": ".reportrow"
+          },
+          {
+            "wait": "#report-head"
+          },
+          {
+            "click": ".roomcard"
+          },
+          {
+            "wait": "#items .item"
+          },
+          {
+            "click": "#items .item:first-child .st-damaged"
+          },
+          {
+            "sleep": 800
+          }
+        ],
+        "probe": "#screen",
+        "ready": "#items .item"
+      },
+      "offline": {
+        "ready": "#screen h1, #load-sample, .propcard"
+      },
+      "print": [
+        {
+          "label": "Rapor PDF'i (Print / Save PDF), ornek rapor",
+          "steps": [
+            {
+              "click": [
+                "#load-sample",
+                ".reportrow"
+              ]
+            },
+            {
+              "wait": "#print-report"
+            },
+            {
+              "sleep": 400
+            },
+            {
+              "click": "#print-report"
+            },
+            {
+              "sleep": 4000
+            }
+          ],
+          "pages": 7,
+          "papers": [
+            "Letter"
+          ]
+        }
+      ]
     }
   ]
 }
