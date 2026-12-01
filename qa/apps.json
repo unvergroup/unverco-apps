@@ -1548,6 +1548,119 @@
           ]
         }
       ]
+    },
+    {
+      "id": "challenge",
+      "name": "Challenge Studio",
+      "dir": "challenge-studio",
+      "version_regex": "VERSION\\s*=\\s*\"([^\"]+)\"",
+      "version_file": "sw.js",
+      "main": "#panel",
+      "journey": [
+        {
+          "label": "Ilk acilis ekrani",
+          "wait": "#quickStart",
+          "sleep": 600,
+          "check": true,
+          "shot": "01-ilk-acilis"
+        },
+        {
+          "label": "Hizli challenge baslat",
+          "click": "#quickStart [data-quick]",
+          "wait": "#tList .task",
+          "sleep": 600
+        },
+        {
+          "label": "Bugun ekrani",
+          "wait": "#tList .task",
+          "sleep": 500,
+          "check": true,
+          "shot": "02-bugun"
+        },
+        {
+          "label": "Gorevi isaretle",
+          "click": "#tList .task",
+          "sleep": 900,
+          "check": true,
+          "shot": "03-gorev-isaretli"
+        },
+        {
+          "label": "Explore ekrani",
+          "click": [
+            "#tabbar [data-nav=\"library\"]",
+            "#side-nav [data-nav=\"library\"]"
+          ],
+          "wait": "#libGrid",
+          "sleep": 700,
+          "check": true,
+          "shot": "04-explore"
+        },
+        {
+          "label": "Challenge detayi",
+          "click": "#libGrid a.ccard",
+          "sleep": 800,
+          "check": true,
+          "shot": "05-detay"
+        },
+        {
+          "label": "Photos ekrani",
+          "click": [
+            "#tabbar [data-nav=\"photos\"]",
+            "#side-nav [data-nav=\"photos\"]"
+          ],
+          "wait": "#h-ph",
+          "sleep": 700,
+          "check": true,
+          "shot": "06-photos"
+        },
+        {
+          "label": "Share ekrani",
+          "click": [
+            "#tabbar [data-nav=\"share\"]",
+            "#side-nav [data-nav=\"share\"]"
+          ],
+          "wait": "#h-sh",
+          "sleep": 700,
+          "check": true,
+          "shot": "07-share"
+        },
+        {
+          "label": "Ayarlar",
+          "click": "#top-settings",
+          "wait": "#settings-dlg[open]",
+          "sleep": 800,
+          "check": true,
+          "shot": "08-ayarlar"
+        }
+      ],
+      "persistence": {
+        "label": "Bir gorevi isaretle, sayfayi yenile",
+        "steps": [
+          {
+            "click": "#settings-dlg-close"
+          },
+          {
+            "waitGone": "#settings-dlg"
+          },
+          {
+            "goto": "#/today"
+          },
+          {
+            "wait": "#tList .task"
+          },
+          {
+            "click": "#tList .task[aria-pressed=\"false\"]"
+          },
+          {
+            "sleep": 800
+          }
+        ],
+        "probe": "#panel",
+        "ready": "#tList .task"
+      },
+      "offline": {
+        "ready": "#panel > *"
+      }
     }
   ]
 }

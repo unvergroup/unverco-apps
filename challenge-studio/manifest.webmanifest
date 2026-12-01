@@ -1,0 +1,17 @@
+{
+  "name": "UNVERCO Challenge Studio: Challenge Tracker",
+  "short_name": "Challenge",
+  "description": "Pick a challenge, check it off every day, keep your progress photos on your device. Works offline; no account.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#120A10",
+  "theme_color": "#120A10",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
