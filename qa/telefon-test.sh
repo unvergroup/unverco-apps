@@ -71,8 +71,10 @@ ios_hakem() {
   local best="" bkey="" lbl id js st rn sa concl started=0 bitti=0
   for lbl in "${!IOSRUN[@]}"; do
     id=${IOSRUN[$lbl]}
-    js=$(gh api "repos/$REPO/actions/runs/$id/jobs?per_page=10" --jq '.jobs[]|select(.name=="simulator")|[.status,(.runner_name//""),(.started_at//""),(.conclusion//"")]|@tsv' 2>/dev/null) || continue
-    IFS=$'\t' read -r st rn sa concl <<< "$js"
+    # Ayirici '|': sekme (@tsv) bash'te bosluk sayilir, bos runner_name alani kayar ve kuyruktaki is "basladi" gorunur.
+    js=$(gh api "repos/$REPO/actions/runs/$id/jobs?per_page=10" --jq '.jobs[]|select(.name=="simulator")|[.status,(.runner_name//""),(.started_at//""),(.conclusion//"")]|join("|")' 2>/dev/null) || continue
+    [ -z "$js" ] && continue
+    IFS='|' read -r st rn sa concl <<< "$js"
     if [ -n "$rn" ] && [ "$concl" != cancelled ]; then
       started=$((started+1)); key="$sa $id"
       if [ -z "$bkey" ] || [[ "$key" < "$bkey" ]]; then bkey=$key; best=$lbl; fi
