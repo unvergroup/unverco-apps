@@ -1,0 +1,11 @@
+@page { margin: 0; }
+html, body { background: #fff !important; color: #000 !important; margin: 0 !important; padding: 0 !important; height: auto !important; min-height: 0 !important; overflow: visible !important; background-image: none !important; }
+body > *:not(#print-root) { display: none !important; }
+#print-root { display: block !important; position: static !important; margin: 0; padding: 0; }
+.print-page { display: block; width: auto; height: auto; max-width: 100%; max-height: 10.65in; margin: 0 auto; page-break-after: always; break-after: page; page-break-inside: avoid; break-inside: avoid; }
+.print-page:last-child { page-break-after: auto; break-after: auto; }
+@page land-letter { size: 11in 8.5in; margin: 0; }
+@page land-a4 { size: 297mm 210mm; margin: 0; }
+.print-page.land { max-height: 7.9in; }
+.print-page.land.letter { page: land-letter; margin: 0.36in auto 0; }
+.print-page.land.a4 { page: land-a4; margin: 0.18in auto 0; }

@@ -1,0 +1,9 @@
+const STRIP = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F​‪-‮⁠-⁤⁦-⁩﻿᠎\u{E0000}-\u{E007F}]/gu;
+export const stripInvisible = (s) => s.replace(STRIP, "");
+
+export function cleanStrings(v) {
+  if (typeof v === "string") return stripInvisible(v);
+  if (Array.isArray(v)) return v.map(cleanStrings);
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, cleanStrings(x)]));
+  return v;
+}

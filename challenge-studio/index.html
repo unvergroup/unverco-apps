@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src https://unvergroup.github.io/unverco-apps/challenge-studio/version.json; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#120A10">
+  <meta name="color-scheme" content="dark light">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Challenge">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Challenge Tracker App, Offline | UNVERCO Challenge Studio</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="core/print.css" media="print">
+</head>
+<body>
+  <a class="skip-link" href="#panel">Skip to content</a>
+  <div id="boot-sk" aria-hidden="true"><div class="sk sk-bar"></div><div class="sk sk-hero"></div><div class="sk sk-row"></div><div class="sk sk-row"></div></div>
+  <img id="brand-logo-src" class="src-img" src="unverco-logo-altin.png" alt="" hidden>
+  <img id="app-icon-src" class="src-img" src="app-icon-320.webp" alt="" hidden>
+  <svg width="0" height="0" class="defs" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="flameG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FF4D6D"/><stop offset=".55" stop-color="#FF8A3D"/><stop offset="1" stop-color="#FFC94A"/></linearGradient>
+      <symbol id="mark" viewBox="0 0 512 512">
+        <linearGradient id="mz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A1220"/><stop offset="1" stop-color="#120A10"/></linearGradient>
+        <linearGradient id="ma1" gradientUnits="userSpaceOnUse" x1="0" y1="106" x2="0" y2="406"><stop offset="0" stop-color="#FF4D6D"/><stop offset="1" stop-color="#FF8A3D"/></linearGradient>
+        <linearGradient id="ma2" gradientUnits="userSpaceOnUse" x1="0" y1="406" x2="0" y2="210"><stop offset="0" stop-color="#FF8A3D"/><stop offset="1" stop-color="#FFC94A"/></linearGradient>
+        <rect width="512" height="512" rx="112" fill="url(#mz)"/>
+        <circle cx="256" cy="256" r="150" fill="none" stroke="#3A2430" stroke-width="56"/>
+        <path d="M256 406 A150 150 0 0 1 113.34 209.65" fill="none" stroke="url(#ma2)" stroke-width="56" stroke-linecap="round"/>
+        <path d="M256 106 A150 150 0 0 1 256 406" fill="none" stroke="url(#ma1)" stroke-width="56" stroke-linecap="round"/>
+        <path d="M256 166 C266 226 286 246 346 256 C286 266 266 286 256 346 C246 286 226 266 166 256 C226 246 246 226 256 166 Z" fill="#FFF3EC"/>
+      </symbol>
+      <symbol id="star4" viewBox="0 0 24 24"><path d="M12 0C12.7 6.5 17.5 11.3 24 12 17.5 12.7 12.7 17.5 12 24 11.3 17.5 6.5 12.7 0 12 6.5 11.3 11.3 6.5 12 0Z"/></symbol>
+    </defs>
+  </svg>
+  <div class="shell no-print">
+    <nav id="side-nav" class="sidebar" aria-label="Main"></nav>
+    <div class="main-wrap">
+      <div id="notice-bar"><p id="volatile-note" class="banner banner-warn" role="status" hidden></p><p id="frame-note" class="banner banner-warn" role="status" hidden></p></div>
+      <div id="pwa-bar"></div>
+      <main id="panel" class="main" tabindex="-1"></main>
+    </div>
+    <nav id="tabbar" class="tabbar" aria-label="Main"></nav>
+  </div>
+  <canvas id="fxc" class="fxc" hidden aria-hidden="true"></canvas>
+  <div id="fxl" class="fxl" aria-hidden="true"></div>
+  <div id="print-root" aria-hidden="true"></div>
+  <div id="toast-region" class="no-print" role="status" aria-live="polite"></div>
+  <div id="announce" class="sr" aria-live="polite"></div>
+  <noscript><p class="banner">This app needs JavaScript.</p></noscript>
+  <script src="boot-guard.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
