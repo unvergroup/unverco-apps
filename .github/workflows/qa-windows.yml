@@ -2,8 +2,12 @@ name: qa-windows
 # Windows QA (4. ayak): windows-latest uzerinde Playwright ile Microsoft Edge (msedge kanali), Google Chrome (chrome kanali)
 # ve Firefox. Ayni uygulama listesi (qa/apps.json), ayni profiller ve AYNI test betikleri (qa/web/run_web.py, qa/selftest.py).
 # Ortam turu "Masaustu taklidi" (gercek Windows tarayicisi, taklit edilmis mobil gorunum). Gercek cihaz testi YOKTUR.
-# Herkese acik depoda standart runner ucretsizdir. Yalniz elle / qa/telefon-test.sh ile tetiklenir.
+# Herkese acik depoda standart runner ucretsizdir. Elle / qa/telefon-test.sh ile tetiklenir; ayrica bu dosya degisince
+# kendini dogrulamak icin bir kez kosar (push yolu yalniz bu dosya).
 on:
+  push:
+    paths:
+      - '.github/workflows/qa-windows.yml'
   workflow_dispatch:
     inputs:
       apps:
