@@ -36,6 +36,9 @@ export function renderShare(ctx) {
     h("div", { class: "pills", "aria-hidden": "true" }, h("span", {}, ic("flame", "", 14), m0.labels.streak), h("span", {}, ic("check", "", 14), m0.labels.today)),
     dots, h("p", { class: "ft", "aria-hidden": "true", text: m0.labels.footer }));
   screen.append(card);
+  const pillBox = card.querySelector(".pills");
+  const fitPills = () => { for (let px = 11; px >= 8; px--) { pillBox.style.setProperty("--pill-fs", `${px}px`); const sp = [...pillBox.children]; if (sp.every((e) => e.offsetTop === sp[0].offsetTop)) break; } };
+  ctx.after(() => { fitPills(); try { document.fonts?.ready.then(fitPills); } catch { } });
 
   const sw = h("fieldset", { class: "styles", role: "radiogroup", "aria-label": t("share.style"), id: "styles" }, h("legend", { text: t("share.style") }));
   const btns = [];

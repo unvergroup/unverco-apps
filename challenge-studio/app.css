@@ -512,8 +512,8 @@ a.cbtn,a.cont,a.ccard,a.back{text-decoration:none}
 .btn{line-height:1.2;padding-top:8px;padding-bottom:8px;text-align:center}
 .actions-row .btn{flex:1 1 auto}
 .swl span{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-top:6px}
-.scard .pills{flex-wrap:nowrap;gap:6px}
-.scard .pills span{flex:0 1 auto;min-width:0;padding:5px 8px;font-size:11px;white-space:nowrap}
+.scard .pills{flex-wrap:wrap;gap:6px}
+.scard .pills span{flex:0 0 auto;padding:5px 8px;font-size:var(--pill-fs,11px);white-space:nowrap}
 .task:disabled{opacity:.55;cursor:default}
 .task:disabled:active{transform:none}
 @media (min-width:640px){.ahead{position:sticky;top:0;background:transparent}html.is-scrolled .ahead{background:var(--bg)}html.is-scrolled .cele-layer > .ahead{background:none}}

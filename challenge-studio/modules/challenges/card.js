@@ -56,6 +56,17 @@ export function cardProgress(m) {
   return { frac: day / total, on: Math.min(N, Math.round((day / total) * N)), N, day, total };
 }
 
+export const PILL_PAD = 120, PILL_GAP = 24, PILL_MAX_W = CARD_W - 120;
+export function layoutPills(x, texts, names = ["flame", "check"]) {
+  const wid = (size) => { x.font = `700 ${size}px Inter, sans-serif`; return texts.map((t, i) => ({ t, name: names[i], w: x.measureText(t).width + PILL_PAD })); };
+  for (let size = 40; size >= 26; size -= 2) {
+    const ps = wid(size);
+    if (ps.reduce((a, p) => a + p.w, 0) + PILL_GAP * (ps.length - 1) <= PILL_MAX_W) return { size, rows: [ps] };
+  }
+  const size = 26; x.font = `700 ${size}px Inter, sans-serif`;
+  return { size, rows: texts.map((t, i) => [{ t: fit(x, t, PILL_MAX_W - PILL_PAD), name: names[i], w: 0 }]).map(([p]) => [{ ...p, w: x.measureText(p.t).width + PILL_PAD }]) };
+}
+
 export async function drawCard(m) {
   try { await document.fonts.load('700 100px "Bricolage Grotesque"'); await document.fonts.load("600 40px Inter"); } catch { }
   const W = CARD_W, H = CARD_H, cv = document.createElement("canvas");
@@ -80,15 +91,19 @@ export async function drawCard(m) {
   x.fillStyle = "#E6CCD2"; x.font = "600 44px Inter, sans-serif"; x.fillText(m.labels.of, cx, cy + 150);
   x.fillStyle = "#FFF3EC"; x.font = '700 120px "Bricolage Grotesque", Inter, sans-serif'; x.fillText(fit(x, m.labels.dayOfTotal, W - 140), cx, 1230);
   x.fillStyle = "#E6CCD2"; x.font = "600 50px Inter, sans-serif"; x.fillText(fit(x, m.name, W - 160), cx, 1310);
-  x.font = "700 40px Inter, sans-serif";
-  const pills = [[fit(x, m.labels.streak, 340), "flame"], [fit(x, m.labels.today, 340), "check"]].map(([t, name]) => ({ t, name, w: x.measureText(t).width + 64 + 56 }));
-  let px = cx - (pills[0].w + pills[1].w + 24) / 2;
-  for (const p of pills) {
-    x.fillStyle = "rgba(255,255,255,.10)"; x.beginPath(); if (x.roundRect) x.roundRect(px, 1380, p.w, 84, 42); else x.rect(px, 1380, p.w, 84); x.fill();
-    drawIcon(x, p.name, px + 44, 1422, 40, "#FFB547");
-    x.fillStyle = "#FFF3EC"; x.textAlign = "left"; x.fillText(p.t, px + 76, 1436); x.textAlign = "center";
-    px += p.w + 24;
-  }
+  const lay = layoutPills(x, [m.labels.streak, m.labels.today]);
+  x.font = `700 ${lay.size}px Inter, sans-serif`;
+  lay.rows.forEach((row, ri) => {
+    const py = 1380 + ri * 96, ty = py + 56;
+    let px = cx - (row.reduce((a, p) => a + p.w, 0) + 24 * (row.length - 1)) / 2;
+    for (const p of row) {
+      x.fillStyle = "rgba(255,255,255,.10)"; x.beginPath(); if (x.roundRect) x.roundRect(px, py, p.w, 84, 42); else x.rect(px, py, p.w, 84); x.fill();
+      drawIcon(x, p.name, px + 44, py + 42, 40, "#FFB547");
+      x.fillStyle = "#FFF3EC"; x.textAlign = "left"; x.fillText(p.t, px + 76, ty); x.textAlign = "center";
+      px += p.w + 24;
+    }
+  });
+  cv.pillLayout = lay;
   const N = Math.min(m.total, 100), cols = N <= 30 ? 15 : N <= 60 ? 20 : 25, gap = N <= 30 ? 14 : 8;
   const dw = Math.min(52, (W - 192 - (cols - 1) * gap) / cols), ox = (W - (cols * dw + (cols - 1) * gap)) / 2;
   const on = cardProgress(m).on;
