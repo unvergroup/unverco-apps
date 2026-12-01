@@ -1,5 +1,5 @@
 const PRODUCT = "unverco-challenge";
-const VERSION = "1.0.0";
+const VERSION = "1.0.1";
 const CACHE = PRODUCT + "-v" + VERSION;
 const PRECACHE = [
   "./",
@@ -51,6 +51,7 @@ const PRECACHE = [
   "modules/challenges/model.js",
   "modules/challenges/photo-codec.js",
   "modules/challenges/photos.js",
+  "modules/challenges/qr-web.js",
   "modules/challenges/share-screen.js",
   "modules/challenges/today.js",
   "modules/challenges/ui.js",
@@ -61,6 +62,7 @@ const PRECACHE = [
   "locales/tr.js",
   "modules/challenges/print/dialogs.js",
   "modules/challenges/print/docs.js",
+  "modules/challenges/print/logo-path.js",
   "modules/challenges/logic/active.js",
   "modules/challenges/logic/backup-schema.js",
   "modules/challenges/logic/badges.js",

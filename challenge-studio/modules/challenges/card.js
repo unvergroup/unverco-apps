@@ -48,7 +48,7 @@ export function cardModel(ctx, c, style) {
   const day = Math.max(1, s.dayNumber), total = s.totalDays;
   const n = rec ? c.tasks.filter((x) => rec.doneTaskIds.includes(x.id)).length : 0;
   return { style, day, total, name: c.name, streak: s.streak, completed: s.completed, planned: s.plannedDays, tasksDone: n, tasksTotal: c.tasks.length,
-    labels: { day: t("share.day"), of: t("share.ofTotal", { m: total }), dayOfTotal: t("share.dayOfTotal", { n: day, m: total }), streak: t("streak.days", { n: s.streak }), today: ctx.tn("share.tasksToday", c.tasks.length, { n, m: c.tasks.length }), footer: t("share.footer") } };
+    lang: ctx.i18n?.lang, labels: { day: t("share.day"), of: t("share.ofTotal", { m: total }), dayOfTotal: t("share.dayOfTotal", { n: day, m: total }), streak: s.streak === 0 ? t("today.noStreak") : ctx.tn("streak.days", s.streak), today: ctx.tn("share.tasksToday", c.tasks.length, { n, m: c.tasks.length }), footer: t("share.footer") } };
 }
 
 export function cardProgress(m) {
@@ -86,7 +86,7 @@ export async function drawCard(m) {
     if (frac >= 0.999) x.lineCap = "butt";
     x.beginPath(); x.arc(cx, cy, r, a0, a1); x.stroke(); x.restore();
   }
-  x.textAlign = "center"; x.fillStyle = "#B89AA3"; x.font = "700 34px Inter, sans-serif"; ls("10px"); x.fillText(m.labels.day.toUpperCase(), cx + 5, cy - 120); ls("0px");
+  x.textAlign = "center"; x.fillStyle = "#B89AA3"; x.font = "700 34px Inter, sans-serif"; ls("10px"); x.fillText(m.labels.day.toLocaleUpperCase(m.lang), cx + 5, cy - 120); ls("0px");
   x.fillStyle = "#FFF3EC"; x.font = '700 250px "Bricolage Grotesque", Inter, sans-serif'; x.fillText(String(m.day), cx, cy + 80);
   x.fillStyle = "#E6CCD2"; x.font = "600 44px Inter, sans-serif"; x.fillText(m.labels.of, cx, cy + 150);
   x.fillStyle = "#FFF3EC"; x.font = '700 120px "Bricolage Grotesque", Inter, sans-serif'; x.fillText(fit(x, m.labels.dayOfTotal, W - 140), cx, 1230);

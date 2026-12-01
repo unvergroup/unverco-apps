@@ -30,7 +30,7 @@ export function renderShare(ctx) {
   const dots = h("div", { class: "dots", "aria-hidden": "true" });
   dots.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
   for (let i = 0; i < prog.N; i++) dots.append(h("i", { class: i < prog.on ? "on" : "" }));
-  const card = h("div", { class: "scard", id: "scard", "data-s": style, role: "img", "aria-label": ctx.tn("share.cardLabel", m0.tasksTotal, { n: m0.day, m: m0.total, name: c.name, streak: m0.streak, done: m0.tasksDone, tasks: m0.tasksTotal }) },
+  const card = h("div", { class: "scard", id: "scard", "data-s": style, role: "img", "aria-label": ctx.tn("share.cardLabel", m0.tasksTotal, { n: m0.day, m: m0.total, name: c.name, streak: m0.labels.streak, done: m0.tasksDone, tasks: m0.tasksTotal }) },
     h("div", { class: "sh", "aria-hidden": "true" }, markSvg(), "UNVERCO"), ring,
     h("p", { class: "big", "aria-hidden": "true", text: m0.labels.dayOfTotal }), h("p", { class: "nm", "aria-hidden": "true", text: c.name }),
     h("div", { class: "pills", "aria-hidden": "true" }, h("span", {}, ic("flame", "", 14), m0.labels.streak), h("span", {}, ic("check", "", 14), m0.labels.today)),

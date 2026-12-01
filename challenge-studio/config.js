@@ -5,9 +5,10 @@ export default Object.freeze({
   mode: "full",
   storagePrefix: "unverco-challenge",
   fileSlug: "challenge-studio",
-  version: "1.0.0",
+  version: "1.0.1",
   released: "2026-12-01",
   schemaVersion: 1,
+  shortUrl: "app.unverco.com/challenge",
   updateApp: "unverco-challenge",
   updateUrl: "https://unvergroup.github.io/unverco-apps/challenge-studio/version.json",
 });

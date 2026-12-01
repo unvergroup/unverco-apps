@@ -5,6 +5,8 @@ import { markSvg } from "./fx.js";
 export const h = coreH;
 export const ic = (name, cls = "", size = 20) => icon(name, { size, cls: `i${cls ? ` ${cls}` : ""}`, sw: 2 });
 
+export const streakText = (ctx, n) => (n === 0 ? ctx.t("today.noStreak") : ctx.tn("streak.days", n));
+
 export function rise(el, i = 0) { el.classList.add("rise"); el.style.setProperty("--i", String(i)); return el; }
 
 export function btn(label, { variant = "p", glyph, id, onClick, full = false, cls = "", disabled = false, ...rest } = {}) {

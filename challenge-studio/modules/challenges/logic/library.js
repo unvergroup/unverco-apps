@@ -104,3 +104,7 @@ export function searchLibrary({ category, days, query } = {}, dict, fallback = d
     return [t.name, ...t.tasks].some((s) => s.toLowerCase().includes(q));
   }).map((x) => x.id);
 }
+
+export function tplRuleText(ctx, rest) {
+  return rest === 0 ? ctx.t("detail.tplRule.none") : ctx.tn("detail.tplRule", rest, { rest });
+}

@@ -7,6 +7,7 @@ import { reducedMotion } from "./fx.js";
 import { btn, h, ic, segment } from "./ui.js";
 import { dayEndLabel } from "./detail.js";
 import { CONFIG_DEFAULTS } from "./defaults.js";
+import { QR_WEB_SVG } from "./qr-web.js";
 
 export function openSheet(ctx, { title, id, build, opener = null, sheet = true, onClose = null }) {
   const titleId = `${id}-title`;
@@ -46,26 +47,38 @@ export function openSettings(ctx, opener) {
     remind.addEventListener("change", async () => { await model.savePrefs({ backupReminder: remind.checked }); ctx.refresh(); });
     const help = h("div", { class: "help", id: "help" }, ["notify", "phone", "streak"].map((k) => h("details", { class: "qa", id: `help-${k}` }, h("summary", {}, h("span", { text: t(`help.${k}.q`) }), ic("down", "qa-chev", 18)), h("p", { text: t(`help.${k}.a`) }))));
     const inc = h("input", { type: "checkbox", id: "incPhotos", checked: true });
-    const last = p.lastBackupAt ? t("settings.lastBackup", { date: ctx.i18n.formatDate(new Date(p.lastBackupAt)) }) : t("settings.noBackup");
+    const lastText = () => { const at = model.state.prefs.lastBackupAt; return at ? t("settings.lastBackup", { date: ctx.i18n.formatDate(new Date(at)) }) : t("settings.noBackup"); };
+    const last = lastText();
     const est = h("p", { class: "hint", id: "storageEst", hidden: true });
-    if (globalThis.navigator?.storage?.estimate) globalThis.navigator.storage.estimate().then((e) => { if (e && e.usage != null) { est.textContent = t("settings.storage", { mb: Math.max(0.1, Math.round((e.usage / 1048576) * 10) / 10) }); est.hidden = false; } }).catch(() => {});
-    body.append(
-      grp(t("settings.look"), row(h("span", { class: "lb", id: "sl-th", text: t("settings.theme") }), theme), row(h("span", { class: "lb", id: "sl-fx", text: t("settings.effects") }), fx), fxHint),
-      grp(t("settings.yourDay"), row(h("label", { for: "dayEnd", text: t("settings.dayEnds") }), dayEnd), row(h("label", { for: "lang", text: t("settings.language") }), lang)),
-      grp(t("settings.data"), h("div", { class: "lic" }, ic("smartphone"), h("span", { text: t("settings.dataNote") })),
+    if (globalThis.navigator?.storage?.estimate) globalThis.navigator.storage.estimate().then((e) => { if (e && e.usage != null) { est.textContent = t("settings.storage", { mb: ctx.i18n.formatNumber(Math.max(0.1, Math.round((e.usage / 1048576) * 10) / 10), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) }); est.hidden = false; } }).catch(() => {});
+    const qrSvg = new DOMParser().parseFromString(QR_WEB_SVG, "image/svg+xml").documentElement;
+    qrSvg.setAttribute("role", "img");
+    qrSvg.setAttribute("aria-label", t("settings.phone.alt"));
+    qrSvg.setAttribute("id", "qrWeb");
+    const phone = grp(t("settings.phone.title"), h("div", { class: "qrcard", id: "qrPhone" },
+      h("div", { class: "qrbox" }, document.importNode(qrSvg, true)),
+      h("div", { class: "qrtext" },
+        h("p", { class: "qrscan", text: t("settings.phone.scan") }),
+        h("p", { class: "hint" }, t("settings.phone.type") + " ", h("span", { class: "qraddr", id: "qrAddr", text: ctx.config.shortUrl })),
+        h("p", { class: "hint", text: t("settings.phone.note") }))));
+    const wide = globalThis.matchMedia ? globalThis.matchMedia("(min-width: 640px)").matches : true;
+    const lookGrp = grp(t("settings.look"), row(h("span", { class: "lb", id: "sl-th", text: t("settings.theme") }), theme), row(h("span", { class: "lb", id: "sl-fx", text: t("settings.effects") }), fx), fxHint);
+    const dayGrp = grp(t("settings.yourDay"), row(h("label", { for: "dayEnd", text: t("settings.dayEnds") }), dayEnd), row(h("label", { for: "lang", text: t("settings.language") }), lang));
+    const dataGrp = grp(t("settings.data"), h("div", { class: "lic" }, ic("smartphone"), h("span", { text: t("settings.dataNote") })),
         h("p", { class: "hint", id: "lastBackup", text: last }), est,
         h("label", { class: "check", for: "incPhotos" }, inc, t("settings.includePhotos")),
         h("label", { class: "check", for: "backupReminder" }, remind, t("settings.backupRemind")),
         h("div", { class: "actions-row" },
-          btn(t("settings.backupNow"), { glyph: "download", id: "backupNow", onClick: () => ctx.backupNow({ includePhotos: inc.checked }) }),
+          btn(t("settings.backupNow"), { glyph: "download", id: "backupNow", onClick: async () => { await ctx.backupNow({ includePhotos: inc.checked }); const el = body.querySelector("#lastBackup"); if (el) el.textContent = lastText(); } }),
           btn(t("settings.restore"), { variant: "s", glyph: "upload", id: "restoreBtn", onClick: () => { dlg.close(); ctx.restoreFlow(); } }),
           btn(t("settings.deleteAll"), { variant: "g", glyph: "trash-2", id: "deleteAll", onClick: async () => {
             if (!(await ctx.confirm({ title: t("settings.deleteAll"), message: t("settings.deleteBody"), confirmLabel: t("settings.deleteAll"), danger: true }))) return;
             try { await model.deleteAll(); dlg.close(); ctx.toast(t("settings.deleted"), { kind: "success" }); ctx.go("#/today"); ctx.refresh(); } catch (e) { ctx.fail(e); }
-          } }))),
-      grp(t("help.title"), help),
-      grp(t("settings.about"), h("div", { class: "lic" }, ic("check"), h("span", { id: "aboutVer", text: `${t("settings.onePayment")} ${t("settings.version", { v: ctx.config.version })}` })),
-        h("p", { class: "hint", text: t("about.disclaimer") }), h("p", { class: "hint", text: t("about.privacy") }), h("p", { class: "hint", text: t("settings.licenses") })));
+          } })));
+    const aboutGrp = grp(t("settings.about"), h("div", { class: "lic" }, ic("check"), h("span", { id: "aboutVer", text: `${t("settings.onePayment")} ${t("settings.version", { v: ctx.config.version })}` })),
+        h("p", { class: "hint", text: t("about.disclaimer") }), h("p", { class: "hint", text: t("about.privacy") }), h("p", { class: "hint", text: t("settings.licenses") }));
+    const helpGrp = grp(t("help.title"), help);
+    body.append(...(wide ? [lookGrp, dayGrp, dataGrp, phone, helpGrp, aboutGrp] : [lookGrp, dayGrp, dataGrp, helpGrp, phone, aboutGrp]));
   } });
 }
 
@@ -108,8 +121,8 @@ export function openEditor(ctx, { mode, challenge = null, templateId = null }, o
       addB.disabled = f.tasks.length >= LIMITS.tasksMax;
     }
     paintTasks();
-    const iconBox = h("div", { class: "iconpick", id: "ed-icons", role: "group", "aria-label": t("editor.icon") }, ICONS.map((n) => h("button", { type: "button", "data-icon": n, "aria-label": n, "aria-pressed": String(f.icon === n), on: { click: () => { f.icon = n; for (const b of iconBox.children) b.setAttribute("aria-pressed", String(b.dataset.icon === n)); } } }, ic(n))));
-    const colBox = h("div", { class: "swatches", id: "ed-colors", role: "group", "aria-label": t("editor.color") }, COLORS.map((n) => { const b = h("button", { type: "button", class: "swatch", "data-color": n, "data-c": n, "aria-label": n, "aria-pressed": String(f.color === n), on: { click: () => { f.color = n; for (const x of colBox.children) x.setAttribute("aria-pressed", String(x.dataset.color === n)); } } }); return b; }));
+    const iconBox = h("div", { class: "iconpick", id: "ed-icons", role: "group", "aria-label": t("editor.icon") }, ICONS.map((n) => h("button", { type: "button", "data-icon": n, "aria-label": t(`editor.icon.${n}`), "aria-pressed": String(f.icon === n), on: { click: () => { f.icon = n; for (const b of iconBox.children) b.setAttribute("aria-pressed", String(b.dataset.icon === n)); } } }, ic(n))));
+    const colBox = h("div", { class: "swatches", id: "ed-colors", role: "group", "aria-label": t("editor.color") }, COLORS.map((n) => { const b = h("button", { type: "button", class: "swatch", "data-color": n, "data-c": n, "aria-label": t(`editor.color.${n}`), "aria-pressed": String(f.color === n), on: { click: () => { f.color = n; for (const x of colBox.children) x.setAttribute("aria-pressed", String(x.dataset.color === n)); } } }); return b; }));
     const start = h("input", { id: "ed-start", type: "date", value: f.startDate, min: mode === "edit" ? undefined : addDays(today, -LIMITS.startWindow), max: mode === "edit" ? undefined : addDays(today, LIMITS.startWindow), "aria-describedby": "err-startDate" });
     start.addEventListener("input", () => { f.startDate = start.value; eStart.textContent = ""; });
     const startQuick = h("div", { class: "dur-row" },

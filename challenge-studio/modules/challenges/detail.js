@@ -1,5 +1,5 @@
-import { LIBRARY, resolveTemplate } from "./logic/library.js";
-import { btn, emptyBlock, h, ic, level, rise, segment, topbar } from "./ui.js";
+import { LIBRARY, resolveTemplate, tplRuleText } from "./logic/library.js";
+import { btn, emptyBlock, h, ic, level, rise, segment, streakText, topbar } from "./ui.js";
 
 export const RULE_OF = Object.freeze({ strict: "restart", fair: "extend", gentle: "continue" });
 const RULE_KEY = Object.freeze({ restart: "strict", extend: "fair", continue: "gentle" });
@@ -9,11 +9,16 @@ export function dayEndLabel(ctx, hour) {
   return new Intl.DateTimeFormat(`${ctx.i18n.locale}-u-nu-latn`, { hour: "numeric", minute: "2-digit" }).format(new Date(2027, 0, 1, hour, 0));
 }
 
+export function backTarget(ctx) {
+  const k = ["today", "photos", "share"].includes(ctx.from) ? ctx.from : "library";
+  return { href: `#/${k}`, label: ctx.t(k === "library" ? "nav.explore" : `nav.${k}`) };
+}
+
 export function renderChallenge(ctx, id) {
   const { t, i18n, model } = ctx;
   const c = model.get(id);
   const screen = h("div", { class: "screen enter" });
-  screen.append(topbar(ctx, { back: { href: "#/library", label: t("nav.explore") } }));
+  screen.append(topbar(ctx, { back: backTarget(ctx) }));
   if (!c) { screen.append(emptyBlock({ h1: true, title: t("detail.notFound"), children: [h("a", { class: "btn btn-p", href: "#/library", text: t("nav.explore") })] })); return screen; }
   ctx.sel = c.status === "active" ? c.id : ctx.sel;
   const s = model.summary(c);
@@ -26,7 +31,7 @@ export function renderChallenge(ctx, id) {
     h("h1", { class: "h-lg h1focus", id: "h-det", tabindex: "-1", text: c.name }),
     h("p", { text: ctx.tn("detail.sub", c.tasks.length, { date: i18n.formatDate(c.startDate, { month: "short", day: "numeric" }) }) }));
   const bar = h("i"); bar.style.width = `${(done / s.plannedDays) * 100}%`;
-  hero.append(h("div", { class: "dbar", "aria-hidden": "true" }, bar), h("div", { class: "dmeta" }, h("span", { text: t("detail.daysDone", { n: done, m: s.plannedDays }) }), h("span", { text: t("detail.toGo", { n: Math.max(0, s.plannedDays - done) }) })));
+  hero.append(h("div", { class: "dbar", "aria-hidden": "true" }, bar), h("div", { class: "dmeta" }, h("span", { text: ctx.tn("detail.daysDone", s.plannedDays, { n: done, m: s.plannedDays }) }), h("span", { text: t("detail.toGo", { n: Math.max(0, s.plannedDays - done) }) })));
   screen.append(rise(hero, 0));
 
   const info = h("p", { class: "dinfo", id: "dInfo", "aria-live": "polite", text: t("detail.tapDay") });
@@ -49,7 +54,7 @@ export function renderChallenge(ctx, id) {
   });
   const legend = h("div", { class: "legend", "aria-hidden": "true" },
     h("span", {}, h("i", { class: "lg-done" }), t("day.done")), h("span", {}, h("i", { class: "lg-rest" }), t("day.rest")), h("span", {}, h("i", { class: "lg-missed" }), t("day.missed")), h("span", {}, h("i", { class: "lg-today" }), t("day.today")), h("span", {}, h("i", { class: "lg-future" }), t("day.future")));
-  const secH = h("div", { class: "sec-h" }, h("h2", { class: "h-md", text: t("detail.yourDays", { n: s.totalDays }) }), h("span", { class: "chip" }, ic("flame", "", 16), t("streak.days", { n: s.streak })));
+  const secH = h("div", { class: "sec-h" }, h("h2", { class: "h-md", text: ctx.tn("detail.yourDays", s.totalDays) }), h("span", { class: "chip" }, ic("flame", "", 16), streakText(ctx, s.streak)));
   screen.append(rise(h("div", {}, secH, grid, legend, info), 1));
 
   const hr = model.state.prefs.dayEndHour;
@@ -69,7 +74,7 @@ export function renderChallenge(ctx, id) {
   tick(); ctx.interval(tick, 60000);
   const pips = h("span", { class: "pips", "aria-hidden": "true" }, Array.from({ length: Math.min(c.restAllowance, 14) }, (_, i) => h("i", { class: i < s.restDays ? "on" : "" })));
   const ruleDesc = h("p", { class: "rdesc", id: "ruleDesc", "aria-live": "polite", text: t(`rule.${RULE_KEY[c.missRule]}.desc`) });
-  const seg = segment({ label: t("detail.missLabel"), value: RULE_KEY[c.missRule], full: true, options: ["strict", "fair", "gentle"].map((k) => ({ value: k, label: t(`rule.${k}`) })),
+  const seg = segment({ label: t("detail.missLabel"), value: RULE_KEY[c.missRule], full: true, options: ["gentle", "fair", "strict"].map((k) => ({ value: k, label: t(`rule.${k}`) })),
     onChange: async (v) => { try { await model.setMissRule(c, RULE_OF[v]); ruleDesc.textContent = t(`rule.${v}.desc`); } catch (e) { ctx.fail(e); } } });
   const pastBtn = btn(t("detail.logPast"), { variant: "g", glyph: "plus", id: "logPast", cls: "linkbtn", onClick: () => {
     const y = model.today(); const d = new Date(`${y}T12:00:00`); d.setDate(d.getDate() - 1);
@@ -114,7 +119,7 @@ export function renderChallenge(ctx, id) {
 export function renderTemplate(ctx, id) {
   const { t } = ctx;
   const screen = h("div", { class: "screen enter" });
-  screen.append(topbar(ctx, { back: { href: "#/library", label: t("nav.explore") } }));
+  screen.append(topbar(ctx, { back: backTarget(ctx) }));
   const x = LIBRARY.find((q) => q.id === id), tpl = x ? resolveTemplate(id, ctx.dict) : null;
   if (!tpl) { screen.append(emptyBlock({ h1: true, title: t("detail.notFound"), children: [h("a", { class: "btn btn-p", href: "#/library", text: t("nav.explore") })] })); return screen; }
   const lv = level(x.days, x.taskCount);
@@ -123,7 +128,7 @@ export function renderTemplate(ctx, id) {
     h("p", { text: ctx.tn("libx.metaFull", x.taskCount, { days: x.days, tasks: x.taskCount, level: lv }) })), 0));
   screen.append(rise(h("section", { class: "card fair" }, h("h2", { class: "h-md", text: t("detail.tasksTitle") }),
     h("ul", { class: "frules", id: "tplTasks" }, tpl.tasks.map((tx) => h("li", {}, ic("check"), h("span", { text: tx })))),
-    h("p", { class: "hint", text: t("detail.tplRule", { rest: x.restAllowance }) })), 1));
+    h("p", { class: "hint tpl-rule", text: tplRuleText(ctx, x.restAllowance) })), 1));
   const row = h("div", { class: "actions-row" },
     btn(t("detail.startNow"), { glyph: "flame", id: "tplStart", onClick: async () => { try { const r = await ctx.model.quickStart(id, ctx.dict); ctx.sel = r.id; ctx.toast(t("today.started", { name: r.name }), { kind: "success" }); ctx.go("#/today"); } catch (e) { ctx.fail(e); } } }),
     btn(t("detail.customize"), { variant: "s", glyph: "edit", id: "tplCustomize", onClick: () => ctx.openEditor({ mode: "new", templateId: id }) }));

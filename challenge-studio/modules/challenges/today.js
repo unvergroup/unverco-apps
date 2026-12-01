@@ -3,7 +3,7 @@ import { LIBRARY } from "./logic/library.js";
 import { LANG_NAMES, LANGS } from "../../core/i18n.js";
 import { iosBrowserTab } from "../../core/pwa.js";
 import { animateRing, announce, buildTicks, flameSvg, fxNow, ringEl, setRing, sparkle } from "./fx.js";
-import { btn, emptyBlock, h, ic, rise, TASK_ICONS, TINTS, topbar } from "./ui.js";
+import { btn, emptyBlock, h, ic, rise, streakText, TASK_ICONS, TINTS, topbar } from "./ui.js";
 
 export const QUICK = Object.freeze(["A01", "F01", "B01"]);
 
@@ -14,7 +14,7 @@ export function renderToday(ctx) {
   const screen = h("div", { class: "screen enter" });
   const act = model.active();
   screen.append(topbar(ctx));
-  if (!act.length) { screen.append(firstRun(ctx, screen)); return screen; }
+  if (!act.length) { screen.append(model.state.challenges.length ? idleState(ctx) : firstRun(ctx, screen)); return screen; }
   let c = act.find((x) => x.id === ctx.sel) ?? act[0];
   ctx.sel = c.id;
   const s = model.summary(c);
@@ -34,18 +34,19 @@ export function renderToday(ctx) {
     const chips = h("div", { class: "chips", role: "group", "aria-label": t("today.switch") });
     for (const a of act) chips.append(h("button", { type: "button", class: "fchip", "aria-pressed": String(a.id === c.id), text: a.name, on: { click: () => { ctx.sel = a.id; ctx.refresh(); } } }));
     screen.append(rise(chips, 0));
+    ctx.after(() => { const on = chips.querySelector('[aria-pressed="true"]'); if (on && chips.scrollWidth > chips.clientWidth) chips.scrollLeft = Math.max(0, on.getBoundingClientRect().left - chips.getBoundingClientRect().left + chips.scrollLeft - (chips.clientWidth - on.offsetWidth) / 2); });
   }
 
   const streakB = h("b", { class: "num", id: "tStreakN", text: String(s.streak) });
-  const streakL = h("small", { id: "tStreakL", text: s.streak === 0 ? t("today.startStreak") : t("today.streakLabel") });
+  const streakL = h("small", { id: "tStreakL", text: s.streak === 0 ? t("today.startStreak") : tn("today.streakLabel", s.streak) });
   const fl = flameSvg();
-  const streak = h("div", { class: `streak${s.streak === 0 ? " out" : ""}`, id: "tStreak", role: "img", "aria-label": s.streak === 0 ? t("today.noStreak") : t("streak.days", { n: s.streak }) }, fl, h("div", {}, streakB, streakL));
+  const streak = h("div", { class: `streak${s.streak === 0 ? " out" : ""}`, id: "tStreak", role: "img", "aria-label": streakText(ctx, s.streak) }, fl, h("div", {}, streakB, streakL));
   const dot = h("i", { class: "dot", "data-c": c.color });
   const cbtn = h("a", { class: "cbtn", href: `#/c/${c.id}` }, dot, h("span", { text: c.name }), ic("right"));
-  const center = h("div", { class: "ring-c", "aria-hidden": "true" }, h("span", { class: "ring-k", text: t("today.completed") }), h("span", { class: "ring-n num", "data-n": "", text: "0" }), h("span", { class: "ring-s" }, t("today.ofDays", { n: s.plannedDays })));
+  const center = h("div", { class: "ring-c", "aria-hidden": "true" }, h("span", { class: "ring-k", text: t("today.completed") }), h("span", { class: "ring-n num", "data-n": "", text: "0" }), h("span", { class: "ring-s" }, tn("today.ofDays", s.plannedDays)));
   const ring = ringEl({ ticks: true, center });
   ring.id = "tRing"; ring.setAttribute("role", "img");
-  const ringLabel = (x) => t("today.ringLabel", { done: x.completed, total: x.plannedDays });
+  const ringLabel = (x) => tn("today.ringLabel", x.plannedDays, { done: x.completed, total: x.plannedDays });
   ring.setAttribute("aria-label", ringLabel(s));
   buildTicks(ring.querySelector(".ring-ticks"), s.plannedDays, s.completed);
   const pct = h("b", { class: "num", id: "tPct", text: i18n.pct(s.progress) });
@@ -75,9 +76,9 @@ export function renderToday(ctx) {
   const paint = (r) => {
     ring.setAttribute("aria-label", ringLabel(r));
     pct.textContent = i18n.pct(r.progress); left.textContent = String(Math.max(0, r.plannedDays - r.completed)); restStat.textContent = `${r.restDays}/${c.restAllowance}`;
-    streakB.textContent = String(r.streak); streakL.textContent = r.streak === 0 ? t("today.startStreak") : t("today.streakLabel");
+    streakB.textContent = String(r.streak); streakL.textContent = r.streak === 0 ? t("today.startStreak") : tn("today.streakLabel", r.streak);
     streak.classList.toggle("out", r.streak === 0);
-    streak.setAttribute("aria-label", r.streak === 0 ? t("today.noStreak") : t("streak.days", { n: r.streak }));
+    streak.setAttribute("aria-label", streakText(ctx, r.streak));
     buildTicks(ring.querySelector(".ring-ticks"), r.plannedDays, r.completed);
     const d = screen.querySelector("#tDayN"); if (d) d.textContent = String(r.dayNumber);
   };
@@ -104,7 +105,7 @@ export function renderToday(ctx) {
         const now = c.tasks.every((x) => doneIds.has(x.id));
         const r = res.summary;
         if (now && !wasDay) completeDay(ctx, c, res, ring, paint, fl, s.completed);
-        else { setRing(ring, r.completed, r.plannedDays); paint(r); if (wasDay && !now) announce(t("today.unmarked", { n: r.dayNumber, done: r.completed, total: r.plannedDays })); }
+        else { setRing(ring, r.completed, r.plannedDays); paint(r); if (wasDay && !now) announce(tn("today.unmarked", r.plannedDays, { n: r.dayNumber, done: r.completed, total: r.plannedDays })); }
         if (r.state === "finished" && !(now && !wasDay)) ctx.refresh();
       } catch (e) { ctx.fail(e); }
     });
@@ -124,13 +125,31 @@ export function renderToday(ctx) {
   }
   screen.append(rise(sect, 2));
 
-  const fin = model.finished();
-  if (fin.length) {
-    const d = h("details", { class: "card fair", id: "finishedBox" }, h("summary", { class: "h-md", text: t("today.finished") }),
-      h("ul", { class: "attempts" }, fin.map((f) => { const fs = model.summary(f); return h("li", {}, h("a", { href: `#/c/${f.id}`, text: `${f.name}: ${t("today.result", { n: fs.completed, m: fs.plannedDays })}` })); })));
-    screen.append(rise(d, 3));
-  }
+  const fin = finishedBox(ctx, false);
+  if (fin) screen.append(rise(fin, 3));
   return screen;
+}
+
+function finishedBox(ctx, open) {
+  const { t, tn, model } = ctx;
+  const fin = model.finished();
+  if (!fin.length) return null;
+  return h("details", { class: "card fair", id: "finishedBox", open: open ? "" : undefined }, h("summary", { class: "h-md", text: t("today.finished") }),
+    h("ul", { class: "attempts" }, fin.map((f) => { const fs = model.summary(f); return h("li", {}, h("a", { href: `#/c/${f.id}`, text: `${f.name}: ${tn("today.result", fs.plannedDays, { n: fs.completed, m: fs.plannedDays })}` })); })));
+}
+
+function idleState(ctx) {
+  const { t } = ctx;
+  const wrap = h("div", { class: "welcome", id: "idleState" });
+  const empty = emptyBlock({ h1: true, title: t("today.idleTitle"), text: t("today.idleText") });
+  empty.querySelector("p").classList.add("lead");
+  wrap.append(empty);
+  const fin = finishedBox(ctx, true);
+  if (fin) wrap.append(fin);
+  wrap.append(h("div", { class: "actions-row" },
+    h("a", { class: "btn btn-p", href: "#/library", id: "pickNew" }, ic("grid"), h("span", { text: t("today.pickNew") })),
+    btn(t("today.buildOwn"), { variant: "s", glyph: "plus", id: "buildOwn", onClick: () => ctx.openEditor({ mode: "new" }) })));
+  return wrap;
 }
 
 async function act2(ctx, fn, okMsg) {

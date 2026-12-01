@@ -1,6 +1,6 @@
 import { CATEGORIES, LIBRARY, resolveTemplate, searchLibrary } from "./logic/library.js";
 import { animateRing, ringEl } from "./fx.js";
-import { btn, emptyBlock, h, ic, level, planDots, rise, topbar } from "./ui.js";
+import { btn, emptyBlock, h, ic, level, planDots, rise, streakText, topbar } from "./ui.js";
 
 export function renderLibrary(ctx) {
   const { t, model } = ctx;
@@ -22,7 +22,7 @@ export function renderLibrary(ctx) {
     const r = ringEl({ mini: true, size: 44, th: 6 }); r.setAttribute("aria-hidden", "true");
     ctx.after(() => animateRing(r, 0, s.completed, s.plannedDays, 700));
     screen.append(rise(h("div", {}, h("a", { class: "cont", href: `#/c/${c.id}`, id: "continueCard" }, r,
-      h("span", { class: "tx" }, h("span", { class: "tt", text: t("libx.continue", { name: c.name }) }), h("span", { class: "ts", text: `${t("libx.dayOf", { n: s.dayNumber, m: s.totalDays })} · ${t("streak.days", { n: s.streak })}` })), ic("right"))), 3));
+      h("span", { class: "tx" }, h("span", { class: "tt", text: t("libx.continue", { name: c.name }) }), h("span", { class: "ts", text: `${t("libx.dayOf", { n: s.dayNumber, m: s.totalDays })} · ${streakText(ctx, s.streak)}` })), ic("right"))), 3));
   }
   screen.append(rise(h("h2", { class: "h-md", id: "allHead", text: t("libx.all2") }), 4));
   screen.lastChild.style.margin = "20px 2px 12px";
@@ -31,6 +31,9 @@ export function renderLibrary(ctx) {
 
   function paint() {
     const ids = searchLibrary({ category: st.cat === "all" ? undefined : st.cat, query: st.q }, ctx.dict);
+    const cat = CATEGORIES.find((x) => x.id === st.cat);
+    const head = screen.querySelector("#allHead");
+    if (head) head.textContent = st.q.trim() ? t("libx.results", { q: st.q.trim() }) : cat ? ctx.dict[cat.nameKey] || t(cat.nameKey) : t("libx.all2");
     grid.replaceChildren();
     if (!ids.length) {
       const e = emptyBlock({ title: t("libx.noMatch", { q: st.q || st.cat }), text: t("libx.noMatchText"), children: [btn(t("libx.create"), { glyph: "plus", id: "libCreateEmpty", onClick: () => ctx.openEditor({ mode: "new" }) })] });

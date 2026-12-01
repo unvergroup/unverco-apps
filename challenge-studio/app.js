@@ -46,7 +46,18 @@ async function main() {
   const lang0 = firstRun ? (matchLang(globalThis.navigator?.language) ?? "en") : stored.locale;
   await loadMessages(LANGS.includes(lang0) ? lang0 : "en");
   i18n = createI18n({ lang: lang0 });
-  if (firstRun) { stored.locale = lang0; stored.effects = defaultEffects(); }
+  if (firstRun) { stored.locale = lang0; stored.effects = defaultEffects(); await model.savePrefs({ locale: lang0, effects: stored.effects }); }
+
+  const placeToasts = () => {
+    const region = document.getElementById("toast-region");
+    if (!region) return;
+    const dlgs = document.querySelectorAll("dialog[open]");
+    const dlg = dlgs.length ? dlgs[dlgs.length - 1] : null;
+    if (dlg && region.parentElement !== dlg) {
+      dlg.append(region);
+      dlg.addEventListener("close", () => { if (region.parentElement === dlg || !region.isConnected) document.body.append(region); }, { once: true });
+    } else if (!dlg && region.parentElement !== document.body) document.body.append(region);
+  };
 
   let after = [], timers = [], route = parseRoute(location.hash), todayKey0 = model.today(), settingsFromRoute = false;
   const media = globalThis.matchMedia ? globalThis.matchMedia("(prefers-color-scheme: dark)") : null;
@@ -69,12 +80,12 @@ async function main() {
     get tn() { return i18n.tn; },
     get dict() { return getMessages(i18n.lang); },
     get dictEn() { return getMessages("en"); },
-    sel: null, photoBefore: null, libState: { q: "", cat: "all" }, cardStyle: "ember", photoAfter: null, lastCel: null,
+    sel: null, from: null, photoBefore: null, libState: { q: "", cat: "all" }, cardStyle: "ember", photoAfter: null, lastCel: null,
     after: (fn) => { after.push(fn); },
     interval: (fn, ms) => { timers.push(setInterval(fn, ms)); },
     go: (hash) => { if (location.hash === hash) render(true); else location.hash = hash; },
     refresh: () => render(true),
-    toast: (msg, opts = {}) => toast(msg, { kind: "info", ...opts, closeLabel: i18n.t("common.close") }),
+    toast: (msg, opts = {}) => { placeToasts(); return toast(msg, { kind: "info", ...opts, closeLabel: i18n.t("common.close") }); },
     fail(e) {
       if (e && (e.name === "EngineError" || e.name === "BackupError" || e.code === "invalid")) console.info(e.message); else console.error(e);
       let key = e && e.code === "total_limit" ? "msg.totalLimit" : errorKey(e);
@@ -142,7 +153,7 @@ async function main() {
   function renderNav() {
     const t = i18n.t;
     const label = { today: t("nav.today"), library: t("nav.explore"), photos: t("nav.photos"), share: t("nav.share") };
-    const cur = route.name === "c" || route.name === "t" ? "library" : route.name === "settings" ? "today" : route.name;
+    const cur = route.name === "c" || route.name === "t" ? (["today", "photos", "share"].includes(ctx.from) ? ctx.from : "library") : route.name === "settings" ? "today" : route.name;
     const mk = (cls) => NAV.map(([k, href, g]) => h("a", { href, class: cls, "data-nav": k, "aria-current": k === cur ? "page" : undefined }, ic(g, "", 22), h("span", { text: label[k] })));
     document.getElementById("tabbar").replaceChildren(...mk("tab"));
     document.getElementById("side-nav").replaceChildren(h("div", { class: "side-brand" }, markSvg(), h("span", { class: "wordmark", text: "UNVERCO" })), ...mk("nav"));
@@ -175,7 +186,7 @@ async function main() {
 
   function syncScrolled() { document.documentElement.classList.toggle("is-scrolled", (window.scrollY || document.documentElement.scrollTop || 0) > 4); }
   window.addEventListener("scroll", syncScrolled, { passive: true });
-  window.addEventListener("hashchange", () => { clearToasts(); render(false); syncScrolled(); });
+  window.addEventListener("hashchange", () => { clearToasts(); if (route.name !== "c" && route.name !== "t") ctx.from = route.name === "settings" ? "today" : route.name; render(false); syncScrolled(); });
   sync.subscribe(async () => { await model.load(); render(true); });
 
   const finishCeremony = async () => {
