@@ -10,8 +10,45 @@ import { DEFAULT_PREFS, DECISIONS, INTERVAL_LIST, MAX_AMOUNT_MINOR, SchemaError,
 
 let memo = { sig: "", out: null };
 
+// 1.0.0 -> 1.1.0 anahtar gecisi: 1.0.0 satici anahtari yalniz ASCII harf tutuyordu ("Spotify AB" -> spotifyab, "Société" -> socit...).
+// Karar ve "Not a subscription" kayitlarinin id'si o anahtardir. Tespit, eski anahtari TEK yeni gruba giden kayitlar icin haritayi verir
+// (legacyOwner); kayit yeni anahtara tasinir (alanlar ayni, yalniz id). Yeni anahtarda kayit zaten varsa yeni korunur, eski silinir.
+// Okuma yolunda calisir: yedekten geri yuklenen 1.0.0 verisi de ilk okumada gecer. Tasinacak kayit yoksa hicbir sey yazilmaz.
+const ownerOf = (owner, id) => (Object.hasOwn(owner, id) ? owner[id] : "");
+const needsMove = (owner, list) => list.some((r) => ownerOf(owner, r.id));
+// Iki eski anahtar ayni yeni anahtara giderse (denetim bulgusu, 2 Ara 2026) ikinci karar sessizce dusmez: iki kayitta da updatedAt varsa
+// en son guncellenen, yoksa daha kisitlayici karar (cancel > review > keep) kazanir; kazananda son iptal tarihi yoksa digerininki alinir.
+const RANK = { cancel: 3, review: 2, keep: 1 };
+export function pickLegacy(a, b) {
+  const ta = Number(a.updatedAt), tb = Number(b.updatedAt);
+  let win = a, lose = b;
+  if (Number.isFinite(ta) && Number.isFinite(tb) && ta !== tb) { if (tb > ta) { win = b; lose = a; } }
+  else if ((RANK[b.decision] ?? 0) > (RANK[a.decision] ?? 0)) { win = b; lose = a; }
+  return !win.cancelBy && lose.cancelBy ? { ...win, cancelBy: lose.cancelBy } : win;
+}
+export function moveIds(owner) {
+  return (list) => {
+    const have = new Set(list.filter((r) => !ownerOf(owner, r.id)).map((r) => r.id));
+    const out = [], moved = new Map(); // yeni anahtar -> out icindeki sira
+    for (const r of list) {
+      const to = ownerOf(owner, r.id);
+      if (!to) { out.push(r); continue; }
+      if (have.has(to)) continue; // yeni anahtarda kayit var: yeni korunur
+      if (moved.has(to)) { const i = moved.get(to); out[i] = { ...pickLegacy(out[i], r), id: to }; continue; }
+      moved.set(to, out.length); out.push({ ...r, id: to });
+    }
+    return { list: out, result: null };
+  };
+}
+export async function migrateLegacyKeys(store, owner, { decisions, ignored } = {}) {
+  let moved = false;
+  if (!decisions || needsMove(owner, decisions)) { await store.transact("decisions", moveIds(owner)); moved = true; }
+  if (!ignored || needsMove(owner, ignored)) { await store.transact("ignored", moveIds(owner)); moved = true; }
+  return moved;
+}
+
 /** Tum durum: ham kayitlar + tespit + elle eklenenler + kararlar uygulanmis abonelik listesi + toplamlar. */
-export async function loadState(store, today) {
+export async function loadState(store, today, migrated = false) {
   const [txns, decisions, manual, ignored, prefsList] = await Promise.all(["txns", "decisions", "manual", "ignored", "prefs"].map((n) => store.list(n)));
   const prefs = sanitizePrefs(prefsList[0] ?? {});
   const decisionMap = {}, cancelBy = {};
@@ -20,6 +57,11 @@ export async function loadState(store, today) {
   const sig = `${txns.length}:${txns[0]?.id ?? ""}:${txns[txns.length - 1]?.id ?? ""}:${[...ignoredSet].sort().join(",")}:${today}`;
   if (memo.sig !== sig) memo = { sig, out: detectSubscriptions(txns, { ignored: ignoredSet, today }) };
   const detected = memo.out;
+  const owner = detected.legacyOwner ?? {};
+  if (!migrated && (needsMove(owner, decisions) || needsMove(owner, ignored))) {
+    await migrateLegacyKeys(store, owner, { decisions, ignored });
+    return loadState(store, today, true);
+  }
   const manualSubs = manual.map((m) => {
     const next = m.nextDate ? rollForward(m.nextDate, m.interval, today) : "";
     return { key: `m:${m.id}`, id: m.id, name: m.name, interval: m.interval, amountMinor: m.amountMinor, yearlyMinor: yearlyOf(m.amountMinor, m.interval), monthlyMinor: monthlyOf(m.amountMinor, m.interval),

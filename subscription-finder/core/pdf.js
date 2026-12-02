@@ -51,6 +51,14 @@ export function jpegSize(bytes) {
 
 // PDF metin dizgilerinde ( ) \ kacislanir.
 const pdfText = (s) => String(s ?? "").replace(/([\\()])/g, "\\$1").replace(/[\r\n]+/g, " ");
+// Belge basligi: yalniz ASCII ise ( ... ); degilse (Han, u-umlaut, c-cedilla ...) UTF-16BE onaltilik dizgi <FEFF....> (bozuk bayt uretilmez).
+const pdfTitle = (s) => {
+  const t = String(s ?? "").replace(/[\r\n]+/g, " ");
+  if (/^[\x20-\x7e]*$/.test(t)) return `(${pdfText(t)})`;
+  let hex = "FEFF";
+  for (let i = 0; i < t.length; i += 1) hex += t.charCodeAt(i).toString(16).padStart(4, "0");
+  return `<${hex}>`;
+};
 
 /**
  * Sayfalari PDF'e cevirir.
@@ -96,7 +104,7 @@ export function buildPdf(pages, { dpi = 200, title = "" } = {}) {
   const pageIds = sized.map((_, i) => firstPageObj + i * 3);
   obj(1, `<< /Type /Catalog /Pages 2 0 R >>`);
   obj(2, `<< /Type /Pages /Kids [${pageIds.map((n) => `${n} 0 R`).join(" ")}] /Count ${sized.length} >>`);
-  obj(3, `<< /Producer (UNVERCO Subscription Finder)${title ? ` /Title (${pdfText(title)})` : ""} >>`);
+  obj(3, `<< /Producer (UNVERCO Subscription Finder)${title ? ` /Title ${pdfTitle(title)}` : ""} >>`);
 
   sized.forEach((p, i) => {
     const pageN = pageIds[i], contN = pageN + 1, imgN = pageN + 2;

@@ -4,7 +4,7 @@ import { icon } from "../../../core/icons.js";
 import { animateNumber } from "../../../core/anim.js";
 import { summarize } from "../engine.js";
 import { setDecision } from "../data.js";
-import { badge, disclaimerNote, emptyState, etsyButton, freqUnit, isDemo, md, money } from "./common.js";
+import { badge, disclaimerNote, emptyState, etsyButton, freqUnit, isDemo, md, money, glueAround } from "./common.js";
 import { mountDropzone } from "./import.js";
 import { openDetail, openShare } from "./dialogs.js";
 
@@ -27,12 +27,16 @@ function tagsFor(ctx, s) {
   return out;
 }
 
+// Alt satir parcalari ("Monthly", "Last Dec 7", "Next Jan 7") kendi span'inda, satir icinde bolunmez (.sf-part nowrap):
+// Han metninde "下次12月7日" karakter arasindan kirilmasin (zh cevirmen bulgusu, 2 Ara 2026). Kirilma yalniz parcalar arasinda.
+const subLine = (parts) => h("div", { class: "sf-sub" }, parts.map((p, i) => [i ? " · " : null, h("span", { class: "sf-part", text: p })]));
+
 function card(ctx, s, onDecide, locked) {
   const { t } = ctx.i18n;
   if (locked) {
     return h("article", { class: "sf-card glass sf-locked", "aria-label": t("demo.lockedCard") },
       h("div", { class: "sf-blur", "aria-hidden": "true" },
-        h("div", { class: "sf-top" }, h("span", { class: "sf-badge h2" }, "•"), h("div", { class: "sf-main" }, h("b", { class: "sf-name", text: "Hidden subscription" }), h("div", { class: "sf-sub", text: "Monthly · Next Jan 01" })), h("div", { class: "sf-amt" }, h("b", { class: "num", text: "$00.00" }), h("small", { text: "$000.00/yr" }))),
+        h("div", { class: "sf-top" }, h("span", { class: "sf-badge h2" }, "•"), h("div", { class: "sf-main" }, h("b", { class: "sf-name", text: t("demo.hiddenName") }), subLine([t("freq.monthly"), t("card.next", { date: md(ctx, "2026-01-01") })])), h("div", { class: "sf-amt" }, h("b", { class: "num", text: money(ctx, 0) }), h("small", {}, h("span", { class: "sf-amty", text: t("card.perYear", { amount: money(ctx, 0) }) })))),
         h("div", { class: "sf-dec" }, ...DEC.map(([d]) => h("span", { class: "sf-decbtn", text: t(`dec.${d}`) })))),
       h("div", { class: "sf-lock" }, icon("lock"), h("p", { text: t("demo.locked") }), etsyButton(ctx, "btn primary sm")));
   }
@@ -43,9 +47,9 @@ function card(ctx, s, onDecide, locked) {
     h("div", { class: "sf-top" },
       badge(s.key, s.name),
       h("div", { class: "sf-main" },
-        h("button", { type: "button", class: "linklike sf-name", "data-act": "detail", on: { click: () => openDetail(ctx, s) } }, s.name),
-        h("div", { class: "sf-sub", text: sub.join(" · ") })),
-      h("div", { class: "sf-amt" }, h("b", { class: "num", text: money(ctx, s.amountMinor) }), h("small", { text: `${freqUnit(ctx, s.interval)} · ${t("card.perYear", { amount: money(ctx, s.yearlyMinor) })}` }))),
+        h("button", { type: "button", class: "linklike sf-name", "data-act": "detail", title: s.name, on: { click: () => openDetail(ctx, s) } }, h("span", { class: "sf-nm", text: s.name })),
+        subLine(sub)),
+      h("div", { class: "sf-amt" }, h("b", { class: "num", text: money(ctx, s.amountMinor) }), h("small", {}, h("span", { class: "sf-amtu", text: freqUnit(ctx, s.interval) }), h("span", { class: "sf-amts", text: " · " }), h("span", { class: "sf-amty", text: glueAround(t("card.perYear", { amount: money(ctx, s.yearlyMinor) }), money(ctx, s.yearlyMinor)) })))),
     h("div", { class: "sf-tags" }, tagsFor(ctx, s)),
     h("div", { class: "sf-dec", role: "group", "aria-label": t("card.decide", { name: s.name }) }, DEC.map(([d, ic]) =>
       h("button", { type: "button", class: `sf-decbtn dec-${d}`, "data-dec": d, "aria-pressed": String(s.decision === d), on: { click: () => onDecide(s, s.decision === d ? "" : d) } }, icon(ic, { size: 18 }), h("span", { text: t(`dec.${d}`) })))));
@@ -91,7 +95,7 @@ export async function mountFound(ctx, root, { state }) {
     pocket.classList.toggle("on", sum.cancelCount > 0);
     pocket.dataset.cancel = String(sum.cancelCount);
     fill.style.width = `${sum.yearlyMinor ? Math.round((sum.backYearlyMinor / sum.yearlyMinor) * 100) : 0}%`;
-    meta.textContent = t("hero.meta", { n: sum.count, f: sum.flagged, c: sum.cancelCount });
+    meta.textContent = ctx.i18n.tn("hero.meta", sum.count, { f: sum.flagged, c: sum.cancelCount });
     return sum;
   };
   paint(true);
@@ -117,7 +121,7 @@ export async function mountFound(ctx, root, { state }) {
   const drawChips = () => {
     const sum = summarize(subs, decisions());
     const count = { all: sum.count, flagged: sum.flagged, undecided: sum.undecided, cancel: sum.cancelCount };
-    chips.replaceChildren(...FILTERS.map((f) => h("button", { type: "button", id: `filter-${f}`, "aria-pressed": String(filter === f), on: { click: () => { filter = f; drawChips(); drawList(); } } }, `${t(`filter.${f}`)} (${count[f]})`)));
+    chips.replaceChildren(...FILTERS.map((f) => h("button", { type: "button", id: `filter-${f}`, "aria-pressed": String(filter === f), on: { click: () => { filter = f; drawChips(); drawList(); } } }, t("filter.count", { label: t(`filter.${f}`), n: count[f] }))));
   };
   const drawList = () => {
     const vis = live().filter((s) => matches(s, filter));
@@ -133,5 +137,5 @@ export async function mountFound(ctx, root, { state }) {
   if (state.ignored.length) root.append(h("details", { class: "card glass sf-more", id: "hidden-list" }, h("summary", { text: t("hidden.title", { n: state.ignored.length }) }), h("p", { class: "listempty", text: t("hidden.text") }),
     ...state.ignored.map((x) => h("div", { class: "item" }, h("div", { class: "tx" }, h("b", { text: x.name })), btn({ label: t("hidden.restore"), cls: "ghost sm", id: `unhide-${x.key}`, onClick: () => ctx.unhide(x.key, x.name) })))));
   if (isDemo(ctx)) root.append(h("div", { class: "card glass sf-demo", id: "demo-banner" }, icon("sparkle"), h("p", { text: t("demo.banner") }), etsyButton(ctx)));
-  root.append(disclaimerNote(ctx));
+  root.append(h("div", { class: "btnrow center", id: "found-helprow" }, btn({ label: t("help.open"), cls: "ghost", icon: "info", id: "found-help", onClick: () => ctx.openHelp() })), disclaimerNote(ctx));
 }

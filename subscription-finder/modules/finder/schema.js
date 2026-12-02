@@ -6,7 +6,7 @@
 //   prefs      { id: "prefs", ... }
 import { isIsoDate } from "../../core/dates.js";
 import { stripInvisible } from "../../core/sanitize.js";
-import { CURRENCIES } from "../../core/i18n.js";
+import { CURRENCIES, DATE_ORDERS, LANGS, PAPERS_LIST } from "../../core/i18n.js";
 
 export const DATA_COLLECTIONS = Object.freeze(["txns", "decisions", "manual", "ignored", "prefs"]);
 export const RECORD_LIMITS = Object.freeze({ txns: 60000, decisions: 2000, manual: 500, ignored: 2000, prefs: 1 });
@@ -22,16 +22,18 @@ const text = (v, max) => stripInvisible(String(v ?? "")).slice(0, max);
 const isMinor = (n) => Number.isInteger(n) && n >= 0 && n <= MAX_AMOUNT_MINOR;
 const ID_RE = /^[\w:.-]{1,80}$/;
 
-export const DEFAULT_PREFS = Object.freeze({ id: "prefs", theme: "dark", lang: "en", locale: "en-US", currency: "USD", dateOrder: "MDY", privacy: true, paper: "letter", lastBackupAt: "", backupEveryDays: 14, sampleLoaded: false });
+// paper / dateOrder "" = kullanici secmedi: arayuz dilinin varsayilani kullanilir (core/i18n.js paperFor, dateOrderFor).
+export const DEFAULT_PREFS = Object.freeze({ id: "prefs", theme: "dark", lang: "en", locale: "en-US", currency: "USD", dateOrder: "", privacy: true, paper: "", lastBackupAt: "", backupEveryDays: 14, sampleLoaded: false });
 
 export function sanitizePrefs(p = {}) {
   const out = { ...DEFAULT_PREFS };
   if (["dark", "light", "system"].includes(p.theme)) out.theme = p.theme;
+  if (LANGS.includes(p.lang)) out.lang = p.lang; // dil secimi yenilemede ve yedekte korunur (hata 49)
   if (CURRENCIES.includes(p.currency)) out.currency = p.currency;
   if (typeof p.locale === "string" && /^[a-z]{2}-[A-Z]{2}$/.test(p.locale)) out.locale = p.locale;
-  if (p.dateOrder === "MDY" || p.dateOrder === "DMY") out.dateOrder = p.dateOrder;
+  if (DATE_ORDERS.includes(p.dateOrder)) out.dateOrder = p.dateOrder;
   if (typeof p.privacy === "boolean") out.privacy = p.privacy;
-  if (p.paper === "letter" || p.paper === "a4") out.paper = p.paper;
+  if (PAPERS_LIST.includes(p.paper)) out.paper = p.paper;
   if (typeof p.lastBackupAt === "string" && p.lastBackupAt.length <= 40) out.lastBackupAt = p.lastBackupAt;
   if ([0, 3, 7, 14, 30].includes(p.backupEveryDays)) out.backupEveryDays = p.backupEveryDays;
   if (typeof p.sampleLoaded === "boolean") out.sampleLoaded = p.sampleLoaded;

@@ -58,6 +58,18 @@ export const compareIso = (a, b) => (a < b ? -1 : a > b ? 1 : 0); // gecerli ISO
 // Haftanin gunu: 0 = Pazartesi ... 6 = Pazar.
 export const weekday = (iso) => (new Date(toUtc(iso)).getUTCDay() + 6) % 7;
 
+// Takvimin ilk gunu bicim diline gore (gorsel denetim 2 Ara 2026): Intl.Locale weekInfo (getWeekInfo) varsa o; yoksa en = Pazar,
+// diger diller = Pazartesi. Donus startOfWeek'in olcegiyle: 0 = Pazartesi ... 6 = Pazar.
+export function firstWeekday(locale, lang = "") {
+  try {
+    const L = new Intl.Locale(locale);
+    const info = typeof L.getWeekInfo === "function" ? L.getWeekInfo() : L.weekInfo;
+    const fd = info && Number(info.firstDay); // 1 = Pazartesi ... 7 = Pazar
+    if (fd >= 1 && fd <= 7) return fd - 1;
+  } catch { /* gecersiz locale: dile gore */ }
+  return String(lang || locale || "").toLowerCase().startsWith("en") ? 6 : 0;
+}
+
 // Haftanin ilk gunu (varsayilan Pazartesi; weekStartsOn: 0 = Pazartesi ... 6 = Pazar).
 export function startOfWeek(iso, weekStartsOn = 0) {
   return addDays(iso, -((weekday(iso) - weekStartsOn + 7) % 7));

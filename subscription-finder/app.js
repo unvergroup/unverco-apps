@@ -2,7 +2,7 @@
 // Found · Upcoming · (+) · Import · Report). Sag ustte HER ekranda iki dugme: guncelleme denetimi (core/update.js) ve Ayarlar. Hicbir kullanici verisi cihaz disina gitmez.
 import config from "./config.js";
 import { createDefaultAdapter, createStore } from "./core/store.js";
-import { createI18n, getMessages, loadMessages, matchLang, LANG_DEFAULTS } from "./core/i18n.js";
+import { createI18n, getMessages, loadMessages, deviceLang, langPatch, dateOrderFor, paperFor, LANG_DEFAULTS } from "./core/i18n.js";
 import { setMoneyCurrency } from "./core/money.js";
 import { createSync } from "./core/sync.js";
 import { initPwa } from "./core/pwa.js";
@@ -18,6 +18,7 @@ import { mountUpcoming } from "./modules/finder/views/upcoming.js";
 import { mountReport } from "./modules/finder/views/report.js";
 import { mountSettings } from "./modules/finder/views/settings.js";
 import { openManual } from "./modules/finder/views/dialogs.js";
+import { openHelp } from "./modules/finder/views/help.js";
 
 // Masaustu yan menu: Found, Upcoming, Add statement, Report, Settings (+ Add subscription). Telefon alt menu: Found · Upcoming · (+) · Import · Report.
 const NAV = [
@@ -40,7 +41,10 @@ async function main() {
   const locks = globalThis.navigator && globalThis.navigator.locks ? globalThis.navigator.locks : null;
   const store = createStore({ adapter, prefix: config.storagePrefix, schemaVersion: config.schemaVersion, locks, sync });
   await store.init();
-  const lang0 = matchLang(globalThis.navigator && globalThis.navigator.language) || "en";
+  // Ilk acilis: cihaz dili (navigator.languages sirasiyla) ve onun bicim / para birimi DISKE yazilir (hata 49: yenilemede dil kaybolmasin).
+  // Kayitli tercih varsa ensureSeed hicbir seye dokunmaz.
+  const lang0 = deviceLang(globalThis.navigator);
+  document.documentElement.lang = lang0; // ilk boyamada dogru dil (kayitli tercih yuklenince show() gunceller)
   await ensureSeed(store, { lang: lang0, locale: LANG_DEFAULTS[lang0].locale, currency: LANG_DEFAULTS[lang0].currency });
 
   const screen = document.getElementById("screen");
@@ -71,7 +75,11 @@ async function main() {
       await savePrefs(store, patch);
       await show(route, { keepFocus: true });
     },
+    // Dil degisimi: bicim yeni dile uyar; para birimi, kagit, tarih sirasi secimi korunur (core/i18n.js langPatch).
+    setLang: (lang) => ctx.setPrefs(langPatch(ctx.prefs, lang)),
     quickAdd: () => openManual(ctx),
+    // Yardim (kural 32): baslangic, sonuc ve Ayarlar ekranlarindan acilir.
+    openHelp: () => openHelp(ctx),
     // "Not a subscription": kalici kural (ayni satici bir daha onerilmez). Geri alinabilir.
     markNot: async (key, name) => { try { await ctx.change(() => markNotSubscription(store, key, name), ctx.i18n.t("detail.hiddenDone", { name })); ctx.refresh(); } catch (e) { ctx.fail(e); } },
     unhide: async (key, name) => { try { await ctx.change(() => unhide(store, key), ctx.i18n.t("hidden.restored", { name })); ctx.refresh(); } catch (e) { ctx.fail(e); } },
@@ -100,11 +108,17 @@ async function main() {
     },
   };
 
-  // Marka: uygulama simgesi + orijinal UNVERCO logosu (oran korunur, yeniden cizilmez, ® yok) + "Subscription Finder" (cevrilmez).
+  // Marka: uygulama simgesi + orijinal UNVERCO logosu (oran korunur, yeniden cizilmez, ® yok) + uygulamanin YEREL adi (app.wordmark;
+  // de "Abo-Finder", zh "订阅查找器" ...). Neon vurgu app.wordAccent'tir ve adin SONUDUR (bitisik yazilir: "Abo-" + "Finder").
+  const wordmark = () => {
+    const full = ctx.i18n.t("app.wordmark"), acc = ctx.i18n.t("app.wordAccent");
+    const pre = acc && full.endsWith(acc) ? full.slice(0, full.length - acc.length) : full;
+    return h("span", { class: "wordmark", "aria-label": full }, pre, pre === full ? null : h("em", { text: acc }));
+  };
   const brand = (cls = "") => h("div", { class: `brand ${cls}` },
     h("img", { class: "appicon", src: ctx.appIconSrc(), alt: "" }),
     h("div", {}, h("img", { src: ctx.logoSrc(), alt: "UNVERCO", class: "brandlogo" }),
-      h("span", { class: "wordmark", "aria-label": "Subscription Finder" }, "Subscription ", h("em", { text: "Finder" })),
+      wordmark(),
       cls === "side" ? h("small", { class: "tagline", text: ctx.i18n.t("app.subtitle") }) : null));
 
   const paintChrome = (st) => {
@@ -114,7 +128,7 @@ async function main() {
     document.querySelector(".skip-link").textContent = t("nav.skip");
     // Alt gezinme KISA etiket kullanir; erisilebilir ad her zaman tam addir.
     const link = (n, extra = {}) => h("a", { href: `#/${n.id}`, id: `${extra.prefix || "nav"}-${n.id}`, "aria-current": route.name === n.id ? "page" : undefined, "aria-label": extra.prefix ? t(n.key) : undefined }, icon(n.icon), h("span", { text: extra.prefix ? t(`nav.short.${n.id}`) : t(n.key) }));
-    const foot = st.hasData ? h("div", { class: "foot" }, h("b", { text: t("side.count", { n: st.summary.count }) }), t("side.year", { amount: ctx.i18n.formatCurrency(st.summary.yearlyMinor) })) : null;
+    const foot = st.hasData ? h("div", { class: "foot" }, h("b", { text: ctx.i18n.tn("side.count", st.summary.count) }), t("side.year", { amount: ctx.i18n.formatCurrency(st.summary.yearlyMinor) })) : null;
     sidebar.setAttribute("aria-label", t("nav.main"));
     sidebar.replaceChildren(brand("side"), h("nav", { "aria-label": t("nav.main") }, NAV.map((n) => link(n))),
       btn({ label: t("manual.title"), cls: "primary add", icon: "plus", id: "side-add", onClick: () => ctx.quickAdd() }), ...(foot ? [foot] : []));
@@ -170,7 +184,7 @@ async function main() {
     if (mine !== shown) return;
     const p = st.prefs;
     await loadMessages(p.lang);
-    ctx.prefs = p;
+    ctx.prefs = { ...p, paper: paperFor(p), dateOrder: dateOrderFor(p) }; // bos ("") kagit / tarih sirasi = dilin varsayilani
     ctx.i18n = createI18n({ lang: p.lang, locale: p.locale, currency: p.currency });
     setMoneyCurrency(p.currency);
     const theme = p.theme === "system" ? (globalThis.matchMedia && globalThis.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : p.theme;

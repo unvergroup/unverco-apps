@@ -19,7 +19,7 @@ export const disclaimerNote = (ctx) => h("p", { class: "note", id: "disclaimer" 
 export function badge(key, name) {
   let n = 0;
   for (const ch of String(key)) n = (n * 31 + ch.charCodeAt(0)) >>> 0;
-  return h("span", { class: `sf-badge h${n % 6}`, "aria-hidden": "true", text: (String(name).trim()[0] || "?").toUpperCase() });
+  return h("span", { class: `sf-badge h${n % 6}`, "aria-hidden": "true", text: (Array.from(String(name).trim())[0] || "?").toUpperCase() });
 }
 
 /** Etsy'ye giden tek dugme (demo): kural 18, hedef yalniz config.etsyUrl. */
@@ -32,12 +32,22 @@ export function emptyState(iconName, title, text, action) {
 }
 
 export const freqUnit = (ctx, interval) => ctx.i18n.t(`unit.${interval}`);
+// Sayi ile yanindaki sozcuk ayni satirda kalir (gorsel denetim 2 Ara 2026: "dentro de 11 / días", "NÄCHSTE 30 / TAGE",
+// "· 0 incoming / skipped"): rakama bitisik duz bosluk bolunmez bosluga (U+00A0) cevrilir. Metnin kendisi degismez.
+// Tutar ile hemen yanindaki sozcuk ("$59.99 a", "yılda ₺540,00") bolunmez bosluga baglanir; geri kalan bosluklar kirilabilir kalir.
+export const glueAround = (s, amount) => {
+  const str = String(s ?? ""), i = amount ? str.indexOf(amount) : -1;
+  if (i < 0) return str;
+  const j = i + amount.length;
+  return str.slice(0, i).replace(/ $/, "\u00a0") + amount + str.slice(j).replace(/^ /, "\u00a0");
+};
+export const glueNum = (s) => String(s ?? "").replace(/(\d) (?=\S)/g, "$1\u00a0").replace(/(\S) (?=\d)/g, "$1\u00a0");
 
-/** CSV hucresi guvenligi: =,+,-,@ ile baslayan metnin onune ' konur (formul enjeksiyonu). */
-export function csvEscape(v) {
+/** CSV hucresi guvenligi: =,+,-,@ ile baslayan metnin onune ' konur (formul enjeksiyonu). Ayrac ("," ya da ";"), tirnak ya da satir sonu iceren hucre tirnaklanir (virgullu ondalik ";" ayracta tirnaksiz kalir). */
+export function csvEscape(v, delimiter = ",") {
   if (v === null || v === undefined) return "";
   if (typeof v === "number") return String(v);
   let s = String(v);
   if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
-  return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  return /["\r\n]/.test(s) || s.includes(delimiter) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }

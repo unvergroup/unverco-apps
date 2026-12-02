@@ -1,11 +1,12 @@
-// Settings: gorunum, para birimi ve bicim, tarih sirasi, gizlilik, yedek (al / geri yukle), ornek veri, hepsini sil, surum, guncelle, hakkinda.
+// Settings: dil, yardim + telefonda ac (QR), gorunum, para birimi ve bicim, tarih sirasi, gizlilik, yedek (al / geri yukle), ornek veri, hepsini sil, surum, guncelle, hakkinda.
 import { h, btn, field } from "../../../core/ui.js";
 import { icon } from "../../../core/icons.js";
-import { CURRENCIES, LOCALES } from "../../../core/i18n.js";
+import { CURRENCIES, DATE_ORDERS, LANGS, LANG_NAMES, LOCALES, PAPERS_LIST, dateOrderFor, paperFor } from "../../../core/i18n.js";
 import { backupFileName, exportBackupText, parseBackup } from "../../../core/backup.js";
 import { downloadText, pickTextFile } from "../../../core/files.js";
 import { ensureSeed, loadSample, removeSampleData, restoreFromText, savePrefs } from "../data.js";
 import { disclaimerNote, hello, isDemo } from "./common.js";
+import { phoneCard, showsPhone } from "./help.js";
 
 export async function backupNow(ctx) {
   try {
@@ -47,13 +48,23 @@ export async function mountSettings(ctx, root, { state }) {
   root.append(grid);
   const card = (id, title, ...kids) => h("section", { class: "card glass", id, "aria-labelledby": `${id}-h` }, h("h2", { id: `${id}-h`, text: title }), ...kids);
 
+  // Dil (kural 19 / 28): ilk kart; dil adlari kendi dilinde yazilir (cevrilmez). Secim diske yazilir ve yenilemede korunur.
+  const lang = field({ label: t("set.language"), id: "set-lang", value: ctx.i18n.lang, hint: t("set.langHint"), options: LANGS.map((l) => ({ value: l, label: LANG_NAMES[l] })) });
+  for (const o of lang.input.options) o.lang = o.value; // her dil adi kendi yazi tipi / satir kurali ile cizilir
+  lang.input.addEventListener("change", () => ctx.setLang(lang.input.value));
+  grid.append(card("set-language", t("set.language"), lang.el));
+
+  // Yardim (kural 32) ve telefonda ac (QR + kisa adres; demo derlemesinde yok).
+  grid.append(card("set-help", t("set.help"), h("p", { text: t("set.helpText") }), h("div", { class: "btnrow" }, btn({ label: t("help.open"), icon: "info", id: "open-help", onClick: () => ctx.openHelp() }))));
+  if (showsPhone(ctx)) grid.append(card("set-phone", t("phone.title"), phoneCard(ctx, "qr")));
+
   const seg = h("div", { class: "seg", role: "group", "aria-label": t("set.theme") }, ["dark", "light", "system"].map((v) =>
-    h("button", { type: "button", id: `theme-${v}`, "aria-pressed": String(p.theme === v), on: { click: () => ctx.setPrefs({ theme: v }) } }, icon(v === "dark" ? "moon" : v === "light" ? "sun" : "eye"), t(`set.theme.${v}`))));
+    h("button", { type: "button", id: `theme-${v}`, "aria-pressed": String(p.theme === v), on: { click: () => ctx.setPrefs({ theme: v }) } }, icon(v === "dark" ? "moon" : v === "light" ? "sun" : "eye"), h("span", { text: t(`set.theme.${v}`) }))));
   grid.append(card("set-look", t("set.appearance"), h("p", { text: t("set.theme") }), seg));
 
   const cur = field({ label: t("set.currency"), id: "set-currency", value: p.currency, options: CURRENCIES.map((c) => ({ value: c, label: c })), hint: t("set.currencyHint") });
   const loc = field({ label: t("set.locale"), id: "set-locale", value: p.locale, options: LOCALES.map((l) => ({ value: l.id, label: l.label })) });
-  const ord = field({ label: t("set.dateOrder"), id: "set-dateorder", value: p.dateOrder, options: [{ value: "MDY", label: "MM/DD/YYYY" }, { value: "DMY", label: "DD/MM/YYYY" }], hint: t("set.dateOrderHint") });
+  const ord = field({ label: t("set.dateOrder"), id: "set-dateorder", value: dateOrderFor(p), options: DATE_ORDERS.map((v) => ({ value: v, label: t(`fmt.order.${v}`) })), hint: t("set.dateOrderHint") });
   cur.input.addEventListener("change", () => ctx.setPrefs({ currency: cur.input.value }));
   loc.input.addEventListener("change", () => ctx.setPrefs({ locale: loc.input.value }));
   ord.input.addEventListener("change", () => ctx.setPrefs({ dateOrder: ord.input.value }));
@@ -61,7 +72,7 @@ export async function mountSettings(ctx, root, { state }) {
 
   const priv = h("input", { type: "checkbox", id: "set-privacy-card", checked: p.privacy });
   priv.addEventListener("change", () => ctx.setPrefs({ privacy: priv.checked }));
-  const paper = field({ label: t("set.paper"), id: "set-paper", value: p.paper, options: [{ value: "letter", label: "US Letter" }, { value: "a4", label: "A4" }] });
+  const paper = field({ label: t("set.paper"), id: "set-paper", value: paperFor(p), options: PAPERS_LIST.map((v) => ({ value: v, label: t(`paper.${v}`) })) });
   paper.input.addEventListener("change", () => ctx.setPrefs({ paper: paper.input.value }));
   grid.append(card("set-share", t("set.sharing"), h("label", { class: "check" }, priv, t("share.privacy")), h("p", { class: "field-hint", text: t("share.privacyHint") }), paper.el));
 
@@ -73,7 +84,7 @@ export async function mountSettings(ctx, root, { state }) {
       p.sampleLoaded ? btn({ label: t("set.removeSample"), icon: "trash", id: "set-sample-remove", onClick: async () => { try { await ctx.change(() => removeSampleData(ctx.store), t("set.sampleRemoved")); ctx.refresh(); } catch (e) { ctx.fail(e); } } }) : null,
       btn({ label: t("set.deleteAll"), cls: "danger", icon: "trash", id: "set-delete-all", onClick: async () => {
         if (!(await ctx.confirm({ title: t("set.deleteAllTitle"), message: t("set.deleteAllMsg"), confirmLabel: t("set.deleteAll") }))) return;
-        try { await ctx.change(async () => { await ctx.store.clearAll(); await ensureSeed(ctx.store, { theme: p.theme, currency: p.currency, locale: p.locale, dateOrder: p.dateOrder, privacy: p.privacy, paper: p.paper }); }, t("done.deletedAll")); ctx.navigate("found"); } catch (e) { ctx.fail(e); }
+        try { await ctx.change(async () => { await ctx.store.clearAll(); await ensureSeed(ctx.store, { lang: p.lang, theme: p.theme, currency: p.currency, locale: p.locale, dateOrder: p.dateOrder, privacy: p.privacy, paper: p.paper }); }, t("done.deletedAll")); ctx.navigate("found"); } catch (e) { ctx.fail(e); }
       } }))));
 
   grid.append(card("set-privacy", t("set.privacy"), h("p", { text: t("set.privacyText") }), h("p", { text: t("disclaimer") })));

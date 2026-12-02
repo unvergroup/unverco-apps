@@ -9,29 +9,76 @@
 
 import { currencyDigits } from "./money.js";
 
-// Subscription Finder yalniz Ingilizce konusur (locales/en.js). Dil altyapisi (yedek, eksik anahtar denetimi) korunur.
-export const LANGS = ["en"];
-export const LANG_NAMES = { en: "English" };
+// Subscription Finder 6 dilde (kural 28): en (ana), de, fr, es, zh (Mandarin, basitlestirilmis), tr. Yeni dil = locales/<kod>.js + LANGS.
+export const LANGS = ["en", "de", "fr", "es", "zh", "tr"];
+export const LANG_NAMES = { en: "English", de: "Deutsch", fr: "Français", es: "Español", zh: "中文", tr: "Türkçe" };
 export const RTL_LANGS = [];
-export const LANG_DEFAULTS = { en: { locale: "en-US", currency: "USD" } };
+// locale: Intl yerel ayari; currency: ILK ACILISTAKI para birimi (sonra yalniz kullanici degistirir); paper: kagit varsayilani;
+// dateOrder: belirsiz sayisal tarihler (03/04/2026) icin sira varsayilani. Kayitli secim her zaman onceliklidir.
+export const LANG_DEFAULTS = {
+  en: { locale: "en-US", currency: "USD", paper: "letter", dateOrder: "MDY" },
+  de: { locale: "de-DE", currency: "EUR", paper: "a4", dateOrder: "DMY" },
+  fr: { locale: "fr-FR", currency: "EUR", paper: "a4", dateOrder: "DMY" },
+  es: { locale: "es-ES", currency: "EUR", paper: "a4", dateOrder: "DMY" },
+  zh: { locale: "zh-CN", currency: "CNY", paper: "a4", dateOrder: "YMD" },
+  tr: { locale: "tr-TR", currency: "TRY", paper: "a4", dateOrder: "DMY" },
+};
 // Yalniz 2 kusuratli para birimleri: para birimi ayari YALNIZ gorunumdur, kayitli kurus tutari cevrilmez ve olceklenmez.
-export const CURRENCIES = ["USD", "EUR", "GBP", "CAD", "AUD", "NZD", "CHF", "MXN", "BRL", "TRY"];
-// Bicim listesi (sayi / tarih bicimi; arayuz dilinden bagimsiz secilebilir)
+export const CURRENCIES = ["USD", "EUR", "GBP", "CAD", "AUD", "NZD", "CHF", "MXN", "BRL", "TRY", "CNY"];
+export const PAPERS_LIST = ["letter", "a4"];
+export const DATE_ORDERS = ["MDY", "DMY", "YMD"];
+// Bicim listesi (sayi / tarih bicimi; arayuz dilinden bagimsiz secilebilir). Etiketler kendi dilinde yazilir (cevrilmez).
 export const LOCALES = [
   { id: "en-US", label: "English (US)" },
   { id: "en-GB", label: "English (UK)" },
   { id: "en-CA", label: "English (Canada)" },
   { id: "en-AU", label: "English (Australia)" },
+  { id: "de-DE", label: "Deutsch (Deutschland)" },
+  { id: "fr-FR", label: "Français (France)" },
+  { id: "es-ES", label: "Español (España)" },
+  { id: "zh-CN", label: "中文（中国）" },
+  { id: "tr-TR", label: "Türkçe (Türkiye)" },
 ];
 
-export const defaultLocaleFor = (lang) => (LANG_DEFAULTS[lang] ?? LANG_DEFAULTS.en).locale;
-export const defaultCurrencyFor = (lang) => (LANG_DEFAULTS[lang] ?? LANG_DEFAULTS.en).currency;
+const defaultsOf = (lang) => LANG_DEFAULTS[lang] ?? LANG_DEFAULTS.en;
+export const defaultLocaleFor = (lang) => defaultsOf(lang).locale;
+export const defaultCurrencyFor = (lang) => defaultsOf(lang).currency;
+export const defaultPaperFor = (lang) => defaultsOf(lang).paper;
+export const defaultDateOrderFor = (lang) => defaultsOf(lang).dateOrder;
 export const dirFor = (lang) => (RTL_LANGS.includes(lang) ? "rtl" : "ltr");
 
 // Tarayici dili ("pt-BR", "zh_Hans_CN", "ar-EG") -> desteklenen dil kodu; eslesmezse null.
 export function matchLang(navLang) {
   const primary = String(navLang ?? "").toLowerCase().split(/[-_]/)[0];
   return LANGS.includes(primary) ? primary : null;
+}
+// Cihazin tercih sirasindaki ILK desteklenen dil (navigator.languages, sonra navigator.language); yoksa "en".
+export function deviceLang(nav = globalThis.navigator) {
+  for (const l of [...(nav?.languages ?? []), nav?.language]) { const m = matchLang(l); if (m) return m; }
+  return "en";
+}
+// Kayitli tercih bos ("") ise dilin varsayilani; kullanicinin secimi hic ezilmez.
+export const paperFor = (prefs = {}) => (PAPERS_LIST.includes(prefs.paper) ? prefs.paper : defaultPaperFor(prefs.lang));
+// Bicimin (locale) tarih sirasi Intl'den: en-US MDY, en-GB / de-DE / tr-TR DMY, zh-CN / en-CA YMD. Okunamazsa null.
+export function dateOrderOfLocale(locale) {
+  try {
+    const parts = new Intl.DateTimeFormat(intlLocaleFor(locale), { year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date(2026, 0, 25));
+    const seq = parts.map((p) => p.type).filter((x) => x === "year" || x === "month" || x === "day").map((x) => x[0].toUpperCase()).join("");
+    return { MDY: "MDY", DMY: "DMY", YMD: "YMD" }[seq] ?? null;
+  } catch { return null; }
+}
+// Tarih sirasi: kullanicinin kayitli secimi > bicimin (locale) sirasi > arayuz dilinin varsayilani.
+export const dateOrderFor = (prefs = {}) => (DATE_ORDERS.includes(prefs.dateOrder) ? prefs.dateOrder : dateOrderOfLocale(prefs.locale) ?? defaultDateOrderFor(prefs.lang));
+// Ayristiriciya (csv.js importCsv) giden ipucu: yalniz dosyadaki tarihler belirsizse kullanilir; "YMD" ayristiricida yok sayilir
+// (yil basta yazilan tarih zaten kesindir; belirsiz kalan dosyada ayristiricinin kendi varsayilani gecer).
+export const parserDateOptions = (prefs = {}) => ({ dateOrderHint: dateOrderFor(prefs) });
+
+// Dil degisince: bicim (locale) yeni dilde degilse yeni dilin bicimine gecer (Almanca ekranda Ingilizce ay adi olmasin);
+// para birimi, kagit ve tarih sirasi DOKUNULMAZ (para birimi bankanin para birimidir; kagit / sira bos ise zaten dile uyar).
+export function langPatch(prefs = {}, lang) {
+  if (!LANGS.includes(lang)) return {};
+  const sameLang = String(prefs.locale ?? "").toLowerCase().split("-")[0] === lang;
+  return sameLang ? { lang } : { lang, locale: defaultLocaleFor(lang) };
 }
 
 // Intl'e giden yerel ayar: rakamlar hep Latin (Arapca ve Hintce dahil), kullanici baska uzanti vermediyse.

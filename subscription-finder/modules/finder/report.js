@@ -2,15 +2,16 @@
 //   buildReportModel(state, i18n, today)  SAF: metinler ve satirlar (hesap engine.js'ten; ikinci formul yok)
 //   layoutReport(model, paper, measure, logo)  SAF: 200 dpi sayfada cizim komutlari; HER ZAMAN TEK SAYFA (fazla satir "+N more").
 // Cizim (canvas), PDF ve yazdirma core/print.js'tedir. Kagit her zaman beyaz.
+import { FAMILY, fitText, wrap } from "./share.js"; // CJK yazi tipi zinciri + Han satir kirma (kinsoku) tek kaynakta
 export const PAPERS = Object.freeze({ letter: { w: 1700, h: 2200 }, a4: { w: 1654, h: 2339 } });
 export const LIMIT_ROWS = 26;
 const M = 110;
 const INK = "#111111", MUTED = "#555555", RULE = "#c8c8c8", SOFT = "#f1f0f7", ACC = "#5b21b6", GOOD = "#04714e", WARN = "#9a3412";
-const FAMILY = "-apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif";
 const font = (size, bold = false) => `${bold ? "700" : "400"} ${size}px ${FAMILY}`;
 
 export function buildReportModel(state, i18n, today) {
   const { t, formatCurrency: money, formatDate } = i18n;
+  const upper = (s) => { try { return s.toLocaleUpperCase(i18n.lang); } catch { return s.toUpperCase(); } }; // tr: "i" -> "İ"
   const live = state.subs.filter((s) => !s.lapsed);
   const s = state.summary;
   const rows = live.map((x) => ({
@@ -23,35 +24,15 @@ export function buildReportModel(state, i18n, today) {
   return {
     brand: t("app.name"), title: t("report.title"), printedOn: t("report.printedOn", { date: formatDate(today, { dateStyle: "medium" }) }),
     summary: [
-      { label: t("report.perMonth"), value: money(s.monthlyMinor) },
-      { label: t("report.perYear"), value: money(s.yearlyMinor) },
-      { label: t("report.back"), value: money(s.backYearlyMinor), good: true },
+      { label: upper(t("report.perMonth")), value: money(s.monthlyMinor) },
+      { label: upper(t("report.perYear")), value: money(s.yearlyMinor) },
+      { label: upper(t("report.back")), value: money(s.backYearlyMinor), good: true },
     ],
-    countLine: t("report.countLine", { n: s.count, c: s.cancelCount }),
+    countLine: i18n.tn("report.countLine", s.count, { c: s.cancelCount }),
     cols: [t("report.col.name"), t("report.col.freq"), t("report.col.amount"), t("report.col.year"), t("report.col.next"), t("report.col.decision")],
     rows: keep, more: rows.length > keep.length ? t("report.more", { n: rows.length - keep.length }) : "",
     empty: t("report.empty"), disclaimer: t("disclaimer"),
   };
-}
-
-/** Metni maxW'ye sigan satirlara boler. */
-export function wrap(text, fnt, maxW, measure) {
-  const out = [];
-  let line = "";
-  for (const w of String(text ?? "").split(/\s+/).filter(Boolean)) {
-    const tryL = line ? `${line} ${w}` : w;
-    if (measure(tryL, fnt) <= maxW) { line = tryL; continue; }
-    if (line) out.push(line);
-    let rest = w;
-    while (measure(rest, fnt) > maxW && rest.length > 1) {
-      let k = rest.length - 1;
-      while (k > 1 && measure(rest.slice(0, k), fnt) > maxW) k -= 1;
-      out.push(rest.slice(0, k)); rest = rest.slice(k);
-    }
-    line = rest;
-  }
-  if (line) out.push(line);
-  return out;
 }
 
 /** Tek sayfa yerlesim. logo: { w, h } ya da null. -> { width, height, ops, bottom, footY } */
@@ -60,22 +41,23 @@ export function layoutReport(model, paper = "letter", measure, logo = null) {
   const W = P.w, H = P.h, L = M, R = W - M, CW = R - L;
   const ops = [];
   const text = (x, y, s, fnt, color = INK, align = "left") => { if (s) ops.push({ t: "text", x, y, text: String(s), font: fnt, color, align }); };
-  const fit = (s, fnt, maxW) => { let v = String(s ?? ""); if (measure(v, fnt) <= maxW) return v; while (v.length > 1 && measure(`${v}…`, fnt) > maxW) v = v.slice(0, -1); return `${v}…`; };
+  const fit = (s, fnt, maxW) => fitText(s, fnt, maxW, measure);
   const line = (x1, y1, x2, y2, color = RULE, w = 2) => ops.push({ t: "line", x1, y1, x2, y2, color, w });
   const rect = (x, y, w, h, color) => ops.push({ t: "rect", x, y, w, h, color });
   const box = (x, y, w, h, color = INK, lw = 2, r = 18) => ops.push({ t: "box", x, y, w, h, color, w2: lw, r });
 
   let y = M;
-  text(L, y + 50, model.title, font(52, true));
-  text(R, y + 40, model.printedOn, font(24), MUTED, "right");
-  text(L, y + 98, model.countLine, font(28), MUTED);
+  const printed = fit(model.printedOn, font(24), CW * 0.4);
+  text(L, y + 50, fit(model.title, font(52, true), CW - measure(printed, font(24)) - 40), font(52, true));
+  text(R, y + 40, printed, font(24), MUTED, "right");
+  text(L, y + 98, fit(model.countLine, font(28), CW), font(28), MUTED);
   y += 140;
   // Ozet kutulari
   const gap = 24, bw = Math.floor((CW - gap * 2) / 3), bh = 170;
   model.summary.forEach((b, i) => {
     const x = L + i * (bw + gap);
     box(x, y, bw, bh, b.good ? GOOD : INK, b.good ? 3 : 2);
-    text(x + 26, y + 46, b.label.toUpperCase(), font(21, true), MUTED);
+    text(x + 26, y + 46, fit(b.label, font(21, true), bw - 52), font(21, true), MUTED);
     text(x + 26, y + 122, fit(b.value, font(66, true), bw - 52), font(66, true), b.good ? GOOD : INK);
   });
   y += bh + 44;
@@ -83,24 +65,27 @@ export function layoutReport(model, paper = "letter", measure, logo = null) {
   const cx = [L + 14, L + CW * 0.34, L + CW * 0.5, L + CW * 0.66, L + CW * 0.8, R - 14];
   rect(L, y, CW, 46, SOFT);
   const hd = font(21, true);
-  text(cx[0], y + 31, model.cols[0], hd); text(cx[1], y + 31, model.cols[1], hd); text(cx[2], y + 31, model.cols[2], hd, INK, "right");
-  text(cx[3], y + 31, model.cols[3], hd, INK, "right"); text(cx[4], y + 31, model.cols[4], hd); text(cx[5], y + 31, model.cols[5], hd, INK, "right");
+  // Sutun kutulari (baslik ve deger ayni kutuda, birbirine binmez): ad [cx0, cx1-16], siklik cx1'den 190, tutar sagi cx2+120 (150),
+  // yillik sagi cx3+80 (160), sonraki cx4'ten 140, karar sagi cx5 (130). Uzun metin (de / fr, zh) kutuya sigdirilir.
+  const AMT = cx[2] + 120, YEAR = cx[3] + 80, COLW = { name: cx[1] - cx[0] - 16, freq: 190, amt: 150, year: 160, next: 140, dec: 130 };
+  text(cx[0], y + 31, fit(model.cols[0], hd, COLW.name), hd); text(cx[1], y + 31, fit(model.cols[1], hd, COLW.freq), hd); text(AMT, y + 31, fit(model.cols[2], hd, COLW.amt), hd, INK, "right");
+  text(YEAR, y + 31, fit(model.cols[3], hd, COLW.year), hd, INK, "right"); text(cx[4], y + 31, fit(model.cols[4], hd, COLW.next), hd); text(cx[5], y + 31, fit(model.cols[5], hd, COLW.dec), hd, INK, "right");
   y += 46;
   const footTop = H - M - 70 - 30;
   const rowH = Math.max(56, Math.min(86, Math.floor((footTop - y) / (model.rows.length + (model.more ? 1 : 0) + 1))));
   const o = Math.round((rowH - 56) / 2);
   for (const r of model.rows) {
-    const nameW = cx[1] - cx[0] - 16;
+    const nameW = COLW.name;
     text(cx[0], y + o + 28, fit(r.name, font(24, true), nameW), font(24, true), r.cancel ? WARN : INK);
     if (r.flag) text(cx[0], y + o + 50, fit(r.flag, font(17), nameW + 140), font(17), MUTED);
-    text(cx[1], y + o + 34, r.freq, font(23)); text(cx[2] + 120, y + o + 34, r.amount, font(23), INK, "right");
-    text(cx[3] + 80, y + o + 34, r.year, font(23, true), INK, "right"); text(cx[4], y + o + 34, r.next, font(23));
-    text(cx[5], y + o + 34, r.decision, font(23, r.cancel), r.cancel ? WARN : INK, "right");
+    text(cx[1], y + o + 34, fit(r.freq, font(23), COLW.freq), font(23)); text(AMT, y + o + 34, fit(r.amount, font(23), COLW.amt), font(23), INK, "right");
+    text(YEAR, y + o + 34, fit(r.year, font(23, true), COLW.year), font(23, true), INK, "right"); text(cx[4], y + o + 34, fit(r.next, font(23), COLW.next), font(23));
+    text(cx[5], y + o + 34, fit(r.decision, font(23, r.cancel), COLW.dec), font(23, r.cancel), r.cancel ? WARN : INK, "right");
     line(L, y + rowH, R, y + rowH);
     y += rowH;
   }
-  if (model.more) { text(cx[0], y + 36, model.more, font(22), MUTED); y += rowH; }
-  if (!model.rows.length) { text(cx[0], y + 40, model.empty, font(24), MUTED); y += rowH; }
+  if (model.more) { text(cx[0], y + 36, fit(model.more, font(22), CW), font(22), MUTED); y += rowH; }
+  if (!model.rows.length) { text(cx[0], y + 40, fit(model.empty, font(24), CW), font(24), MUTED); y += rowH; }
   // Altbilgi
   const footY = H - M - 70;
   line(L, footY - 14, R, footY - 14, RULE, 2);

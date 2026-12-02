@@ -1,10 +1,10 @@
 // Ice aktarma: dosya sec / surukle-birak / metin yapistir; onizleme (tarih sirasi sorusu, tutar isareti, elle esleme); birlestirme.
 import { h, btn, openDialog } from "../../../core/ui.js";
 import { icon } from "../../../core/icons.js";
-import { decodeText } from "../../../core/files.js";
-import { importCsv, MAX_FILE_BYTES } from "../csv.js";
+import { decodeStatement, importCsv, MAX_FILE_BYTES } from "../csv.js";
 import { addTransactions, loadSample } from "../data.js";
-import { hello } from "./common.js";
+import { hello, glueNum } from "./common.js";
+import { parserDateOptions } from "../../../core/i18n.js";
 
 let pending = []; // { id, name, text, opts, res }
 let seq = 0;
@@ -12,7 +12,8 @@ export const pendingCount = () => pending.length;
 export const clearPending = () => { pending = []; };
 
 function addText(ctx, name, text) {
-  const opts = { dateOrder: "auto", outflow: "auto", defaultOrder: ctx.prefs.dateOrder };
+  // Belirsiz tarih ipucu (dateOrderHint): kullanicinin kayitli secimi > bicimin sirasi (en-US MDY, en-GB/de/fr/es/tr DMY, zh YMD = ayristiricida yok sayilir).
+  const opts = { dateOrder: "auto", outflow: "auto", ...parserDateOptions(ctx.prefs) };
   pending.push({ id: ++seq, name, text, opts, res: importCsv(text, opts) });
 }
 
@@ -21,7 +22,8 @@ async function readFiles(ctx, files) {
   for (const f of files) {
     if (f.size > MAX_FILE_BYTES) { ctx.notify(t("import.tooLarge", { name: f.name }), "error"); continue; }
     if (/\.pdf$/i.test(f.name) || f.type === "application/pdf") { pending.push({ id: ++seq, name: f.name, text: "", opts: {}, res: { ok: false, reason: "pdf" } }); continue; }
-    try { addText(ctx, f.name, decodeText(await f.arrayBuffer())); } catch (e) { ctx.fail(e); }
+    // decodeStatement: BOM'lu UTF-8 / UTF-16, Windows-1252/1254 ve GBK banka dosyalari dogru harflerle okunur (csv.js).
+    try { addText(ctx, f.name, decodeStatement(await f.arrayBuffer())); } catch (e) { ctx.fail(e); }
   }
 }
 
@@ -58,7 +60,8 @@ export async function mountDropzone(ctx, root, { hero = false } = {}) {
   root.append(zone, paste);
   if (hero) {
     root.append(h("ul", { class: "sf-points", id: "start-points" }, [["lock", "start.p1"], ["wifi", "start.p2"], ["ban", "start.p3"]].map(([ic, k]) => h("li", { class: "glass" }, icon(ic), h("span", { text: t(k) })))),
-      h("p", { class: "center" }, btn({ label: t("howto.link"), cls: "ghost", icon: "info", id: "howto-open", onClick: () => openHowTo(ctx) })),
+      h("div", { class: "btnrow center" }, btn({ label: t("howto.link"), cls: "ghost", icon: "info", id: "howto-open", onClick: () => openHowTo(ctx) }),
+        btn({ label: t("help.open"), cls: "ghost", icon: "info", id: "start-help", onClick: () => ctx.openHelp() })),
       h("p", { class: "note", id: "disclaimer" }, icon("shield", { size: 14 }), " ", t("disclaimer")));
   }
 }
@@ -78,21 +81,22 @@ function mappingForm(ctx, p) {
     form.append(h("div", { class: "field" }, h("label", { for: s.id, text: t(`map.${k}`) }), s));
   }
   const hdr = h("input", { type: "checkbox", id: `map-${p.id}-header` });
-  return h("div", { class: "sf-map" }, h("p", { text: t("map.intro") }), form, h("label", { class: "check" }, hdr, t("map.header")),
+  // Baslik satiri var ama taninmadiysa "baslik yok" denmez (Avrupa / Cin bankalarinin cogu buraya duser).
+  return h("div", { class: "sf-map" }, h("p", { id: `map-${p.id}-intro`, text: t(p.res.headerPresent ? "map.intro.unknownHeader" : "map.intro.noHeader") }), form, h("label", { class: "check" }, hdr, t("map.header")),
     btn({ label: t("map.apply"), cls: "primary", id: `map-${p.id}-apply`, onClick: () => {
       const mapping = Object.fromEntries(COLS.map((k) => [k, Number(sels[k].value)])); mapping.type = -1;
       p.opts = { ...p.opts, mapping, headerRow: hdr.checked ? 0 : -1 };
       const r = importCsv(p.text, p.opts);
-      p.res = r.ok ? r : { ...r, needsMapping: true, mapping, rawRows: p.res.rawRows, columns: p.res.columns, reason: r.reason ?? "no_rows" };
+      p.res = r.ok ? r : { ...r, needsMapping: true, mapping, rawRows: p.res.rawRows, columns: p.res.columns, headerPresent: p.res.headerPresent, reason: r.reason ?? "no_rows" };
       ctx.refresh();
     } }));
 }
 
 function previewCard(ctx, p) {
-  const { t, formatDate } = ctx.i18n;
+  const { t, tn, formatDate } = ctx.i18n;
   const r = p.res;
   const head = h("div", { class: "sf-file-head" }, h("span", { class: "chipico" }, icon("file")), h("div", { class: "tx" }, h("b", { text: p.name }),
-    h("small", { text: r.ok ? t("preview.summary", { n: r.stats.spend, i: r.stats.inflow, s: r.stats.skipped }) : t(`import.err.${r.reason ?? "mapping"}`) })),
+    h("small", { text: r.ok ? t("preview.summary", { charges: glueNum(tn("preview.charges", r.stats.spend)), incoming: glueNum(tn("preview.incoming", r.stats.inflow)), unreadable: glueNum(tn("preview.unreadable", r.stats.skipped)) }) : t(`import.err.${r.reason ?? "mapping"}`) })),
     btn({ label: t("common.remove"), cls: "ghost sm", id: `remove-${p.id}`, onClick: () => { pending = pending.filter((x) => x.id !== p.id); ctx.refresh(); } }));
   const card = h("section", { class: `card glass sf-file${r.ok ? "" : " bad"}`, id: `file-${p.id}` }, head);
   if (r.needsMapping) { card.append(mappingForm(ctx, p)); return card; }
@@ -101,7 +105,7 @@ function previewCard(ctx, p) {
   if (r.dateAmbiguous) {
     const ex = r.rows[0] ? p.text.split(/\r\n|\n|\r/).find((l) => /\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}/.test(l)) : "";
     const m = /(\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4})/.exec(ex ?? "");
-    const seg = h("div", { class: "seg", role: "group", "aria-label": t("preview.dateOrder") }, [["MDY", "MM/DD/YYYY"], ["DMY", "DD/MM/YYYY"]].map(([v, l]) =>
+    const seg = h("div", { class: "seg", role: "group", "aria-label": t("preview.dateOrder") }, [["MDY", t("fmt.order.MDY")], ["DMY", t("fmt.order.DMY")]].map(([v, l]) =>
       h("button", { type: "button", id: `order-${p.id}-${v}`, "aria-pressed": String(r.dateOrder === v), on: { click: () => { p.opts.dateOrder = v; p.res = importCsv(p.text, p.opts); p.res.dateAmbiguous = true; ctx.refresh(); } } }, l)));
     card.append(h("div", { class: "sf-ask", id: `ask-${p.id}` }, icon("calendar"), h("div", {}, h("b", { text: t("preview.askDate") }), h("p", { text: t("preview.askDateText", { raw: m ? m[1] : "03/04/2026", date: r.rows[0] ? formatDate(r.rows[0].date, { dateStyle: "long" }) : "" }) }), seg)));
   }
@@ -126,7 +130,7 @@ export async function mountImport(ctx, root) {
     root.append(h("div", { class: "btnrow sticky-go" },
       btn({ label: t("import.go"), cls: "primary", icon: "search", id: "import-go", disabled: !ok.length, onClick: async () => {
         try {
-          const out = await ctx.change(async () => { let a = 0, d = 0; for (const p of ok) { const r = await addTransactions(ctx.store, p.res.rows); a += r.added; d += r.duplicates; } return { a, d }; }, (o) => t("import.done", { a: o.a, d: o.d }));
+          const out = await ctx.change(async () => { let a = 0, d = 0; for (const p of ok) { const r = await addTransactions(ctx.store, p.res.rows); a += r.added; d += r.duplicates; } return { a, d }; }, (o) => t("import.done", { added: ctx.i18n.tn("import.added", o.a), skipped: ctx.i18n.tn("import.skipped", o.d) }));
           clearPending();
           ctx.navigate("found");
           void out;

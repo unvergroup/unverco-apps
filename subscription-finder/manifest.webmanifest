@@ -1,7 +1,7 @@
 {
   "name": "UNVERCO Subscription Finder",
   "short_name": "SubFinder",
-  "description": "Drop in a bank or card statement (CSV) and see every recurring charge, what it costs per year and which ones you forgot. Offline, no bank login.",
+  "description": "Drop in a bank or card statement (CSV) and see the charges that repeat, what they cost per year and which ones you forgot. Offline, no bank login.",
   "start_url": "./#/found",
   "scope": "./",
   "display": "standalone",
