@@ -66,7 +66,7 @@ jobs:
           echo "k=$(xcodebuild -version | tr -d '\n ' )-xcuitest12.22.8-appium3" >> "$GITHUB_OUTPUT"
       - name: Appium + XCUITest surucusu
         run: |
-          npm install -g appium@2            # surum sabit: surucu/sunucu uyumu ve onbellek anahtari
+          npm install -g appium@3.9.1        # surum sabit (gunduz basarili kosudaki surum): surucu/sunucu uyumu ve onbellek anahtari
           appium driver install xcuitest@12.22.8
           appium driver list --installed
       - name: WebDriverAgent onbellegi (derleme ciktisi)
