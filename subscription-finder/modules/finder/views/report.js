@@ -3,16 +3,21 @@ import { h, btn, field } from "../../../core/ui.js";
 import { icon } from "../../../core/icons.js";
 import { downloadText } from "../../../core/files.js";
 import { renderPlanCanvas } from "../../../core/print.js";
+import { PAPERS_LIST } from "../../../core/i18n.js";
 import { buildReportModel } from "../report.js";
 import { csvEscape, hello, isDemo, etsyButton } from "./common.js";
 import { backupButtons } from "./settings.js";
 
+// Ayrac ve ondalik isareti dilin bicimine gore (i18n.csv): virgullu ondalikli bicimde ";" (Excel de / fr / es / tr bunu bekler).
+// Hucre metinleri dil dosyasindan; kod metne sabit noktalama eklemez (list.sep).
 export function subscriptionsCsv(ctx, state) {
-  const { t } = ctx.i18n;
+  const { t, csv, digits } = ctx.i18n;
+  const num = (minor) => (minor / 10 ** digits).toFixed(digits).replace(".", csv.decimal);
+  const conf = (s) => (s.lapsed ? t("csv.conf.ended") : t(`csv.conf.${s.confidence}`));
   const head = [t("csv.name"), t("csv.frequency"), t("csv.amount"), t("csv.perMonth"), t("csv.perYear"), t("csv.last"), t("csv.next"), t("csv.decision"), t("csv.cancelBy"), t("csv.confidence"), t("csv.notes")];
-  const rows = state.subs.map((s) => [s.name, t(`freq.${s.interval}`), (s.amountMinor / 100).toFixed(2), (s.monthlyMinor / 100).toFixed(2), (s.yearlyMinor / 100).toFixed(2), s.lastDate, s.nextDate, s.decision ? t(`dec.${s.decision}`) : "", s.cancelBy, s.lapsed ? "ended" : s.confidence,
-    [s.flags.priceUp ? `price up ${(s.flags.priceUp.delta / 100).toFixed(2)}` : "", s.flags.trial ? "trial" : "", s.flags.duplicate ? "possible duplicate" : "", s.note ?? ""].filter(Boolean).join("; ")]);
-  return [head, ...rows].map((r) => r.map(csvEscape).join(",")).join("\r\n") + "\r\n";
+  const rows = state.subs.map((s) => [s.name, t(`freq.${s.interval}`), num(s.amountMinor), num(s.monthlyMinor), num(s.yearlyMinor), s.lastDate, s.nextDate, s.decision ? t(`dec.${s.decision}`) : "", s.cancelBy, conf(s),
+    [s.flags.priceUp ? t("csv.priceUp", { amount: num(s.flags.priceUp.delta) }) : "", s.flags.trial ? t("csv.trial") : "", s.flags.duplicate ? t("csv.duplicate") : "", s.note ?? ""].filter(Boolean).join(t("list.sep"))]);
+  return [head, ...rows].map((r) => r.map((v) => csvEscape(v, csv.delimiter)).join(csv.delimiter)).join("\r\n") + "\r\n";
 }
 
 export async function mountReport(ctx, root, { state, today }) {
@@ -20,7 +25,7 @@ export async function mountReport(ctx, root, { state, today }) {
   ctx.setActions();
   root.append(hello(t("report.pageTitle"), t("report.sub")));
   const demo = isDemo(ctx);
-  const paper = field({ label: t("set.paper"), id: "print-paper", value: ctx.prefs.paper, options: [{ value: "letter", label: "US Letter" }, { value: "a4", label: "A4" }] });
+  const paper = field({ label: t("set.paper"), id: "print-paper", value: ctx.prefs.paper, options: PAPERS_LIST.map((v) => ({ value: v, label: t(`paper.${v}`) })) });
   paper.input.addEventListener("change", async () => { await ctx.setPrefs({ paper: paper.input.value }); });
   const model = buildReportModel(state, ctx.i18n, today);
   let img = null;

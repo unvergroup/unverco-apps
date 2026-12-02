@@ -121,6 +121,7 @@ export function parseMoneyLoose(input, { allowNegative = false } = {}) {
     const sep = lastDot >= 0 ? "." : ",";
     const parts = s.split(sep);
     if (parts.length === 2 && /^\d{0,2}$/.test(parts[1])) plain = `${parts[0] || "0"}.${parts[1]}`;
+    else if (parts.length === 2 && /^0?$/.test(parts[0]) && /^\d+$/.test(parts[1])) plain = `0.${parts[1]}`; // "0,500" / ",500": basta 0 binlik olamaz, ondalik
     else if (/^\d{1,3}$/.test(parts[0]) && parts.slice(1).every((p) => /^\d{3}$/.test(p))) plain = parts.join("");
     else return NaN;
   } else plain = s;

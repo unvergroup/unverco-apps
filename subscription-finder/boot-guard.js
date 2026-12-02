@@ -54,6 +54,7 @@
     es: ["La aplicación no pudo iniciarse", "Es posible que este navegador sea demasiado antiguo. Actualiza Chrome o Safari y vuelve a cargar esta página."],
     fr: ["L’application n’a pas pu démarrer", "Ce navigateur est peut-être trop ancien. Mettez à jour Chrome ou Safari, puis rechargez cette page."],
     de: ["Die App konnte nicht gestartet werden", "Dieser Browser ist möglicherweise zu alt. Bitte aktualisieren Sie Chrome oder Safari und laden Sie die Seite neu."],
+    zh: ["应用无法启动", "此浏览器可能版本过旧。请更新 Chrome 或 Safari，然后重新加载此页面。"],
     pt: ["O aplicativo não pôde iniciar", "Este navegador pode ser muito antigo. Atualize o Chrome ou o Safari e recarregue esta página."],
     tr: ["Uygulama açılamadı", "Bu tarayıcı çok eski olabilir. Chrome ya da Safari'yi güncelleyip bu sayfayı yeniden yükle."]
   };
@@ -75,7 +76,7 @@
     s.position = "fixed"; s.top = "0"; s.left = "0"; s.right = "0"; s.bottom = "0"; s.zIndex = "2147483000";
     s.display = "flex"; s.flexDirection = "column"; s.alignItems = "center"; s.justifyContent = "center";
     s.padding = "24px"; s.textAlign = "center"; s.background = "#071a21"; s.color = "#f3f7f8";
-    s.fontFamily = "system-ui, -apple-system, Roboto, Arial, sans-serif"; s.lineHeight = "1.45";
+    s.fontFamily = "system-ui, -apple-system, Roboto, Arial, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif"; s.lineHeight = "1.45";
     var h = d.createElement("h1"); h.textContent = t[0];
     h.style.fontSize = "22px"; h.style.margin = "0 0 12px";
     var p = d.createElement("p"); p.textContent = t[1];

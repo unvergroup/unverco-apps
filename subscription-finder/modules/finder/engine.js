@@ -19,34 +19,84 @@ export const INTERVAL_IDS = Object.freeze(["weekly", "biweekly", "monthly", "qua
 const TRIAL_MAX_MINOR = 100; // 1,00 ve alti ilk odeme "deneme" sayilir (0 dahil)
 const TRIAL_RATIO = 0.35;
 const ANNUAL_HINT = /\b(annual(ly)?|yearly|yr|per year|12 ?mo(nths?)?|renewal)\b/i;
+// Cok dilli yillik ipuclari (katlanmis metinde): DE jaehrlich/jahresabo, FR annuel, ES anual, TR yillik, ZH 年费/包年
+const ANNUAL_HINT_I18N = /(?<![\p{L}])(?:jaehrlich\w*|jahresabo\w*|jahresbeitrag|annuel\w*|anual\w*|yillik|abonnement annuel)(?![\p{L}])|年费|年度|包年/u;
+const hasAnnualHint = (desc) => ANNUAL_HINT.test(desc) || ANNUAL_HINT_I18N.test(foldText(desc));
 
 // ---------------------------------------------------------------- Satici adi normallestirme
+// Dilden bagimsiz: Unicode (\p{L}\p{N}, u bayragi). Gosterim adi harfleri KORUR (Ö, Ç, é, ü, 腾讯 ...); gruplama anahtari (key)
+// ise NFKC + kucuk harf + Latin aksan katlama ile uretilir. toLocaleLowerCase KULLANILMAZ (tarayici diline gore degisir; Turk i/I tuzagi).
+
+/** Gruplama icin katlama: NFKC, kucuk harf (dilden bagimsiz), ı/İ -> i, ß -> ss, Latin harflerin aksanlari atilir. CJK ve diger yazilar aynen kalir. */
+export function foldText(s) {
+  let t = String(s ?? "").normalize("NFKC").toLowerCase(); // String#toLowerCase yerel ayardan bagimsizdir; "İ" -> "i" + U+0307
+  t = t.replace(/ı/g, "i").replace(/ß/g, "ss").replace(/ſ/g, "s").replace(/ς/g, "σ");
+  return t.normalize("NFD").replace(/(\p{Script=Latin})\p{M}+/gu, "$1").normalize("NFC");
+}
+
 const STATES = new Set("AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA PR RI SC SD TN TX UT VT VA WA WV WI WY".split(" "));
-// Odeme araci / islem turu onekleri: "SQ *", "PAYPAL *", "POS PURCHASE", "RECURRING", "AUTOPAY" ...
-const PREFIX_WORDS = "POS|PURCHASE|DEBIT|CREDIT|CHECKCARD|CHECK CARD|CARD|VISA|MASTERCARD|RECURRING|RECUR|AUTOPAY|AUTO[- ]?PAY|AUTOMATIC|ACH|ONLINE|WEB|PMT|PAYMENT|PYMT|BILL PAY|DDA|EFT|PREAUTH|PREAUTHORIZED|AUTHORIZED|SQ|SQU|TST|PP|PAYPAL|PYPL|SP|WWW";
-const PREFIX_RE = new RegExp(`^(?:(?:${PREFIX_WORDS})(?=[\\s*:#-]|$)[\\s*:#-]*)+`, "i");
-const CORP_SUFFIX = new Set(["INC", "LLC", "LTD", "CORP", "CO", "COMPANY"]);
-const TAIL_WORDS = new Set(["AUTOPAY", "PAYMENT", "RECURRING", "PURCHASE", "BILLING", "ONLINE", "POS", "PMT", "ANNUAL", "RENEWAL", "YEARLY", "SUBSCRIPTION", "MEMBERSHIP"]);
+
+// Harf varyantlari: onek sozcukleri aksanli / aksansiz / Turkce i-I yazimlarini birlikte yakalasin diye ("ODEME" = "ÖDEME" = "Ödeme").
+const VARIANTS = { a: "aàáâäãåā", c: "cç", e: "eéèêëē", g: "gğ", i: "iıİIìíîï", o: "oöòóôõø", s: "sşß", u: "uüùúûū", n: "nñ", z: "zž" };
+const looseWord = (w) => w.split("").map((ch) => (ch === " " ? "[\\s-]+" : VARIANTS[ch] ? `[${VARIANTS[ch]}]` : ch.replace(/[.*+?^${}()|[\]\\/&]/g, "\\$&"))).join("");
+
+// Odeme araci / islem turu onekleri. Uzun ifadeler once. EN ayni kaldi; DE / FR / ES / TR / ZH eklendi.
+const PREFIX_EN = "POS|PURCHASE|DEBIT|CREDIT|CHECKCARD|CHECK CARD|CARD|VISA|MASTERCARD|RECURRING|RECUR|AUTOPAY|AUTO[- ]?PAY|AUTOMATIC|ACH|ONLINE|WEB|PMT|PAYMENT|PYMT|BILL PAY|DDA|EFT|PREAUTH|PREAUTHORIZED|AUTHORIZED|SQ|SQU|TST|PP|PAYPAL|PYPL|SP|WWW";
+const PREFIX_LATIN = [
+  // DE
+  "sepa lastschrift", "sepa direct debit", "folgelastschrift", "basislastschrift", "firmenlastschrift", "lastschrift", "kartenzahlung", "kartenkauf", "kartenumsatz", "girocard", "ec kartenzahlung", "ec karte", "dauerauftrag", "abbuchung", "einzug", "sepa ueberweisung", "sepa uberweisung", "ueberweisung", "uberweisung", "sepa",
+  // FR
+  "paiement par carte", "paiement cb", "achat cb", "achat carte", "prelevement sepa", "prelevement", "prlv sepa", "prlv", "paiement", "carte", "cb",
+  // ES
+  "adeudo sepa", "adeudo recibo", "adeudo", "compra tarj.", "compra tarjeta", "compra en", "compras", "compra", "pago con tarjeta", "pago tarjeta", "pago en", "pago", "domiciliacion", "recibo", "tarjeta", "tarj.", "cargo por",
+  // TR
+  "otomatik odeme", "talimatli odeme", "kart harcamasi", "kredi karti", "banka karti", "sanal pos", "harcama", "havale", "odeme",
+].map(looseWord).join("|");
+const PREFIX_CJK = "支付宝|财付通|微信支付|快捷支付|云闪付|银联|自动扣款|自动续费|扣款|消费|支付";
+const SEP = "[\\s*:#\\-·]";
+const PREFIX_RE = new RegExp(`^(?:(?:(?:${PREFIX_EN}|${PREFIX_LATIN})(?=[\\s*:#-]|$)|(?:${PREFIX_CJK}))${SEP}*)+`, "iu");
+const CORP_SUFFIX = new Set(["INC", "LLC", "LTD", "CORP", "CO", "COMPANY", "LIMITED", "BV", "NV", "GMBH", "AG", "KG", "UG", "SARL", "SAS", "SA", "SL", "SRL", "PLC", "AŞ", "AS", "AB", "OY", "APS", "有限公司"]);
+const TAIL_WORDS = new Set(["AUTOPAY", "PAYMENT", "RECURRING", "PURCHASE", "BILLING", "ONLINE", "POS", "PMT", "ANNUAL", "RENEWAL", "YEARLY", "SUBSCRIPTION", "MEMBERSHIP",
+  "ABONNEMENT", "MENSUEL", "MONATLICH", "SUSCRIPCION", "SUSCRIPCIÓN", "ABONELIK", "ABONELİK", "AYLIK", "自动续费", "自动扣款", "连续包月", "续费", "扣款", "扣费", "包月"]);
+const CJK_TAIL_RE = /(?:连续包月|连续续费|自动续费|自动扣款|包月|续费|扣款|扣费)+$/u;
+const HAN_ETC = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
 const KEEP_UPPER = new Set(["HBO", "AAA", "AMC", "CBS", "NBC", "BMW", "TV", "VPN", "USA", "UK", "AT&T", "ESPN", "IRS", "DMV"]);
 
 const isNumTok = (tok) => /^[\d()+.\-#]+$/.test(tok) && /\d/.test(tok);
-const isRefTok = (tok) => isNumTok(tok) || (/\d/.test(tok) && /[A-Za-z]/.test(tok) && tok.length >= 5 && !/\./.test(tok)) || /^(ref|id|conf|auth|xx+\d*|x+\d+)[:#]?\d*$/i.test(tok);
+const isRefTok = (tok) => isNumTok(tok) || (/\d/.test(tok) && /\p{L}/u.test(tok) && !HAN_ETC.test(tok) && tok.length >= 5 && !/\./.test(tok)) || /^(ref|id|conf|auth|xx+\d*|x+\d+)[:#]?\d*$/i.test(tok);
+
+// "İ".toLowerCase() = "i" + U+0307 (birlesik nokta): nokta atilir. Sozcukte Ğ/İ/Ş gibi Turkce'ye ozgu harf varsa buyuk I kucukte "ı" olur (ÇAĞRI -> Çağrı).
+const lowerDisplay = (t) => (/[ĞİŞğış]/.test(t) ? t.replace(/I/g, "ı").replace(/İ/g, "i") : t).toLowerCase().replace(/i\u0307/g, "i");
 
 function titleToken(tok) {
+  if (HAN_ETC.test(tok)) return tok; // CJK + "VIP" gibi ekler aynen kalir
   if (KEEP_UPPER.has(tok.toUpperCase()) && tok === tok.toUpperCase()) return tok;
-  const mixed = /[a-z]/.test(tok) && /[A-Z]/.test(tok);
+  const mixed = /\p{Ll}/u.test(tok) && /\p{Lu}/u.test(tok);
   if (mixed) return tok;
-  const low = tok.toLowerCase();
-  return low.charAt(0).toUpperCase() + low.slice(1);
+  const chars = [...tok];
+  const rest = [...lowerDisplay(tok)].slice(1).join(""); // sozcuk bazinda: Turkce'ye ozgu harf varsa I -> ı
+  const first = /\p{Lu}/u.test(chars[0]) ? chars[0] : chars[0].toUpperCase(); // TUM BUYUK "ÖDEME"/"İSTANBUL": ilk harf (Ö, İ) korunur
+  return first + rest;
 }
 
-/** Ham banka aciklamasi -> { name, key }. name goruntu adi, key gruplama anahtari (kucuk harf, yalniz harf-rakam). */
+// Anahtar kayitli veride id olarak durur (karar, gizleme, yedek): sema id'si ASCII ve en fazla 80 karakter (schema.js ID_RE).
+// ASCII disi her harf sabit genislikte "_xxxx" (taban 36, 4 hane) yazilir: tekil, geri cozulebilir; Latin aksanlar zaten katlanmistir.
+// 80'i asan anahtar: ilk 72 karakter + "_" + 7 haneli FNV-1a ozeti.
+function storableKey(k) {
+  const enc = k.replace(/[^a-z0-9]/gu, (ch) => `_${ch.codePointAt(0).toString(36).padStart(4, "0")}`);
+  if (enc.length <= 80) return enc;
+  let h = 0x811c9dc5;
+  for (let i = 0; i < enc.length; i++) { h ^= enc.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return `${enc.slice(0, 72)}_${h.toString(36).padStart(7, "0")}`;
+}
+
+/** Ham banka aciklamasi -> { name, key }. name goruntu adi (harfler korunur), key gruplama anahtari (katlanmis, yalniz harf-rakam). */
 export function normalizeMerchant(raw) {
-  let s = String(raw ?? "").replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim();
+  let s = String(raw ?? "").normalize("NFKC").replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim();
   const original = s;
-  s = s.replace(/https?:\/\//gi, "").replace(/\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/g, " "); // tarih parcalari
-  s = s.replace(/PURCHASE AUTHORIZED ON/gi, " ");
-  const hadPrefix = PREFIX_RE.test(s.trim());
+  s = s.replace(/https?:\/\//gi, "").replace(/\b\d{1,2}[/.]\d{1,2}(?:[/.]\d{2,4})?\.?(?![\d])/g, " ").replace(/\b\d{1,2}:\d{2}(?::\d{2})?\b/g, " "); // tarih / saat parcalari
+  s = s.replace(/PURCHASE AUTHORIZED ON/gi, " ").replace(/\s+/g, " ").trim();
+  const hadPrefix = PREFIX_RE.test(s);
   // Oneki tekrar tekrar sok ("RECURRING PAYMENT HULU", "SQ *COFFEE")
   for (let i = 0; i < 4; i++) { const t = s.replace(PREFIX_RE, "").trim(); if (t === s) break; s = t; }
   // '*' sonrasi: referans kodu ise atilir ("Netflix.com*AB12CD"), sozcukse korunur ("GOOGLE *YouTube")
@@ -60,15 +110,75 @@ export function normalizeMerchant(raw) {
   s = s.replace(/\/\S*/g, ""); // ".COM/BILL" kuyrugu
   s = s.replace(/^www\./i, "");
   let toks = s.split(" ").filter(Boolean);
-  if (hadPrefix && toks.length > 1 && /^\d{4}$/.test(toks[0])) toks.shift(); // kart/tarih kisaltmasi ("CHECKCARD 0212 ...")
+  if (hadPrefix) while (toks.length > 1 && /^\d{4,}$/.test(toks[0])) toks.shift(); // kart/tarih kisaltmasi ("CHECKCARD 0212 ...")
+  while (toks.length > 1 && (/^[^\p{L}\p{N}]+$/u.test(toks[0]) || /^PP\.\d+\.PP$/i.test(toks[0]) || /^\d{8,}$/.test(toks[0]))) toks.shift(); // bastaki islem no / "PP.1234.PP" / yalniz noktalama
+  const comma = toks.findIndex((t) => /[\p{L}\p{N}],$/u.test(t)); // "DEEZER, Ihr Einkauf bei DEEZER" -> "DEEZER" (virgulden sonrasi serbest metin)
+  if (comma >= 0) toks = toks.slice(0, comma + 1);
   // Ilk sayi/telefon belirtecinden (magaza no, telefon, kart sonu) itibaren sag taraf konum bilgisidir: kesilir.
   const cut = toks.findIndex((t, i) => i > 0 && isNumTok(t));
   if (cut > 0) toks = toks.slice(0, cut);
-  // Sondan: referans kodu / eyalet kisaltmasi / sirket eki
+  // Sondan: referans kodu / eyalet kisaltmasi / sirket eki / abonelik sozcugu
   let guard = 0;
   while (toks.length > 1 && guard++ < 6) {
     const last = toks[toks.length - 1];
-    if (isRefTok(last) || (STATES.has(last.toUpperCase()) && last === last.toUpperCase()) || CORP_SUFFIX.has(last.toUpperCase().replace(/\.$/, "")) || TAIL_WORDS.has(last.toUpperCase())) toks.pop();
+    const up = last.toUpperCase().replace(/\./g, "");
+    if (isRefTok(last) || (STATES.has(last.toUpperCase()) && last === last.toUpperCase()) || CORP_SUFFIX.has(up) || TAIL_WORDS.has(up)) toks.pop();
+    else break;
+  }
+  toks = toks.map((t) => t.replace(/^[^\p{L}\p{M}\p{N}&]+|[^\p{L}\p{M}\p{N}&.]+$/gu, "")).filter(Boolean);
+  // CJK ekli kuyruk ("爱奇艺会员自动续费" -> "爱奇艺会员")
+  toks = toks.map((t) => { const c = t.replace(CJK_TAIL_RE, ""); return c ? c : t; });
+  if (!toks.length) {
+    const fb = original.replace(/[^\p{L}\p{M}\p{N} .&]/gu, " ").trim().split(/\s+/)[0] ?? "";
+    toks = fb ? [fb] : ["Unknown"];
+  }
+  const name = toks.map(titleToken).join(" ");
+  const key = storableKey(foldText(name).replace(/[^\p{L}\p{N}]/gu, "")) || "unknown";
+  return { name, key };
+}
+
+// ---------------------------------------------------------------- 1.0.0 anahtari (kayitli kararlarin gecisi)
+// 1.0.0 surumunun normalizeMerchant anahtar uretimi BIREBIR (0834399). Degistirme: kayitli karar / gizleme id'leri bu anahtardir.
+// Yalniz gecis icin kullanilir (data.js); gruplama yeni Unicode anahtarla yapilir.
+const L1_STATES = new Set("AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA PR RI SC SD TN TX UT VT VA WA WV WI WY".split(" "));
+const L1_PREFIX_WORDS = "POS|PURCHASE|DEBIT|CREDIT|CHECKCARD|CHECK CARD|CARD|VISA|MASTERCARD|RECURRING|RECUR|AUTOPAY|AUTO[- ]?PAY|AUTOMATIC|ACH|ONLINE|WEB|PMT|PAYMENT|PYMT|BILL PAY|DDA|EFT|PREAUTH|PREAUTHORIZED|AUTHORIZED|SQ|SQU|TST|PP|PAYPAL|PYPL|SP|WWW";
+const L1_PREFIX_RE = new RegExp(`^(?:(?:${L1_PREFIX_WORDS})(?=[\\s*:#-]|$)[\\s*:#-]*)+`, "i");
+const L1_KEEP_UPPER = new Set(["HBO", "AAA", "AMC", "CBS", "NBC", "BMW", "TV", "VPN", "USA", "UK", "AT&T", "ESPN", "IRS", "DMV"]);
+const l1Num = (tok) => /^[\d()+.\-#]+$/.test(tok) && /\d/.test(tok);
+const L1_CORP = new Set(["INC", "LLC", "LTD", "CORP", "CO", "COMPANY"]);
+const L1_TAIL = new Set(["AUTOPAY", "PAYMENT", "RECURRING", "PURCHASE", "BILLING", "ONLINE", "POS", "PMT", "ANNUAL", "RENEWAL", "YEARLY", "SUBSCRIPTION", "MEMBERSHIP"]);
+const l1Ref = (tok) => l1Num(tok) || (/\d/.test(tok) && /[A-Za-z]/.test(tok) && tok.length >= 5 && !/\./.test(tok)) || /^(ref|id|conf|auth|xx+\d*|x+\d+)[:#]?\d*$/i.test(tok);
+function l1Title(tok) {
+  if (L1_KEEP_UPPER.has(tok.toUpperCase()) && tok === tok.toUpperCase()) return tok;
+  if (/[a-z]/.test(tok) && /[A-Z]/.test(tok)) return tok;
+  const low = tok.toLowerCase();
+  return low.charAt(0).toUpperCase() + low.slice(1);
+}
+/** Ham aciklama -> 1.0.0'in gruplama anahtari (ASCII, kucuk harf). */
+export function legacyMerchantKey(description) {
+  let s = String(description ?? "").replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim();
+  const original = s;
+  s = s.replace(/https?:\/\//gi, "").replace(/\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/g, " ");
+  s = s.replace(/PURCHASE AUTHORIZED ON/gi, " ");
+  const hadPrefix = L1_PREFIX_RE.test(s.trim());
+  for (let i = 0; i < 4; i++) { const t = s.replace(L1_PREFIX_RE, "").trim(); if (t === s) break; s = t; }
+  const star = s.indexOf("*");
+  if (star > 0) {
+    const left = s.slice(0, star).trim();
+    const right = s.slice(star + 1).trim();
+    const first = right.split(" ")[0] ?? "";
+    s = !first || l1Ref(first) ? left : `${left} ${right}`;
+  } else if (star === 0) s = s.slice(1).trim();
+  s = s.replace(/\/\S*/g, "");
+  s = s.replace(/^www\./i, "");
+  let toks = s.split(" ").filter(Boolean);
+  if (hadPrefix && toks.length > 1 && /^\d{4}$/.test(toks[0])) toks.shift();
+  const cut = toks.findIndex((t, i) => i > 0 && l1Num(t));
+  if (cut > 0) toks = toks.slice(0, cut);
+  let guard = 0;
+  while (toks.length > 1 && guard++ < 6) {
+    const last = toks[toks.length - 1];
+    if (l1Ref(last) || (L1_STATES.has(last.toUpperCase()) && last === last.toUpperCase()) || L1_CORP.has(last.toUpperCase().replace(/\.$/, "")) || L1_TAIL.has(last.toUpperCase())) toks.pop();
     else break;
   }
   toks = toks.map((t) => t.replace(/^[^\w&]+|[^\w&.]+$/g, "")).filter(Boolean);
@@ -76,9 +186,7 @@ export function normalizeMerchant(raw) {
     const fb = original.replace(/[^A-Za-z0-9 .&]/g, " ").trim().split(/\s+/)[0] ?? "";
     toks = fb ? [fb] : ["Unknown"];
   }
-  const name = toks.map(titleToken).join(" ");
-  const key = name.toLowerCase().replace(/[^a-z0-9]/g, "") || "unknown";
-  return { name, key };
+  return toks.map(l1Title).join(" ").toLowerCase().replace(/[^a-z0-9]/g, "") || "unknown";
 }
 
 /** Benzer anahtarlari birlestirir: kisa anahtar >= 5 karakter ve uzun olan onunla basliyor, fark <= 3 karakter. -> Map(anahtar -> kanonik anahtar) */
@@ -203,7 +311,7 @@ export function analyzeGroup(rows, { annualHint = false } = {}) {
  */
 export function detectSubscriptions(rows, { ignored = new Set(), today = null } = {}) {
   const clean = rows.filter((r) => r && parseIso(r.date) && Number.isInteger(r.amountMinor) && r.amountMinor >= 0);
-  if (!clean.length) return { subs: [], dataEnd: null, ignoredCount: 0 };
+  if (!clean.length) return { subs: [], dataEnd: null, ignoredCount: 0, legacyOwner: {} };
   const dataEnd = clean.reduce((m, r) => (r.date > m ? r.date : m), "0000-00-00");
   const norm = clean.map((r) => ({ ...r, ...normalizeMerchant(r.desc) }));
   const canon = mergeKeys(norm.map((r) => r.key));
@@ -213,11 +321,28 @@ export function detectSubscriptions(rows, { ignored = new Set(), today = null } 
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k).push(r);
   }
+  // 1.0.0 anahtarlari: satir anahtari + 1.0.0'in birlestirdigi kanonik anahtar (kayitli id'ler bunlardir).
+  const oldKeys = norm.map((r) => legacyMerchantKey(r.desc));
+  const oldCanon = mergeKeys(oldKeys);
+  const legacyOf = new Map(); // grup -> Set(eski anahtar)
+  const owners = new Map(); // eski anahtar -> Set(grup)
+  norm.forEach((r, i) => {
+    const g = canon.get(r.key) ?? r.key;
+    if (!legacyOf.has(g)) legacyOf.set(g, new Set());
+    for (const lk of [oldKeys[i], oldCanon.get(oldKeys[i]) ?? oldKeys[i]]) {
+      legacyOf.get(g).add(lk);
+      if (!owners.has(lk)) owners.set(lk, new Set());
+      owners.get(lk).add(g);
+    }
+  });
+  // Gecis haritasi: yalniz TEK gruba giden ve bugunku hicbir grup anahtarina esit olmayan eski anahtar ("unknown" gibi birlesik eski gruplar tasinmaz).
+  const legacyOwner = {};
+  for (const [lk, gs] of owners) if (gs.size === 1 && !groups.has(lk)) legacyOwner[lk] = [...gs][0];
   const subs = [];
   let ignoredCount = 0;
   for (const [key, list] of groups) {
     list.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.amountMinor - b.amountMinor));
-    const a = analyzeGroup(list, { annualHint: list.some((r) => ANNUAL_HINT.test(r.desc)) && list.length === 1 });
+    const a = analyzeGroup(list, { annualHint: list.some((r) => hasAnnualHint(r.desc)) && list.length === 1 });
     if (!a) continue;
     if (ignored.has(key)) { ignoredCount++; continue; }
     const names = new Map();
@@ -230,13 +355,13 @@ export function detectSubscriptions(rows, { ignored = new Set(), today = null } 
     let nextDate = nextAfter(last.date, a.interval);
     if (!lapsed && today) nextDate = rollForward(nextDate, a.interval, today);
     subs.push({
-      key, name, interval: a.interval, amountMinor: a.amountMinor, yearlyMinor: yearlyOf(a.amountMinor, a.interval), monthlyMinor: monthlyOf(a.amountMinor, a.interval),
+      key, legacyKeys: [...legacyOf.get(key)].sort(), name, interval: a.interval, amountMinor: a.amountMinor, yearlyMinor: yearlyOf(a.amountMinor, a.interval), monthlyMinor: monthlyOf(a.amountMinor, a.interval),
       firstDate: a.chain[0].date, lastDate: last.date, nextDate: lapsed ? "" : nextDate, count: a.chain.length, confidence: a.confidence, flags: a.flags,
       charges: a.chain.map((r) => ({ date: r.date, amountMinor: r.amountMinor })), extra: a.dups.map((d) => ({ date: d.second.date, amountMinor: d.second.amountMinor })), lapsed, source: "detected",
     });
   }
   subs.sort((x, y) => y.yearlyMinor - x.yearlyMinor || (x.name < y.name ? -1 : 1));
-  return { subs, dataEnd, ignoredCount };
+  return { subs, dataEnd, ignoredCount, legacyOwner };
 }
 
 /** Toplamlar. decisions: { anahtar: "keep"|"review"|"cancel" }; bitmis (lapsed) abonelikler sayilmaz. */

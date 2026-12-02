@@ -11,13 +11,17 @@ import { isDemo, money, plainMoney, readMoney, etsyButton } from "./common.js";
 export function openDetail(ctx, s) {
   const { t, formatDate } = ctx.i18n;
   const d = openDialog({ title: s.name, id: "detail-dlg", closeLabel: t("common.close") });
-  d.body.append(h("p", { class: "sf-detail-sum", id: "detail-sum", text: t("detail.sum", { amount: money(ctx, s.amountMinor), freq: t(`freq.${s.interval}`).toLowerCase(), year: money(ctx, s.yearlyMinor), month: money(ctx, s.monthlyMinor) }) }));
+  d.body.append(h("p", { class: "sf-detail-sum", id: "detail-sum", text: t("detail.sum", { amount: money(ctx, s.amountMinor), freq: t(`freq.inline.${s.interval}`), year: money(ctx, s.yearlyMinor), month: money(ctx, s.monthlyMinor) }) }));
   if (s.flags.priceUp) d.body.append(h("p", { class: "note" }, icon("trend-up", { size: 14 }), " ", t("detail.priceUp", { from: money(ctx, s.flags.priceUp.from), to: money(ctx, s.flags.priceUp.to) })));
   if (s.flags.trial) d.body.append(h("p", { class: "note" }, icon("gift", { size: 14 }), " ", t("detail.trial")));
   if (s.flags.duplicate) d.body.append(h("p", { class: "note" }, icon("copy", { size: 14 }), " ", t("detail.duplicate", { date: formatDate(s.flags.duplicate[0].date, { month: "short", day: "numeric" }) })));
   if (s.charges.length) d.body.append(h("h3", { text: t("detail.history") }), h("ul", { class: "sf-history", id: "detail-history" }, [...s.charges.map((c) => ({ ...c, extra: false })), ...s.extra.map((c) => ({ ...c, extra: true }))].sort((a, b) => (a.date < b.date ? 1 : -1)).map((c) =>
     h("li", {}, h("span", { text: formatDate(c.date, { dateStyle: "medium" }) }), c.extra ? h("span", { class: "tag coral", text: t("badge.duplicate") }) : null, h("b", { class: "num", text: money(ctx, c.amountMinor) })))));
-  if (s.nextDate) d.body.append(h("p", { text: t("detail.next", { date: formatDate(s.nextDate, { dateStyle: "long" }) }) }));
+  // Tarih kendi bolunmez span'inda (zh: "12月7日" karakter arasindan kirilmaz); cumlenin geri kalani dilin kuraliyla kirilir.
+  if (s.nextDate) {
+    const [pre, post = ""] = t("detail.next", { date: "\u0000" }).split("\u0000");
+    d.body.append(h("p", { id: "detail-next" }, pre, h("span", { class: "sf-part", text: formatDate(s.nextDate, { dateStyle: "long" }) }), post));
+  }
   const cb = field({ label: t("detail.cancelBy"), id: "detail-cancelby", type: "date", value: s.cancelBy || "", hint: t("detail.cancelByHint") });
   d.body.append(cb.el);
   d.foot.append(btn({ label: t("common.save"), cls: "primary", id: "detail-save", onClick: async () => {

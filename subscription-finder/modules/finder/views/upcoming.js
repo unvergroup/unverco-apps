@@ -1,11 +1,11 @@
 // Yaklasan yenilemeler: 30 gunluk takvim + liste, "Cancel by" tarihleri.
 import { h, btn } from "../../../core/ui.js";
 import { icon } from "../../../core/icons.js";
-import { addDays, diffDays, weekday } from "../../../core/dates.js";
-import { hello, isDemo, badge, emptyState, money, wmd, disclaimerNote } from "./common.js";
+import { addDays, diffDays, startOfWeek, firstWeekday } from "../../../core/dates.js";
+import { hello, isDemo, badge, emptyState, money, wmd, disclaimerNote, glueNum } from "./common.js";
 import { openDetail } from "./dialogs.js";
 
-const rel = (t, n) => (n === 0 ? t("up.today") : n === 1 ? t("up.tomorrow") : t("up.inDays", { n }));
+const rel = (t, n) => (n === 0 ? t("up.today") : n === 1 ? t("up.tomorrow") : glueNum(t("up.inDays", { n })));
 
 export async function mountUpcoming(ctx, root, { state, today }) {
   const { t } = ctx.i18n;
@@ -15,20 +15,21 @@ export async function mountUpcoming(ctx, root, { state, today }) {
   const list = shown ? state.upcoming.filter((u) => shown.has(u.sub.key)) : state.upcoming;
   const total = list.reduce((n, u) => n + u.sub.amountMinor, 0);
   root.append(h("section", { class: "card glass sf-upsum glow" },
-    h("div", {}, h("small", { text: t("up.next30") }), h("b", { class: "num", id: "up-total", "data-value": String(total), text: money(ctx, total) })),
-    h("p", { id: "up-count", text: t("up.count", { n: list.length }) })));
+    h("div", {}, h("small", { text: glueNum(t("up.next30")) }), h("b", { class: "num", id: "up-total", "data-value": String(total), text: money(ctx, total) })),
+    h("p", { id: "up-count", text: ctx.i18n.tn("up.count", list.length) })));
 
-  // ---- Takvim: bugunun haftasindan 5 hafta (pazar baslangicli) ----
-  const start = addDays(today, -((weekday(today) + 1) % 7));
+  // ---- Takvim: bugunun haftasindan 5 hafta; hafta bicim dilinin ilk gunuyle baslar (en-US Pazar, de/fr/es/zh/tr Pazartesi) ----
+  const start = startOfWeek(today, firstWeekday(ctx.i18n.locale, ctx.i18n.lang));
   const byDay = new Map();
   for (const u of list) byDay.set(u.date, [...(byDay.get(u.date) ?? []), u]);
-  const dows = ["S", "M", "T", "W", "T", "F", "S"].map((d, i) => h("span", { class: "sf-dow", "aria-hidden": "true", text: d + (i === 9 ? "" : "") }));
+  // Gun basliklari dilin kendi kisa adlariyla (Intl "narrow": en S M T, zh 日 一 二, tr P P S); hafta dilin ilk gunuyle baslar.
+  const dows = Array.from({ length: 7 }, (_, i) => h("span", { class: "sf-dow", "aria-hidden": "true", text: ctx.i18n.formatDate(addDays(start, i), { weekday: "narrow" }) }));
   const cells = [];
   for (let i = 0; i < 35; i++) {
     const iso = addDays(start, i);
     const items = byDay.get(iso) ?? [];
     const out = iso < today || diffDays(today, iso) > 30;
-    const label = `${wmd(ctx, iso)}${items.length ? `: ${items.map((u) => u.sub.name).join(", ")}` : ""}`;
+    const label = `${wmd(ctx, iso)}${items.length ? `${t("punct.colon")}${items.map((u) => u.sub.name).join(t("list.sep"))}` : ""}`;
     cells.push(h("div", { class: `sf-day${out ? " out" : ""}${iso === today ? " today" : ""}${items.length ? " has" : ""}`, role: "img", "aria-label": label, "data-date": iso, "data-count": String(items.length) },
       h("b", { text: String(Number(iso.slice(8, 10))) }),
       items.length ? h("span", { class: "sf-dots" }, items.slice(0, 3).map((u) => h("i", { class: `d${u.sub.decision === "cancel" ? " c" : ""}` }))) : null));

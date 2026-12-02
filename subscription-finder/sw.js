@@ -1,7 +1,7 @@
 // Subscription Finder cevrimdisi onbellek. Surum config.js ile ayni olmali (tests/files.test.mjs denetler).
 // Strateji: once onbellek; yoksa ag; yalniz ayni kaynak GET istekleri. Uygulama hicbir yere veri gondermez.
 const PRODUCT = "unverco-subscription-finder";
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 const CACHE = PRODUCT + "-v" + VERSION;
 const PRECACHE = [
   "./",
@@ -36,11 +36,17 @@ const PRECACHE = [
   "icons/unverco-logo-altin.png",
   "icons/unverco-logo-mavi.png",
   "index.html",
+  "locales/de.js",
   "locales/en.js",
+  "locales/es.js",
+  "locales/fr.js",
+  "locales/tr.js",
+  "locales/zh.js",
   "manifest.webmanifest",
   "modules/finder/csv.js",
   "modules/finder/data.js",
   "modules/finder/engine.js",
+  "modules/finder/qr-web.js",
   "modules/finder/report.js",
   "modules/finder/sample.js",
   "modules/finder/schema.js",
@@ -48,6 +54,7 @@ const PRECACHE = [
   "modules/finder/views/common.js",
   "modules/finder/views/dialogs.js",
   "modules/finder/views/found.js",
+  "modules/finder/views/help.js",
   "modules/finder/views/import.js",
   "modules/finder/views/report.js",
   "modules/finder/views/settings.js",
