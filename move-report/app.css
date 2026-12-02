@@ -58,7 +58,8 @@ a { color: var(--accent-text); }
 /* Kabuk */
 .app { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100vh; }
 .sidebar { display: none; }
-.main { padding: 14px 16px calc(var(--nav-h) + 28px + env(safe-area-inset-bottom)); max-width: 980px; width: 100%; margin: 0 auto; outline: none; }
+/* Alt dolgu: alt cubuk (nav-h + 10 px alt bosluk) + cubugun ustune tasan + dugmesi (~24 px) + 22 px nefes + safe-area: sayfanin son dugmesi ("Next: <oda>") cubugun ve + dugmesinin ustunde kalir. */
+.main { padding: 14px 16px calc(var(--nav-h) + 56px + env(safe-area-inset-bottom)); max-width: 980px; width: 100%; margin: 0 auto; outline: none; }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 0 14px; padding-top: env(safe-area-inset-top); }
 .topbar .actions { display: flex; gap: 8px; }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }

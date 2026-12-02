@@ -134,6 +134,8 @@ export class Doc {
 }
 
 /** Ust bilgi (ilk sayfa disinda), altbilgi, sayfa numarasi ve DEMO filigrani: tum sayfalar bittikten sonra eklenir. */
+export const LOGO_RATIO = 230 / 480; // icons/unverco-logo-*.png yukseklik / genislik
+export const HEADER_LOGO_W = 130;
 export function finishPages(doc, { header, fingerprint, fingerprintLabel, colon = ": ", generated, pageLabel, demo = false, watermark = "DEMO" }) {
   const total = doc.pages.length;
   doc.pages.forEach((pg, i) => {
@@ -141,7 +143,8 @@ export function finishPages(doc, { header, fingerprint, fingerprintLabel, colon 
     const push = (o) => ops.push(o);
     if (i > 0) {
       push({ t: "text", x: doc.L, y: M + 40, text: fitText(header, font(26, true), doc.CW - 220, doc.measure), font: font(26, true), color: MUTED, align: "left" });
-      push({ t: "logo", which: "blue", x: doc.R - 150, y: M + 6, w: 150 });
+      // Logo ust bilgi cizgisinin (M + 62) ve oda basligi seridinin USTUNDE biter (1.1.0: 150 px logo cizgiyi kesip seride biniyordu).
+      push({ t: "logo", which: "blue", x: doc.R - HEADER_LOGO_W, y: M + 54 - Math.round(HEADER_LOGO_W * LOGO_RATIO), w: HEADER_LOGO_W });
       push({ t: "line", x1: doc.L, y1: M + 62, x2: doc.R, y2: M + 62, color: RULE, w: 2 });
     }
     const fy = doc.H - M - 70;
