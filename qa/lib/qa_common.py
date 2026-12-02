@@ -93,14 +93,18 @@ class Server:
 
     def start(self):
         self.p = subprocess.Popen([sys.executable, str(QA / "lib" / "sunucu.py"), str(self.port), self.bind, str(REPO)],
-                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        for _ in range(50):
+                                  stdout=subprocess.DEVNULL, stderr=None)  # hata ciktisi log'a dussun (46984047545)
+        # Yuklu Intel Mac'te Python acilisi 10 sn'yi asabiliyor: 60 sn bekle, surec olduyse hemen bildir.
+        son = time.time() + 60
+        while time.time() < son:
+            if self.p.poll() is not None:
+                raise RuntimeError(f"yerel sunucu başlamadı (süreç çıkış kodu {self.p.returncode}; port {self.port} dolu olabilir)")
             try:
-                urllib.request.urlopen(f"http://127.0.0.1:{self.port}/", timeout=1)
+                urllib.request.urlopen(f"http://127.0.0.1:{self.port}/", timeout=2)
                 return self
             except Exception:
-                time.sleep(0.2)
-        raise RuntimeError("yerel sunucu başlamadı")
+                time.sleep(0.3)
+        raise RuntimeError("yerel sunucu 60 sn'de başlamadı")
 
     def stop(self):
         if self.p:
