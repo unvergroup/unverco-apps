@@ -1,4 +1,5 @@
 import dictEn from "../../../locales/en.js";
+import LIB_INDEX from "./lib-index.js";
 
 export const CATEGORIES = Object.freeze([
   { id: "A", icon: "sparkles", color: "rose", nameKey: "cat.A" },
@@ -107,4 +108,36 @@ export function searchLibrary({ category, days, query } = {}, dict, fallback = d
 
 export function tplRuleText(ctx, rest) {
   return rest === 0 ? ctx.t("detail.tplRule.none") : ctx.tn("detail.tplRule", rest, { rest });
+}
+
+export const LEGACY_TEXTS = Object.freeze({
+  "C01.t1": ["Move for 45 minutes"],
+  "C02.t4": ["Read or listen to 10 pages"],
+  "G05.name": ["Cash-Only 14", "Nur Bargeld 14", "Espèces seulement 14", "Solo efectivo 14", "Yalnız Nakit 14"],
+  "A08.t4": ["Saat 21.00'den sonra ışıkları kıs"],
+});
+
+export function localizeChallenge(c, dict, index = LIB_INDEX, legacy = LEGACY_TEXTS) {
+  if (!c || !c.templateId) return c;
+  const tpl = resolveTemplate(c.templateId, dict);
+  if (!tpl) return c;
+  const known = (key) => [...(index[key] ?? []), ...(legacy[key] ?? [])];
+  const keyOf = (text) => {
+    for (let i = 1; i <= tpl.tasks.length; i++) if (known(`${c.templateId}.t${i}`).includes(text)) return i;
+    return 0;
+  };
+  let changed = false;
+  let name = c.name;
+  if (typeof name === "string" && known(`${c.templateId}.name`).includes(name) && tpl.name && tpl.name !== name) { name = tpl.name; changed = true; }
+  const tasks = Array.isArray(c.tasks) ? c.tasks.map((task) => {
+    const m = /^t(\d+)$/.exec(task?.id ?? "");
+    const n = m ? +m[1] : 0;
+    let i = 0;
+    if (n >= 1 && n <= tpl.tasks.length && known(`${c.templateId}.t${n}`).includes(task.text)) i = n;
+    else if (typeof task?.text === "string") i = keyOf(task.text);
+    if (!i || !tpl.tasks[i - 1] || tpl.tasks[i - 1] === task.text) return task;
+    changed = true;
+    return { ...task, text: tpl.tasks[i - 1] };
+  }) : c.tasks;
+  return changed ? { ...c, name, tasks } : c;
 }

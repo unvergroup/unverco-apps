@@ -557,6 +557,8 @@ export default {
   "help.phone.a": "Sur l'ancien téléphone, ouvrez Réglages et choisissez « Sauvegarder maintenant  ». Envoyez le fichier vers le nouveau téléphone, ouvrez-y l'appli et choisissez « Restaurer une sauvegarde  ». Laissez « Inclure les photos dans la sauvegarde  » coché pour garder vos photos.",
   "help.streak.q": "Rater un jour efface-t-il ma progression ?",
   "help.streak.a": "Non. Vos jours précédents restent toujours enregistrés. Un jour manqué interrompt votre série, mais rien n'est supprimé. Un jour de repos est neutre : il conserve votre série sans l'allonger. La suite dépend des « Règles de jour équitables » choisies pour ce défi : « Continuer » poursuit simplement, « Ajouter un jour à la fin » rallonge le défi d'un jour, et seul « Recommencer » repart au jour 1, et même alors vos jours précédents restent enregistrés. Vous pouvez changer la règle à tout moment en modifiant le défi.",
+  "help.routine.q": "Pourquoi les tâches sont-elles les mêmes chaque jour ?",
+  "help.routine.a": "Chaque défi a une liste fixe de petites tâches quotidiennes, et tu répètes les mêmes tâches chaque jour jusqu'à la fin. C'est justement l'idée : faire les mêmes petites actions jour après jour aide à en faire une routine. Ce qui change chaque jour, c'est ta progression : le numéro du jour, ta série, ton anneau et tes badges. Tu peux modifier les tâches à tout moment.",
   "settings.about": "À propos",
   "settings.backupNow": "Sauvegarder maintenant",
   "settings.dark": "Sombre",

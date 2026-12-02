@@ -557,6 +557,8 @@ export default {
   "help.phone.a": "Öffne auf dem alten Telefon die Einstellungen und wähle „Jetzt sichern“. Schicke die Datei an dein neues Telefon, öffne dort die App und wähle „Aus Sicherung wiederherstellen“. Lass „Fotos in die Sicherung aufnehmen“ angehakt, damit deine Fotos mitkommen.",
   "help.streak.q": "Löscht ein verpasster Tag meinen Fortschritt?",
   "help.streak.a": "Nein. Deine früheren Tage bleiben immer gespeichert. Ein ausgelassener Tag unterbricht deine Serie, aber nichts wird gelöscht. Ein Ruhetag ist neutral: Er erhält deine Serie, zählt aber nicht dazu. Wie es weitergeht, bestimmen die „Faire Tagesregeln“ der Challenge, die du gewählt hast: „Weitermachen“ geht einfach weiter, „Einen Tag am Ende anhängen“ verlängert die Challenge um einen Tag, und nur „Neu beginnen“ startet wieder bei Tag 1, und selbst dann bleiben deine früheren Tage gespeichert. Du kannst die Regel jederzeit ändern, indem du die Challenge bearbeitest.",
+  "help.routine.q": "Warum sind die Aufgaben jeden Tag gleich?",
+  "help.routine.a": "Jede Challenge hat eine feste Liste kleiner Tagesaufgaben, und du wiederholst dieselben Aufgaben jeden Tag bis zum Ende. Genau das ist der Sinn: Wenn du dieselben kleinen Handlungen Tag für Tag tust, hilft das, sie zur Routine werden zu lassen. Was sich jeden Tag ändert, ist dein Fortschritt: der Tageszähler, deine Serie, dein Ring und deine Abzeichen. Du kannst die Aufgaben jederzeit bearbeiten.",
   "settings.about": "Info",
   "settings.backupNow": "Jetzt sichern",
   "settings.dark": "Dunkel",

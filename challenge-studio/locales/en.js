@@ -557,6 +557,8 @@ export default {
   "help.phone.a": "On your old phone, open “Settings” and choose “Back up now”. Send the file to your new phone, open the app there and choose “Restore from backup”. Keep “Include photos in the backup” ticked so your photos come along.",
   "help.streak.q": "Does missing a day erase my progress?",
   "help.streak.a": "No. Your earlier days always stay saved. A day you skip stops your streak, but nothing is deleted. A rest day is neutral: it keeps your streak and does not add to it. What happens next follows the “Fair-day rules” you chose for that challenge: “Keep going” carries on, “Add a day at the end” makes the challenge one day longer, and only “Start over” begins again at Day 1, and even then your earlier days stay saved. You can change the rule any time by editing the challenge.",
+  "help.routine.q": "Why are the tasks the same every day?",
+  "help.routine.a": "Each challenge has a fixed list of small daily tasks, and you repeat the same tasks every day until the end. That is the point: doing the same small actions day after day helps turn them into a routine. What changes every day is your progress: the day count, your streak, your ring and your badges. You can edit the tasks at any time.",
   "settings.about": "About",
   "settings.backupNow": "Back up now",
   "settings.dark": "Dark",

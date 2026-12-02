@@ -557,6 +557,8 @@ export default {
   "help.phone.a": "En el teléfono anterior, abre Ajustes y elige «Respaldar ahora». Envía el archivo al teléfono nuevo, abre allí la app y elige «Restaurar desde copia». Deja marcada «Incluir fotos en la copia» para que tus fotos te acompañen.",
   "help.streak.q": "¿Perder un día borra mi progreso?",
   "help.streak.a": "No. Tus días anteriores siempre quedan guardados. Un día que te saltas detiene tu racha, pero no se borra nada. Un día de descanso es neutro: mantiene tu racha sin sumarle. Lo que pase después depende de las «Reglas de día justo» que elegiste para ese reto: «Seguir adelante» continúa sin más, «Añadir un día al final» alarga el reto un día, y solo «Empezar de nuevo» vuelve al día 1, e incluso así tus días anteriores quedan guardados. Puedes cambiar la regla cuando quieras editando el reto.",
+  "help.routine.q": "¿Por qué las tareas son las mismas cada día?",
+  "help.routine.a": "Cada reto tiene una lista fija de pequeñas tareas diarias, y repites las mismas tareas cada día hasta el final. Ese es el objetivo: hacer las mismas pequeñas acciones día tras día ayuda a convertirlas en una rutina. Lo que cambia cada día es tu progreso: el número de día, tu racha, tu anillo y tus insignias. Puedes editar las tareas en cualquier momento.",
   "settings.about": "Acerca de",
   "settings.backupNow": "Respaldar ahora",
   "settings.dark": "Oscuro",

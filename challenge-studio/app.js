@@ -11,6 +11,7 @@ import { createDefaultAdapter, createStore, newRecordId } from "./core/store.js"
 import { checkForUpdate, updateNotice } from "./core/update.js";
 import { clearToasts, confirmDialog, h, toast } from "./core/ui.js";
 import { createModel } from "./modules/challenges/model.js";
+import { localizeChallenge } from "./modules/challenges/logic/library.js";
 import { renderToday } from "./modules/challenges/today.js";
 import { renderLibrary } from "./modules/challenges/library-screen.js";
 import { renderChallenge, renderTemplate } from "./modules/challenges/detail.js";
@@ -59,6 +60,7 @@ async function main() {
     } else if (!dlg && region.parentElement !== document.body) document.body.append(region);
   };
 
+  model.setLocalizer((c) => localizeChallenge(c, getMessages(i18n.lang)));
   let after = [], timers = [], route = parseRoute(location.hash), todayKey0 = model.today(), settingsFromRoute = false;
   const media = globalThis.matchMedia ? globalThis.matchMedia("(prefers-color-scheme: dark)") : null;
 

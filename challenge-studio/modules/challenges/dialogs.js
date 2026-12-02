@@ -45,7 +45,7 @@ export function openSettings(ctx, opener) {
     lang.addEventListener("change", async () => { await ctx.setLang(lang.value); dlg.close(); ctx.openSettings(opener); });
     const remind = h("input", { type: "checkbox", id: "backupReminder", checked: p.backupReminder !== false });
     remind.addEventListener("change", async () => { await model.savePrefs({ backupReminder: remind.checked }); ctx.refresh(); });
-    const help = h("div", { class: "help", id: "help" }, ["notify", "phone", "streak"].map((k) => h("details", { class: "qa", id: `help-${k}` }, h("summary", {}, h("span", { text: t(`help.${k}.q`) }), ic("down", "qa-chev", 18)), h("p", { text: t(`help.${k}.a`) }))));
+    const help = h("div", { class: "help", id: "help" }, ["notify", "phone", "streak", "routine"].map((k) => h("details", { class: "qa", id: `help-${k}` }, h("summary", {}, h("span", { text: t(`help.${k}.q`) }), ic("down", "qa-chev", 18)), h("p", { text: t(`help.${k}.a`) }))));
     const inc = h("input", { type: "checkbox", id: "incPhotos", checked: true });
     const lastText = () => { const at = model.state.prefs.lastBackupAt; return at ? t("settings.lastBackup", { date: ctx.i18n.formatDate(new Date(at)) }) : t("settings.noBackup"); };
     const last = lastText();
