@@ -1,6 +1,6 @@
 // Cizim komutlarini canvas'a boyar (tarayici). Sayfa sayfa calisir: her sayfa icin gereken kucuk resimler yuklenir, sayfa bitince serbest birakilir
 // (50+ fotografta bellek sismez). Kagit her zaman beyazdir (koyu tema sizmaz).
-import { SOFT } from "./doc.js";
+import { FAMILY, SOFT } from "./doc.js";
 
 function roundRectPath(c, x, y, w, h, r) {
   const rr = Math.max(0, Math.min(r, w / 2, h / 2));
@@ -42,7 +42,7 @@ function paintOps(c, ops, ctx) {
     } else if (op.t === "mark") {
       c.save();
       c.translate(c.canvas.width / 2, c.canvas.height / 2); c.rotate(-Math.PI / 6);
-      c.font = "800 360px -apple-system, 'Segoe UI', Arial, sans-serif"; c.textAlign = "center"; c.fillStyle = "rgba(210, 30, 60, 0.13)";
+      c.font = `800 360px ${FAMILY}`; c.textAlign = "center"; c.fillStyle = "rgba(210, 30, 60, 0.13)";
       c.fillText(op.text, 0, 120);
       c.restore();
     }

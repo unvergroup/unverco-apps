@@ -47,4 +47,12 @@ export function formatWhen(ms, locale = "en-US") {
   return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(d);
 }
 
-export const approxBytes = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(n >= 10485760 ? 0 : 1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+// Yaklasik boyut, arayuz dilinde: i18n verilirse birim locale anahtarindan (fr "Ko" / "Mo") ve sayi Intl ile (de "1,5 MB");
+// i18n yoksa (eski cagrilar, testler) Ingilizce "1.5 MB".
+export const approxBytes = (n, i18n) => {
+  const mb = n >= 1048576, digits = mb && n < 10485760 ? 1 : 0;
+  const x = mb ? n / 1048576 : Math.max(1, Math.round(n / 1024));
+  if (!i18n) return mb ? `${x.toFixed(digits)} MB` : `${x} KB`;
+  const num = i18n.formatNumber(mb ? Number(x.toFixed(digits)) : x, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return i18n.t(mb ? "size.mb" : "size.kb", { n: num });
+};

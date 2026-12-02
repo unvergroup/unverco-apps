@@ -3,6 +3,7 @@ import { h, btn, field } from "../../../core/ui.js";
 import { icon } from "../../../core/icons.js";
 import { compareReports, pickPair, summarize } from "../logic/compare.js";
 import { formatReportDate } from "../logic/dates.js";
+import { tpair } from "../logic/plural.js";
 import { empty, hello, statusPill, thumbUrls, typeBadge } from "./common.js";
 import { openPhotoViewer } from "./dialogs.js";
 
@@ -39,7 +40,7 @@ export async function mountCompare(ctx, root, { state, params }) {
   const toggle = h("label", { class: "check", for: "only-changes" }, only, h("span", { text: t("compare.onlyChanges") }));
   root.append(h("div", { class: "cmp-toolbar" }, h("h2", { class: "sec", text: t("compare.items") }), toggle));
 
-  const thumbs = (item) => h("div", { class: "cmp-thumbs" }, (item?.photos ?? []).filter((id) => urls[id]).map((id) => h("button", { type: "button", class: "thumb", "aria-label": t("photo.view"), "data-photo": id, on: { click: () => openPhotoViewer(ctx, id, { caption: item.name }) } }, h("img", { src: urls[id], alt: "" }))));
+  const thumbs = (item) => h("div", { class: "cmp-thumbs" }, (item?.photos ?? []).filter((id) => urls[id]).map((id) => h("button", { type: "button", class: "thumb", "aria-label": t("photo.view"), "data-photo": id, on: { click: () => openPhotoViewer(ctx, id, { caption: ctx.names.item(item) }) } }, h("img", { src: urls[id], alt: "" }))));
   const side = (label, item, type) => h("div", { class: "cmp-side" }, h("span", { class: "cmp-label", text: label }),
     item ? h("div", {}, statusPill(t, item.status), item.note ? h("p", { class: "cmp-note", text: item.note }) : h("p", { class: "cmp-note muted", text: t("compare.noNote") }), thumbs(item)) : h("p", { class: "muted", text: t("compare.notInReport") }));
 
@@ -47,11 +48,11 @@ export async function mountCompare(ctx, root, { state, params }) {
   const apply = () => body.classList.toggle("only-changes", only.checked);
   for (const room of cmp.rooms) {
     const changes = room.rows.filter((x) => ["worse", "better", "added", "removed"].includes(x.result)).length;
-    const sec = h("section", { class: `cmp-room${changes ? " has-changes" : ""}`, id: `cmp-room-${room.name.replace(/\W+/g, "-")}` },
-      h("header", {}, h("h3", { text: room.name }), h("span", { class: `pill ${changes ? "neutral" : "st-good"}`, text: changes ? t(changes === 1 ? "compare.change1" : "compare.changesN", { n: changes }) : t("compare.noChangesShort") })));
+    const sec = h("section", { class: `cmp-room${changes ? " has-changes" : ""}`, id: `cmp-room-${room.name.replace(/[^\p{L}\p{N}]+/gu, "-")}` },
+      h("header", {}, h("h3", { text: ctx.names.room(room) }), h("span", { class: `pill ${changes ? "neutral" : "st-good"}`, text: changes ? tpair(ctx.i18n, "compare.change1", "compare.changesN", changes) : t("compare.noChangesShort") })));
     for (const row of room.rows) {
       sec.append(h("article", { class: `cmp-row ${row.result}`, "data-result": row.result },
-        h("div", { class: "cmp-head" }, h("span", { class: `tag tag-${row.result}` }, icon(TAG_ICON[row.result] ?? "ban", { size: 15 }), h("span", { text: t(`compare.tag.${row.result}`) })), h("b", { text: row.name })),
+        h("div", { class: "cmp-head" }, h("span", { class: `tag tag-${row.result}` }, icon(TAG_ICON[row.result] ?? "ban", { size: 15 }), h("span", { text: t(`compare.tag.${row.result}`) })), h("b", { text: ctx.names.item(row) })),
         h("div", { class: "cmp-cols" }, side(`${t(`type.${before.type}`)}`, row.before), side(`${t(`type.${after.type}`)}`, row.after))));
     }
     body.append(sec);

@@ -11,25 +11,37 @@ import { currencyDigits } from "./money.js";
 import { decimalFor } from "./number-input.js";
 import { FILE_NOTES, openedFromFile } from "./boot-file.js";
 
-// Move-In Move-Out Report yalniz Ingilizce konusur (i18n yapisi korunur: yeni dil = locales/<kod>.js + LANGS). Metinler locales/<kod>.js dosyalarindan yuklenir.
-export const LANGS = ["en"];
-export const LANG_NAMES = { en: "English" };
+// Move-In Move-Out Report 6 dilde (kural 28): en (ana), de, fr, es, zh (Mandarin, basitlestirilmis), tr. Yeni dil = locales/<kod>.js + LANGS.
+export const LANGS = ["en", "de", "fr", "es", "zh", "tr"];
+export const LANG_NAMES = { en: "English", de: "Deutsch", fr: "Français", es: "Español", zh: "中文", tr: "Türkçe" };
 export const RTL_LANGS = [];
+// locale: Intl yerel ayari (zh -> zh-CN); units: sayac birim sistemi varsayilani (en -> ABD, digerleri metrik); paper: PDF kagidi varsayilani
+// (en -> US Letter, digerleri A4). Kullanici Ayarlar'dan degistirir; kayitli secim her zaman onceliklidir.
 export const LANG_DEFAULTS = {
-  en: { locale: "en-US", currency: "USD" },
+  en: { locale: "en-US", currency: "USD", units: "us", paper: "letter" },
+  de: { locale: "de-DE", currency: "EUR", units: "metric", paper: "a4" },
+  fr: { locale: "fr-FR", currency: "EUR", units: "metric", paper: "a4" },
+  es: { locale: "es-ES", currency: "EUR", units: "metric", paper: "a4" },
+  zh: { locale: "zh-CN", currency: "CNY", units: "metric", paper: "a4" },
+  tr: { locale: "tr-TR", currency: "TRY", units: "metric", paper: "a4" },
 };
 // Yalniz 2 kusuratli para birimleri: para birimi ayari YALNIZ gorunumdur, kayitli kurus tutari cevrilmez ve olceklenmez.
-export const CURRENCIES = ["USD", "EUR", "GBP", "CAD", "AUD", "NZD", "CHF", "MXN", "BRL", "TRY"];
+export const CURRENCIES = ["USD", "EUR", "GBP", "CAD", "AUD", "NZD", "CHF", "MXN", "BRL", "TRY", "CNY"];
 // Bicim listesi (sayi / tarih bicimi; arayuz dilinden bagimsiz secilebilir)
 export const LOCALES = [
   { id: "en-US", label: "English (US)" },
   { id: "en-GB", label: "English (UK)" },
-  { id: "en-CA", label: "English (Canada)" },
-  { id: "en-AU", label: "English (Australia)" },
+  { id: "de-DE", label: "Deutsch" },
+  { id: "fr-FR", label: "Français" },
+  { id: "es-ES", label: "Español" },
+  { id: "zh-CN", label: "中文" },
+  { id: "tr-TR", label: "Türkçe" },
 ];
 
 export const defaultLocaleFor = (lang) => (LANG_DEFAULTS[lang] ?? LANG_DEFAULTS.en).locale;
 export const defaultCurrencyFor = (lang) => (LANG_DEFAULTS[lang] ?? LANG_DEFAULTS.en).currency;
+export const defaultUnitsFor = (lang) => (LANG_DEFAULTS[lang] ?? LANG_DEFAULTS.en).units;
+export const defaultPaperFor = (lang) => (LANG_DEFAULTS[lang] ?? LANG_DEFAULTS.en).paper;
 export const dirFor = (lang) => (RTL_LANGS.includes(lang) ? "rtl" : "ltr");
 
 // Tarayici dili ("pt-BR", "zh_Hans_CN", "ar-EG") -> desteklenen dil kodu; eslesmezse null.
@@ -86,6 +98,14 @@ export async function loadMessages(lang) {
   return cache.get(lang);
 }
 
+// Tum dilleri yukler (oda / kalem sablon adlari baska dilde kaydedilmis olabilir: gosterimde hepsi bilinmelidir). -> { en: {...}, de: {...}, ... }
+export async function loadAllMessages() {
+  await loadMessages("en");
+  for (const l of LANGS) if (l !== "en") await loadMessages(l);
+  return getAllMessages();
+}
+export const getAllMessages = () => Object.fromEntries(LANGS.filter((l) => cache.has(l)).map((l) => [l, cache.get(l)]));
+
 export const isLoaded = (lang) => cache.has(lang);
 
 // Yuklenmis sozluk: secili dil Ingilizcenin ustune biner (eksik anahtar Ingilizceye duser).
@@ -127,12 +147,7 @@ export function createI18n({ lang = "en", locale, currency, extra = {}, messages
     });
   };
 
-  // Tekil / cogul: `${key}.one` varsa ve dilin cogul kurali n icin "one" diyorsa o kullanilir; yoksa duz anahtar. {n} otomatik gecer.
-  const tn = (key, n, params = {}) => {
-    let one = false;
-    try { one = dict[`${key}.one`] !== undefined && new Intl.PluralRules(intl).select(n) === "one"; } catch { /* eski tarayici: cogul metin */ }
-    return t(one ? `${key}.one` : key, { n, ...params });
-  };
+  // Tekil / cogul: modules/report/logic/plural.js (tn, tpair) arayuz DILININ kuralini kullanir; bicim ayarindan (locale) okunmaz.
 
   const formatNumber = (n, opts = {}) => {
     if (typeof n !== "number" || !Number.isFinite(n)) return "";
@@ -176,6 +191,6 @@ export function createI18n({ lang = "en", locale, currency, extra = {}, messages
     lang, locale, currency, dir, decimal,
     digits: currencyDigits(currency), // para biriminin kusurat basamagi
     csv: { delimiter: decimal === "," ? ";" : ",", decimal }, // virgullu ondaligi olan dillerde ";" (Excel)
-    t, tn, formatNumber, formatCurrency, formatPercent, formatDate,
+    t, formatNumber, formatCurrency, formatPercent, formatDate,
   };
 }
