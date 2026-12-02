@@ -87,12 +87,12 @@ class Results:
 
 
 class Server:
-    """Depo kokunu `python -m http.server` ile sunar (canli siteye bagimlilik yok). stop()/start(): gercek cevrimdisi sinama."""
+    """Depo kokunu qa/lib/sunucu.py ile sunar (HTTP/1.1, genis kuyruk; canli siteye bagimlilik yok). stop()/start(): gercek cevrimdisi sinama."""
     def __init__(self, port=8000, bind="127.0.0.1"):
         self.port, self.bind, self.p = port, bind, None
 
     def start(self):
-        self.p = subprocess.Popen([sys.executable, "-m", "http.server", str(self.port), "--bind", self.bind, "--directory", str(REPO)],
+        self.p = subprocess.Popen([sys.executable, str(QA / "lib" / "sunucu.py"), str(self.port), self.bind, str(REPO)],
                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(50):
             try:
