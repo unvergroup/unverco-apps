@@ -15,9 +15,11 @@ PAPERS = [("Letter", {"format": "Letter"}), ("A4", {"format": "A4"}), ("8.5x10.8
 
 
 class Runner:
-    def __init__(self, pw, engine, out, res, server):
+    def __init__(self, pw, engine, out, res, server, channel="", label=""):
         self.pw, self.engine, self.out, self.res, self.server, self.base = pw, engine, pathlib.Path(out), res, server, server.url
-        self.br = getattr(pw, engine).launch()
+        # channel: Playwright'in kurulu markali tarayiciyi kullanmasi (Windows: msedge = Microsoft Edge, chrome = Google Chrome)
+        self.label = label or (channel or engine)
+        self.br = getattr(pw, engine).launch(**({"channel": channel} if channel else {}))
         self.shots = self.out / "screenshots"
         self.shots.mkdir(parents=True, exist_ok=True)
 
@@ -81,7 +83,7 @@ class Runner:
         return r
 
     def run_app(self, prof, app):
-        eng, pname, aid = self.engine, prof["name"], app["name"]
+        eng, pname, aid = self.label, prof["name"], app["name"]
         tag = f"{eng}-{prof['id']}-{app['id']}"
         repro = repro_text(app, pname, eng, self.res.env)
         ctx = self.new_ctx(prof)
@@ -152,7 +154,7 @@ class Runner:
         ctx.close()
 
     def persistence(self, ctx, pg, app, prof, repro, last):
-        eng, pname, aid, cfg = self.engine, prof["name"], app["name"], app["persistence"]
+        eng, pname, aid, cfg = self.label, prof["name"], app["name"], app["persistence"]
         try:
             pre = pg.inner_text(cfg["probe"]).strip()
             for s in cfg["steps"]:
@@ -180,7 +182,7 @@ class Runner:
             self.res.add(eng, pname, aid, "Veri kalıcılığı", KALDI, f"{cfg['label']}: {short_err(e)}", None, repro)
 
     def offline(self, ctx, pg, app, prof, repro):
-        eng, pname, aid = self.engine, prof["name"], app["name"]
+        eng, pname, aid = self.label, prof["name"], app["name"]
         try:
             pg.evaluate("navigator.serviceWorker.ready.then(function(){return 1})")
             pg.reload(wait_until="load")
@@ -205,8 +207,8 @@ class Runner:
             self.server.start()
 
     def printing(self, pg, ctx, app, prof, repro, last):
-        eng, pname, aid = self.engine, prof["name"], app["name"]
-        if eng != "chromium":
+        eng, pname, aid = self.label, prof["name"], app["name"]
+        if self.engine != "chromium":
             self.res.add(eng, pname, aid, "Yazdırma sayfa sayısı", ATLANDI, "page.pdf yalnızca Chromium'da var; iOS yazdırma için gerçek cihaz gerekir", None, repro)
             return
         from pypdf import PdfReader
@@ -243,6 +245,8 @@ def main():
     ap.add_argument("--out", default="qa-out/web")
     ap.add_argument("--runner", default="ubuntu-latest")
     ap.add_argument("--env", default=ENV_MASAUSTU)
+    ap.add_argument("--channel", default="", help="msedge | chrome (kurulu markali tarayici; Windows ayagi)")
+    ap.add_argument("--label", default="", help="sonuc satirlarindaki motor adi (vars. channel ya da engine)")
     a = ap.parse_args()
     out = pathlib.Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -252,7 +256,7 @@ def main():
     t0 = time.time()
     try:
         with sync_playwright() as pw, static_server(obj=True) as server:
-            r = Runner(pw, a.engine, out, res, server)
+            r = Runner(pw, a.engine, out, res, server, a.channel, a.label)
             for prof in profs:
                 if prof.get("engines") and a.engine not in prof["engines"]:
                     continue
@@ -262,7 +266,7 @@ def main():
     except Exception as e:
         print("ALTYAPI HATASI:", e, file=sys.stderr)
         return 2
-    (out / "meta.json").write_text(json.dumps({"engine": a.engine, "seconds": round(time.time() - t0), "versions": {x["id"]: app_version(x) for x in apps}}), encoding="utf-8")
+    (out / "meta.json").write_text(json.dumps({"engine": a.label or a.channel or a.engine, "seconds": round(time.time() - t0), "versions": {x["id"]: app_version(x) for x in apps}}), encoding="utf-8")
     print(f"BITTI {round(time.time() - t0)} sn, {len(res.rows)} satir")
     return 0
 

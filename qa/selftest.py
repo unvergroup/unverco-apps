@@ -7,6 +7,7 @@ from qa_common import CHECKS_JS, static_server
 from playwright.sync_api import sync_playwright
 
 eng = sys.argv[1] if len(sys.argv) > 1 else "chromium"
+kanal = sys.argv[2] if len(sys.argv) > 2 else ""  # msedge | chrome (Windows ayagi)
 BEKLENEN = {
     "blank.html": lambda r: r["blank"]["blank"],
     "overflow.html": lambda r: r["overflow"]["overflow"],
@@ -17,7 +18,7 @@ BEKLENEN = {
 }
 bad = 0
 with sync_playwright() as p, static_server(8011) as base:
-    b = getattr(p, eng).launch()
+    b = getattr(p, eng).launch(**({"channel": kanal} if kanal else {}))
     for f, ok in BEKLENEN.items():
         pg = b.new_page(viewport={"width": 390, "height": 844})
         pg.goto(base + "qa/fixtures/" + f)
@@ -31,5 +32,5 @@ with sync_playwright() as p, static_server(8011) as base:
     print(("OK   " if errs else "HATA ") + "console.html pageerror yakalandi", flush=True)
     bad += 0 if errs else 1
     b.close()
-print(f"SELFTEST {eng}: {'GECTI' if not bad else 'KALDI'}")
+print(f"SELFTEST {eng}{'/' + kanal if kanal else ''}: {'GECTI' if not bad else 'KALDI'}")
 sys.exit(1 if bad else 0)

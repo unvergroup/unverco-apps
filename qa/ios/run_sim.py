@@ -18,6 +18,15 @@ def sh(cmd, check=True, timeout=300):
 
 def pick_device():
     data = json.loads(sh("xcrun simctl list -j devices available", timeout=60))
+    # Appium yolu zaten bir iPhone actiysa onu kullan: Intel runner'da ikinci (daha yeni iOS'lu) simulatoru sifirdan acmak
+    # 4 dk'lik sinirin icinde bitmiyordu (kosu 46724811701).
+    for rt, devs in data["devices"].items():
+        m = re.search(r"iOS-(\d+)-(\d+)", rt)
+        for d in devs:
+            if m and d.get("state") == "Booted" and d["name"].startswith("iPhone"):
+                return dict(name=d["name"], udid=d["udid"], ios=f"{m.group(1)}.{m.group(2)}")
+    # Acik iPhone yoksa Xcode SDK'sinin iOS surumu (runner'in varsayilani; en hizli acilan) tercih edilir.
+    sdk = sh("xcrun --sdk iphonesimulator --show-sdk-version", check=False).strip()
     cands = []
     for rt, devs in data["devices"].items():
         m = re.search(r"iOS-(\d+)-(\d+)", rt)
@@ -26,11 +35,11 @@ def pick_device():
         for d in devs:
             if d["name"].startswith("iPhone") and "SE" not in d["name"] and "Pro Max" not in d["name"] and "Plus" not in d["name"] and "Air" not in d["name"]:
                 pref = 0 if re.fullmatch(r"iPhone 1[5-7]( Pro)?", d["name"]) else 1
-                cands.append((ver, -pref, d["name"], d["udid"], f"{ver[0]}.{ver[1]}"))
+                cands.append((f"{ver[0]}.{ver[1]}" == sdk, ver, -pref, d["name"], d["udid"], f"{ver[0]}.{ver[1]}"))
     if not cands: raise RuntimeError("iPhone simulatoru bulunamadi")
     cands.sort(reverse=True)
     best = cands[0]
-    return dict(name=best[2], udid=best[3], ios=best[4])
+    return dict(name=best[3], udid=best[4], ios=best[5])
 
 def blank_from_png(path):
     from PIL import Image
