@@ -1,4 +1,4 @@
-// Sabitler: durumlar, rapor turleri, oda sablonlari. Oda ve kalem adlari kullanici verisidir (rapora oldugu gibi yazilir); arayuz metinleri locales/en.js'te.
+// Sabitler: durumlar, rapor turleri, oda sablonlari, sayaclar. Kodda INGILIZCE METIN YOKTUR: tum gorunen metin locales/<dil>.js'te (kural 28).
 export const STATUSES = Object.freeze(["good", "fair", "damaged", "missing", "na"]);
 // Siralama: yuksek = daha iyi. "na" ve bos (null) siralamaya girmez.
 export const RANK = Object.freeze({ good: 3, fair: 2, damaged: 1, missing: 0 });
@@ -6,37 +6,34 @@ export const REPORT_TYPES = Object.freeze(["move-in", "move-out", "routine"]);
 
 export const LIMITS = Object.freeze({ note: 600, name: 60, itemName: 80, address: 120, person: 80, reading: 14, count: 99, rooms: 40, items: 60, photosPerItem: 12 });
 
-// Rapor turu -> baslik
-export const TYPE_TITLE = Object.freeze({ "move-in": "Move-In Report", "move-out": "Move-Out Report", routine: "Routine Inspection Report" });
-
-const COMMON = ["Walls", "Ceiling", "Floor", "Doors", "Windows & screens", "Blinds / curtains", "Lights & switches", "Outlets", "Smoke detector"];
-const withCloset = [...COMMON, "Closet"];
-
+// Sablon adlari kodda DEGIL, locales/<dil>.js icindedir: oda `tpl.room.<id>`, kalem `tpl.item.<anahtar>`, rapor basligi `type.title.<tur>`.
+// ROOM_KINDS.items kalem ANAHTARLARIDIR (itemKey); kayitta oda `roomKey` = tur kimligi, kalem `itemKey` = anahtar olarak saklanir (karsilastirma buna bakar).
 export const ROOM_KINDS = Object.freeze([
-  { id: "entry", name: "Entry", icon: "door", repeat: false, items: ["Walls", "Ceiling", "Floor", "Front door & lock", "Lights & switches", "Outlets", "Smoke detector", "Closet"] },
-  { id: "living", name: "Living room", icon: "sofa", repeat: false, items: withCloset },
-  { id: "kitchen", name: "Kitchen", icon: "utensils", repeat: false, items: [...COMMON, "Fridge", "Stove / oven", "Range hood", "Dishwasher", "Sink & faucet", "Cabinets", "Countertops"] },
-  { id: "bedroom", name: "Bedroom", icon: "bed", repeat: true, items: withCloset },
-  { id: "bathroom", name: "Bathroom", icon: "bath", repeat: true, items: [...COMMON, "Toilet", "Tub / shower", "Sink & faucet", "Vanity / cabinets", "Mirror", "Exhaust fan", "Towel bars"] },
-  { id: "dining", name: "Dining", icon: "armchair", repeat: false, items: COMMON },
-  { id: "laundry", name: "Laundry", icon: "laundry", repeat: false, items: [...COMMON, "Washer hookups", "Dryer vent", "Utility sink"] },
-  { id: "garage", name: "Garage", icon: "warehouse", repeat: false, items: ["Walls", "Ceiling", "Floor", "Garage door & opener", "Doors", "Windows & screens", "Lights & switches", "Outlets", "Smoke detector", "Storage & shelves"] },
-  { id: "exterior", name: "Exterior / Yard", icon: "trees", repeat: false, items: ["Front yard / lawn", "Back yard", "Fence & gates", "Driveway & walkway", "Exterior walls", "Roof & gutters", "Mailbox", "Exterior lights", "Trash area"] },
-  { id: "balcony", name: "Balcony", icon: "wind", repeat: false, items: ["Floor / decking", "Railing", "Sliding door", "Outlets & lights", "Screens"] },
-  { id: "other", name: "Other", icon: "house", repeat: true, items: ["Walls", "Ceiling", "Floor", "Doors", "Windows & screens", "Lights & switches", "Outlets", "Closet"] },
+  { id: "entry", icon: "door", repeat: false, items: ["walls", "ceiling", "floor", "front-door", "lights", "outlets", "smoke", "closet"] },
+  { id: "living", icon: "sofa", repeat: false, items: ["walls", "ceiling", "floor", "doors", "windows", "blinds", "lights", "outlets", "smoke", "closet"] },
+  { id: "kitchen", icon: "utensils", repeat: false, items: ["walls", "ceiling", "floor", "doors", "windows", "blinds", "lights", "outlets", "smoke", "fridge", "stove", "hood", "dishwasher", "sink", "cabinets", "countertops"] },
+  { id: "bedroom", icon: "bed", repeat: true, items: ["walls", "ceiling", "floor", "doors", "windows", "blinds", "lights", "outlets", "smoke", "closet"] },
+  { id: "bathroom", icon: "bath", repeat: true, items: ["walls", "ceiling", "floor", "doors", "windows", "blinds", "lights", "outlets", "smoke", "toilet", "tub", "sink", "vanity", "mirror", "fan", "towel-bars"] },
+  { id: "dining", icon: "armchair", repeat: false, items: ["walls", "ceiling", "floor", "doors", "windows", "blinds", "lights", "outlets", "smoke"] },
+  { id: "laundry", icon: "laundry", repeat: false, items: ["walls", "ceiling", "floor", "doors", "windows", "blinds", "lights", "outlets", "smoke", "washer", "dryer-vent", "utility-sink"] },
+  { id: "garage", icon: "warehouse", repeat: false, items: ["walls", "ceiling", "floor", "garage-door", "doors", "windows", "lights", "outlets", "smoke", "storage"] },
+  { id: "exterior", icon: "trees", repeat: false, items: ["front-yard", "back-yard", "fence", "driveway", "ext-walls", "roof", "mailbox", "ext-lights", "trash-area"] },
+  { id: "balcony", icon: "wind", repeat: false, items: ["decking", "railing", "sliding-door", "balcony-lights", "screens"] },
+  { id: "other", icon: "house", repeat: true, items: ["walls", "ceiling", "floor", "doors", "windows", "lights", "outlets", "closet"] },
 ]);
 export const KIND_BY_ID = Object.freeze(Object.fromEntries(ROOM_KINDS.map((k) => [k.id, k])));
 // Yeni raporun varsayilan odalari
 export const DEFAULT_KINDS = Object.freeze(["entry", "living", "kitchen", "bedroom", "bathroom"]);
 
+// Sayac: units = bu sayac icin secilebilen birimler (ad: en.js `unit.<birim>`). Okuma birim CEVRILMEZ; yalniz etiket degisir.
 export const METERS = Object.freeze([
-  { id: "electric", label: "Electric", unit: "kWh", icon: "zap" },
-  { id: "gas", label: "Gas", unit: "CCF", icon: "flame" },
-  { id: "water", label: "Water", unit: "gal", icon: "droplet" },
+  { id: "electric", units: Object.freeze(["kwh"]), icon: "zap" },
+  { id: "gas", units: Object.freeze(["ccf", "m3"]), icon: "flame" },
+  { id: "water", units: Object.freeze(["gal", "l"]), icon: "droplet" },
 ]);
-export const KEY_ROWS = Object.freeze([
-  { id: "house", label: "House / door keys" },
-  { id: "mailbox", label: "Mailbox keys" },
-  { id: "remote", label: "Garage remotes" },
-  { id: "fob", label: "Key fobs / access cards" },
-]);
+export const METER_BY_ID = Object.freeze(Object.fromEntries(METERS.map((m) => [m.id, m])));
+// Birim sistemi: en -> ABD, diger diller -> metrik (kullanici Ayarlar'dan degistirir).
+export const UNIT_SYSTEMS = Object.freeze(["us", "metric"]);
+export const DEFAULT_UNITS = Object.freeze({ us: Object.freeze({ electric: "kwh", gas: "ccf", water: "gal" }), metric: Object.freeze({ electric: "kwh", gas: "m3", water: "l" }) });
+// Anahtar satirlari: etiket en.js `keys.<id>`.
+export const KEY_ROWS = Object.freeze([{ id: "house" }, { id: "mailbox" }, { id: "remote" }, { id: "fob" }]);

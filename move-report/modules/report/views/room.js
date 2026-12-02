@@ -1,5 +1,5 @@
 // Oda ekrani: kalem kalem tek dokunusla durum, not, fotograf. Degisiklikler aninda cihaza yazilir (sirali kuyruk).
-import { tn } from "../logic/plural.js";
+import { glueNum, tn, tpair } from "../logic/plural.js";
 import { h, btn, field, openDialog } from "../../../core/ui.js";
 import { icon } from "../../../core/icons.js";
 import { LIMITS, STATUSES } from "../logic/constants.js";
@@ -33,8 +33,9 @@ export async function mountRoom(ctx, root, { state, params }) {
   // ---- Baslik ----
   const headRing = h("span", { class: "rh-ring" });
   const headText = h("p", { class: "muted", id: "room-progress" });
-  const paintHead = () => { const p = roomProgress(room); headRing.replaceChildren(ring(p.pct, { size: 64, stroke: 7 })); headText.textContent = t("rep.ofRated", { done: p.done, total: p.total }) + (p.issues ? ` · ${t(p.issues === 1 ? "print.issue1" : "print.issuesN", { n: p.issues })}` : ""); };
-  const title = h("h1", { id: "room-title", text: room.name });
+  const paintHead = () => { const p = roomProgress(room); headRing.replaceChildren(ring(p.pct, { i18n: ctx.i18n, size: 64, stroke: 7 })); headText.textContent = glueNum(t("rep.ofRated", { done: p.done, total: p.total })) + (p.issues ? ` · ${tpair(ctx.i18n, "print.issue1", "print.issuesN", p.issues)}` : ""); };
+  const shown = (r) => ctx.names.room(r), itemShown = (i) => ctx.names.item(i);
+  const title = h("h1", { id: "room-title", text: shown(room) });
   root.append(h("section", { class: "roomhead glass" },
     h("a", { class: "backlink", href: `#/report/${report.id}`, id: "back-report" }, icon("left", { size: 18 }), h("span", { text: t("room.backToReport") })),
     h("div", { class: "rm-top" }, h("div", {}, title, headText), headRing),
@@ -42,13 +43,13 @@ export async function mountRoom(ctx, root, { state, params }) {
       btn({ label: t("room.rename"), icon: "pencil", id: "rename-room", onClick: () => renameDialog() }),
       btn({ label: t("room.markGood"), icon: "check", id: "mark-good", onClick: () => { room = markRestGood(room); persist(); paintHead(); list.querySelectorAll(".item").forEach((el) => paintStatus(el, itemOf(el.dataset.id))); ctx.notify(t("room.markedGood")); } }),
       btn({ label: t("room.duplicate"), icon: "copy", id: "dup-room", onClick: async () => {
-        const copy = duplicateRoom(room, siblings);
+        const copy = duplicateRoom(room, siblings, t, ctx.names);
         await mutateReport(ctx.store, report.id, (r) => ({ rooms: [...r.rooms, copy] }));
-        ctx.notify(t("room.duplicated", { name: copy.name })); ctx.navigate(`room/${report.id}/${copy.id}`);
+        ctx.notify(t("room.duplicated", { name: shown(copy) })); ctx.navigate(`room/${report.id}/${copy.id}`);
       } }),
       btn({ label: t("room.delete"), icon: "trash", cls: "danger", id: "delete-room", onClick: async () => {
         const p = roomProgress(room);
-        if (!(await ctx.confirm({ title: t("room.delete"), message: t("room.deleteMsg", { name: room.name, items: tn(t, "count.item", p.total), photos: tn(t, "count.photo", p.photos) }), confirmLabel: t("common.delete") }))) return;
+        if (!(await ctx.confirm({ title: t("room.delete"), message: t("room.deleteMsg", { name: shown(room), items: tn(ctx.i18n, "count.item", p.total), photos: tn(ctx.i18n, "count.photo", p.photos) }), confirmLabel: t("common.delete") }))) return;
         await chain;
         const ids = room.items.flatMap((i) => i.photos ?? []);
         await mutateReport(ctx.store, report.id, (r) => ({ rooms: r.rooms.filter((x) => x.id !== room.id) }));
@@ -58,11 +59,11 @@ export async function mountRoom(ctx, root, { state, params }) {
 
   function renameDialog() {
     const d = openDialog({ title: t("room.rename"), id: "rename-dlg", closeLabel: t("common.close") });
-    const f = field({ label: t("room.name"), id: "rename-input", value: room.name, attrs: { maxlength: String(LIMITS.name), autocomplete: "off" } });
+    const f = field({ label: t("room.name"), id: "rename-input", value: shown(room), attrs: { maxlength: String(LIMITS.name), autocomplete: "off" } });
     d.body.append(f.el);
     d.foot.append(btn({ label: t("common.cancel"), onClick: () => d.close() }), btn({ label: t("common.save"), cls: "primary", id: "rename-save", onClick: () => {
       if (!f.input.value.trim()) { f.setError(t("room.nameRequired")); return; }
-      room = renameRoom(room, f.input.value, siblings); title.textContent = room.name; persist(); d.close();
+      room = renameRoom(room, f.input.value, siblings, ctx.names); title.textContent = shown(room); persist(); d.close();
     } }));
     f.input.focus(); f.input.select();
   }
@@ -77,14 +78,14 @@ export async function mountRoom(ctx, root, { state, params }) {
   const paintPhotos = (el, item) => {
     const strip = el.querySelector(".thumbs");
     strip.replaceChildren(...(item.photos ?? []).filter((id) => urls[id]).map((id) => {
-      const b = h("button", { type: "button", class: "thumb", "aria-label": t("photo.viewOf", { name: item.name }), "data-photo": id, on: { click: async () => {
-        const gone = await openPhotoViewer(ctx, id, { caption: `${room.name} › ${item.name}`, onDelete: async () => { update(item.id, { photos: itemOf(item.id).photos.filter((x) => x !== id) }); persist(); await chain; await ctx.photos.remove([id]); } });
+      const b = h("button", { type: "button", class: "thumb", "aria-label": t("photo.viewOf", { name: itemShown(item) }), "data-photo": id, on: { click: async () => {
+        const gone = await openPhotoViewer(ctx, id, { caption: `${shown(room)} › ${itemShown(item)}`, onDelete: async () => { update(item.id, { photos: itemOf(item.id).photos.filter((x) => x !== id) }); persist(); await chain; await ctx.photos.remove([id]); } });
         if (gone) { paintPhotos(el, itemOf(item.id)); paintHead(); }
       } } }, h("img", { src: urls[id], alt: "" }));
       return b;
     }));
     const n = (item.photos ?? []).length;
-    el.querySelector(".photocount").textContent = n ? tn(t, "room.photoCount", n) : "";
+    el.querySelector(".photocount").textContent = n ? tn(ctx.i18n, "room.photoCount", n) : "";
   };
 
   async function addFiles(item, files) {
@@ -107,7 +108,7 @@ export async function mountRoom(ctx, root, { state, params }) {
       update(item.id, { status: toggleStatus(itemOf(item.id), s).status });
       paintStatus(el, itemOf(item.id)); paintHead(); persist();
     } } }, icon(STATUS_ICON[s], { size: 18 }), h("span", { text: t(`status.${s}`) })));
-    const note = h("textarea", { class: "note-input", id: `note-${item.id}`, rows: "2", maxlength: String(LIMITS.note), placeholder: t("room.notePh"), "aria-label": t("room.noteFor", { name: item.name }) });
+    const note = h("textarea", { class: "note-input", id: `note-${item.id}`, rows: "2", maxlength: String(LIMITS.note), placeholder: t("room.notePh"), "aria-label": t("room.noteFor", { name: itemShown(item) }) });
     note.value = item.note ?? "";
     const counter = h("span", { class: "muted small notecount", text: "" });
     const paintCount = () => { counter.textContent = note.value.length > 400 ? `${note.value.length}/${LIMITS.note}` : ""; };
@@ -126,15 +127,15 @@ export async function mountRoom(ctx, root, { state, params }) {
       cam.click();
     };
     el.append(
-      h("header", { class: "item-head" }, h("h3", { text: item.name }), h("span", { class: "item-state muted small" }),
-        btn({ icon: "trash", cls: "iconbtn", ariaLabel: t("room.removeItem", { name: item.name }), id: `rm-${item.id}`, onClick: async () => {
+      h("header", { class: "item-head" }, h("h3", { text: itemShown(item) }), h("span", { class: "item-state muted small" }),
+        btn({ icon: "trash", cls: "iconbtn", ariaLabel: t("room.removeItem", { name: itemShown(item) }), id: `rm-${item.id}`, onClick: async () => {
           const cur = itemOf(item.id);
-          if ((cur.status || cur.note || cur.photos?.length) && !(await ctx.confirm({ title: t("room.removeItemTitle"), message: t("room.removeItemMsg", { name: cur.name }), confirmLabel: t("common.delete") }))) return;
+          if ((cur.status || cur.note || cur.photos?.length) && !(await ctx.confirm({ title: t("room.removeItemTitle"), message: t("room.removeItemMsg", { name: itemShown(cur) }), confirmLabel: t("common.delete") }))) return;
           room = removeItem(room, item.id); persist(); await chain;
           if (cur.photos?.length) await ctx.photos.remove(cur.photos);
           el.remove(); paintHead();
         } })),
-      h("div", { class: "status-row", role: "group", "aria-label": t("room.conditionOf", { name: item.name }) }, btns),
+      h("div", { class: "status-row", role: "group", "aria-label": t("room.conditionOf", { name: itemShown(item) }) }, btns),
       h("div", { class: "note-wrap" }, note, counter),
       h("div", { class: "photorow" }, h("div", { class: "thumbs" }),
         h("div", { class: "photobtns" }, cam, lib,
@@ -163,6 +164,6 @@ export async function mountRoom(ctx, root, { state, params }) {
   // ---- Sonraki oda ----
   const next = siblings[idx + 1];
   root.append(h("div", { class: "nextrow" }, next
-    ? h("a", { class: "btn primary", id: "next-room", href: `#/room/${report.id}/${next.id}` }, h("span", { text: t("room.next", { name: next.name }) }), icon("right"))
+    ? h("a", { class: "btn primary", id: "next-room", href: `#/room/${report.id}/${next.id}` }, h("span", { text: t("room.next", { name: shown(next) }) }), icon("right"))
     : h("a", { class: "btn primary", id: "finish-rooms", href: `#/report/${report.id}` }, icon("check"), h("span", { text: t("room.finish") }))));
 }

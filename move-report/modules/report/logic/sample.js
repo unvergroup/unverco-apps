@@ -2,6 +2,8 @@
 // Fotograflar uygulamanin kendi cizdigi yer tutucu cizimlerdir (views/placeholders.js); burada yalniz plani (anahtar -> sahne) tutulur.
 // Karsilastirma sonucu TAM olarak: 3 worse, 1 better (testler dogrular).
 import { makeRoom } from "./model.js";
+import { DEFAULT_UNITS } from "./constants.js";
+import { enNamer, tEn } from "./default-t.js";
 
 export const SAMPLE_PHOTOS = Object.freeze([
   { key: "in-entry-door", room: "entry", flaw: "none", when: [2025, 8, 1, 10, 4] },
@@ -18,43 +20,43 @@ export const SAMPLE_PHOTOS = Object.freeze([
   { key: "out-meter", room: "meter", flaw: "none", when: [2026, 11, 27, 9, 38] },
 ]);
 
-// Oda adi -> { kalem adi: [durum, not, [fotograf anahtarlari]] }; yazilmayan kalemler "good".
+// Oda turu -> { kalem anahtari: [durum, not anahtari ("sample.note.*") | "", [fotograf anahtarlari]] }; yazilmayan kalemler "good".
 const IN = {
-  Entry: { Floor: ["fair", "Minor wear near the door", []], "Front door & lock": ["good", "", ["in-entry-door"]] },
-  "Living room": { "Blinds / curtains": ["fair", "One slat is bent", []], Floor: ["good", "", ["in-living-floor"]] },
-  Kitchen: { Countertops: ["good", "", ["in-kitchen-counter"]], "Sink & faucet": ["good", "Faucet works, slow drain noted", []] },
-  Bedroom: { Walls: ["fair", "Small scuff marks by the closet", ["in-bedroom-wall"]] },
-  Bathroom: { "Tub / shower": ["good", "", ["in-bathroom-tub"]], "Exhaust fan": ["fair", "A little noisy", []] },
+  entry: { floor: ["fair", "doorWear", []], "front-door": ["good", "", ["in-entry-door"]] },
+  living: { blinds: ["fair", "slat", []], floor: ["good", "", ["in-living-floor"]] },
+  kitchen: { countertops: ["good", "", ["in-kitchen-counter"]], sink: ["good", "faucet", []] },
+  bedroom: { walls: ["fair", "scuffCloset", ["in-bedroom-wall"]] },
+  bathroom: { tub: ["good", "", ["in-bathroom-tub"]], fan: ["fair", "noisy", []] },
 };
 const OUT = {
-  Entry: { Floor: ["fair", "Minor wear near the door", []], "Front door & lock": ["good", "", ["out-entry-door"]] },
-  "Living room": { "Blinds / curtains": ["fair", "One slat is bent", []], Floor: ["fair", "Light scuffs by the sofa", ["out-living-floor"]] },
-  Kitchen: { Countertops: ["damaged", "burn mark near stove", ["out-kitchen-counter"]], "Sink & faucet": ["good", "Faucet works, slow drain noted", []] },
-  Bedroom: { Walls: ["good", "Cleaned and touched up before move-out", ["out-bedroom-wall"]] },
-  Bathroom: { "Tub / shower": ["damaged", "Chipped enamel near the drain", ["out-bathroom-tub"]], "Exhaust fan": ["fair", "A little noisy", []] },
+  entry: { floor: ["fair", "doorWear", []], "front-door": ["good", "", ["out-entry-door"]] },
+  living: { blinds: ["fair", "slat", []], floor: ["fair", "scuffSofa", ["out-living-floor"]] },
+  kitchen: { countertops: ["damaged", "burn", ["out-kitchen-counter"]], sink: ["good", "faucet", []] },
+  bedroom: { walls: ["good", "cleaned", ["out-bedroom-wall"]] },
+  bathroom: { tub: ["damaged", "chip", ["out-bathroom-tub"]], fan: ["fair", "noisy", []] },
 };
 
-function rooms(table) {
+function rooms(table, t, names) {
   const list = [];
   for (const kind of ["entry", "living", "kitchen", "bedroom", "bathroom"]) {
-    const r = makeRoom(kind, list);
-    const rated = table[r.name] ?? {};
-    r.items = r.items.map((i) => { const [status, note, photos] = rated[i.name] ?? ["good", "", []]; return { ...i, status, note, photos: [...photos] }; });
+    const r = makeRoom(kind, list, t, names);
+    const rated = table[kind] ?? {};
+    r.items = r.items.map((i) => { const [status, note, photos] = rated[i.itemKey] ?? ["good", "", []]; return { ...i, status, note: note ? t(`sample.note.${note}`) : "", photos: [...photos] }; });
     list.push(r);
   }
   return list;
 }
 
-/** -> { property, reports: [moveIn, moveOut] } ; kalem fotograflari ANAHTAR olarak durur (actions.loadSample gercek kimliklerle degistirir). */
-export function sampleData() {
-  const property = { name: "Maple St Apartment 4B", address: "214 Maple Street, Springfield", unit: "4B", sample: true };
-  const common = { tenant: "Jordan Ellis", landlord: "Casey Rivera", sample: true };
+/** t: i18n.t (su anki dil; verilmezse Ingilizce), units: "us" | "metric". -> { property, reports: [moveIn, moveOut] } ; kalem fotograflari ANAHTAR olarak durur (actions.loadSample gercek kimliklerle degistirir). */
+export function sampleData(t = tEn, units = "us", names = enNamer) {
+  const property = { name: t("sample.property"), address: t("sample.address"), unit: t("sample.unit"), sample: true };
+  const tenant = t("sample.tenant"), landlord = t("sample.landlord");
+  const common = { tenant, landlord, sample: true };
   const keys = (a, b, c, d) => [{ id: "house", count: a }, { id: "mailbox", count: b }, { id: "remote", count: c }, { id: "fob", count: d }];
-  const moveIn = { ...common, type: "move-in", date: "2025-08-01", rooms: rooms(IN),
-    meters: [{ id: "electric", reading: "48213", photo: "in-meter" }, { id: "gas", reading: "1180", photo: null }, { id: "water", reading: "20930", photo: null }],
-    keys: keys(2, 1, 1, 2), signatures: { tenant: { name: "Jordan Ellis", date: "2025-08-01", image: "sign:Jordan" }, landlord: { name: "Casey Rivera", date: "2025-08-01", image: "sign:Casey" } } };
-  const moveOut = { ...common, type: "move-out", date: "2026-11-27", rooms: rooms(OUT),
-    meters: [{ id: "electric", reading: "50977", photo: "out-meter" }, { id: "gas", reading: "1390", photo: null }, { id: "water", reading: "23112", photo: null }],
-    keys: keys(2, 1, 1, 2), signatures: { tenant: { name: "Jordan Ellis", date: "2026-11-27", image: "sign:Jordan" }, landlord: { name: "Casey Rivera", date: "2026-11-27", image: "sign:Casey" } } };
+  const u = DEFAULT_UNITS[units] ?? DEFAULT_UNITS.us;
+  const meters = (e, g, w, ph) => [{ id: "electric", reading: e, unit: u.electric, photo: ph }, { id: "gas", reading: g, unit: u.gas, photo: null }, { id: "water", reading: w, unit: u.water, photo: null }];
+  const sign = (date) => ({ tenant: { name: tenant, date, image: "sign:Jordan" }, landlord: { name: landlord, date, image: "sign:Casey" } });
+  const moveIn = { ...common, type: "move-in", date: "2025-08-01", rooms: rooms(IN, t, names), meters: meters("48213", "1180", "20930", "in-meter"), keys: keys(2, 1, 1, 2), signatures: sign("2025-08-01") };
+  const moveOut = { ...common, type: "move-out", date: "2026-11-27", rooms: rooms(OUT, t, names), meters: meters("50977", "1390", "23112", "out-meter"), keys: keys(2, 1, 1, 2), signatures: sign("2026-11-27") };
   return { property, reports: [moveIn, moveOut] };
 }

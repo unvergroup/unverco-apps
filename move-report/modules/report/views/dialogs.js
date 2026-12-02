@@ -69,7 +69,7 @@ export function openReportDialog(ctx, { propertyId = "", type = "move-in" } = {}
           const src = st.reports.filter((r) => r.propertyId === pid && r.type === "move-in")[0];
           if (src) rooms = copyStructure(src);
         }
-        const rec = await addReport(ctx.store, { propertyId: pid, type: chosen, date: date.input.value, tenant: tenant.input.value, landlord: landlord.input.value, rooms });
+        const rec = await addReport(ctx.store, { propertyId: pid, type: chosen, date: date.input.value, tenant: tenant.input.value, landlord: landlord.input.value, rooms, t, names: ctx.names, units: ctx.units });
         d.close(rec);
       } catch (e) { ctx.fail(e); }
     } });
@@ -99,11 +99,11 @@ export function openAddRoomDialog(ctx, report) {
     d.body.append(h("p", { class: "muted", text: t("room.addHint") }), h("div", { class: "kindgrid" }, ROOM_KINDS.map((k) => h("button", { type: "button", class: "kind", id: `kind-${k.id}`, on: { click: async () => {
       if (report.rooms.length >= LIMITS.rooms) { ctx.notify(t("room.limit"), "error"); return; }
       try {
-        const room = makeRoom(k.id, report.rooms);
+        const room = makeRoom(k.id, report.rooms, t, ctx.names);
         await mutateReport(ctx.store, report.id, (r) => ({ rooms: [...r.rooms, room] }));
         d.close(room);
       } catch (e) { ctx.fail(e); }
-    } } }, icon(k.icon, { size: 26 }), h("span", { text: k.name })))));
+    } } }, icon(k.icon, { size: 26 }), h("span", { text: t(`tpl.room.${k.id}`) })))));
   });
 }
 
@@ -143,8 +143,8 @@ export async function openPhotoViewer(ctx, id, { caption = "", onDelete = null }
   const d = openDialog({ title: caption || t("photo.title"), id: "photo-dlg", closeLabel: close(ctx), onClose: () => URL.revokeObjectURL(url) });
   d.dialog.classList.add("wide");
   d.body.append(h("img", { class: "photo-big", id: "photo-big", src: url, alt: caption || t("photo.title") }),
-    h("p", { class: "muted", id: "photo-when", text: `${meta.source === "file" ? t("photo.taken") : t("photo.added")}: ${formatWhen(meta.takenAt, ctx.i18n.locale)}${meta.stamped ? ` · ${t("photo.stamped")}` : ""}` }),
-    h("p", { class: "muted small", text: `${meta.w} × ${meta.h} px · ${t("photo.hash")} ${meta.hash.slice(0, 12)}` }));
+    h("p", { class: "muted", id: "photo-when", text: `${meta.source === "file" ? t("photo.taken") : t("photo.added")}${t("punct.colon")}${formatWhen(meta.takenAt, ctx.i18n.locale)}${meta.stamped ? ` · ${t("photo.stamped")}` : ""}` }),
+    h("p", { class: "muted small", text: `${meta.w} × ${meta.h} px · ${t("photo.hash")}${t("punct.colon")}${meta.hash.slice(0, 12)}` }));
   d.foot.append(onDelete ? btn({ label: t("photo.delete"), cls: "danger", icon: "trash", id: "photo-delete", onClick: async () => { if (await ctx.confirm({ title: t("photo.delete"), message: t("photo.deleteMsg"), confirmLabel: t("common.delete") })) { await onDelete(); d.close(true); } } }) : null, btn({ label: t("common.close"), id: "photo-close", onClick: () => d.close(false) }));
   return d.done;
 }

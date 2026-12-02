@@ -48,6 +48,7 @@ export function field({ label, id = nextId(), type = "text", value = "", hint, a
 
 // ---- Bildirim ----
 const region = () => document.getElementById("toast-region");
+export const MAX_TOASTS = 2;
 export function toast(message, { kind = "info", action, timeout, closeLabel = "Close" } = {}) {
   const r = region();
   if (!r) return null;
@@ -57,6 +58,9 @@ export function toast(message, { kind = "info", action, timeout, closeLabel = "C
   if (action) el.append(h("button", { type: "button", class: "btn sm gold toast-act", id: action.id, on: { click: () => { close(); action.run(); } } }, action.label));
   el.append(h("button", { type: "button", class: "iconbtn toast-x", "aria-label": closeLabel, on: { click: close } }, icon("x", { size: 18 })));
   r.append(el);
+  // En fazla MAX_TOASTS bildirim gorunur (360 px'te "Saved" + "PDF downloaded" ust uste yigilip sayac satirini ortuyordu): en eskisi kapanir.
+  const shown = [...r.children];
+  while (shown.length > MAX_TOASTS) shown.shift().remove();
   const ms = timeout ?? (kind === "error" ? 0 : 5000); // hatalar kendiliginden kaybolmaz
   if (ms) timer = setTimeout(close, ms);
   return { close, el };

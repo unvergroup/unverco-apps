@@ -1,9 +1,22 @@
 // Veri degistiren islemler (depo + fotograf deposu). Rapor degisiklikleri deponun tek kilidinde okunup yazilir (transact): iki sekme ayni raporu bozmaz.
 import { cleanText, newReport, photoIdsOf } from "./model.js";
-import { LIMITS } from "./constants.js";
+import { LIMITS, METER_BY_ID } from "./constants.js";
 import { sampleData, SAMPLE_PHOTOS } from "./sample.js";
+import { defaultPaperFor, LANGS } from "../../../core/i18n.js";
 
-export const DEFAULT_PREFS = Object.freeze({ id: "prefs", theme: "dark", paper: "letter", stamp: false, lastBackupAt: "", sampleOffered: false });
+export const DEFAULT_PREFS = Object.freeze({ id: "prefs", theme: "dark", paper: "", stamp: false, lastBackupAt: "", sampleOffered: false, lang: "", units: "" }); // lang / units / paper: "" = henuz secilmedi (cihaz dili / dil varsayilani)
+export const PAPER_IDS = Object.freeze(["letter", "a4"]);
+
+/** Etkin PDF kagidi: kayitli secim (1.0'dan gelen acik "letter" dahil) korunur; secim yoksa dilin varsayilani (en -> letter, digerleri -> a4). */
+export const paperFor = (prefs, lang) => (PAPER_IDS.includes(prefs?.paper) ? prefs.paper : defaultPaperFor(lang));
+
+/** Acilis dili (state: loadState ciktisi, device: cihaz dili). Kayitli secim her zaman onceliklidir. Kayit yoksa ve diskte veri (mulk / rapor) varsa
+ * bu 1.0.x kullanicisidir: 1.0 yalniz Ingilizceydi, guncellemeden sonra arayuz sessizce cihaz diline GECMEZ -> "en". Cihaz dili yalniz ilk kez acan yeni kullanicida. */
+export const initialLang = (state, device) => {
+  if (LANGS.includes(state?.prefs?.lang)) return state.prefs.lang;
+  const hasData = (state?.properties?.length ?? 0) > 0 || (state?.reports?.length ?? 0) > 0;
+  return hasData ? "en" : (LANGS.includes(device) ? device : "en");
+};
 
 export async function loadState(store) {
   const [properties, reports, prefs] = await Promise.all(["properties", "reports", "prefs"].map((n) => store.list(n)));
@@ -63,6 +76,11 @@ export async function setMeterReading(store, reportId, meterId, reading) {
   const clean = String(reading ?? "").replace(/[^0-9.]/g, "").slice(0, LIMITS.reading);
   return mutateReport(store, reportId, (r) => ({ meters: r.meters.map((m) => (m.id === meterId ? { ...m, reading: clean } : m)) }));
 }
+/** Sayac birimi: yalniz o sayac icin tanimli birimler (elektrik: kWh; gaz: CCF | m3; su: gal | L). Okuma CEVRILMEZ. */
+export async function setMeterUnit(store, reportId, meterId, unit) {
+  if (!METER_BY_ID[meterId]?.units.includes(unit)) throw new RangeError(`Bad unit for ${meterId}: ${unit}`);
+  return mutateReport(store, reportId, (r) => ({ meters: r.meters.map((m) => (m.id === meterId ? { ...m, unit } : m)) }));
+}
 export async function setKeyCount(store, reportId, keyId, count) {
   const n = Math.max(0, Math.min(LIMITS.count, Math.round(Number(count) || 0)));
   return mutateReport(store, reportId, (r) => ({ keys: r.keys.map((k) => (k.id === keyId ? { ...k, count: n } : k)) }));
@@ -93,11 +111,11 @@ export async function clearAll(store, photos) {
 /** Kalem fotograflari silinince depodan da silinir (baska kalem kullanmiyorsa; kimlikler benzersizdir). */
 export async function dropPhotos(photos, ids) { if (photos.available && ids.length) await photos.remove(ids); }
 
-/** Ornek veriyi yukler. render(photoSpec) -> Promise<{ meta, bytes }> ; signature(name) -> PNG data URL. Zaten yukluyse hicbir sey yapmaz. */
-export async function loadSample(store, photos, { render, signature }) {
+/** Ornek veriyi yukler (t: su anki dil, units: "us" | "metric"). render(photoSpec) -> Promise<{ meta, bytes }> ; signature(name) -> PNG data URL. Zaten yukluyse hicbir sey yapmaz. */
+export async function loadSample(store, photos, { render, signature, t, units, names }) {
   const existing = await loadState(store);
   if (existing.properties.some((p) => p.sample)) return false;
-  const data = sampleData();
+  const data = sampleData(t, units, names);
   const idByKey = {};
   if (photos.available) {
     for (const spec of SAMPLE_PHOTOS) {
