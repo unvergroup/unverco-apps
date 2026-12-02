@@ -2,9 +2,9 @@
 import { tn } from "../logic/plural.js";
 import { h, btn, field } from "../../../core/ui.js";
 import { icon } from "../../../core/icons.js";
-import { KEY_ROWS, KIND_BY_ID, LIMITS, METERS } from "../logic/constants.js";
+import { DEFAULT_UNITS, KEY_ROWS, KIND_BY_ID, LIMITS, METERS } from "../logic/constants.js";
 import { copyStructure, isSigned, roomProgress, reportProgress, statusCounts } from "../logic/model.js";
-import { deleteReport, mutateReport, setKeyCount, setMeterReading } from "../logic/actions.js";
+import { deleteReport, mutateReport, setKeyCount, setMeterReading, setMeterUnit } from "../logic/actions.js";
 import { formatReportDate } from "../logic/dates.js";
 import { bar, countsRow, ring, statusPill, thumbUrls, typeBadge } from "./common.js";
 import { openAddRoomDialog, openMetaDialog, openPhotoViewer, openSignatureDialog, openUpsell } from "./dialogs.js";
@@ -27,9 +27,9 @@ export async function mountReport(ctx, root, { state, params }) {
       h("div", { class: "rh-title" }, h("div", { class: "rh-badges" }, typeBadge(t, report.type), report.sample ? h("span", { class: "badge sample", text: t("rep.sample") }) : null), h("h1", { text: prop?.name ?? t("rep.property") }),
         h("p", { class: "muted", text: [prop?.address, prop?.unit ? t("home.unit", { unit: prop.unit }) : ""].filter(Boolean).join(" · ") || t("home.noAddress") }),
         h("p", { class: "rh-meta" }, h("span", {}, icon("calendar", { size: 15 }), ` ${formatReportDate(report.date, ctx.i18n.locale)}`), h("span", {}, icon("user", { size: 15 }), ` ${report.tenant || "—"}`), h("span", {}, icon("key", { size: 15 }), ` ${report.landlord || "—"}`))),
-      ring(prog.pct, { size: 92, stroke: 9, tone: "big" })),
+      ring(prog.pct, { i18n: ctx.i18n, size: 92, stroke: 9, tone: "big" })),
     bar(prog.pct, "lg"),
-    h("p", { class: "muted", id: "progress-text", text: t("rep.progress", { done: prog.done, total: prog.total, rooms: tn(t, "count.room", prog.rooms) }) }),
+    h("p", { class: "muted", id: "progress-text", text: t("rep.progress", { done: prog.done, total: prog.total, rooms: tn(ctx.i18n, "count.room", prog.rooms) }) }),
     countsRow(t, counts),
     h("div", { class: "rh-actions" }, btn({ label: t("rep.editDetails"), icon: "pencil", id: "edit-meta", onClick: async () => { if (await openMetaDialog(ctx, report)) ctx.refresh(); } }))));
 
@@ -38,9 +38,9 @@ export async function mountReport(ctx, root, { state, params }) {
   const grid = h("div", { class: "roomgrid" });
   for (const r of report.rooms) {
     const p = roomProgress(r);
-    grid.append(h("a", { class: `roomcard glass${p.complete ? " done" : ""}`, href: `#/room/${report.id}/${r.id}`, id: `room-${r.id}`, "aria-label": `${r.name}: ${t("rep.roomAria", { done: p.done, total: p.total })}` },
-      h("div", { class: "rc-top" }, h("span", { class: "rc-icon", "aria-hidden": "true" }, icon(KIND_BY_ID[r.kind]?.icon ?? "house", { size: 22 })), ring(p.pct, { size: 54, stroke: 6 })),
-      h("b", { class: "rc-name", text: r.name }), h("span", { class: "muted small", text: t("rep.ofRated", { done: p.done, total: p.total }) }),
+    grid.append(h("a", { class: `roomcard glass${p.complete ? " done" : ""}`, href: `#/room/${report.id}/${r.id}`, id: `room-${r.id}`, "aria-label": `${ctx.names.room(r)}${t("punct.colon")}${t("rep.roomAria", { done: p.done, total: p.total })}` },
+      h("div", { class: "rc-top" }, h("span", { class: "rc-icon", "aria-hidden": "true" }, icon(KIND_BY_ID[r.kind]?.icon ?? "house", { size: 22 })), ring(p.pct, { i18n: ctx.i18n, size: 54, stroke: 6 })),
+      h("b", { class: "rc-name", text: ctx.names.room(r) }), h("span", { class: "muted small", text: t("rep.ofRated", { done: p.done, total: p.total }) }),
       h("div", { class: "rc-badges" }, p.issues ? h("span", { class: "pill st-damaged" }, icon("alert", { size: 13 }), h("span", { text: String(p.issues) })) : null, p.photos ? h("span", { class: "pill neutral" }, icon("camera", { size: 13 }), h("span", { text: String(p.photos) })) : null)));
   }
   grid.append(h("button", { type: "button", class: "roomcard add", id: "add-room", on: { click: async () => { if (await openAddRoomDialog(ctx, report)) ctx.refresh(); } } }, icon("plus", { size: 26 }), h("b", { text: t("room.add") })));
@@ -52,7 +52,8 @@ export async function mountReport(ctx, root, { state, params }) {
   const meters = h("section", { class: "card glass", id: "meters-card" }, h("h2", { text: t("rep.meters") }), h("p", { class: "muted small", text: t("rep.metersHint") }));
   for (const spec of METERS) {
     const m = report.meters.find((x) => x.id === spec.id) ?? { id: spec.id, reading: "", photo: null };
-    const input = h("input", { type: "text", inputmode: "decimal", id: `meter-${spec.id}`, class: "meter-input", value: m.reading, maxlength: String(LIMITS.reading), autocomplete: "off", "aria-label": `${t(`meter.${spec.id}`)} (${spec.unit})`, placeholder: "0" });
+    const unitId = spec.units.includes(m.unit) ? m.unit : DEFAULT_UNITS.us[spec.id];
+    const input = h("input", { type: "text", inputmode: "decimal", id: `meter-${spec.id}`, class: "meter-input", value: m.reading, maxlength: String(LIMITS.reading), autocomplete: "off", "aria-label": t("punct.paren", { name: t(`meter.${spec.id}`), detail: t(`unit.${unitId}`) }), placeholder: "0" });
     input.addEventListener("change", async () => { try { await setMeterReading(ctx.store, report.id, spec.id, input.value); ctx.notify(t("done.saved")); } catch (e) { ctx.fail(e); } });
     const file = h("input", { type: "file", accept: "image/*", capture: "environment", class: "file-hidden", id: `meter-file-${spec.id}`, tabindex: "-1" });
     file.addEventListener("change", async () => {
@@ -67,7 +68,7 @@ export async function mountReport(ctx, root, { state, params }) {
     });
     meters.append(h("div", { class: "meterrow" },
       h("span", { class: "mr-icon", "aria-hidden": "true" }, icon(spec.icon, { size: 20 })), h("label", { for: `meter-${spec.id}`, text: t(`meter.${spec.id}`) }),
-      h("div", { class: "mr-input" }, input, h("span", { class: "unit", text: spec.unit })),
+      h("div", { class: "mr-input" }, input, unitControl(ctx, report, spec, unitId)),
       m.photo && urls[m.photo] ? h("button", { type: "button", class: "thumb sm", id: `meter-thumb-${spec.id}`, "aria-label": t("photo.view"), on: { click: () => openPhotoViewer(ctx, m.photo, { caption: t(`meter.${spec.id}`), onDelete: async () => { await mutateReport(ctx.store, report.id, (r) => ({ meters: r.meters.map((x) => (x.id === spec.id ? { ...x, photo: null } : x)) })); await ctx.photos.remove([m.photo]); ctx.refresh(); } }) } }, h("img", { src: urls[m.photo], alt: "" })) : null,
       file, btn({ icon: "camera", cls: "iconbtn", ariaLabel: t("rep.meterPhoto", { name: t(`meter.${spec.id}`) }), id: `meter-cam-${spec.id}`, onClick: () => file.click() })));
   }
@@ -108,4 +109,13 @@ export async function mountReport(ctx, root, { state, params }) {
     if (await ctx.confirm({ title: t("rep.delete"), message: t("rep.deleteMsg"), confirmLabel: t("common.delete") })) { await deleteReport(ctx.store, ctx.photos, report.id); ctx.notify(t("rep.deleted")); ctx.navigate("home"); }
   } })));
   root.append(actions, h("p", { class: "note" }, icon("info", { size: 14 }), " ", t("disclaimer")));
+}
+
+/** Sayac birimi: tek secenek varsa metin, birden cok varsa secici (okuma CEVRILMEZ; yalniz etiket degisir). */
+function unitControl(ctx, report, spec, unitId) {
+  const { t } = ctx.i18n;
+  if (spec.units.length < 2) return h("span", { class: "unit", id: `unit-${spec.id}`, text: t(`unit.${unitId}`) });
+  const sel = h("select", { class: "unit-select", id: `unit-${spec.id}`, "aria-label": t("rep.meterUnit", { name: t(`meter.${spec.id}`) }) }, spec.units.map((u) => h("option", { value: u, text: t(`unit.${u}`), selected: u === unitId })));
+  sel.addEventListener("change", async () => { try { await setMeterUnit(ctx.store, report.id, spec.id, sel.value); ctx.notify(t("done.saved")); ctx.refresh(); } catch (e) { ctx.fail(e); } });
+  return sel;
 }

@@ -4,7 +4,8 @@
 import { tn } from "./modules/report/logic/plural.js";
 import config from "./config.js";
 import { createDefaultAdapter, createStore } from "./core/store.js";
-import { createI18n, getMessages, loadMessages, LANG_DEFAULTS } from "./core/i18n.js";
+import { createI18n, defaultUnitsFor, getAllMessages, getMessages, loadAllMessages, matchLang, LANGS, LANG_DEFAULTS } from "./core/i18n.js";
+import en from "./locales/en.js";
 import { createSync } from "./core/sync.js";
 import { initPwa } from "./core/pwa.js";
 import { checkForUpdate } from "./core/update.js";
@@ -13,8 +14,12 @@ import { downloadText, pickTextFile } from "./core/files.js";
 import { h, toast, confirmDialog, btn, openDialog } from "./core/ui.js";
 import { icon } from "./core/icons.js";
 import { requestPrint } from "./core/print.js";
-import { clearAll, loadSample, loadState, removeSample, savePrefs } from "./modules/report/logic/actions.js";
+import { clearAll, initialLang, loadSample, loadState, paperFor, removeSample, savePrefs } from "./modules/report/logic/actions.js";
+import { pdfFileName } from "./modules/report/logic/filename.js";
 import { photoIdsOf } from "./modules/report/logic/model.js";
+import { UNIT_SYSTEMS } from "./modules/report/logic/constants.js";
+import { migrateToV2 } from "./modules/report/logic/migrate.js";
+import { createNamer } from "./modules/report/logic/templates.js";
 import { compareReports } from "./modules/report/logic/compare.js";
 import { compareFingerprint, reportFingerprint } from "./modules/report/logic/fingerprint.js";
 import { openPhotoStore } from "./modules/report/logic/photos.js";
@@ -43,16 +48,19 @@ function parseRoute(hash) {
   const [name, ...params] = String(hash || "").replace(/^#\/?/, "").split("/");
   return SCREENS[name] ? { name, params } : { name: "home", params: [] };
 }
-const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "report";
+
+// Cihaz dili -> 6 dilden biri (zh-TW, zh-Hans-SG ... hepsi zh); eslesmezse Ingilizce.
+const deviceLang = () => { const n = globalThis.navigator; for (const l of [...(n?.languages ?? []), n?.language]) { const m = matchLang(l); if (m) return m; } return "en"; };
 
 async function main() {
+  document.documentElement.lang = deviceLang(); // ilk boyamada dogru dil (kayitli tercih yuklenince show() gunceller)
   const adapter = await createDefaultAdapter(globalThis, config.storagePrefix);
   const photos = await openPhotoStore(globalThis, `${config.storagePrefix}-photos`);
   const sync = createSync({ name: config.storagePrefix });
   const locks = globalThis.navigator && globalThis.navigator.locks ? globalThis.navigator.locks : null;
-  const store = createStore({ adapter, prefix: config.storagePrefix, schemaVersion: config.schemaVersion, locks, sync });
-  await store.init();
-  await loadMessages("en");
+  const store = createStore({ adapter, prefix: config.storagePrefix, schemaVersion: config.schemaVersion, migrations: { 2: migrateToV2 }, locks, sync });
+  await store.init(); // surum 1 kayitlari burada surum 2'ye goc eder (sablon anahtarlari, sayac birimi)
+  await loadAllMessages(); // oda / kalem sablon adlari baska dilde kaydedilmis olabilir: gosterimde 6 dilin hepsi bilinir
 
   const screen = document.getElementById("screen");
   const topbar = document.getElementById("topbar");
@@ -78,6 +86,7 @@ async function main() {
     },
     confirm: ({ title, message, confirmLabel, danger = true }) => confirmDialog({ title, message, confirmLabel: confirmLabel ?? ctx.i18n.t("common.delete"), cancelLabel: ctx.i18n.t("common.cancel"), danger, closeLabel: ctx.i18n.t("common.close") }),
     setPrefs: async (patch) => { await savePrefs(store, patch); await show(route, { keepFocus: true }); },
+    setLang: async (lang) => { if (LANGS.includes(lang)) await ctx.setPrefs({ lang }); },
     track: (url) => { urls.push(url); return url; },
     demoLimit: (kind) => config.mode === "demo" && (kind === "property" ? ctx.state.properties : ctx.state.reports).filter((x) => !x.sample).length >= 1,
   };
@@ -120,7 +129,7 @@ async function main() {
 
   ctx.loadSample = () => busy(ctx.i18n.t("sample.loading"), async () => {
     try {
-      const did = await loadSample(store, photos, { render: (spec) => renderSamplePhoto(spec, { stamp: false }), signature: (who) => drawSignature(who) });
+      const did = await loadSample(store, photos, { render: (spec) => renderSamplePhoto(spec, { stamp: false, t: ctx.i18n.t }), signature: (who) => drawSignature(who), t: ctx.i18n.t, units: ctx.units, names: ctx.names });
       if (did) ctx.notify(ctx.i18n.t("sample.loaded"));
       const st = await loadState(store);
       const rep = st.reports.find((r) => r.sample && r.type === "move-out");
@@ -147,7 +156,7 @@ async function main() {
     return new Promise((res) => { const u = URL.createObjectURL(blob), i = new Image(); i.onload = () => { URL.revokeObjectURL(u); res(i); }; i.onerror = () => { URL.revokeObjectURL(u); res(null); }; i.src = u; });
   };
   const deliver = async (layout, { metas, title, filename, mode }) => {
-    const out = await requestPrint({ layout, paper: ctx.prefs.paper, title, filename, loadPhoto: loader(metas), logos: { gold: document.getElementById("logo-gold").src, blue: document.getElementById("logo-blue").src }, mode });
+    const out = await requestPrint({ layout, paper: ctx.paper, title, filename, loadPhoto: loader(metas), logos: { gold: document.getElementById("logo-gold").src, blue: document.getElementById("logo-blue").src }, mode });
     if (out === "downloaded") ctx.notify(ctx.i18n.t("print.downloaded"));
     return out;
   };
@@ -159,9 +168,9 @@ async function main() {
       if (!report) return;
       const metas = photos.available ? await photos.getMetas(photoIdsOf(report)) : {};
       const fp = await reportFingerprint(report, prop, metas);
-      const model = buildReportModel({ report, property: prop, photoMeta: metas, fingerprint: fp, i18n: ctx.i18n, demo: config.mode === "demo" });
-      const layout = layoutReport(model, st.prefs.paper, measurer());
-      await deliver(layout, { metas, title: `${model.title} - ${model.property}`, filename: `${config.fileSlug}-${slug(prop?.name ?? "")}-${report.type}-${report.date}`, mode });
+      const model = buildReportModel({ report, property: prop, photoMeta: metas, fingerprint: fp, i18n: ctx.i18n, names: ctx.names, demo: config.mode === "demo" });
+      const layout = layoutReport(model, ctx.paper, measurer());
+      await deliver(layout, { metas, title: `${model.title} - ${model.property}`, filename: pdfFileName({ t: ctx.i18n.t, lang: ctx.i18n.lang, kind: "report", type: report.type, property: prop?.name ?? "", date: report.date }), mode });
     } catch (e) { console.error(e); ctx.notify(ctx.i18n.t("print.error"), "error"); }
   });
   ctx.exportCompare = (aId, bId, mode = "print") => busy(ctx.i18n.t("print.preparing"), async () => {
@@ -175,9 +184,9 @@ async function main() {
       const ids = cmp.rooms.flatMap((r) => r.rows.flatMap((x) => [...(x.before?.photos ?? []), ...(x.after?.photos ?? [])]));
       const metas = photos.available ? await photos.getMetas(ids) : {};
       const fp = await compareFingerprint(await reportFingerprint(before, prop, metas), await reportFingerprint(after, prop, metas), cmp.counts);
-      const model = buildCompareModel({ before, after, property: prop, cmp, photoMeta: metas, fingerprint: fp, i18n: ctx.i18n, demo: config.mode === "demo" });
-      const layout = layoutCompare(model, st.prefs.paper, measurer());
-      await deliver(layout, { metas, title: `${model.title} - ${model.property}`, filename: `${config.fileSlug}-${slug(prop?.name ?? "")}-compare-${after.date}`, mode });
+      const model = buildCompareModel({ before, after, property: prop, cmp, photoMeta: metas, fingerprint: fp, i18n: ctx.i18n, names: ctx.names, demo: config.mode === "demo" });
+      const layout = layoutCompare(model, ctx.paper, measurer());
+      await deliver(layout, { metas, title: `${model.title} - ${model.property}`, filename: pdfFileName({ t: ctx.i18n.t, lang: ctx.i18n.lang, kind: "compare", property: prop?.name ?? "", date: after.date }), mode });
     } catch (e) { console.error(e); ctx.notify(ctx.i18n.t("print.error"), "error"); }
   });
 
@@ -191,7 +200,7 @@ async function main() {
       if (est > LARGE_BACKUP_BYTES && !(await ctx.confirm({ title: t("backup.largeTitle"), message: t("backup.largeMsg", { size: approxBytes(est) }), confirmLabel: t("backup.largeGo"), danger: false }))) return;
       await busy(t("backup.preparing"), async () => {
         const doc = await createBackup({ store, photos, appVersion: config.version, schemaVersion: config.schemaVersion });
-        downloadText(backupFileName(config.fileSlug), JSON.stringify(doc));
+        downloadText(backupFileName(ctx.i18n), JSON.stringify(doc));
         await savePrefs(store, { lastBackupAt: new Date().toISOString() });
       });
       ctx.notify(t("backup.done"));
@@ -207,7 +216,7 @@ async function main() {
     if (!(await ctx.confirm({ title: t("set.restore"), message: t("backup.restoreMsg"), confirmLabel: t("backup.restoreGo") }))) return;
     try {
       const out = await busy(t("backup.restoring"), () => restoreBackup({ store, photos, text: file.text, schemaVersion: config.schemaVersion }));
-      ctx.notify(t("backup.restored", { reports: tn(t, "count.report", out.reports), photos: tn(t, "count.photo", out.photos) }));
+      ctx.notify(t("backup.restored", { reports: tn(ctx.i18n, "count.report", out.reports), photos: tn(ctx.i18n, "count.photo", out.photos) }));
       ctx.navigate("home"); ctx.refresh();
     } catch (e) {
       if (e instanceof BackupError) ctx.notify(t(`backup.err.${e.code}`) !== `backup.err.${e.code}` ? t(`backup.err.${e.code}`) : e.message, "error", { timeout: 0 });
@@ -219,7 +228,8 @@ async function main() {
   const brand = (cls = "") => h("div", { class: `brand ${cls}` },
     h("img", { class: "appicon", src: ctx.appIconSrc(), alt: "" }),
     h("div", {}, h("img", { src: ctx.logoSrc(), alt: "UNVERCO", class: "brandlogo" }),
-      h("span", { class: "wordmark", "aria-label": "Move-In Move-Out Report" }, "Move-In ", h("em", { text: "Move-Out" })),
+      // wordIn + wordOut yan yana okunur ("Move-In Move-Out", "Einzug und Auszug"); Cince sozcukler arasina bosluk girmez ("入住退租验房").
+      h("span", { class: "wordmark", "aria-label": ctx.i18n.t("app.wordmark") }, `${ctx.i18n.t("app.wordIn")}${/\p{Script=Han}$/u.test(ctx.i18n.t("app.wordIn")) ? "" : " "}`, h("em", { text: ctx.i18n.t("app.wordOut") })),
       cls === "side" ? h("small", { class: "tagline", text: ctx.i18n.t("app.subtitle") }) : null));
 
   const paintChrome = () => {
@@ -280,8 +290,14 @@ async function main() {
     await ctx.pending;
     const st = await refreshState();
     if (mine !== shown) return;
-    const lang = "en";
+    // Dil: kayitli tercih; yoksa diskte veri varsa (1.0.x kullanicisi) "en", yalniz yeni kullanicida cihaz dili (initialLang).
+    // Ilk acilista secim DISKE yazilir (cihaz dili sonradan degisse de arayuz ayni kalir).
+    let lang = LANGS.includes(st.prefs.lang) ? st.prefs.lang : "";
+    if (!lang) { lang = initialLang(st, deviceLang()); await savePrefs(store, { lang }); ctx.state = await loadState(store); ctx.prefs = ctx.state.prefs; }
     ctx.i18n = createI18n({ lang, locale: LANG_DEFAULTS[lang].locale, currency: LANG_DEFAULTS[lang].currency });
+    ctx.names = createNamer(getAllMessages(), lang); // kayitli oda / kalem adlari (herhangi bir dilde yazilmis sablon adi) bu dilde gosterilir
+    ctx.units = UNIT_SYSTEMS.includes(st.prefs.units) ? st.prefs.units : defaultUnitsFor(lang);
+    ctx.paper = paperFor(st.prefs, lang);
     const theme = st.prefs.theme === "system" ? (globalThis.matchMedia && globalThis.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : st.prefs.theme;
     document.documentElement.dataset.theme = theme;
     const focusId = keepFocus && document.activeElement ? document.activeElement.id : "";
@@ -325,6 +341,6 @@ async function main() {
 main().catch((e) => {
   console.error(e);
   if (globalThis.__unvercoBoot) globalThis.__unvercoBoot.fail();
-  const text = getMessages(document.documentElement.lang)["err.start"] ?? "Something went wrong while starting the app. Reload the page and try again.";
+  const text = getMessages(document.documentElement.lang)["err.start"] ?? en["err.start"];
   document.getElementById("screen")?.replaceChildren(h("p", { class: "banner-card warn", role: "alert", text }));
 });

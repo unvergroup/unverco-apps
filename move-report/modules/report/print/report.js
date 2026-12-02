@@ -1,36 +1,40 @@
 // Tasinma raporu: model (saf metin + sayilar) ve yerlesim (cizim komutlari). Cizim print/paint.js'tedir.
 // Sayfa duzeni: kapak (ozet) -> oda oda tablo + fotograf izgarasi -> sayaclar ve anahtarlar -> imzalar. Her blok bir sayfaya bir butun olarak yerlesir.
-import { Doc, INK, MUTED, NAVY, RULE, SOFT, STATUS_STYLE, WHITE, ACCENT, finishPages, fitText, font, wrap } from "./doc.js";
+import { Doc, INK, MUTED, NAVY, RULE, SOFT, STATUS_STYLE, WHITE, ACCENT, finishPages, fitLabel, fitText, font, wrap } from "./doc.js";
 import { photoIdsOf, reportProgress, roomProgress, statusCounts, typeLabel } from "../logic/model.js";
-import { KEY_ROWS, METERS, STATUSES, TYPE_TITLE } from "../logic/constants.js";
+import { DEFAULT_UNITS, KEY_ROWS, METERS, REPORT_TYPES, STATUSES } from "../logic/constants.js";
+import { enNamer } from "../logic/default-t.js";
 import { formatWhen } from "../logic/image.js";
 import { formatReportDate } from "../logic/dates.js";
+import { pctText, tpair } from "../logic/plural.js";
 
 const METER_BY_ID = Object.fromEntries(METERS.map((m) => [m.id, m]));
+export const LOGO_Y = 62;
 const KEY_BY_ID = Object.fromEntries(KEY_ROWS.map((k) => [k.id, k]));
 
 /** report + property + photoMeta ({ id: { w, h, tw, th, takenAt } }) -> belge modeli. */
-export function buildReportModel({ report, property, photoMeta = {}, fingerprint, i18n, demo = false }) {
+export function buildReportModel({ report, property, photoMeta = {}, fingerprint, i18n, demo = false, names = enNamer }) {
   const { t } = i18n;
   const prog = reportProgress(report);
   const counts = statusCounts(report);
+  const unitOf = (m) => t(`unit.${m.unit || DEFAULT_UNITS.us[m.id]}`);
   const photoInfo = (id, caption) => { const m = photoMeta[id]; return m ? { id, caption, when: formatWhen(m.takenAt, i18n.locale), w: m.tw, h: m.th } : null; };
   const rooms = report.rooms.map((r) => {
     const p = roomProgress(r);
     const photos = [];
-    for (const it of r.items) for (const id of it.photos ?? []) { const ph = photoInfo(id, it.name); if (ph) photos.push(ph); }
+    for (const it of r.items) for (const id of it.photos ?? []) { const ph = photoInfo(id, names.item(it)); if (ph) photos.push(ph); }
     return {
-      name: r.name, done: p.done, total: p.total, pct: p.pct, issues: p.issues, photoCount: photos.length,
-      rows: r.items.map((it) => ({ name: it.name, status: it.status, statusLabel: it.status ? t(`status.${it.status}`) : "—", note: it.note ?? "", photoCount: (it.photos ?? []).length })),
+      name: names.room(r), done: p.done, total: p.total, pct: p.pct, issues: p.issues, photoCount: photos.length,
+      rows: r.items.map((it) => ({ name: names.item(it), status: it.status, statusLabel: it.status ? t(`status.${it.status}`) : "—", note: it.note ?? "", photoCount: (it.photos ?? []).length })),
       photos,
     };
   });
-  const meters = (report.meters ?? []).filter((m) => METER_BY_ID[m.id]).map((m) => ({ label: t(`meter.${m.id}`), reading: m.reading ? `${m.reading} ${METER_BY_ID[m.id].unit}` : "—", photo: m.photo ? photoInfo(m.photo, t(`meter.${m.id}`)) : null }));
+  const meters = (report.meters ?? []).filter((m) => METER_BY_ID[m.id]).map((m) => ({ label: t(`meter.${m.id}`), reading: m.reading ? `${m.reading} ${unitOf(m)}` : "—", photo: m.photo ? photoInfo(m.photo, t(`meter.${m.id}`)) : null }));
   const keys = (report.keys ?? []).filter((k) => KEY_BY_ID[k.id]).map((k) => ({ label: t(`keys.${k.id}`), count: k.count ?? 0 }));
   const sign = (role, s) => ({ role: t(`sign.${role}`), name: s?.name || "", date: s?.date ? formatReportDate(s.date, i18n.locale) : "", image: s?.image || "" });
   return {
-    title: TYPE_TITLE[report.type] ?? "Inspection Report", type: typeLabel(report.type),
-    property: property?.name || "Property", address: [property?.address, property?.unit ? `Unit ${property.unit}` : ""].filter(Boolean).join(" · "),
+    title: REPORT_TYPES.includes(report.type) ? t(`type.title.${report.type}`) : t("print.defaultTitle"), type: typeLabel(report.type, t),
+    property: property?.name || t("print.property"), address: [property?.address, property?.unit ? t("home.unit", { unit: property.unit }) : ""].filter(Boolean).join(" · "),
     date: formatReportDate(report.date, i18n.locale), tenant: report.tenant || "—", landlord: report.landlord || "—",
     prog, counts, photoTotal: photoIdsOf(report).length, rooms, meters, keys,
     signatures: [sign("tenant", report.signatures?.tenant), sign("landlord", report.signatures?.landlord)],
@@ -41,7 +45,8 @@ export function buildReportModel({ report, property, photoMeta = {}, fingerprint
       reportType: t("print.reportType"), cont: t("print.cont"), noPhotos: t("print.noPhotos"), unit: t("print.unit"), notice: t("print.notice"), overview: t("print.overview"), summary: t("print.summary"),
       statusNames: Object.fromEntries(STATUSES.map((s) => [s, t(`status.${s}`)])), unrated: t("status.unrated"),
       fingerprint: t("print.fingerprint"), generated: t("print.generated"), page: t("print.page"), demo: t("print.demo"), photosOf: (name) => t("print.photosOf", { name }),
-      ofRated: (a, b) => t("print.ofRated", { done: a, total: b }), issuesN: (n) => t(n === 1 ? "print.issue1" : "print.issuesN", { n }), photosN: (n) => t(n === 1 ? "print.photo1" : "print.photosN", { n }),
+      ofRated: (a, b) => t("print.ofRated", { done: a, total: b }), issuesN: (n) => tpair(i18n, "print.issue1", "print.issuesN", n), photosN: (n) => tpair(i18n, "print.photo1", "print.photosN", n),
+      colon: t("punct.colon"), pct: (n) => pctText(i18n, n), paren: (name, detail) => t("punct.paren", { name, detail }),
     },
   };
 }
@@ -51,7 +56,8 @@ function cover(doc, m) {
   const { L, R, CW, W } = doc;
   doc.rect(0, 0, W, 470, NAVY);
   doc.rect(0, 470, W, 10, ACCENT);
-  doc.ops.push({ t: "logo", which: "gold", x: L, y: 80, w: 260 });
+  // Logo 260 x ~125; ust kenari 62'de: alt kenari (~187) ile baslik buyuk harf ustu (~206) arasinda bosluk kalir (gorsel denetim 1.1.0).
+  doc.ops.push({ t: "logo", which: "gold", x: L, y: LOGO_Y, w: 260 });
   doc.text(R, 120, "UNVERCO", font(26, true), "#c9d6f2", "right");
   doc.text(L, 270, m.title, font(88, true), WHITE);
   doc.text(L, 350, fitText(m.property, font(52, true), CW, doc.measure), font(52, true), "#dbe6ff");
@@ -63,18 +69,21 @@ function cover(doc, m) {
   info.forEach(([k, v], i) => {
     const x = L + i * (cw + 20);
     doc.box(x, y, cw, 130, { fill: SOFT, r: 18 });
-    doc.text(x + 22, y + 44, k.toUpperCase(), font(21, true), MUTED);
-    const lines = wrap(v, font(30, true), cw - 44, doc.measure).slice(0, 2);
-    lines.forEach((ln, j) => doc.text(x + 22, y + 88 + j * 34 - (lines.length > 1 ? 14 : 0), ln, font(30, true), INK));
+    // Etiket kutuya sigar (kuculur, gerekirse iki satir): es "ARRENDADOR / ADMINISTRADOR", fr "PROPRIÉTAIRE / GESTIONNAIRE" kenari asmaz.
+    const lab = fitLabel(k.toUpperCase(), 21, 17, cw - 44, doc.measure);
+    const two = lab.lines.length > 1;
+    lab.lines.forEach((ln, j) => doc.text(x + 22, (two ? y + 34 : y + 44) + j * (lab.size + 4), ln, font(lab.size, true), MUTED, "left", cw - 44));
+    const lines = two ? [fitText(v, font(30, true), cw - 44, doc.measure)] : wrap(v, font(30, true), cw - 44, doc.measure).slice(0, 2);
+    lines.forEach((ln, j) => doc.text(x + 22, (two ? y + 102 : y + 88 + j * 34 - (lines.length > 1 ? 14 : 0)), ln, font(30, true), INK, "left", cw - 44));
   });
   y += 190;
   // Ozet
   doc.text(L, y, m.labels.summary, font(40, true), INK);
   y += 36;
   const pct = m.prog.pct;
-  doc.text(L, y + 112, `${pct}%`, font(120, true), ACCENT);
+  doc.text(L, y + 112, m.labels.pct(pct), font(120, true), ACCENT);
   doc.text(L + 400, y + 70, m.labels.ofRated(m.prog.done, m.prog.total), font(34, true), INK);
-  doc.text(L + 400, y + 114, `${m.labels.rooms}: ${m.prog.rooms}   ·   ${m.labels.photos}: ${m.photoTotal}   ·   ${m.labels.issues}: ${m.prog.issues}`, font(28), MUTED);
+  doc.text(L + 400, y + 114, `${m.labels.rooms}${m.labels.colon}${m.prog.rooms}   ·   ${m.labels.photos}${m.labels.colon}${m.photoTotal}   ·   ${m.labels.issues}${m.labels.colon}${m.prog.issues}`, font(28), MUTED);
   y += 160;
   doc.box(L, y, CW, 26, { fill: "#e3e8f0", r: 13 });
   if (pct > 0) doc.box(L, y, Math.max(26, Math.round((CW * pct) / 100)), 26, { fill: ACCENT, r: 13 });
@@ -100,7 +109,7 @@ function cover(doc, m) {
     doc.text(L + 16, yy + 36, fitText(r.name, font(28, true), 520, doc.measure), font(28, true), INK);
     doc.box(L + 600, yy + 18, 320, 18, { fill: "#e3e8f0", r: 9 });
     if (r.pct > 0) doc.box(L + 600, yy + 18, Math.max(18, Math.round(3.2 * r.pct)), 18, { fill: ACCENT, r: 9 });
-    doc.text(L + 940, yy + 36, `${r.pct}%`, font(26, true), INK);
+    doc.text(L + 940, yy + 36, m.labels.pct(r.pct), font(26, true), INK);
     doc.text(R - 16, yy + 36, `${m.labels.issuesN(r.issues)}  ·  ${m.labels.photosN(r.photoCount)}`, font(24), r.issues ? STATUS_STYLE.damaged.fg : MUTED, "right");
   });
   if (m.rooms.length > maxRows) doc.text(L + 16, y + maxRows * rowH + 36, `+${m.rooms.length - maxRows}`, font(24), MUTED);
@@ -129,7 +138,7 @@ function itemRow(doc, m, row) {
   const { L, CW } = doc;
   const noteW = CW - COL.note - 16;
   const noteLines = row.note ? wrap(row.note, font(26), noteW, doc.measure).slice(0, 24) : [];
-  const nameLines = wrap(row.name + (row.photoCount ? `  (${m.labels.photosN(row.photoCount)})` : ""), font(28, true), COL.status - 40, doc.measure).slice(0, 3);
+  const nameLines = wrap(row.photoCount ? m.labels.paren(row.name, m.labels.photosN(row.photoCount)) : row.name, font(28, true), COL.status - 40, doc.measure).slice(0, 3);
   const h = Math.max(70, 26 + Math.max(noteLines.length * 34, nameLines.length * 36) + 14);
   return { h, draw() {
     const y = doc.y;
@@ -239,7 +248,7 @@ export function layoutReport(model, paper = "letter", measure) {
   metersAndKeys(doc, model);
   signatures(doc, model);
   return finishPages(doc, {
-    header: `${model.property} · ${model.title} · ${model.date}`, fingerprint: model.fingerprint, fingerprintLabel: model.labels.fingerprint,
+    header: `${model.property} · ${model.title} · ${model.date}`, fingerprint: model.fingerprint, fingerprintLabel: model.labels.fingerprint, colon: model.labels.colon,
     generated: model.labels.generated, pageLabel: model.labels.page, demo: model.demo, watermark: model.labels.demo,
   });
 }

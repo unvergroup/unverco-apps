@@ -1,5 +1,5 @@
 const PRODUCT = "unverco-challenge";
-const VERSION = "1.0.2";
+const VERSION = "1.0.3";
 const CACHE = PRODUCT + "-v" + VERSION;
 const PRECACHE = [
   "./",

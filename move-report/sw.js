@@ -1,7 +1,7 @@
 // Move-In Move-Out Report cevrimdisi onbellek. Surum config.js ile ayni olmali (tests/files.test.mjs denetler).
 // Strateji: once onbellek; yoksa ag; yalniz ayni kaynak GET istekleri. Uygulama hicbir yere veri gondermez.
 const PRODUCT = "unverco-move-report";
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 const CACHE = PRODUCT + "-v" + VERSION;
 const PRECACHE = [
   "./",
@@ -35,28 +35,39 @@ const PRECACHE = [
   "icons/unverco-logo-altin.png",
   "icons/unverco-logo-mavi.png",
   "index.html",
+  "locales/de.js",
   "locales/en.js",
+  "locales/es.js",
+  "locales/fr.js",
+  "locales/tr.js",
+  "locales/zh.js",
   "manifest.webmanifest",
   "modules/report/logic/actions.js",
   "modules/report/logic/backup.js",
   "modules/report/logic/compare.js",
   "modules/report/logic/constants.js",
   "modules/report/logic/dates.js",
+  "modules/report/logic/default-t.js",
+  "modules/report/logic/filename.js",
   "modules/report/logic/fingerprint.js",
   "modules/report/logic/image.js",
+  "modules/report/logic/migrate.js",
   "modules/report/logic/model.js",
   "modules/report/logic/photos.js",
   "modules/report/logic/plural.js",
   "modules/report/logic/sample.js",
   "modules/report/logic/sha256.js",
+  "modules/report/logic/templates.js",
   "modules/report/photo-process.js",
   "modules/report/print/compare.js",
   "modules/report/print/doc.js",
   "modules/report/print/paint.js",
   "modules/report/print/report.js",
+  "modules/report/qr-web.js",
   "modules/report/views/common.js",
   "modules/report/views/compare.js",
   "modules/report/views/dialogs.js",
+  "modules/report/views/help.js",
   "modules/report/views/home.js",
   "modules/report/views/placeholders.js",
   "modules/report/views/report.js",

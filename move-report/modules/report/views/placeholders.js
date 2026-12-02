@@ -1,6 +1,8 @@
 // Ornek fotograflar: uygulamanin KENDI cizdigi yer tutucu illustrasyonlar (canvas). Gercek fotograf, gercek kisi ya da telif riski yok.
 // Ayni hat gercek fotograflarla ayni isleme gider (photo-process.js): kucultme, kucuk resim, ozet.
 import { processPhoto, toBlob } from "../photo-process.js";
+import { FAMILY } from "../print/doc.js";
+import { tEn } from "../logic/default-t.js";
 
 const W = 1200, H = 900;
 
@@ -100,7 +102,7 @@ function entry(c) {
   c.fillStyle = "#e6c36a"; c.beginPath(); c.arc(780, 400, 22, 0, 7); c.fill();
   c.fillStyle = "#3a3a44"; rr(c, 450, 740, 300, 90, 14); c.fill();
 }
-function meter(c, _flaw, key) {
+function meter(c, _flaw, key, t) {
   const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#c8ccd4"); g.addColorStop(1, "#a9afb9");
   c.fillStyle = g; c.fillRect(0, 0, W, H);
   c.fillStyle = "#e9edf2"; rr(c, 330, 120, 540, 660, 40); c.fill();
@@ -108,27 +110,29 @@ function meter(c, _flaw, key) {
   c.strokeStyle = "#8c96a4"; c.lineWidth = 10; c.stroke();
   c.fillStyle = "#101820"; rr(c, 450, 330, 300, 90, 8); c.fill();
   c.fillStyle = "#9cff9c"; c.font = "700 62px ui-monospace, Menlo, Consolas, monospace"; c.textAlign = "center"; c.fillText(key === "out-meter" ? "50977" : "48213", 600, 396);
-  c.fillStyle = "#566070"; c.font = "600 28px -apple-system, Arial, sans-serif"; c.fillText("kWh", 600, 470);
+  c.fillStyle = "#566070"; c.font = `600 28px ${FAMILY}`; c.fillText(t("unit.kwh"), 600, 470);
   c.fillStyle = "#394150"; rr(c, 480, 620, 240, 60, 12); c.fill();
   c.textAlign = "left";
 }
 
 /** spec: { key, room, flaw } -> canvas (1200x900) */
-export function drawScene(canvas, spec) {
+export function drawScene(canvas, spec, t = tEn) {
   canvas.width = W; canvas.height = H;
   const c = canvas.getContext("2d");
-  ({ kitchen, bedroom, bathroom, living, entry, meter })[spec.room]?.(c, spec.flaw, spec.key);
+  ({ kitchen, bedroom, bathroom, living, entry, meter })[spec.room]?.(c, spec.flaw, spec.key, t);
   const v = c.createRadialGradient(W / 2, H / 2, 300, W / 2, H / 2, 760); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.22)");
   c.fillStyle = v; c.fillRect(0, 0, W, H);
-  c.fillStyle = "rgba(0,0,0,.5)"; rr(c, 24, H - 66, 330, 42, 21); c.fill();
-  c.fillStyle = "#fff"; c.font = "600 22px -apple-system, Arial, sans-serif"; c.textAlign = "left"; c.fillText("Sample illustration, not a real photo", 44, H - 37);
+  const cap = t("photo.sampleCaption");
+  c.font = `600 22px ${FAMILY}`;
+  c.fillStyle = "rgba(0,0,0,.5)"; rr(c, 24, H - 66, Math.min(W - 48, Math.ceil(c.measureText(cap).width) + 40), 42, 21); c.fill();
+  c.fillStyle = "#fff"; c.textAlign = "left"; c.fillText(cap, 44, H - 37);
   return canvas;
 }
 
 /** Ornek fotografi gercek fotograf gibi isler (lastModified = ornek cekim zamani). */
-export async function renderSamplePhoto(spec, { stamp = false } = {}) {
+export async function renderSamplePhoto(spec, { stamp = false, t = tEn } = {}) {
   const canvas = document.createElement("canvas");
-  drawScene(canvas, spec);
+  drawScene(canvas, spec, t);
   const blob = await toBlob(canvas, 0.9);
   const [y, mo, d, h, mi] = spec.when;
   const file = new File([blob], `${spec.key}.jpg`, { type: "image/jpeg", lastModified: new Date(y, mo - 1, d, h, mi).getTime() });

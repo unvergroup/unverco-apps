@@ -4,25 +4,27 @@ import { summarize } from "../logic/compare.js";
 import { formatWhen } from "../logic/image.js";
 import { formatReportDate } from "../logic/dates.js";
 import { typeLabel } from "../logic/model.js";
+import { enNamer } from "../logic/default-t.js";
+import { tpair } from "../logic/plural.js";
 
 const CHANGE = new Set(["worse", "better", "added", "removed"]);
 
-export function buildCompareModel({ before, after, property, cmp, photoMeta = {}, fingerprint, i18n, demo = false }) {
+export function buildCompareModel({ before, after, property, cmp, photoMeta = {}, fingerprint, i18n, demo = false, names = enNamer }) {
   const { t } = i18n;
   const photo = (id) => { const m = photoMeta[id]; return m ? { id, when: formatWhen(m.takenAt, i18n.locale), w: m.tw, h: m.th } : null; };
   const side = (s) => (s ? { status: s.status, statusLabel: s.status ? t(`status.${s.status}`) : t("status.unrated"), note: s.note, photos: s.photos.map(photo).filter(Boolean) } : null);
   const rooms = cmp.rooms.map((r) => ({
-    name: r.name, same: r.rows.filter((x) => !CHANGE.has(x.result)).length,
-    rows: r.rows.filter((x) => CHANGE.has(x.result)).map((x) => ({ name: x.name, result: x.result, resultLabel: t(`compare.tag.${x.result}`), before: side(x.before), after: side(x.after) })),
+    name: names.room(r), same: r.rows.filter((x) => !CHANGE.has(x.result)).length,
+    rows: r.rows.filter((x) => CHANGE.has(x.result)).map((x) => ({ name: names.item(x), result: x.result, resultLabel: t(`compare.tag.${x.result}`), before: side(x.before), after: side(x.after) })),
   }));
   return {
-    title: t("print.compareTitle"), property: property?.name || "Property",
-    address: [property?.address, property?.unit ? `Unit ${property.unit}` : ""].filter(Boolean).join(" · "),
-    beforeTitle: `${typeLabel(before.type)} · ${formatReportDate(before.date, i18n.locale)}`, afterTitle: `${typeLabel(after.type)} · ${formatReportDate(after.date, i18n.locale)}`,
+    title: t("print.compareTitle"), property: property?.name || t("print.property"),
+    address: [property?.address, property?.unit ? t("home.unit", { unit: property.unit }) : ""].filter(Boolean).join(" · "),
+    beforeTitle: `${typeLabel(before.type, t)} · ${formatReportDate(before.date, i18n.locale)}`, afterTitle: `${typeLabel(after.type, t)} · ${formatReportDate(after.date, i18n.locale)}`,
     summary: summarize(cmp.counts, t), counts: cmp.counts, rooms, fingerprint, demo,
     labels: { worse: t("compare.kpi.worse"), better: t("compare.kpi.better"), same: t("compare.kpi.same"), added: t("compare.kpi.added"), removed: t("compare.kpi.removed"),
-      noChanges: t("compare.noChangesRoom"), unchanged: (n) => t("compare.unchangedN", { n }), changesN: (n) => t(n === 1 ? "compare.change1" : "compare.changesN", { n }), fingerprint: t("print.fingerprint"), generated: t("print.generated"), page: t("print.page"), demo: t("print.demo"),
-      noNote: t("compare.noNote"), notice: t("print.notice"), nothing: t("compare.nothingToShow"), missingSide: t("compare.notInReport") },
+      noChanges: t("compare.noChangesRoom"), unchanged: (n) => t("compare.unchangedN", { n }), changesN: (n) => tpair(i18n, "compare.change1", "compare.changesN", n), fingerprint: t("print.fingerprint"), generated: t("print.generated"), page: t("print.page"), demo: t("print.demo"),
+      noNote: t("compare.noNote"), notice: t("print.notice"), nothing: t("compare.nothingToShow"), missingSide: t("compare.notInReport"), colon: t("punct.colon"), listSep: t("list.sep") },
   };
 }
 
@@ -37,7 +39,7 @@ function cover(doc, m) {
   doc.text(L, 390, fitText(m.address || " ", font(28), CW, doc.measure), font(28), "#a9bbe3");
   let y = 520;
   const half = (CW - 20) / 2;
-  [[m.beforeTitle, "Move-in"], [m.afterTitle, "Move-out"]].forEach(([title], i) => {
+  [m.beforeTitle, m.afterTitle].forEach((title, i) => {
     const x = L + i * (half + 20);
     doc.box(x, y, half, 100, { fill: SOFT, r: 18 });
     doc.text(x + 24, y + 62, fitText(title, font(32, true), half - 48, doc.measure), font(32, true), INK);
@@ -122,13 +124,13 @@ export function layoutCompare(model, paper = "letter", measure) {
   if (!any) { doc.text(doc.L, doc.y + 50, model.labels.nothing, font(34, true), MUTED); doc.y += 90; }
   const quiet = model.rooms.filter((r) => !r.rows.length).map((r) => r.name);
   if (quiet.length) {
-    const lines = wrap(`${model.labels.noChanges}: ${quiet.join(", ")}`, font(26), doc.CW, doc.measure).slice(0, 4);
+    const lines = wrap(`${model.labels.noChanges}${model.labels.colon}${quiet.join(model.labels.listSep)}`, font(26), doc.CW, doc.measure).slice(0, 4);
     doc.need(lines.length * 34 + 20);
     lines.forEach((ln, i) => doc.text(doc.L, doc.y + 30 + i * 34, ln, font(26), MUTED));
     doc.y += lines.length * 34 + 20;
   }
   return finishPages(doc, {
-    header: `${model.property} · ${model.title}`, fingerprint: model.fingerprint, fingerprintLabel: model.labels.fingerprint,
+    header: `${model.property} · ${model.title}`, fingerprint: model.fingerprint, fingerprintLabel: model.labels.fingerprint, colon: model.labels.colon,
     generated: model.labels.generated, pageLabel: model.labels.page, demo: model.demo, watermark: model.labels.demo,
   });
 }
