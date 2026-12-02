@@ -13,7 +13,7 @@ export function renderPhotos(ctx) {
   const { t, i18n, model } = ctx;
   const screen = h("div", { class: "screen enter" });
   screen.append(topbar(ctx));
-  const list = model.state.challenges.filter((c) => c.status !== "archived");
+  const list = model.all().filter((c) => c.status !== "archived");
   if (!list.length) {
     screen.append(emptyBlock({ h1: true, title: t("photos.emptyNoChal"), text: t("photos.emptyNoChalText"), children: [h("a", { class: "btn btn-p", href: "#/library", text: t("today.browseShort") })] }));
     return screen;

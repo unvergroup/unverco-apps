@@ -5,7 +5,7 @@ import { exportData, backupInfo, defaultPrefs, sanitizeData, sanitizePrefs, shou
 import { badgeBoard, pendingCelebrations } from "./logic/badges.js";
 import { todayKey } from "./logic/dates.js";
 import { attemptSummaries, keepGoing, setRest, setTask, startOver, summarize } from "./logic/engine.js";
-import { templateToChallenge } from "./logic/library.js";
+import { localizeChallenge, templateToChallenge } from "./logic/library.js";
 import { validateChallenge } from "./logic/validate.js";
 
 const code = (c, extra = {}) => Object.assign(new Error(c), { code: c, ...extra });
@@ -26,6 +26,8 @@ export function createModel({ store, config, ids, adapterKind, purgeCorrupt = nu
   const recordsOf = (c) => S.days.filter((d) => d.challengeId === c.id);
   const summary = (c) => summarize(c, recordsOf(c), today());
   const get = (id) => S.challenges.find((c) => c.id === id);
+  let localizer = null;
+  const view = (c) => (c && localizer ? localizer(c) : c);
 
   async function load() {
     dropBlobCache();
@@ -78,10 +80,13 @@ export function createModel({ store, config, ids, adapterKind, purgeCorrupt = nu
   }
 
   const model = {
-    state: S, today, summary, get, recordsOf, load, syncStatus, celebrate,
-    active: () => activeOf(S.challenges),
-    finished: () => S.challenges.filter((c) => c.status === "finished"),
-    archived: () => S.challenges.filter((c) => c.status === "archived"),
+    state: S, today, summary, recordsOf, load, syncStatus, celebrate,
+    setLocalizer(fn) { localizer = fn; },
+    get: (id) => view(get(id)),
+    all: () => S.challenges.map(view),
+    active: () => activeOf(S.challenges).map(view),
+    finished: () => S.challenges.filter((c) => c.status === "finished").map(view),
+    archived: () => S.challenges.filter((c) => c.status === "archived").map(view),
     todayRecord: (c) => recordsOf(c).find((r) => r.attempt === c.attempt && r.date === today()),
     recordFor: (c, date) => recordsOf(c).find((r) => r.attempt === c.attempt && r.date === date),
     attempts: (c) => attemptSummaries(c, recordsOf(c)),

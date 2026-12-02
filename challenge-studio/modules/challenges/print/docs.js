@@ -8,9 +8,12 @@ const INK = "#1A1016", MUTED = "#5E4E56", FAINT = "#8F8189", LINE = "#C9BFC3";
 const CORAL = "#FF4D6D", CORAL_D = "#D6304F", AMBER = "#FFC94A", DISC = "#2A1220", CREAM = "#FFF3EC";
 const TINT = { done: CORAL, partial: "#FFE0E6", rest: "#FFEFD2" };
 const BRIC_OK = /^[\u0000-\u00FF\u2013\u2014\u2018\u2019\u201C\u201D\u2022\u2026]*$/u;
-export const displayFamily = (...texts) => (texts.every((s) => BRIC_OK.test(String(s))) ? '"Bricolage Grotesque", Inter, sans-serif' : "Inter, sans-serif");
+export const CJK_FONTS = '"PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei"';
+export const SANS_STACK = `Inter, ${CJK_FONTS}, sans-serif`;
+export const DISPLAY_STACK = `"Bricolage Grotesque", ${SANS_STACK}`;
+export const displayFamily = (...texts) => (texts.every((s) => BRIC_OK.test(String(s))) ? DISPLAY_STACK : SANS_STACK);
 const DISPLAY = (px, fam = displayFamily()) => `700 ${px}px ${fam}`;
-const BODY = (px, w = 600) => `${w} ${px}px Inter, sans-serif`;
+const BODY = (px, w = 600) => `${w} ${px}px ${SANS_STACK}`;
 
 export function fitText(measure, text, fontOf, px, minPx, maxW) {
   let s = px;
@@ -138,7 +141,7 @@ const FOIL_LIGHT = [[0, "#C99536"], [0.28, "#F3D27A"], [0.5, "#FFF0B8"], [0.72, 
 const LOGO_GOLD_LIGHTBG = [[0, "#A8731E"], [0.22, "#B6801D"], [0.34, "#8A5A12"], [0.44, "#B6801D"], [0.56, "#6E4708"], [0.74, "#B07A1E"], [0.88, "#8A5A12"], [1, "#5E3C06"]];
 const SHEEN = [[0, "rgba(255,250,230,0)"], [0.44, "rgba(255,250,230,0)"], [0.5, "rgba(255,252,240,0.6)"], [0.56, "rgba(255,250,230,0)"], [1, "rgba(255,250,230,0)"]];
 
-const CBODY = (px, w = 400) => `${w} ${px}px Inter, sans-serif`;
+const CBODY = (px, w = 400) => `${w} ${px}px ${SANS_STACK}`;
 
 const f1 = (n) => Math.round(n * 10) / 10;
 const rectD = (x, y, w, h) => `M${f1(x)} ${f1(y)}H${f1(x + w)}V${f1(y + h)}H${f1(x)}Z`;
@@ -263,7 +266,7 @@ function sealOps(ops, measure, { cx, cy, R, rot, ring, approved, number, days, l
   const pxT = ringFit(top, rTop * spanTop, false), pxB = ringFit(bot, R * 0.745 * spanBot, true), ringPx = Math.min(pxT, pxB);
   sub.push({ t: "textOnArc", tag: "seal-ring-top", text: top, cx: 0, cy: 0, r: rTop, center: -Math.PI / 2, side: "top", font: CBODY(ringPx, 700), px: ringPx, tracking: 0.1, color: dark });
   sub.push({ t: "textOnArc", tag: "seal-ring-bottom", text: bot, cx: 0, cy: 0, r: rBot, center: Math.PI / 2, side: "bottom", font: CBODY(ringPx, 700), px: ringPx, tracking: 0.1, ends: "star", color: dark });
-  const nf = fitC(measure, String(number), (s) => `700 ${s}px "Bricolage Grotesque", Inter, sans-serif`, Math.round(R * 0.36), Math.round(R * 0.2), R * 0.8);
+  const nf = fitC(measure, String(number), (s) => `700 ${s}px ${DISPLAY_STACK}`, Math.round(R * 0.36), Math.round(R * 0.2), R * 0.8);
   sub.push({ t: "text", tag: "seal-number", text: nf.text, x: 0, y: -R * 0.215, font: nf.font, color: dark, align: "center" });
   const df = fitC(measure, String(days).toLocaleUpperCase(lang), (s) => CBODY(s, 700), Math.round(R * 0.12), 10, R * 0.8, 0.16);
   sub.push({ t: "trackedText", tag: "seal-days", text: df.text, x: 0, y: R * 0.39, font: df.font, px: df.px, tracking: 0.16, color: dark, align: "center" });
@@ -277,7 +280,7 @@ function sealOps(ops, measure, { cx, cy, R, rot, ring, approved, number, days, l
   const bandD = rectD(-bx, -bh / 2, bx * 2, bh);
   sub.push(saver ? { t: "path", tag: "approved-band", d: bandD, fill: "#FFFFFF", stroke: C.sInk, lw: 2 } : { t: "path", tag: "approved-band", d: bandD, fill: lin(0, -bh / 2, 0, bh / 2, [[0, "#16204A"], [1, C.navy]]), stroke: lin(-bx, 0, bx, 0, FOIL), lw: 2.2 });
   if (!saver) sub.push({ t: "path", d: rectD(-bx + 5, -bh / 2 + 5, bx * 2 - 10, bh - 10), stroke: "rgba(241,203,108,0.55)", lw: 0.8 });
-  const af = fitC(measure, String(approved).toLocaleUpperCase(lang), (s) => `700 ${s}px "Bricolage Grotesque", Inter, sans-serif`, Math.round(R * 0.22), 14, bx * 2 - 26, 0.06);
+  const af = fitC(measure, String(approved).toLocaleUpperCase(lang), (s) => `700 ${s}px ${DISPLAY_STACK}`, Math.round(R * 0.22), 14, bx * 2 - 26, 0.06);
   sub.push({ t: "trackedText", tag: "seal-approved", text: af.text, x: 0, y: af.px * 0.36, font: af.font, px: af.px, tracking: 0.06, color: saver ? C.sInk : lin(0, -af.px * 0.5, 0, af.px * 0.4, [[0, "#FFF6CF"], [0.5, "#F1CB6C"], [1, "#E6B548"]]), align: "center" });
   ops.push({ t: "group", tag: "seal-group", transform: { x: cx, y: cy, rot }, ops: sub });
 }

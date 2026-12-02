@@ -46,6 +46,7 @@
     es: ["La aplicación no pudo iniciarse", "Es posible que este navegador sea demasiado antiguo. Actualiza Chrome o Safari y vuelve a cargar esta página."],
     fr: ["L’application n’a pas pu démarrer", "Ce navigateur est peut-être trop ancien. Mettez à jour Chrome ou Safari, puis rechargez cette page."],
     de: ["Die App konnte nicht gestartet werden", "Dieser Browser ist möglicherweise zu alt. Bitte aktualisieren Sie Chrome oder Safari und laden Sie die Seite neu."],
+    zh: ["应用无法启动", "此浏览器可能版本过旧。请更新 Chrome 或 Safari，然后重新加载本页面。"],
     tr: ["Uygulama başlatılamadı", "Bu tarayıcı çok eski olabilir. Lütfen Chrome veya Safari'yi güncelleyip sayfayı yeniden yükleyin."]
   };
   var done = false, box = null;

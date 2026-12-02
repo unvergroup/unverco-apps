@@ -49,7 +49,7 @@ export function renderChallenge(ctx, id) {
       g.status === "rest" ? ic("moon", "", 12) : null, g.status === "done" ? ic("check", "", 12) : null,
       h("span", { class: "num", text: String(g.day) }), g.status === "partial" ? h("span", { class: "tiny", text: `${rec.doneTaskIds.length}/${c.tasks.length}` }) : null);
     b.style.setProperty("--i", String(Math.min(i, 40)));
-    b.addEventListener("click", () => { info.textContent = `${t("day.line", { n: g.day })} ${st}.`; ctx.openDaySheet(c, g.date, b); });
+    b.addEventListener("click", () => { info.textContent = i18n.lang === "zh" ? `${t("day.line", { n: g.day })}${st}。` : `${t("day.line", { n: g.day })} ${st}.`; ctx.openDaySheet(c, g.date, b); });
     grid.append(b);
   });
   const legend = h("div", { class: "legend", "aria-hidden": "true" },

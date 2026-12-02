@@ -1,6 +1,6 @@
-export const LANGS = ["en", "de", "fr", "es", "tr"];
-export const LANG_NAMES = { en: "English", de: "Deutsch", fr: "Français", es: "Español", tr: "Türkçe" };
-const LOCALE = { en: "en-US", de: "de-DE", fr: "fr-FR", es: "es-ES", tr: "tr-TR" };
+export const LANGS = ["en", "de", "fr", "es", "zh", "tr"];
+export const LANG_NAMES = { en: "English", de: "Deutsch", fr: "Français", es: "Español", zh: "中文", tr: "Türkçe" };
+const LOCALE = { en: "en-US", de: "de-DE", fr: "fr-FR", es: "es-ES", zh: "zh-CN", tr: "tr-TR" };
 
 export function matchLang(navLang) {
   const p = String(navLang ?? "").toLowerCase().split(/[-_]/)[0];

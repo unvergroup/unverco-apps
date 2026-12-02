@@ -33,7 +33,7 @@ export function defaultPrefs() {
 export function sanitizePrefs(p) {
   const d = defaultPrefs();
   return {
-    locale: pick(p?.locale, ["en", "de", "fr", "es", "tr"], d.locale), theme: pick(p?.theme, ["dark", "light", "system"], d.theme), effects: pick(p?.effects, ["full", "calm", "off"], d.effects),
+    locale: pick(p?.locale, ["en", "de", "fr", "es", "zh", "tr"], d.locale), theme: pick(p?.theme, ["dark", "light", "system"], d.theme), effects: pick(p?.effects, ["full", "calm", "off"], d.effects),
     dayEndHour: Number.isInteger(p?.dayEndHour) && p.dayEndHour >= 0 && p.dayEndHour <= 4 ? p.dayEndHour : 0, paper: pick(p?.paper, ["letter", "a4"], d.paper),
     certName: validateCertName(typeof p?.certName === "string" ? p.certName.slice(0, LIMITS.certNameMax) : "").value, onboarded: p?.onboarded === true, backupReminder: p?.backupReminder !== false,
     lastBackupAt: isTime(p?.lastBackupAt) ? p.lastBackupAt : null, backupNudgeSnoozedUntil: isTime(p?.backupNudgeSnoozedUntil) ? p.backupNudgeSnoozedUntil : null, persistAsked: p?.persistAsked === true,

@@ -557,6 +557,8 @@ export default {
   "help.phone.a": "Eski telefonda Ayarlar’ı aç ve “Şimdi yedekle”yi seç. Dosyayı yeni telefonuna gönder, uygulamayı orada aç ve “Yedekten geri yükle”yi seç. Fotoğrafların da gelmesi için “Yedeğe fotoğrafları da ekle” işaretli kalsın.",
   "help.streak.q": "Bir günü kaçırmak ilerlememi siler mi?",
   "help.streak.a": "Hayır. Önceki günlerin her zaman kayıtlı kalır. Atladığın gün serini durdurur, ama hiçbir şey silinmez. Dinlenme günü nötrdür: serini korur, ona gün eklemez. Sonrası, o meydan okuma için seçtiğin “Adil gün kuralları”na bağlıdır: “Devam et” kaldığın yerden sürdürür, “Sona bir gün ekle” meydan okumayı bir gün uzatır, yalnız “Baştan başla” 1. günden yeniden başlatır; o zaman bile önceki günlerin kayıtlı kalır. Meydan okumayı düzenleyerek kuralı istediğin zaman değiştirebilirsin.",
+  "help.routine.q": "Görevler neden her gün aynı?",
+  "help.routine.a": "Her meydan okumanın sabit bir küçük günlük görev listesi vardır ve sonuna kadar her gün aynı görevleri tekrarlarsın. Amaç da budur: aynı küçük şeyleri gün be gün yapmak, onları bir rutine dönüştürmeye yardımcı olur. Her gün değişen şey ilerlemendir: gün sayısı, serin, halkan ve rozetlerin. Görevleri istediğin zaman düzenleyebilirsin.",
   "settings.about": "Hakkında",
   "settings.backupNow": "Şimdi yedekle",
   "settings.dark": "Koyu",

@@ -11,7 +11,7 @@ export function renderShare(ctx) {
   const { t, model } = ctx;
   const screen = h("div", { class: "screen enter" });
   screen.append(topbar(ctx));
-  const list = model.state.challenges.filter((c) => c.status !== "archived");
+  const list = model.all().filter((c) => c.status !== "archived");
   if (!list.length) {
     screen.append(emptyBlock({ h1: true, title: t("share.emptyTitle"), text: t("share.emptyText"), children: [h("a", { class: "btn btn-p", href: "#/today", text: t("today.browseShort") })] }));
     return screen;

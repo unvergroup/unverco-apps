@@ -1,4 +1,5 @@
 import { partsOf } from "../../core/icons.js";
+import { DISPLAY_STACK, SANS_STACK } from "./print/docs.js";
 export const CARD_W = 1080, CARD_H = 1920;
 export const STYLES = Object.freeze({
   ember: { bg: ["#3A0D1E", "#120A10"], g1: "rgba(255,77,109,.38)", g2: "rgba(255,138,61,.30)", g2x: 1 },
@@ -58,12 +59,12 @@ export function cardProgress(m) {
 
 export const PILL_PAD = 120, PILL_GAP = 24, PILL_MAX_W = CARD_W - 120;
 export function layoutPills(x, texts, names = ["flame", "check"]) {
-  const wid = (size) => { x.font = `700 ${size}px Inter, sans-serif`; return texts.map((t, i) => ({ t, name: names[i], w: x.measureText(t).width + PILL_PAD })); };
+  const wid = (size) => { x.font = `700 ${size}px ${SANS_STACK}`; return texts.map((t, i) => ({ t, name: names[i], w: x.measureText(t).width + PILL_PAD })); };
   for (let size = 40; size >= 26; size -= 2) {
     const ps = wid(size);
     if (ps.reduce((a, p) => a + p.w, 0) + PILL_GAP * (ps.length - 1) <= PILL_MAX_W) return { size, rows: [ps] };
   }
-  const size = 26; x.font = `700 ${size}px Inter, sans-serif`;
+  const size = 26; x.font = `700 ${size}px ${SANS_STACK}`;
   return { size, rows: texts.map((t, i) => [{ t: fit(x, t, PILL_MAX_W - PILL_PAD), name: names[i], w: 0 }]).map(([p]) => [{ ...p, w: x.measureText(p.t).width + PILL_PAD }]) };
 }
 
@@ -77,7 +78,7 @@ export async function drawCard(m) {
   glow(W / 2, 620, 820, P.g1); glow(P.g2x ? W : 0, H, 900, P.g2);
   const ls = (v) => { if ("letterSpacing" in x) x.letterSpacing = v; };
   drawMark(x, 96, 104, 64);
-  x.textAlign = "left"; x.fillStyle = "#E9BD55"; x.font = "700 40px Inter, sans-serif"; ls("8px"); x.fillText("UNVERCO", 184, 150); ls("0px");
+  x.textAlign = "left"; x.fillStyle = "#E9BD55"; x.font = `700 40px ${SANS_STACK}`; ls("8px"); x.fillText("UNVERCO", 184, 150); ls("0px");
   const cx = W / 2, cy = 700, r = 290, lw = 54, frac = cardProgress(m).frac, a0 = -Math.PI / 2, a1 = a0 + Math.PI * 2 * frac;
   x.lineCap = "round"; x.lineWidth = lw; x.strokeStyle = "rgba(255,255,255,.12)"; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.stroke();
   if (frac > 0) {
@@ -86,13 +87,13 @@ export async function drawCard(m) {
     if (frac >= 0.999) x.lineCap = "butt";
     x.beginPath(); x.arc(cx, cy, r, a0, a1); x.stroke(); x.restore();
   }
-  x.textAlign = "center"; x.fillStyle = "#B89AA3"; x.font = "700 34px Inter, sans-serif"; ls("10px"); x.fillText(m.labels.day.toLocaleUpperCase(m.lang), cx + 5, cy - 120); ls("0px");
-  x.fillStyle = "#FFF3EC"; x.font = '700 250px "Bricolage Grotesque", Inter, sans-serif'; x.fillText(String(m.day), cx, cy + 80);
-  x.fillStyle = "#E6CCD2"; x.font = "600 44px Inter, sans-serif"; x.fillText(m.labels.of, cx, cy + 150);
-  x.fillStyle = "#FFF3EC"; x.font = '700 120px "Bricolage Grotesque", Inter, sans-serif'; x.fillText(fit(x, m.labels.dayOfTotal, W - 140), cx, 1230);
-  x.fillStyle = "#E6CCD2"; x.font = "600 50px Inter, sans-serif"; x.fillText(fit(x, m.name, W - 160), cx, 1310);
+  x.textAlign = "center"; x.fillStyle = "#B89AA3"; x.font = `700 34px ${SANS_STACK}`; ls("10px"); x.fillText(m.labels.day.toLocaleUpperCase(m.lang), cx + 5, cy - 120); ls("0px");
+  x.fillStyle = "#FFF3EC"; x.font = `700 250px ${DISPLAY_STACK}`; x.fillText(String(m.day), cx, cy + 80);
+  x.fillStyle = "#E6CCD2"; x.font = `600 44px ${SANS_STACK}`; x.fillText(m.labels.of, cx, cy + 150);
+  x.fillStyle = "#FFF3EC"; x.font = `700 120px ${DISPLAY_STACK}`; x.fillText(fit(x, m.labels.dayOfTotal, W - 140), cx, 1230);
+  x.fillStyle = "#E6CCD2"; x.font = `600 50px ${SANS_STACK}`; x.fillText(fit(x, m.name, W - 160), cx, 1310);
   const lay = layoutPills(x, [m.labels.streak, m.labels.today]);
-  x.font = `700 ${lay.size}px Inter, sans-serif`;
+  x.font = `700 ${lay.size}px ${SANS_STACK}`;
   lay.rows.forEach((row, ri) => {
     const py = 1380 + ri * 96, ty = py + 56;
     let px = cx - (row.reduce((a, p) => a + p.w, 0) + 24 * (row.length - 1)) / 2;
@@ -112,6 +113,6 @@ export async function drawCard(m) {
     if (i < on) { const dg = x.createLinearGradient(dx - dw / 2, dy - dw / 2, dx + dw / 2, dy + dw / 2); dg.addColorStop(0, "#FF4D6D"); dg.addColorStop(1, "#FFC94A"); x.fillStyle = dg; } else x.fillStyle = "rgba(255,255,255,.16)";
     x.beginPath(); x.arc(dx, dy, dw / 2, 0, Math.PI * 2); x.fill();
   }
-  x.fillStyle = "#B89AA3"; x.font = "600 34px Inter, sans-serif"; x.fillText(m.labels.footer, cx, 1860);
+  x.fillStyle = "#B89AA3"; x.font = `600 34px ${SANS_STACK}`; x.fillText(m.labels.footer, cx, 1860);
   return cv;
 }
