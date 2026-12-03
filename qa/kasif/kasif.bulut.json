@@ -1,0 +1,29 @@
+{
+  "diller": [
+    "en",
+    "de",
+    "fr",
+    "es",
+    "zh",
+    "tr"
+  ],
+  "genislikler": [
+    360,
+    768,
+    1024,
+    1280
+  ],
+  "temalar": [
+    "light",
+    "dark"
+  ],
+  "kosu": 300,
+  "adim": 25,
+  "tohum": 42,
+  "sure": 14,
+  "izinliDisAdresler": [
+    "unvergroup.github.io"
+  ],
+  "haric": [],
+  "paralel": 4
+}

@@ -1,0 +1,64 @@
+name: qa-kasif
+# Kaşif: model tabanlı keşif testi (fast-check MIT + Playwright Apache-2.0). Her uygulama ayrı makinede, aynı anda.
+# 6 dil x 4 genişlik x 2 tema; rastgele ama tohumla tekrarlanabilir kullanıcı dizileri; değişmez bozulunca en kısa diziye indirir.
+# Elle tetiklenir (workflow_dispatch). Herkese açık depoda standart runner ücretsizdir.
+on:
+  workflow_dispatch:
+    inputs:
+      apps:
+        description: "virgüllü klasör listesi (boş = qa/apps.json'daki hepsi)"
+        required: false
+        default: ""
+      ref:
+        description: "test edilecek commit/dal (boş = bu koşunun ref'i)"
+        required: false
+        default: ""
+jobs:
+  liste:
+    runs-on: ubuntu-latest
+    outputs:
+      apps: ${{ steps.l.outputs.apps }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: l
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          d = json.load(open("qa/apps.json")); a = d if isinstance(d, list) else d["apps"]
+          dirs = [x["dir"] for x in a]
+          ist = [s.strip() for s in os.environ.get("ISTENEN", "").split(",") if s.strip()]
+          if ist: dirs = [x for x in dirs if x in ist]
+          print("apps=" + json.dumps(dirs))
+          PY
+        env:
+          ISTENEN: ${{ github.event.inputs.apps }}
+  kasif:
+    needs: liste
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        app: ${{ fromJson(needs.liste.outputs.apps) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.ref || github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Kaşif kur
+        working-directory: qa/kasif
+        run: npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Kaşif çalıştır
+        working-directory: qa/kasif
+        run: |
+          node kasif.mjs --dist "$GITHUB_WORKSPACE/${{ matrix.app }}" --yapilandirma kasif.bulut.json --cikti "$RUNNER_TEMP/kasif-${{ matrix.app }}" | tail -40
+      - name: Sonuç
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kasif-${{ matrix.app }}
+          path: ${{ runner.temp }}/kasif-${{ matrix.app }}
+          retention-days: 14
