@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-c9FgRyyfzXpkvOyiAF4vZH2DvX3b5ZceXVT2Qrukkeo='; style-src 'sha256-DjP6AWSXkVhF+V2bwyvVIRx9ZXZwBG+M1K+e11nVpOw='; font-src data:; img-src 'self' data: blob:; connect-src https://unvergroup.github.io/unverco-apps/autolog/version.json; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SXZaMMvZV6Wrdd2lC13Hklq+r78m0c+vlXfy+FTxObA='; style-src 'sha256-h18MqWXscLyNIyI2HzEvByyLmcK+yOeW8v9dJpym+FY='; font-src data:; img-src 'self' data: blob:; connect-src https://unvergroup.github.io/unverco-apps/autolog/version.json; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1a5c3a">
   <meta name="color-scheme" content="light dark">
@@ -113,7 +113,7 @@ img { max-inline-size: 100%; }
 [dir="rtl"] .btn[data-icon]::before { transform: rotate(-135deg); }
 [dir="rtl"] .btn[data-icon="next"]::after { transform: rotate(45deg); }
 #settings-btn[aria-current="page"] { background: var(--primary-tint); border-color: var(--primary-tint-border); color: var(--text); font-weight: 650; }
-.app-main { max-inline-size: var(--content); margin-inline: auto; padding: var(--space-4); }
+.app-main { max-inline-size: var(--content); margin-inline: auto; padding: var(--space-4); container: main / inline-size; }
 .app-main:focus { outline: none; }
 #notice-bar:empty, #pwa-bar:empty { display: none; }
 #notice-bar, #pwa-bar { max-inline-size: var(--content); margin-inline: auto; }
@@ -244,6 +244,10 @@ html { scroll-padding-bottom: var(--toast-space, 0px); }
 .toast-close { flex: none; min-inline-size: var(--tap); min-block-size: var(--tap); margin-block: calc(-1 * var(--space-3)); margin-inline-end: calc(-1 * var(--space-3)); background: none; border: 0; color: inherit; font: inherit; font-size: var(--fs-l); cursor: pointer; border-radius: var(--r-m); }
 @media (max-width: 560px) {
   .card { padding: var(--space-4); }
+  .btn { flex: 1 1 auto; }
+  .btn-icon-fixed { flex: none; }
+}
+@container main (max-width: 1100px) {
   .data-table thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
   .data-table, .data-table tbody, .data-table tfoot, .data-table tr, .data-table td { display: block; inline-size: 100%; }
   .data-table tr { border-block-end: 1px solid var(--border); padding: var(--space-2) 0; }
@@ -260,8 +264,6 @@ html { scroll-padding-bottom: var(--toast-space, 0px); }
   .data-table thead th { display: block; padding: 0; border: 0; }
   .data-table tfoot th { display: block; padding: var(--space-1) var(--space-4); }
   .data-table tfoot td:empty { display: none; }
-  .btn { flex: 1 1 auto; }
-  .btn-icon-fixed { flex: none; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 :root {
@@ -426,7 +428,7 @@ html { scroll-padding-bottom: var(--toast-space, 0px); }
 .due-text[data-status="due_soon"] { color: var(--warn-text); }
 .due-text[data-status="ok"] { color: var(--ok-text); }
 .actions-col .row { flex-wrap: nowrap; }
-@media (max-width: 560px) { .actions-col .row { flex-wrap: wrap; } }
+@container main (max-width: 1100px) { .actions-col .row { flex-wrap: wrap; } }
 .card-actions { margin-block-start: auto; padding-block-start: var(--space-2); }
 .card-actions .btn-primary { flex: 1 1 100%; }
 .filter-bar { padding: var(--space-3) var(--space-4); }
@@ -532,6 +534,29 @@ input[type="date"], input[type="time"], input[type="month"], input[type="week"],
 .row-link:hover strong, .row-link:focus-visible strong { text-decoration: underline; }
 .health-coverage { font-size: var(--fs-s); }
 .top-btn .icon { inline-size: 1.25rem; block-size: 1.25rem; }
+.btn { hyphens: none; }
+.data-table td, .data-table th { overflow-wrap: break-word; word-break: normal; hyphens: none; }
+.data-table .col-wide { min-inline-size: 9rem; }
+.data-table td > .btn, .data-table td .row > .btn { white-space: nowrap; }
+.data-table td .btn-icon, .row-actions .btn-icon { inline-size: 2.75rem; min-inline-size: 2.75rem; block-size: 2.75rem; min-block-size: 2.75rem; padding: 0; }
+.data-table td .row, .row-actions { gap: var(--space-2); }
+.btn-danger .icon { color: inherit; }
+@media (max-width: 899px) { html { scroll-padding-bottom: calc(var(--nav-h) + 8px + var(--toast-space, 0px)); } }
+.banner.row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.banner.row > span { flex: 1 1 16rem; min-inline-size: 0; }
+.banner-actions { display: flex; flex-wrap: nowrap; gap: var(--space-2); flex: none; max-inline-size: 100%; }
+@container main (max-width: 560px) {
+  .detail-top { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+  .detail-top > .detail-title { grid-column: 2; }
+  .detail-top > .detail-actions { grid-column: 1 / -1; margin-inline-start: 0; display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; gap: var(--space-2); }
+  .detail-top > .detail-actions > .btn { min-inline-size: 0; white-space: nowrap; }
+  .detail-top > .detail-actions > .btn-primary, .detail-top > .detail-actions > .btn:first-child { grid-column: 1 / -1; }
+}
+.bar-col { justify-content: space-between; }
+.bar-amount { block-size: 1.1rem; line-height: 1.1rem; min-block-size: 1.1rem; }
+.bar-name { line-height: 1.2; min-block-size: 1.2em; }
+@media (min-width: 900px) { .bar-track { block-size: 10rem; } }
+@media (min-width: 900px) { .bar-name { white-space: nowrap; overflow-wrap: normal; font-size: .6875rem; text-align: center; } }
 
 @media print {
 @page { size: auto; margin: 0; }
@@ -1033,7 +1058,7 @@ const __default = {
   "autolog.set.usage": "Fahrzeuge: {vehicles} von {maxVehicles} · Services: {services} von {maxServices} · Planpunkte: {schedules} · Sicherungsgröße: {size} von {max}",
   "autolog.size.kb": "{n} KB",
   "autolog.size.mb": "{n} MB",
-  "autolog.set.resetDefaults": "Einstellungen auf {language}-Standard zurücksetzen",
+  "autolog.set.resetDefaults": "Einstellungen zurücksetzen",
   "autolog.set.resetDefaultsConfirm": "Erinnerungstage, Papiergröße und Sicherungserinnerung kehren zum {language}-Standard zurück. Deine Fahrzeuge, Services und Pläne bleiben unberührt.",
   "autolog.err.leadDays": "Gib eine ganze Zahl von {min} bis {max} Tagen ein.",
   "autolog.err.email": "Gib eine gültige E-Mail-Adresse ein.",
@@ -1511,7 +1536,7 @@ const __default = {
   "autolog.set.usage": "Vehicles: {vehicles} of {maxVehicles} · Services: {services} of {maxServices} · Schedule items: {schedules} · Backup size: {size} of {max}",
   "autolog.size.kb": "{n} KB",
   "autolog.size.mb": "{n} MB",
-  "autolog.set.resetDefaults": "Reset settings to {language} defaults",
+  "autolog.set.resetDefaults": "Reset settings",
   "autolog.set.resetDefaultsConfirm": "Reminder days, paper size and the backup reminder return to the defaults for {language}. Your vehicles, services and schedules are not touched.",
   "autolog.err.leadDays": "Enter a whole number of days from {min} to {max}.",
   "autolog.err.email": "Enter a valid email address.",
@@ -1989,7 +2014,7 @@ const __default = {
   "autolog.set.usage": "Vehículos: {vehicles} de {maxVehicles} · Servicios: {services} de {maxServices} · Elementos del calendario: {schedules} · Tamaño de la copia: {size} de {max}",
   "autolog.size.kb": "{n} KB",
   "autolog.size.mb": "{n} MB",
-  "autolog.set.resetDefaults": "Restablecer ajustes a los valores de {language}",
+  "autolog.set.resetDefaults": "Restablecer ajustes",
   "autolog.set.resetDefaultsConfirm": "Los días de aviso, el tamaño de papel y el recordatorio de copia vuelven a los valores de {language}. Tus vehículos, servicios y calendarios no se tocan.",
   "autolog.err.leadDays": "Introduce un número entero de días de {min} a {max}.",
   "autolog.err.email": "Introduce una dirección de correo válida.",
@@ -2467,7 +2492,7 @@ const __default = {
   "autolog.set.usage": "Véhicules : {vehicles} sur {maxVehicles} · Interventions : {services} sur {maxServices} · Lignes du calendrier : {schedules} · Taille de la sauvegarde : {size} sur {max}",
   "autolog.size.kb": "{n} Ko",
   "autolog.size.mb": "{n} Mo",
-  "autolog.set.resetDefaults": "Rétablir les réglages par défaut ({language})",
+  "autolog.set.resetDefaults": "Réinitialiser les réglages",
   "autolog.set.resetDefaultsConfirm": "Les jours de rappel, le format de papier et le rappel de sauvegarde reviennent aux valeurs par défaut ({language}). Vos véhicules, interventions et calendriers ne sont pas modifiés.",
   "autolog.err.leadDays": "Saisissez un nombre entier de jours entre {min} et {max}.",
   "autolog.err.email": "Saisissez une adresse e-mail valide.",
@@ -2945,7 +2970,7 @@ const __default = {
   "autolog.set.usage": "Araçlar: {vehicles} / {maxVehicles} · Servisler: {services} / {maxServices} · Takvim satırları: {schedules} · Yedek boyutu: {size} / {max}",
   "autolog.size.kb": "{n} KB",
   "autolog.size.mb": "{n} MB",
-  "autolog.set.resetDefaults": "Ayarları {language} varsayılanlarına sıfırla",
+  "autolog.set.resetDefaults": "Ayarları sıfırla",
   "autolog.set.resetDefaultsConfirm": "Hatırlatma günü, kâğıt boyutu ve yedek hatırlatması {language} varsayılanlarına döner. Araçlarına, servislerine ve takvimine dokunulmaz.",
   "autolog.err.leadDays": "{min} ile {max} arasında tam sayı olarak gün gir.",
   "autolog.err.email": "Geçerli bir e-posta adresi gir.",
@@ -3423,7 +3448,7 @@ const __default = {
   "autolog.set.usage": "车辆：{vehicles} / {maxVehicles}　保养：{services} / {maxServices}　计划项目：{schedules}　备份大小：{size} / {max}",
   "autolog.size.kb": "{n} KB",
   "autolog.size.mb": "{n} MB",
-  "autolog.set.resetDefaults": "将设置恢复为{language}默认值",
+  "autolog.set.resetDefaults": "重置设置",
   "autolog.set.resetDefaultsConfirm": "提醒天数、纸张尺寸和备份提醒将恢复为{language}的默认值。你的车辆、保养和计划不受影响。",
   "autolog.err.leadDays": "请输入 {min} 到 {max} 之间的整数天数。",
   "autolog.err.email": "请输入有效的电子邮箱地址。",
@@ -5207,7 +5232,7 @@ function table({ caption, columns, rows, footer }) {
     )
   );
 }
-const cellClass = (c) => [c.align === "num" ? "num" : "", c.narrowHide ? "narrow-hide" : "", c.actions ? "actions-col" : "", c.nowrap ? "nowrap" : ""].filter(Boolean).join(" ");
+const cellClass = (c) => [c.align === "num" ? "num" : "", c.narrowHide ? "narrow-hide" : "", c.actions ? "actions-col" : "", c.nowrap ? "nowrap" : "", c.wide ? "col-wide" : ""].filter(Boolean).join(" ");
 
 function emptyState({ title, text }) {
   return h("div", { class: "empty" }, h("h3", { text: title }), text ? h("p", { text }) : null);
@@ -5587,6 +5612,18 @@ const ICON_SHAPES = Object.freeze({
     ["path", { d: "M9.09 9a3 3 0 0 1 5.82 0c0 2-3 3-3 3" }],
     ["path", { d: "M12 17h.01" }],
   ],
+  pencil: [
+    ["path", { d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" }],
+    ["path", { d: "m15 5 4 4" }],
+  ],
+  "trash-2": [
+    ["path", { d: "M3 6h18" }],
+    ["path", { d: "M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" }],
+    ["path", { d: "M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" }],
+    ["line", { x1: "10", x2: "10", y1: "11", y2: "17" }],
+    ["line", { x1: "14", x2: "14", y1: "11", y2: "17" }],
+  ],
+  plus: [["path", { d: "M5 12h14" }], ["path", { d: "M12 5v14" }]],
   printer: [
     ["path", { d: "M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" }],
     ["path", { d: "M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" }],
@@ -6309,6 +6346,14 @@ const labelOf = (ctx) => (type) => serviceName(ctx, type);
 const reminderText = (ctx, vehicle, schedule) => reminderMessage({ vehicle, schedule }, { template: ctx.i18n.t("whatsapp.reminderTemplate"), labelOf: labelOf(ctx) });
 const completedText = (ctx, vehicle, service, schedule) => completedMessage({ vehicle, service, schedule }, { template: ctx.i18n.t("whatsapp.completedTemplate"), labelOf: labelOf(ctx) });
 
+function iconButton({ icon, ariaLabel, variant = "secondary", onClick, id }) {
+  const b = button({ id, label: "", variant, ariaLabel, onClick });
+  b.classList.add("btn-icon");
+  b.title = ariaLabel;
+  b.append(lucide(icon));
+  return b;
+}
+
 function withIcon(btn, name) {
   btn.prepend(lucide(name));
   return btn;
@@ -6316,7 +6361,7 @@ function withIcon(btn, name) {
 
 function linkButton({ href, label, icon, cls = "", ariaLabel, external = false, onClick }) {
   return h("a", {
-    class: `btn ${cls}`.trim(), href, "aria-label": ariaLabel,
+    class: `btn ${cls}`.trim(), href, "aria-label": ariaLabel, title: label ? undefined : ariaLabel,
     target: external ? "_blank" : undefined, rel: external ? "noopener noreferrer" : undefined,
     on: onClick ? { click: onClick } : undefined,
   }, icon ? lucide(icon) : null, label ? h("span", { text: label }) : null);
@@ -6419,7 +6464,7 @@ async function createDefaultSchedules(store, vehicleId) {
   });
 }
 
-return { SERVICE_ICONS, serviceIcon, PIE_COLORS, healthLevel, monthTotal, barPercents, pieGradient, yearOptions, shareUrl, smsUrl, healthView, coverageText, numberFieldError, dueText, serviceName, vehicleName, unitLabel, fmtCost, fmtDate, fmtDist, kv, statusBadge, expiryBadge, priorityTag, healthRing, barChart, pieChart, loadAll, openModal, openForm, selectField, errText, readMoney, readInt, moneyValue, intValue, vehicleOptions, serviceTypeOptions, reminderText, completedText, withIcon, linkButton, saveVehicle, deleteVehicle, saveService, deleteService, markScheduleDone, saveSchedule, deleteSchedule, createDefaultSchedules };
+return { SERVICE_ICONS, serviceIcon, PIE_COLORS, healthLevel, monthTotal, barPercents, pieGradient, yearOptions, shareUrl, smsUrl, healthView, coverageText, numberFieldError, dueText, serviceName, vehicleName, unitLabel, fmtCost, fmtDate, fmtDist, kv, statusBadge, expiryBadge, priorityTag, healthRing, barChart, pieChart, loadAll, openModal, openForm, selectField, errText, readMoney, readInt, moneyValue, intValue, vehicleOptions, serviceTypeOptions, reminderText, completedText, iconButton, withIcon, linkButton, saveVehicle, deleteVehicle, saveService, deleteService, markScheduleDone, saveSchedule, deleteSchedule, createDefaultSchedules };
 })();
 __m["modules/autocare/views/help.js"] = (function () {
 const { h } = __m["core/ui.js"];
@@ -7450,7 +7495,7 @@ const { todayIso } = __m["core/dates.js"];
 const { button, emptyState, field, h, table } = __m["core/ui.js"];
 const { LIMITS, validateService } = __m["modules/autocare/logic/schema.js"];
 const { sortServices } = __m["modules/autocare/logic/services.js"];
-const { completedText, deleteService, errText, fmtCost, fmtDate, fmtDist, intValue, linkButton, loadAll, moneyValue, openForm, readInt, readMoney, saveService, selectField, serviceIcon, serviceName, serviceTypeOptions, shareUrl, smsUrl, vehicleName, vehicleOptions } = __m["modules/autocare/views/common.js"];
+const { completedText, deleteService, iconButton, errText, fmtCost, fmtDate, fmtDist, intValue, linkButton, loadAll, moneyValue, openForm, readInt, readMoney, saveService, selectField, serviceIcon, serviceName, serviceTypeOptions, shareUrl, smsUrl, vehicleName, vehicleOptions } = __m["modules/autocare/views/common.js"];
 
 
 
@@ -7561,8 +7606,8 @@ async function mountExpenses(ctx, root) {
       caption: t("expenses.title"),
       columns: [
         { key: "date", label: t("expenses.date"), nowrap: true, render: (s) => fmtDate(ctx, s.date) },
-        { key: "vehicle", label: t("expenses.vehicle"), render: (s) => vehicleName(ctx, data.vById.get(s.vehicleId)) },
-        { key: "type", label: t("expenses.serviceType"), render: (s) => `${serviceIcon(s.serviceType)} ${serviceName(ctx, s.serviceType)}` },
+        { key: "vehicle", label: t("expenses.vehicle"), wide: true, render: (s) => vehicleName(ctx, data.vById.get(s.vehicleId)) },
+        { key: "type", label: t("expenses.serviceType"), wide: true, render: (s) => `${serviceIcon(s.serviceType)} ${serviceName(ctx, s.serviceType)}` },
         { key: "mileage", label: t("expenses.mileage"), align: "num", render: (s) => (s.mileage > 0 ? fmtDist(ctx, s.mileage, data.vById.get(s.vehicleId)?.mileageUnit) : "") },
         { key: "cost", label: t("expenses.cost"), align: "num", render: (s) => (s.cost > 0 ? fmtCost(ctx, s.cost) : "") },
         { key: "provider", label: t("expenses.provider"), render: (s) => s.provider },
@@ -7571,10 +7616,10 @@ async function mountExpenses(ctx, root) {
             const v = data.vById.get(s.vehicleId);
             const sch = data.schedules.find((x) => x.vehicleId === s.vehicleId && x.serviceType === s.serviceType);
             return h("div", { class: "row" },
-              button({ label: t("common.edit"), ariaLabel: `${t("common.edit")}${t("punct.colon")}${serviceName(ctx, s.serviceType)} ${fmtDate(ctx, s.date)}`, onClick: () => edit(s) }),
+              iconButton({ icon: "pencil", ariaLabel: `${t("common.edit")}${t("punct.colon")}${serviceName(ctx, s.serviceType)} ${fmtDate(ctx, s.date)}`, onClick: () => edit(s) }),
               v ? linkButton({ href: shareUrl(completedText(ctx, v, s, sch)), label: "", icon: "message-circle", cls: "btn-wa btn-icon", ariaLabel: `${t("expenses.share")}${t("punct.colon")}${serviceName(ctx, s.serviceType)}`, external: true }) : null,
               v ? linkButton({ href: smsUrl(completedText(ctx, v, s, sch)), label: "", icon: "message-square", cls: "btn-sms btn-icon", ariaLabel: `${t("expenses.shareSms")}${t("punct.colon")}${serviceName(ctx, s.serviceType)}` }) : null,
-              button({ label: t("common.delete"), variant: "danger", ariaLabel: `${t("common.delete")}${t("punct.colon")}${serviceName(ctx, s.serviceType)} ${fmtDate(ctx, s.date)}`, onClick: () => remove(s) }));
+              iconButton({ icon: "trash-2", variant: "danger", ariaLabel: `${t("common.delete")}${t("punct.colon")}${serviceName(ctx, s.serviceType)} ${fmtDate(ctx, s.date)}`, onClick: () => remove(s) }));
           },
         },
       ],
@@ -7797,7 +7842,7 @@ const { vehicleExpiries } = __m["modules/autocare/logic/vehicles.js"];
 const { getSchedulesForVehicle } = __m["modules/autocare/logic/schedules.js"];
 const { sortServices } = __m["modules/autocare/logic/services.js"];
 const { totalCostByVehicle } = __m["modules/autocare/logic/calc.js"];
-const { coverageText, createDefaultSchedules, deleteVehicle, dueText, expiryBadge, numberFieldError, fmtCost, fmtDate, fmtDist, healthLevel, healthRing, healthView, intValue, kv, loadAll, moneyValue, openForm, priorityTag, readInt, readMoney, saveVehicle, selectField, serviceIcon, serviceName, statusBadge, vehicleName } = __m["modules/autocare/views/common.js"];
+const { withIcon, coverageText, createDefaultSchedules, deleteVehicle, dueText, expiryBadge, numberFieldError, fmtCost, fmtDate, fmtDist, healthLevel, healthRing, healthView, intValue, kv, loadAll, moneyValue, openForm, priorityTag, readInt, readMoney, saveVehicle, selectField, serviceIcon, serviceName, statusBadge, vehicleName } = __m["modules/autocare/views/common.js"];
 
 
 
@@ -7938,7 +7983,7 @@ async function mountDetail(ctx, root, id) {
       h("div", { class: "detail-title" }, h("h2", { text: vehicleName(ctx, v) }), sub ? h("p", { class: "muted", text: sub }) : null, v.licensePlate ? h("span", { class: "plate", text: v.licensePlate }) : null,
         coverageText(ctx.i18n, health) ? h("p", { class: "muted health-coverage", text: coverageText(ctx.i18n, health) }) : null),
       h("div", { class: "row detail-actions" },
-        button({ id: "veh-add-service", label: `+ ${t("dashboard.addService")}`, variant: "primary", onClick: async () => { if (await openServiceForm(ctx, { vehicleId: v.id })) await reload(); } }),
+        withIcon(button({ id: "veh-add-service", label: t("dashboard.addService"), variant: "primary", onClick: async () => { if (await openServiceForm(ctx, { vehicleId: v.id })) await reload(); } }), "plus"),
         button({ id: "veh-edit", label: t("common.edit"), onClick: async () => { if (await openVehicleForm(ctx, v)) await reload(); } }),
         button({ id: "veh-delete", label: t("common.delete"), variant: "danger", onClick: () => remove(v) })));
 
@@ -8454,6 +8499,7 @@ async function main() {
           paintChrome();
           return;
         }
+        if (next.lang !== ctx.settings.lang) clearToasts();
         const clean = sanitizeSettings(next);
         if (ctx.store && clean.currency !== ctx.settings.currency) {
           try {
@@ -8538,7 +8584,7 @@ async function main() {
     const bar = document.getElementById("pwa-bar");
     if (!bar || !ctx) return;
     const { t } = ctx.i18n;
-    const say = (text, ...actions) => bar.replaceChildren(h("div", { class: "banner row", role: "status" }, h("span", { text }), ...actions));
+    const say = (text, ...actions) => bar.replaceChildren(h("div", { class: "banner row", role: "status" }, h("span", { text }), h("div", { class: "banner-actions" }, ...actions)));
     const dismiss = () => { pwaNote = null; bar.replaceChildren(); };
     if (!pwaNote || (backupShown && pwaNote !== "update")) { bar.replaceChildren(); return; }
     if (pwaNote === "update") say(t("pwa.updateAvailable"), button({ label: t("pwa.refresh"), variant: "primary", onClick: () => pwaApi.applyUpdate() }), button({ label: t("pwa.dismiss"), onClick: dismiss }));
@@ -8669,7 +8715,9 @@ async function main() {
     return;
   }
 
+  window.addEventListener("popstate", () => { closeAllDialogs(); });
   window.addEventListener("hashchange", async () => {
+    closeAllDialogs();
     const next = parseRoute(location.hash, screenIds, DEFAULT_SCREEN);
     if (keyOf(next) === keyOf(route)) return;
     clearToasts();
