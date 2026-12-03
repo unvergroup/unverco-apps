@@ -1,6 +1,7 @@
 // Small UI parts shared by the Planner views (Guests now; Tables, Check and Print reuse them).
 import { h } from "../../core/ui.js";
 import { MEAL_MARKS, mealMark } from "./logic/tables.js";
+import { displayName } from "./logic/names.js";
 
 // SVG namespace name (not an address that is opened). Built from pieces so the single-file package test, which forbids the
 // text "http" + "://" anywhere in the bundle, does not trip over it.
@@ -38,7 +39,7 @@ export function mealWithMark(meal) {
   return h("span", { class: "meal" }, h("span", { class: "meal-mark" }, mealSvg(meal.slot)), h("bdi", { text: String(meal.label ?? "") }));
 }
 
-export const guestName = (g) => [g.first, g.last].map((x) => String(x ?? "")).filter(Boolean).join(" ");
+export const guestName = (g) => displayName(g.first, g.last);
 
 export const badge = (n, kind) => h("span", { class: `badge${kind ? ` badge-${kind}` : ""}`, text: String(n) });
 
@@ -73,7 +74,7 @@ const collator = new Intl.Collator("en", { sensitivity: "base", numeric: true })
 export const sortGuests = (a, b) => collator.compare(a.last || a.first || "", b.last || b.first || "") || collator.compare(a.first || "", b.first || "");
 
 // [5, 6, 7, 9] -> "5–7, 9"
-export function ranges(numbers) {
+export function ranges(numbers, sep = ", ") {
   const n = [...new Set(numbers)].sort((a, b) => a - b);
   const out = [];
   for (let i = 0; i < n.length; ) {
@@ -82,7 +83,7 @@ export function ranges(numbers) {
     out.push(j > i ? `${n[i]}–${n[j]}` : String(n[i]));
     i = j + 1;
   }
-  return out.join(", ");
+  return out.join(sep);
 }
 
 // After a view change: marks the row / chip of the element with data-key as soon as it exists (waits up to about a second).

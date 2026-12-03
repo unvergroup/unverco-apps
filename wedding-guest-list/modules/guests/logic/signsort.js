@@ -1,9 +1,11 @@
 // Pure sorting and letter grouping for the seating sign and alphabetical place cards.
-// No DOM, no store, no imports.
+// No DOM, no store; the only import is the pure name display helper (names.js).
 //
 // Guests on the sign (set S): tableId points at an existing table and rsvp is not "no".
 // Sort key: last name (first name when there is no last name). Heading letter: the first letter character of the key
 // (punctuation and digits skipped) that the collator treats as equal to an A-Z letter; otherwise "#", listed last (audit O12).
+
+import { displayName } from "./names.js";
 
 const COLLATOR = new Intl.Collator("en", { sensitivity: "base" });
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
@@ -47,7 +49,7 @@ function buildEntries(guests, tables) {
       id: g.id,
       first,
       last,
-      name: [first, last].filter(Boolean).join(" "),
+      name: displayName(first, last),
       tableNumber: t.number,
       letter: groupLetter(key),
       sortKey: i > 0 ? key.slice(i) : key,

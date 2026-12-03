@@ -2,7 +2,7 @@
 // Strateji: once onbellek; yoksa ag; yalniz ayni kaynak (origin) GET istekleri.
 // Same as config.js storagePrefix (a test checks): the demo and the full copy keep separate caches on one origin.
 const PRODUCT = "unverco-guests";
-const VERSION = "1.0.4";
+const VERSION = "1.1.0";
 const CACHE = PRODUCT + "-v" + VERSION;
 const PRECACHE = [
   "./",
@@ -30,6 +30,7 @@ const PRECACHE = [
   "core/store.js",
   "core/sync.js",
   "core/ui.js",
+  "core/update.js",
   "modules/guests/data.js",
   "modules/guests/guests.css",
   "modules/guests/import-run.js",
@@ -54,6 +55,7 @@ const PRECACHE = [
   "locales/es.js",
   "locales/fr.js",
   "locales/de.js",
+  "locales/zh.js",
   "locales/tr.js",
   "modules/guests/parts.js",
   "modules/guests/print-align.js",
@@ -63,9 +65,11 @@ const PRECACHE = [
   "modules/guests/print-legibility.js",
   "modules/guests/print-pdf.js",
   "modules/guests/print-sign.js",
+  "modules/guests/qr-web.js",
   "modules/guests/view-about.js",
   "modules/guests/view-check.js",
   "modules/guests/view-guests.js",
+  "modules/guests/view-help.js",
   "modules/guests/view-import.js",
   "modules/guests/view-print.js",
   "modules/guests/view-tables.js",
@@ -78,8 +82,9 @@ const PRECACHE = [
   "icons/apple-touch-icon.png",
   "icons/icon-192.png",
   "icons/icon-512.png",
-  "icons/icon.svg",
-  "icons/maskable.svg",
+  "icons/icon-512-maskable.png",
+  "icons/favicon-32.png",
+  "icons/favicon-16.png",
 ];
 
 self.addEventListener("install", (event) => {
@@ -113,6 +118,7 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   if (new URL(req.url).origin !== self.location.origin) return;
+  if (new URL(req.url).pathname.endsWith("/version.json")) return; // guncelleme denetimi hep agdan okur; onbellege girmez
   event.respondWith(
     caches.match(req, { ignoreSearch: req.mode === "navigate" }).then((hit) => {
       if (hit) return hit;

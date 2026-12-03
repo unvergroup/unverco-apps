@@ -1,7 +1,7 @@
 {
   "name": "Wedding Guest List to Print",
   "short_name": "Guest List",
-  "description": "Guest list, seating and printable signs that work offline. Your guest list never leaves your device.",
+  "description": "Guest list, seating and printable signs that work offline. Your guest list never leaves your device. Six languages.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
@@ -22,15 +22,9 @@
       "purpose": "any"
     },
     {
-      "src": "icons/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/maskable.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "maskable"
     }
   ]

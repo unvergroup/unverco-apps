@@ -11,7 +11,8 @@ import { backupNow } from "./core/data-actions.js";
 import { errorKey } from "./core/safe.js";
 import { installClickGuard } from "./core/click-guard.js";
 import { createSync } from "./core/sync.js";
-import { button, clearNotice, clearToasts, createTabs, h, showNotice, toast } from "./core/ui.js";
+import { checkForUpdate } from "./core/update.js";
+import { button, clearNotice, clearToasts, confirmDialog, createTabs, h, showNotice, toast } from "./core/ui.js";
 import guests from "./modules/guests/index.js";
 
 // Urun modulleri buraya eklenir (README: "Yeni urun modulu").
@@ -66,14 +67,17 @@ async function main() {
       onExternalChange: (fn) => { reload = fn; if (fn && missed) { missed = false; if (runExternal) runExternal(); } },
       updateSettings: async (next) => {
         const focusId = document.activeElement && document.activeElement.id; // ayni denetime don
+        const before = ctx.settings.locale;
         const saved = saveSettings(ls, settingsKey, next);
         build(saved);
+        if (langOf(before) !== langOf(saved.locale) && ctx.store) for (const m of modules) if (m.onLocaleChange) await m.onLocaleChange(ctx);
         renderNav();
+        renderHeader();
         await show(currentId);
         if (focusId) document.getElementById(focusId)?.focus();
       },
     };
-    // Interface language and number / date format both follow settings.locale (en, es, fr, de, tr).
+    // Interface language and number / date format both follow settings.locale (en, de, fr, es, zh, tr).
     document.documentElement.lang = langOf(settings.locale);
     applyTheme();
   };
@@ -92,6 +96,47 @@ async function main() {
     }
   };
 
+  // Top right on EVERY screen (rule 20): "Check for updates". Hosted copy: asks the service worker for a new version and switches with one tap;
+  // downloaded single file: reads the small version.json (GET, nothing sent) and says when a newer file is out.
+  const REFRESH_PATHS = ["M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8", "M21 3v5h-5", "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16", "M8 16H3v5"];
+  const refreshIcon = () => {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    for (const [k, v] of [["viewBox", "0 0 24 24"], ["width", "22"], ["height", "22"], ["fill", "none"], ["stroke", "currentColor"], ["stroke-width", "2"], ["stroke-linecap", "round"], ["stroke-linejoin", "round"], ["aria-hidden", "true"], ["focusable", "false"]]) svg.setAttribute(k, v);
+    for (const d of REFRESH_PATHS) { const p = document.createElementNS(ns, "path"); p.setAttribute("d", d); svg.append(p); }
+    return svg;
+  };
+  const checkUpdate = async () => {
+    const btn = document.getElementById("top-update");
+    if (!btn || btn.disabled) return;
+    const { t } = ctx.i18n;
+    btn.disabled = true;
+    btn.classList.add("is-busy");
+    try {
+      const r = await checkForUpdate({ currentVersion: config.version, versionUrl: config.updateUrl, app: config.updateApp });
+      if (r.kind === "sw-available" || r.kind === "available") {
+        const swReady = r.kind === "sw-available";
+        const res = await confirmDialog({
+          title: t("upd.available"), message: swReady ? t("upd.swReady") : t("upd.fileAvailable", { v: r.version }),
+          confirmLabel: swReady ? t("upd.now") : t("common.close"), cancelLabel: t("upd.later"), infoOnly: !swReady,
+        });
+        if (swReady && res.confirmed) r.apply();
+      } else {
+        ctx.notify(t(r.kind === "latest" ? "upd.latest" : r.kind === "offline" ? "upd.offline" : "upd.error", { v: r.version ?? config.version }), "info");
+      }
+    } catch {
+      ctx.notify(t("upd.error"), "info");
+    } finally {
+      const b2 = document.getElementById("top-update");
+      if (b2) { b2.disabled = false; b2.classList.remove("is-busy"); }
+    }
+  };
+  const renderHeader = () => {
+    const label = ctx.i18n.t("upd.check");
+    const btn = h("button", { type: "button", class: "iconbtn", id: "top-update", "aria-label": label, title: label, on: { click: checkUpdate } }, refreshIcon());
+    document.getElementById("header-actions").replaceChildren(btn);
+  };
+
   const renderNav = () => {
     const items = [
       ...modules.map((m) => ({ id: m.id, label: ctx.i18n.t(m.titleKey) })),
@@ -102,6 +147,7 @@ async function main() {
 
   build(loadSettings(ls, settingsKey));
   document.getElementById("app-title").textContent = config.appName;
+  renderHeader();
 
   let adapter;
   try {

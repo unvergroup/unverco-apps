@@ -7,7 +7,7 @@ import messages from "./messages.js";
 import config from "../../config.js";
 import { setRestorePreparer } from "../../core/backup.js";
 import { createEdition } from "../../core/edition.js";
-import { prepareRestore, repairSaved, seedIfEmpty } from "./data.js";
+import { prepareRestore, relocalizeSample, repairSaved, sampleLabels, seedIfEmpty } from "./data.js";
 import { sampleLoadPlan } from "./logic/sample.js";
 import { plural } from "./parts.js";
 import { renderCheck } from "./view-check.js";
@@ -32,7 +32,7 @@ async function seedSample(ctx) {
   try { ls = globalThis.localStorage; } catch { /* depolama kapali: her acilista tohumlanir */ }
   try {
     if (ls && ls.getItem(flag)) return;
-    await seedIfEmpty(ctx.store, sampleLoadPlan({}).steps); // false: veri vardi ya da baska sekme tohumladi
+    await seedIfEmpty(ctx.store, sampleLoadPlan({}, sampleLabels(ctx.i18n.t)).steps); // false: veri vardi ya da baska sekme tohumladi
     if (ls) ls.setItem(flag, "1");
   } catch (e) {
     ctx.fail(e);
@@ -66,6 +66,11 @@ export default {
   id: "guests",
   titleKey: "guests.title",
   messages,
+
+  // The interface language changed (app.js): the built-in sample's words (meals, party names) follow it.
+  async onLocaleChange(ctx) {
+    try { await relocalizeSample(ctx.store, ctx.i18n.t); } catch (e) { ctx.fail(e); }
+  },
 
   async render(container, ctx) {
     const { t } = ctx.i18n;
@@ -116,7 +121,7 @@ export default {
       if (!repairNotice) return null;
       const { records, guestsLost } = repairNotice;
       const el = h("div", { class: "banner row repair-notice", role: "status" },
-        h("span", { text: [plural(t, "guests.repair.notice", records), guestsLost ? plural(t, "guests.repair.lost", guestsLost) : t("guests.repair.noneLost"), t("guests.repair.look")].join(" ") }),
+        h("span", { text: [plural(t, "guests.repair.notice", records), guestsLost ? plural(t, "guests.repair.lost", guestsLost) : t("guests.repair.noneLost"), t("guests.repair.look")].join(t("list.sentence")) }),
         button({ label: t("guests.repair.dismiss"), variant: "ghost", onClick: () => {
           repairNotice = null;
           el.remove();

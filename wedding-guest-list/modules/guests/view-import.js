@@ -7,6 +7,7 @@ import { parse } from "./logic/parse.js";
 import { addRecords, loadData } from "./data.js";
 import { buildImport, previewRows } from "./import-run.js";
 import { badge, plural, rsvpLabel, statusBox } from "./parts.js";
+import { displayName } from "./logic/names.js";
 
 const BIG_INPUT = 200000; // characters / bytes above which the "Reading your list…" line is shown
 
@@ -220,13 +221,13 @@ export function openImport(host, env, opts) {
   }
 
   const rowsText = (lines) => {
-    const shown = lines.slice(0, 8).join(", ");
+    const shown = lines.slice(0, 8).join(t("list.comma"));
     const list = lines.length > 8 ? t("guests.import.rows.more", { list: shown, n: lines.length - 8 }) : shown;
     return plural(t, "guests.import.rows", lines.length, { list });
   };
   const person = (g) => {
-    const n = [g.first, g.last].filter(Boolean).join(" ");
-    return g.party ? `${n} (${g.party})` : n;
+    const n = displayName(g.first, g.last);
+    return g.party ? t("punct.paren", { name: n, detail: g.party }) : n;
   };
 
   function categories(final) {
@@ -247,7 +248,7 @@ export function openImport(host, env, opts) {
     ];
     add("changed", changed.length, "warn", plural(t, "guests.import.cat.changed", changed.length), changed, true);
     if (r.mealsDropped.length) {
-      const names = r.mealsDropped.map((m) => `${m.label} (${plural(t, "guests.import.n.rows", m.rows)})`).join(", ");
+      const names = r.mealsDropped.map((m) => `${m.label} (${plural(t, "guests.import.n.rows", m.rows)})`).join(t("list.comma"));
       list.push({ id: "mealsDropped", n: r.mealsDropped.length, kind: "warn", title: t("guests.import.cat.mealsDropped", { list: names }), items: [], open: false });
     }
     add("possible", S.full.report.possible.length, "warn", plural(t, "guests.import.cat.possible", S.full.report.possible.length),
@@ -284,7 +285,7 @@ export function openImport(host, env, opts) {
     const parts = [plural(t, "guests.import.n.rows", c.rows)];
     const sum = h("p", {}, h("strong", { text: plural(t, "guests.import.n.guests", n) }), ` ${t("guests.import.from", { rows: parts[0] })}`);
     const extra = [c.meals ? plural(t, "guests.import.n.meals", c.meals) : null, c.tables ? plural(t, "guests.import.n.tables", c.tables) : null].filter(Boolean);
-    if (extra.length) sum.append(` · ${extra.join(" · ")}`);
+    if (extra.length) sum.append(`${t("list.dot")}${extra.join(t("list.dot"))}`);
 
     const body = [];
     if (skipOnly) body.push(h("p", { text: t("guests.import.allInList") }));

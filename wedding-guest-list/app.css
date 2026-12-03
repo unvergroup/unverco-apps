@@ -193,3 +193,19 @@ input[type="date"], input[type="time"], input[type="month"], input[type="week"],
   -webkit-appearance: none; appearance: none;
   min-block-size: var(--tap, 44px);
 }
+
+/* ===== 1.1.0: ust sira (baslik + guncelle dugmesi sag ustte, kural 20), Yardim, telefon karti, Cince (kural 28) ===== */
+.header-row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.header-row h1 { flex: 1 1 auto; min-width: 0; margin-bottom: var(--space-2); }
+.header-actions { flex: none; display: flex; gap: var(--space-2); }
+.iconbtn { display: inline-flex; align-items: center; justify-content: center; flex: none; min-width: var(--tap); min-height: var(--tap); padding: 0; border-radius: var(--radius); border: 1px solid var(--brand-muted); background: transparent; color: var(--brand-text); cursor: pointer; }
+.iconbtn:hover { background: rgba(255, 255, 255, .12); }
+.iconbtn:disabled { opacity: .6; cursor: progress; }
+.iconbtn.is-busy svg { animation: iconspin 1s linear infinite; }
+@keyframes iconspin { to { transform: rotate(360deg); } }
+
+/* Cince: bosluksuz metin her karakterden sonra kirilir; Han metninde harf araligi ve buyuk harf donusumu yok; CJK sistem yazi tipleri yedek. */
+:root:lang(zh) { --font-cjk: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", "WenQuanYi Micro Hei"; }
+html:lang(zh) body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", "WenQuanYi Micro Hei", sans-serif; }
+:lang(zh) { line-break: strict; word-break: normal; overflow-wrap: anywhere; letter-spacing: 0; text-transform: none; }
+html:lang(zh) { text-wrap: pretty; }

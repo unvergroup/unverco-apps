@@ -293,7 +293,7 @@ export async function renderPrint(root, env, params = {}) {
   }
 
   const docTitle = (kind) => (kind === "test" ? t("guests.print.doc.test") : kind === "changed" ? t("guests.print.doc.changed")
-    : S.output === "sign" ? `${t("guests.print.doc.sign")} (${t(`guests.print.size.${plan.signSize}`)})` : S.output === "caterer" ? t("guests.print.doc.caterer") : t("guests.print.doc.cards"));
+    : S.output === "sign" ? t("punct.paren", { name: t("guests.print.doc.sign"), detail: t(`guests.print.size.${plan.signSize}`) }) : S.output === "caterer" ? t("guests.print.doc.caterer") : t("guests.print.doc.cards"));
 
   // What was just printed (or handed to the share sheet): the "Mark as printed" offer and the alignment step, same as after the print dialog.
   const afterPrinted = (kind) => {

@@ -56,8 +56,9 @@ function changeParts(t, c, fields, mealLabel, name) {
   return { nodes, spoken };
 }
 
-const row = (name, parts, spoken) => {
-  const li = h("li", { "aria-label": spoken || null }, h("bdi", { text: name }), ...parts.flatMap((p) => [" · ", p]));
+// sep: the dictionary's list separator (list.dot); the code never writes punctuation itself (language owns it).
+const makeRow = (sep) => (name, parts, spoken) => {
+  const li = h("li", { "aria-label": spoken || null }, h("bdi", { text: name }), ...parts.flatMap((p) => [sep, p]));
   return li;
 };
 
@@ -65,6 +66,7 @@ const row = (name, parts, spoken) => {
 // -> { element, update({ prints, data, plan }) -> { reprintIds: [guestId], count }, setBusy(bool), focusHeading() }
 export function createChangesPanel(opts) {
   const { t, formatDate, kind } = opts;
+  const row = makeRow(t("list.dot"));
   const headId = nextId("changes-h");
   const heading = h("h3", { id: headId, tabindex: "-1", text: t("guests.changes.title") });
   const element = h("section", { class: "changes", "aria-labelledby": headId }, heading);
@@ -97,7 +99,7 @@ export function createChangesPanel(opts) {
         ...model.d.added.map((e) => row(nameOf(e) || t("guests.print.unnamed"), [t("guests.changes.row.added"), t("guests.table.n", { n: e.tableNumber })])),
         ...model.d.changed.filter((c) => c.fields.some((f) => NAME_TABLE.includes(f))).map((c) => {
           const p = changeParts(t, c, ["first", "tableNumber"], () => "", nameOf(c.after));
-          return row(nameOf(c.after) || t("guests.print.unnamed"), p.nodes, p.spoken.join(". "));
+          return row(nameOf(c.after) || t("guests.print.unnamed"), p.nodes, p.spoken.join(t("list.stop")));
         }),
         ...model.d.removed.map((e) => row(nameOf(e) || t("guests.print.unnamed"), [t("guests.changes.row.removed")])),
       ];
@@ -139,7 +141,7 @@ export function createChangesPanel(opts) {
         const c = changedBy.get(e.guestId);
         const fields = ["first", "tableNumber", ...(showMeal ? ["mealId"] : [])];
         const p = c ? changeParts(t, c, fields, mealLabel, name) : { nodes: [], spoken: [] };
-        reprint.push(p.nodes.length ? row(name, p.nodes, p.spoken.join(". ")) : row(name, [t("guests.changes.row.symbol")]));
+        reprint.push(p.nodes.length ? row(name, p.nodes, p.spoken.join(t("list.stop"))) : row(name, [t("guests.changes.row.symbol")]));
       }
     }
     const discard = set.discard.map((e) => {
@@ -150,7 +152,7 @@ export function createChangesPanel(opts) {
     const keep = set.noReprint.map((e) => {
       const c = changedBy.get(e.guestId);
       const p = changeParts(t, c, ["mealId", "rsvp"], mealLabel, nameOf(e));
-      return row(nameOf(e) || t("guests.print.unnamed"), p.nodes, p.spoken.join(". "));
+      return row(nameOf(e) || t("guests.print.unnamed"), p.nodes, p.spoken.join(t("list.stop")));
     });
     out.push(groupEl("reprint", t("guests.changes.g.reprint"), reprint), groupEl("discard", t("guests.changes.g.discard"), discard), groupEl("keep", t("guests.changes.g.keep"), keep));
     if (set.print.length) {

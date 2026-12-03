@@ -127,7 +127,7 @@ export function createAlignPanel(api) {
       const spec = customSpec();
       const r = validateCustom(spec, { x: api.plan().offX100, y: api.plan().offY100 });
       if (!r.ok) {
-        alertBox.textContent = r.errors.map((e) => cardMessage(t, e)).join(" ");
+        alertBox.textContent = r.errors.map((e) => cardMessage(t, e)).join(t("list.sentence"));
         const said = (f, text) => { if (!fieldErr[f].textContent) fieldErr[f].textContent = text; };
         for (const e of r.errors) {
           if (e.field && inputs[e.field]) { inputs[e.field].setAttribute("aria-invalid", "true"); said(e.field, cardMessage(t, e)); }

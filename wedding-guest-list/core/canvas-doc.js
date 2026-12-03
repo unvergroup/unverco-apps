@@ -5,7 +5,8 @@
 // Birim: komutlar pt cinsindendir; canvas dpi / 72 ile olceklenir. Buyuk afisler dusuk dpi ile cizilir (iOS canvas ~16,7 milyon piksel siniri).
 import { base64ToBytes, buildPdf } from "./pdf.js";
 
-export const FAMILY = 'Lora, Georgia, "Times New Roman", serif';
+// Lora has no Han glyphs: the CJK system fonts follow it so Chinese names are drawn (PDF and canvas) instead of empty boxes.
+export const FAMILY = 'Lora, Georgia, "Times New Roman", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", "WenQuanYi Micro Hei", serif';
 const fontOf = (f) => `${f.style === "italic" ? "italic " : ""}${f.weight || 400} ${f.size}px ${FAMILY}`;
 
 // Besin isaretleri: 24 x 24'luk kutuda (parts.js SHAPES ile ayni sekiller).
