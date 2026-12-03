@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Kaşif — UNVERCO uygulamaları için model tabanlı keşif testi.
+// Kaşif 1.1.0 — UNVERCO uygulamaları için model tabanlı keşif testi.
 //
 // Gerçek bir kullanıcı gibi rastgele ama tohumla TEKRARLANABİLİR hareket dizileri üretir
 // (fast-check fc.commands), her adımdan sonra değişmez kuralları denetler, bir kural
@@ -16,6 +16,7 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import fc from "fast-check";
 import { chromium } from "@playwright/test";
 
@@ -41,8 +42,15 @@ const VARSAYILAN = {
   ingilizceSozcuklerAvrupa: ["Save", "Cancel", "Delete", "Edit", "Settings", "Close", "Add", "Remove", "Back", "Next", "Search",
     "Yes", "Done", "Confirm", "Continue", "Dismiss", "Later", "Refresh", "Clear"],
   haric: [], // değişmez denetiminden çıkarılacak CSS seçicileri
+  // Dillerin kendi adları (endonym): dil seçicide / dil listesinde İngilizce arayüzde de doğal olarak görünür
+  dilAdlari: ["English", "Deutsch", "Français", "Español", "Türkçe", "中文", "简体中文", "繁體中文", "Português", "Italiano",
+    "Nederlands", "Polski", "Svenska", "Dansk", "Norsk", "Suomi", "Čeština", "Magyar", "Română", "Ελληνικά", "Русский",
+    "Українська", "日本語", "한국어", "Bahasa Indonesia", "Tiếng Việt"],
+  // Açılışta dil seçici ana ekranda yoksa önce bu desene uyan ayar ekranlarında aranır (6 dilde "Ayarlar")
+  ayarDeseni: "setting|ayar|einstell|param|r[ée]glage|ajuste|configur|pr[ée]f|option|设置|設定",
 };
 
+export const SURUM = "1.1.0";
 const LOCALE = { en: "en-US", de: "de-DE", fr: "fr-FR", es: "es-ES", zh: "zh-CN", tr: "tr-TR" };
 
 const DEGISMEZLER = {
@@ -107,8 +115,41 @@ function ayarKur(argv) {
     console.error(`hata: ${ay.dist}/index.html yok`);
     process.exit(2);
   }
+  ay.yerelDegerler = yerelDegerleriOku(ay.dist);
   return ay;
 }
+
+// dist/locales/<dil>.js (en ve zh dışındaki) dosyalarından ü/ö/ç içeren çeviri değerlerini okur.
+// Dosya çalıştırılmaz; yalnız "anahtar": "değer" satırları metin olarak ayrıştırılır. Dosya yoksa boş liste.
+// Bu değerler "ingilizcede-turkce-harf" denetiminde Türkçeye özgü olmayan harfleri (ü ö ç) gerçek sızıntı
+// sayabilmek için kullanılır (ör. "Keine Einträge für diesen Zeitraum.").
+export function yerelDegerleriOku(dist) {
+  const klasor = path.join(dist, "locales");
+  const degerler = new Set();
+  let dosyalar = [];
+  try { dosyalar = fs.readdirSync(klasor).filter((f) => /^[a-z]{2}(-[A-Za-z]+)?\.(m?js|json)$/.test(f) && !/^(en|zh)\b/.test(f)); } catch { return []; }
+  const desen = /"(?:[^"\\\n]|\\.)*"\s*:\s*("(?:[^"\\\n]|\\.)*")/g;
+  for (const f of dosyalar) {
+    let metin = "";
+    try { metin = fs.readFileSync(path.join(klasor, f), "utf8"); } catch { continue; }
+    for (const m of metin.matchAll(desen)) {
+      let v;
+      try { v = JSON.parse(m[1]); } catch { continue; }
+      v = v.trim().replace(/\s+/g, " ");
+      if (v && /[üöçÜÖÇ]/.test(v)) degerler.add(v);
+    }
+  }
+  return [...degerler];
+}
+
+// Dil seçicideki değerlerden hedef dile uyanı seçer: "de" → "de" | "de-DE" | ilk "de-…"
+export function dilSecenegi(secenekler, dil) {
+  if (!secenekler?.length) return null;
+  if (secenekler.includes(dil)) return dil;
+  if (LOCALE[dil] && secenekler.includes(LOCALE[dil])) return LOCALE[dil];
+  return secenekler.find((v) => v.toLowerCase().startsWith(dil + "-")) || null;
+}
+const ayniDil = (a, b) => !!a && !!b && (a.toLowerCase() === b.toLowerCase() || a.toLowerCase().startsWith(b.toLowerCase() + "-"));
 
 // ---------------------------------------------------------------- yerel sunucu (yalnız 127.0.0.1)
 const MIME = {
@@ -211,6 +252,21 @@ function sayfaAdaySec({ tur, i, haric }) {
     secili: el.tagName === "SELECT" ? el.value : undefined,
     min: el.min || "", max: el.max || "", merkez: { x: r.left + r.width / 2, y: r.top + r.height / 2 },
   };
+}
+
+// Açılışta dil seçici aranırken: hash olmayan, adı/kimliği ayar ekranına benzeyen menü öğeleri (ör. wedding'in
+// "Settings" sekmesi). i ≥ 0 ise i'nci öğe data-kasif-hedef ile işaretlenir.
+function sayfaAyarAday({ kaynak, i }) {
+  for (const e of document.querySelectorAll("[data-kasif-hedef]")) e.removeAttribute("data-kasif-hedef");
+  const d = new RegExp(kaynak, "i");
+  const l = [...document.querySelectorAll("nav a, nav button, [role=navigation] a, [role=navigation] button, [role=tab], header a, header button")].filter((el) => {
+    if (el.getAttribute("href")?.startsWith("#")) return false; // hash rotaları ayrıca denenir
+    const r = el.getBoundingClientRect();
+    const iz = [el.id, el.getAttribute("aria-controls"), el.getAttribute("aria-label"), el.getAttribute("title"), el.innerText].join(" ");
+    return r.width > 2 && r.height > 2 && d.test(iz);
+  });
+  if (i >= 0 && l[i]) l[i].setAttribute("data-kasif-hedef", "");
+  return { n: l.length, isaretli: i >= 0 && !!l[i] };
 }
 
 function sayfaFormDoldur({ deger }) {
@@ -382,6 +438,37 @@ function sayfaDenetle(o) {
   }
 
   // 5. Tek satırlık düğmeler
+  // Çok satırlı kart / liste satırı düğmeleri (ad + tarih + tutar, simge üstte etiket altta, büyük kutucuk) tasarım gereği
+  // birden çok satırdır: tek satır kuralı onlara uygulanmaz. Tek metinli normal düğme kuralda kalır.
+  const gorunurCocuklar = (el) => [...el.children].filter((c) => {
+    const ds = getComputedStyle(c).display;
+    if (ds === "none" || ds === "contents") return false;
+    const q = c.getBoundingClientRect();
+    return q.width > 1 && q.height > 1;
+  });
+  const dogrudanMetin = (el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim());
+  const kartDugme = (b, metin, r, cs, lh, metinBoy) => {
+    // (a) innerText'te harf/rakam içeren ≥ 2 satır: blok alt öğeler (ad / tarih / tutar)
+    if (metin.split("\n").filter((s) => /[\p{L}\p{N}]/u.test(s)).length >= 2) return "cok-satirli-metin";
+    // (b) dikey dizilmiş ≥ 2 görünür blok alt öğe (tek sarmalayıcı varsa içine inilir)
+    let kap = b;
+    for (let d = 0; d < 3; d++) {
+      const c = gorunurCocuklar(kap);
+      if (c.length === 1 && !dogrudanMetin(kap)) kap = c[0]; else break;
+    }
+    const bloklar = gorunurCocuklar(kap).filter((c) => !getComputedStyle(c).display.startsWith("inline")).map((c) => c.getBoundingClientRect());
+    for (let x = 0; x < bloklar.length; x++) for (let y = x + 1; y < bloklar.length; y++) {
+      if (bloklar[x].bottom <= bloklar[y].top + 1 || bloklar[y].bottom <= bloklar[x].top + 1) return "dikey-bloklar";
+    }
+    // (c) alt öğeli büyük kutucuk: yükseklik ≥ 2 × tek satır (satır + dolgu + kenar) ve metin yüksekliğin yarısından azını kaplıyor
+    const dikeyEk = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+    if (b.children.length && r.height >= 2 * (lh + dikeyEk) && metinBoy > 0 && metinBoy <= r.height / 2) return "kutucuk";
+    // (d) bağlantı görünümlü düğme (zemin yok, kenar yok, yatay dolgu yok): metin bağlantısı gibi sarılabilir
+    const saydam = /rgba\([^)]*,\s*0\)|transparent/.test(cs.backgroundColor) && cs.backgroundImage === "none";
+    const kenarsiz = ["Top", "Right", "Bottom", "Left"].every((k) => parseFloat(cs["border" + k + "Width"]) === 0);
+    if (saydam && kenarsiz && parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) <= 4) return "baglanti-gorunumlu";
+    return "";
+  };
   for (const b of document.body.querySelectorAll("button, a.btn, [role=button], input[type=submit], input[type=button]")) {
     if (!gorunur(b)) continue;
     const metin = (b.tagName === "INPUT" ? b.value : b.innerText || "").trim();
@@ -390,17 +477,24 @@ function sayfaDenetle(o) {
     say(5);
     const r = b.getBoundingClientRect();
     const cs = getComputedStyle(b);
-    let satir = 1;
+    let satir = 1, metinBoy = 0;
+    const lh = cs.lineHeight === "normal" ? parseFloat(cs.fontSize) * 1.2 : parseFloat(cs.lineHeight);
     if (b.tagName !== "INPUT") {
       const rg = document.createRange();
       rg.selectNodeContents(b);
       const ustler = [];
-      const lh = cs.lineHeight === "normal" ? parseFloat(cs.fontSize) * 1.2 : parseFloat(cs.lineHeight);
+      let ust = Infinity, alt = -Infinity;
       for (const q of rg.getClientRects()) {
         if (q.width < 1 || q.height < 1) continue;
         if (!ustler.some((u) => Math.abs(u - q.top) < lh * 0.5)) ustler.push(q.top);
+        ust = Math.min(ust, q.top); alt = Math.max(alt, q.bottom);
       }
       satir = Math.max(1, ustler.length);
+      metinBoy = alt > ust ? alt - ust : 0;
+    }
+    if ((satir > 1 || r.height > 48.5) && b.tagName !== "INPUT") {
+      const neden = kartDugme(b, metin, r, cs, lh, metinBoy);
+      if (neden) { say("5-kart-atlandi"); continue; }
     }
     if (satir > 1) {
       ekle({ inv: 5, tur: cs.hyphens === "auto" ? "hecelenmis-dugme" : "iki-satirli-dugme", ek: rota,
@@ -429,18 +523,45 @@ function sayfaDenetle(o) {
     const lp = p.closest("[lang]");
     metinler.push({ t: temizle(n.nodeValue), dil: (lp ? lp.getAttribute("lang") : "").toLowerCase(), p });
   }
-  const KOTU = o.dil === "de" ? /\b(NaN|undefined|Invalid Date)\b|\[object Object\]/ : /\b(NaN|undefined|null|Invalid Date)\b|\[object Object\]/;
+  // 6. Bozuk değer. "null" yalnız kısa metinde (≤ 120 karakter) ve lisans / kod bölümü dışında aranır:
+  // uzun düz yazıda (ör. font lisansı "null and void") İngilizce sözcüktür. NaN / undefined / Invalid Date / [object Object] her yerde.
+  const KOTU = /\b(NaN|undefined|Invalid Date)\b|\[object Object\]/;
+  const LISANS = "pre, code, [class*=licen], [id*=licen], [class*=Licen], [id*=Licen]";
   for (const { t, p } of metinler) {
     say(6);
-    const m = t.match(KOTU);
+    let m = t.match(KOTU);
+    if (!m && o.dil !== "de" && t.trim().length <= 120 && !p.closest(LISANS)) m = t.match(/\bnull\b/);
     if (m) ekle({ inv: 6, tur: "bozuk-deger", ek: rota + "|" + m[0], mesaj: `görünür metinde "${m[0]}": "${t.trim().slice(0, 80)}"`, olcum: { oge: anahtar(p), metin: t.trim().slice(0, 120) } });
   }
+  // 7. Dil sızıntısı — yalnız sayfa gerçekten hedef dildeyse (<html lang> hedefle uyuşuyorsa). Uyuşmuyorsa dil
+  // ayarlanamamıştır: dile bağlı denetimler bu adımda atlanır, Node tarafı tek bir "dil-ayarlanamadi" uyarısı yazar.
   const sayfaDili = (document.documentElement.lang || "").toLowerCase();
-  if (o.dil === "en") {
+  const dilUyumsuz = !!sayfaDili && !(sayfaDili === o.dil || sayfaDili.startsWith(o.dil + "-"));
+  if (dilUyumsuz) {
+    say("7-dil-uyumsuz-atlandi");
+  } else if (o.dil === "en") {
+    const kac = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const dilAdi = new RegExp(`(?<![\\p{L}])(?:${o.dilAdlari.map(kac).join("|")})(?![\\p{L}])`, "gu");
+    const yerel = new Set(o.yerelDegerler);
+    // {param} içeren değerler kalıp olarak eşleşir ("Keine Einträge für {x}.")
+    const kaliplar = o.yerelDegerler.filter((v) => /\{[^}]+\}/.test(v)).map((v) => {
+      const parca = v.split(/\{[^}]+\}/);
+      if (parca.join("").replace(/[^\p{L}]/gu, "").length < 6) return null;
+      return new RegExp("^" + parca.map(kac).join(".+?") + "$", "u");
+    }).filter(Boolean);
+    const sade = (s) => s.trim().replace(/\s+/g, " ");
+    const yereldeVar = (s) => { const x = sade(s); return x && (yerel.has(x) || kaliplar.some((k) => k.test(x))); };
     for (const { t, dil, p } of metinler) {
       if (dil && !dil.startsWith("en")) continue;
       say(7);
-      const m = t.match(/[ğüşıöçĞÜŞİÖÇ]/);
+      const tt = t.replace(dilAdi, " ");
+      // Türkçeye özgü harf (ı İ ş ğ) her zaman sızıntıdır; ü ö ç Almanca/Fransızca kullanıcı verisinde de olur:
+      // yalnız aynı metinde Türkçeye özgü harf varsa ya da metin uygulamanın tr/de/fr/es çeviri değerlerinden biriyse
+      let m = tt.match(/[ğşıĞŞİ]/);
+      if (!m) {
+        const m2 = tt.match(/[üöçÜÖÇ]/);
+        if (m2 && (yereldeVar(t) || yereldeVar(p.textContent || ""))) m = m2;
+      }
       if (m) ekle({ inv: 7, tur: "ingilizcede-turkce-harf", ek: "en|" + t.trim().replace(/\d+/g, "#").slice(0, 24), mesaj: `İngilizce arayüzde "${m[0]}" harfi: "${t.trim().slice(0, 80)}"`, olcum: { oge: anahtar(p), metin: t.trim().slice(0, 120), sayfaDili } });
     }
   } else {
@@ -506,7 +627,7 @@ function sayfaDenetle(o) {
         olcum: { oge: anahtar(el), metin: metinOf(el).slice(0, 40), kutu: kutu(el.getBoundingClientRect()), on: cs.color, zemin: `rgb(${Math.round(z.r)}, ${Math.round(z.g)}, ${Math.round(z.b)})`, oran: Math.round(oran * 100) / 100, esik, yaziPx: px } });
     }
   }
-  return { V, sayac, rota, acikPencere: acik.length };
+  return { V, sayac, rota, acikPencere: acik.length, dilUyumsuz: dilUyumsuz ? { hedef: o.dil, sayfaDili } : null };
 }
 
 // ---------------------------------------------------------------- komutlar
@@ -600,17 +721,8 @@ class Oturum {
       if (!izinli.has(host)) this.disIstek.push({ url: u.slice(0, 200), host, adim: this.adimNo });
       return rt.abort("blockedbyclient");
     });
-    this.page = await this.ctx.newPage();
-    this.ctx.on("page", (p) => { if (p !== this.page) p.close().catch(() => {}); });
-    this.page.on("pageerror", (e) => this.hatalar.push({ tur: "pageerror", metin: String(e.message || e).slice(0, 300), adim: this.adimNo }));
-    this.page.on("console", (m) => {
-      if (m.type() !== "error") return;
-      const yer = m.location()?.url || "";
-      if (this.engellenen.has(yer) || /ERR_BLOCKED_BY_CLIENT/.test(m.text())) return;
-      this.hatalar.push({ tur: "console.error", metin: m.text().slice(0, 300), adim: this.adimNo });
-    });
-    this.page.on("dialog", (d) => d.dismiss().catch(() => {}));
-    await this.page.addInitScript(() => {
+    this.ctx.on("page", (p) => { if (!this.sayfaAciliyor && p !== this.page) p.close().catch(() => {}); });
+    await this.ctx.addInitScript(() => {
       window.print = () => {};
       // Bekleyen IndexedDB işlemlerini say: "sakin" beklemesi kayıt bitmeden ölçüm yapmasın
       window.__kasifBekleyen = 0;
@@ -628,20 +740,81 @@ class Oturum {
         IDBFactory.prototype.open = function (...a) { const q = ac.apply(this, a); izle(q, ["success", "error", "blocked"]); return q; };
       } catch {}
     });
-    this.page.setDefaultTimeout(4000);
-    await this.page.goto(taban + "/", { waitUntil: "load" });
-    await this.sakin(60, 1500);
-    await this.statikIsaretle();
+    await this.sayfaAc();
     // Başlangıç dili (komut sayılmaz)
-    const d = await this.page.evaluate(sayfaAdaySec, { tur: "dil", i: 0, haric: [] });
-    if (d.n && d.secili !== this.ortam.dil && d.secenekler.includes(this.ortam.dil)) {
-      await this.page.locator("[data-kasif-hedef]").first().selectOption(this.ortam.dil).catch(() => {});
-      await this.sakin(40, 1000);
-    }
+    this.dilBilgisi = { dil: this.ortam.dil, ...(await this.dilKur()) };
     await this.rotaTopla();
     this.g.ist.sure.baslat += Date.now() - t0;
-    this.gunluk.push({ no: 0, ne: "Uygulamayı aç", ayrinti: `dil ${this.ortam.dil}, genişlik ${this.ortam.genislik} px, tema ${this.ortam.tema === "dark" ? "koyu" : "açık"}`, rota: await this.hash() });
+    this.gunluk.push({ no: 0, ne: "Uygulamayı aç", ayrinti: `dil ${this.ortam.dil}, genişlik ${this.ortam.genislik} px, tema ${this.ortam.tema === "dark" ? "koyu" : "açık"}${this.dilBilgisi.yeniden ? ` (dil seçici ${this.dilBilgisi.yer} ekranında bulundu, "${this.dilBilgisi.deger}" seçildi, uygulama yeniden açıldı)` : ""}`, rota: await this.hash() });
     await this.denetle({ rotaDegisti: false, oncekiRota: "" });
+  }
+
+  // Uygulamayı yeni bir sekmede açar (aynı bağlam: depolama korunur). Önceki sekme varsa kapatılır.
+  async sayfaAc() {
+    const eski = this.page;
+    this.sayfaAciliyor = true;
+    try { this.page = await this.ctx.newPage(); } finally { this.sayfaAciliyor = false; }
+    if (eski) await eski.close().catch(() => {});
+    const p = this.page;
+    p.on("pageerror", (e) => this.hatalar.push({ tur: "pageerror", metin: String(e.message || e).slice(0, 300), adim: this.adimNo }));
+    p.on("console", (m) => {
+      if (m.type() !== "error") return;
+      const yer = m.location()?.url || "";
+      if (this.engellenen.has(yer) || /ERR_BLOCKED_BY_CLIENT/.test(m.text())) return;
+      this.hatalar.push({ tur: "console.error", metin: m.text().slice(0, 300), adim: this.adimNo });
+    });
+    p.on("dialog", (d) => d.dismiss().catch(() => {}));
+    p.setDefaultTimeout(4000);
+    this.tiklar = [];
+    await p.goto(this.g.taban + "/", { waitUntil: "load" });
+    await this.sakin(60, 1500);
+    await this.statikIsaretle();
+  }
+
+  // Açılış dili: önce ekrandaki dil seçici. Yoksa ve <html lang> hedef dil değilse, dil seçici ayar ekranlarında
+  // (menüdeki #/settings benzeri rotalar ve "Settings/Ayarlar/…" sekmeleri), sonra diğer menü rotalarında aranır.
+  // Bulunursa hedef dil seçilir ve uygulama temiz bir sekmede yeniden açılır (kullanıcı dili önceden seçmiş gibi).
+  async dilKur() {
+    const dil = this.ortam.dil;
+    const sec = async () => {
+      const d = await this.page.evaluate(sayfaAdaySec, { tur: "dil", i: 0, haric: [] }).catch(() => ({ n: 0 }));
+      if (!d.n) return null;
+      const v = dilSecenegi(d.secenekler, dil);
+      if (!v) return { secildi: false };
+      if (d.secili !== v) {
+        await this.page.locator("[data-kasif-hedef]").first().selectOption(v, { timeout: 1500 }).catch(() => {});
+        await this.sakin(40, 1000);
+      }
+      return { secildi: true, deger: v };
+    };
+    const ilk = await sec();
+    if (ilk) return { yer: "ana", ...ilk };
+    if (await this.dilBekle(800)) return { yer: "gerek-yok" }; // uygulama dili kendisi (tarayıcı dilinden) kuruyor olabilir
+    await this.rotaTopla();
+    const desen = new RegExp(this.g.ay.ayarDeseni, "i");
+    const ayarHash = this.rotalar.filter((r) => desen.test(r));
+    const digerHash = this.rotalar.filter((r) => !desen.test(r)).slice(0, 4);
+    const tiklanir = (await this.page.evaluate(sayfaAyarAday, { kaynak: this.g.ay.ayarDeseni, i: -1 }).catch(() => ({ n: 0 }))).n;
+    const denemeler = [...ayarHash.map((h) => ({ h })), ...Array.from({ length: Math.min(tiklanir, 3) }, (_, i) => ({ i })), ...digerHash.map((h) => ({ h }))];
+    for (const d of denemeler) {
+      try {
+        if (d.h) await this.page.evaluate((r) => { location.hash = r; }, d.h);
+        else {
+          const ok = (await this.page.evaluate(sayfaAyarAday, { kaynak: this.g.ay.ayarDeseni, i: d.i })).isaretli;
+          if (!ok) continue;
+          await this.page.locator("[data-kasif-hedef]").first().click({ timeout: 1500 });
+        }
+        await this.sakin(40, 1200);
+        const s = await sec();
+        if (!s?.secildi) continue;
+        const yer = d.h || "ayar sekmesi";
+        await this.sayfaAc();
+        return { yer, ...s, yeniden: true };
+      } catch { /* bu aday olmadı: sıradaki */ }
+    }
+    // Bulunamadı: uygulama ana ekranla yeniden açılır ki keşif her koşuda aynı yerden başlasın
+    if (denemeler.length) await this.sayfaAc();
+    return { yer: "yok", secildi: false };
   }
 
   async kapat() { await this.ctx?.close().catch(() => {}); }
@@ -802,12 +975,12 @@ class Oturum {
         }
         case "dil": {
           const s = await p.evaluate(sayfaAdaySec, { tur: "dil", i: 0, haric: [] });
-          const d = this.g.ay.diller.filter((x) => x !== this.ortam.dil && s.secenekler?.includes(x));
+          const d = this.g.ay.diller.filter((x) => x !== this.ortam.dil && dilSecenegi(s.secenekler, x));
           if (!s.n || !d.length) { kayit.ayrinti = "dil seçici yok, atlandı"; break; }
           const v = d[k.a % d.length];
           kayit.ayrinti = `${this.ortam.dil} → ${v}`;
           this.ortam.dil = v;
-          await p.locator("[data-kasif-hedef]").first().selectOption(v, { timeout: 1200 });
+          await p.locator("[data-kasif-hedef]").first().selectOption(dilSecenegi(s.secenekler, v), { timeout: 1200 });
           break;
         }
       }
@@ -829,10 +1002,15 @@ class Oturum {
     let sonuc;
     const t1 = Date.now();
     try {
-      sonuc = await this.page.evaluate(sayfaDenetle, {
+      const arg = {
         rotaDegisti, oncekiRota, dil: this.ortam.dil, yazilan: this.yazilan, haric: ay.haric, adimNo: this.adimNo,
         kontrastOrnek: 40, ingilizce: ay.ingilizceSozcukler, ingilizceAvrupa: ay.ingilizceSozcuklerAvrupa,
-      });
+        dilAdlari: ay.dilAdlari, yerelDegerler: ay.yerelDegerler || [],
+      };
+      sonuc = await this.page.evaluate(sayfaDenetle, arg);
+      // Uygulama dili eşzamansız (çeviri dosyası yüklenince) değiştiriyor olabilir: kısa bekle, dil oturduysa yeniden denetle
+      if (sonuc.dilUyumsuz && (await this.dilBekle(1000))) sonuc = await this.page.evaluate(sayfaDenetle, arg);
+      if (sonuc.dilUyumsuz) this.dilUyarisi(sonuc.dilUyumsuz, sonuc.rota);
     } catch (e) {
       sonuc = { V: [], sayac: {}, rota: "" };
       this.hatalar.push({ tur: "denetim", metin: "sayfa denetlenemedi: " + String(e.message || e).split("\n")[0], adim: this.adimNo });
@@ -873,6 +1051,38 @@ class Oturum {
       if (this.secenek.kanit) await this.kanitTopla(durdur);
       throw new KasifHata(durdur, this);
     }
+  }
+
+  // <html lang> hedef dile gelene kadar (en çok ms) bekler; geldiyse true
+  async dilBekle(ms) {
+    const son = Date.now() + ms;
+    for (;;) {
+      const l = await this.page.evaluate(() => document.documentElement.lang || "").catch(() => "");
+      if (!l || ayniDil(l, this.ortam.dil)) return true;
+      if (Date.now() > son) return false;
+      await new Promise((ok) => setTimeout(ok, 100));
+    }
+  }
+
+  // Ürün hatası değil, Kaşif'in sınırı: hedef dil ayarlanamadı, dile bağlı denetimler bu adımda atlandı.
+  // Hedef dil başına tek uyarı; kaç koşuda / adımda görüldüğü sayılır.
+  dilUyarisi({ hedef, sayfaDili }, rota) {
+    const u = this.g.ist.uyari;
+    const imza = `dil-ayarlanamadi|${hedef}`;
+    if (!u.has(imza)) {
+      const b = this.dilBilgisi || {};
+      const acilis = b.dil && b.dil !== hedef ? `koşu "${b.dil}" diliyle açıldı, "${hedef}" diline koşu içinde "Dili değiştir" ile geçildi; sayfa dili "${sayfaDili}" kaldı`
+        : b.yer === "ana" ? (b.secildi ? `ana ekrandaki dil seçicide "${b.deger}" seçildi` : "ana ekrandaki dil seçicide bu dil yok")
+        : b.yer === "yok" ? "dil seçici ana ekranda ve ayar ekranlarında bulunamadı"
+        : b.yeniden ? `dil seçici ${b.yer} ekranında bulundu, "${b.deger}" seçildi, uygulama yeniden açıldı`
+        : "açılışta sayfa dili hedefle uyuşuyordu (sonradan değişti)";
+      u.set(imza, { imza, tur: "dil-ayarlanamadi", hedef, sayfaDili, rota, acilis, ortam: { ...this.ortam }, kosu: 0, adim: 0,
+        mesaj: `hedef dil "${hedef}", sayfa <html lang="${sayfaDili}">: dil ayarlanamadı; dile bağlı denetimler (çevrilmemiş düğme, İngilizcede Türkçe harf) bu adımlarda atlandı. Açılış: ${acilis}` });
+    }
+    const k = u.get(imza);
+    k.adim++;
+    if (!this.uyariGorulen) this.uyariGorulen = new Set();
+    if (!this.uyariGorulen.has(imza)) { this.uyariGorulen.add(imza); k.kosu++; }
   }
 
   async kanitTopla(v) {
@@ -991,9 +1201,11 @@ function raporYaz(g, bulgular, sureSn) {
   try { surum = JSON.parse(fs.readFileSync(path.join(ay.dist, "version.json"), "utf8")).version || ""; } catch {}
   const betik = path.resolve(new URL(import.meta.url).pathname);
   const json = {
-    arac: "kasif", surum: "1.0.0", urun, urunSurumu: surum, dist: ay.dist, tarih: new Date().toISOString(),
+    arac: "kasif", surum: SURUM, urun, urunSurumu: surum, dist: ay.dist, tarih: new Date().toISOString(),
     ayarlar: { diller: ay.diller, genislikler: ay.genislikler, temalar: ay.temalar, kosu: ay.kosu, adim: ay.adim, tohum: ay.tohum, sure: ay.sure, paralel: ay.paralel },
-    ozet: { kosu: g.ist.kosu, kucultmeKosusu: g.ist.kucultmeKosusu, adim: g.ist.adim, atlananAdim: g.ist.atlanan, sureSn, bulgu: bulgular.length, denetim: g.ist.denetim, ihlal: g.ist.ihlal, aracHatasi: g.ist.aracHatasi.slice(0, 20) },
+    ozet: { kosu: g.ist.kosu, kucultmeKosusu: g.ist.kucultmeKosusu, adim: g.ist.adim, atlananAdim: g.ist.atlanan, sureSn, bulgu: bulgular.length, uyari: g.ist.uyari.size, denetim: g.ist.denetim, ihlal: g.ist.ihlal, aracHatasi: g.ist.aracHatasi.slice(0, 20) },
+    // Uyarılar ürün hatası değildir (Kaşif'in o koşuda ölçemediği şey); bulgu sayısına ve çıkış koduna girmez
+    uyarilar: [...g.ist.uyari.values()],
     bulgular: bulgular.map((b, i) => ({
       no: i + 1, imza: b.imza, degismez: b.h.ihlal.inv, degismezAdi: DEGISMEZLER[b.h.ihlal.inv], tur: b.h.ihlal.tur, mesaj: b.h.ihlal.mesaj,
       baslangicOrtami: b.baslangicOrtami, hataAnindakiOrtam: b.h.ortam, adimSayisi: b.h.komutlar.length, adimlar: b.h.adimlar, komutlar: b.h.komutlar,
@@ -1012,6 +1224,11 @@ function raporYaz(g, bulgular, sureSn) {
   L.push(`Ayar: diller ${ay.diller.join(",")} · genişlikler ${ay.genislikler.join(",")} · temalar ${ay.temalar.map(tema).join(",")} · ${ay.kosu} koşu × en çok ${ay.adim} adım · tohum ${ay.tohum} · ${ay.paralel} paralel işçi`, "");
   if (g.ist.kosu < ay.kosu) L.push(`> **Uyarı:** süre sınırı (${ay.sure} dk) doldu; ${ay.kosu} koşunun yalnız ${g.ist.kosu} tanesi yapıldı.`, "");
   if (!bulgular.length) L.push("**Bulgu yok.** Hiçbir değişmez bozulmadı.", "");
+  if (g.ist.uyari.size) {
+    L.push(`## Uyarılar (ürün hatası değil — ${g.ist.uyari.size})`, "");
+    for (const u of g.ist.uyari.values()) L.push(`- **${u.tur}** (${u.hedef}): ${u.mesaj} — ${u.kosu} koşu, ${u.adim} adım; ilk görülen: ${u.ortam.genislik} px, ${tema(u.ortam.tema)} tema, rota \`${u.rota || "#"}\``);
+    L.push("", "_Dil ayarlanamayan adımlarda dil sızıntısı (7) denetlenmedi; o dildeki çeviri hataları bu taramada görünmez. Ürün ilk açılışta dil seçtirmiyor ya da tarayıcı dilini algılamıyorsa bunu ayrıca değerlendirin._", "");
+  }
   bulgular.forEach((b, i) => {
     const j = json.bulgular[i];
     L.push(`## Bulgu ${i + 1}: ${j.degismezAdi} — ${j.tur}`, "");
@@ -1025,7 +1242,7 @@ function raporYaz(g, bulgular, sureSn) {
     L.push("Tekrar komutu:", "", "```", j.tekrarKomutu, "```", "");
   });
   L.push("## Özet", "");
-  L.push(`- Koşu: ${json.ozet.kosu} keşif + ${json.ozet.kucultmeKosusu} küçültme · adım: ${json.ozet.adim} (yapılamayan ${json.ozet.atlananAdim}) · süre: ${Math.floor(sureSn / 60)} dk ${sureSn % 60} sn · bulgu: ${bulgular.length}`);
+  L.push(`- Koşu: ${json.ozet.kosu} keşif + ${json.ozet.kucultmeKosusu} küçültme · adım: ${json.ozet.adim} (yapılamayan ${json.ozet.atlananAdim}) · süre: ${Math.floor(sureSn / 60)} dk ${sureSn % 60} sn · bulgu: ${bulgular.length} · uyarı: ${g.ist.uyari.size}`);
   if (g.ist.aracHatasi.length) L.push(`- Araç hatası (koşu yarıda kaldı): ${g.ist.aracHatasi.length} — ilk: ${g.ist.aracHatasi[0]}`);
   L.push("", "| # | Değişmez | Denetim | İhlal (adım) | Bulgu |", "|---|---|---|---|---|");
   for (const [k, ad] of Object.entries(DEGISMEZLER)) {
@@ -1042,7 +1259,7 @@ async function main() {
   const { srv, taban } = await sunucuBaslat(ay.dist);
   // Kaydırma çubukları gizlenmez: Windows/Linux masaüstündeki gibi ~15 px yer kaplarlar (dar kenar payı hatalarını gösterir)
   const tarayici = await chromium.launch({ executablePath: chromiumYolu(), args: ["--disable-gpu", "--no-first-run"], ignoreDefaultArgs: ["--hide-scrollbars"] });
-  const g = { tarayici, taban, ay, basla: Date.now(), ist: { kosu: 0, kucultmeKosusu: 0, adim: 0, atlanan: 0, sure: { baslat: 0, eylem: 0, denetim: 0 }, denetim: {}, ihlal: {}, aracHatasi: [] } };
+  const g = { tarayici, taban, ay, basla: Date.now(), ist: { kosu: 0, kucultmeKosusu: 0, adim: 0, atlanan: 0, sure: { baslat: 0, eylem: 0, denetim: 0 }, denetim: {}, ihlal: {}, aracHatasi: [], uyari: new Map() } };
   let kod = 0;
   try {
     if (ay.tekrar) {
@@ -1052,6 +1269,7 @@ async function main() {
       const r = await oynat(g, b.baslangicOrtami, b.komutlar, b.imza, dosya);
       const adimlar = r.tekrarlandi ? r.h.adimlar : r.adimlar || [];
       console.log(adimlar.map((a) => `  ${a.no}. ${a.ne}${a.ayrinti ? ": " + a.ayrinti : ""} (${a.rota}${a.sonRota && a.sonRota !== a.rota ? " → " + a.sonRota : ""})${a.ihlaller ? "\n       ihlaller: " + a.ihlaller.join(" · ") : ""}`).join("\n"));
+      for (const u of g.ist.uyari.values()) console.log(`UYARI (ürün hatası değil): ${u.tur} — ${u.mesaj}`);
       console.log(r.tekrarlandi ? `TEKRARLANDI: ${r.h.message}\nekran: ${dosya}` : `TEKRARLANMADI${r.hata ? ": " + r.hata : ""}\nson ekran: ${dosya}`);
       kod = r.tekrarlandi ? 1 : 0;
     } else if (ay.yol) {
@@ -1081,7 +1299,7 @@ async function main() {
       }
       const sureSn = Math.round((Date.now() - g.basla) / 1000);
       raporYaz(g, bulgular, sureSn);
-      console.error(`[kaşif] bitti: ${g.ist.kosu} koşu, ${g.ist.adim} adım, ${sureSn} sn, ${bulgular.length} bulgu → ${path.join(ay.cikti, "bulgular.md")}`);
+      console.error(`[kaşif] bitti: ${g.ist.kosu} koşu, ${g.ist.adim} adım, ${sureSn} sn, ${bulgular.length} bulgu, ${g.ist.uyari.size} uyarı → ${path.join(ay.cikti, "bulgular.md")}`);
       kod = bulgular.length ? 1 : 0;
     }
   } finally {
@@ -1091,4 +1309,9 @@ async function main() {
   process.exit(kod);
 }
 
-main().catch((e) => { console.error("[kaşif] araç hatası:", e); process.exit(3); });
+// Öz-testler (test/) sayfa içi denetimleri ve oturumu doğrudan kullanır; komut satırından çağrılınca ana akış koşar.
+export { sayfaDenetle, sayfaAdaySec, sayfaAyarAday, Oturum, sunucuBaslat, chromiumYolu, VARSAYILAN };
+const gercekYol = (y) => { try { return fs.realpathSync(y); } catch { return path.resolve(y); } };
+if (process.argv[1] && gercekYol(process.argv[1]) === gercekYol(fileURLToPath(import.meta.url))) {
+  main().catch((e) => { console.error("[kaşif] araç hatası:", e); process.exit(3); });
+}
