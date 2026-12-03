@@ -4,7 +4,7 @@
 import { pickTextFile } from "../../../core/files.js";
 import { guardWrite } from "../../../core/safe.js";
 import { button, h } from "../../../core/ui.js";
-import { MAX_IMPORT_BYTES, detectDecimal, detectDelimiter, guessColumns, parseCsv, planImport, rowsToItems } from "../logic/csv.js";
+import { MAX_IMPORT_BYTES, decodeCsvBytes, detectDecimal, detectDelimiter, guessColumns, parseCsv, planImport, rowsToItems } from "../logic/csv.js";
 import { OTHER_KEY, RECORD_LIMITS, categoryLabel } from "../logic/schema.js";
 import { categoriesOf, loadData, openModal, segmented, selectField, fill } from "./common.js";
 
@@ -29,7 +29,7 @@ export async function openImport(ctx) {
   };
 
   const pick = async () => {
-    const f = await pickTextFile(".csv,text/csv,text/plain", MAX_IMPORT_BYTES);
+    const f = await pickTextFile(".csv,text/csv,text/plain", MAX_IMPORT_BYTES, (buf) => decodeCsvBytes(buf, ctx.i18n.lang));
     if (!f) return;
     if (f.tooLarge) { ctx.notify(t("import.tooLarge"), "error"); return; }
     const parsed = parseCsv(f.text, detectDelimiter(f.text));
@@ -55,7 +55,7 @@ export async function openImport(ctx) {
     const debitCol = selectField({ id: "import-col-debit", label: t("import.colOut"), value: String(g.debit >= 0 ? g.debit : width - 2), options: colOpts(false) });
     const creditCol = selectField({ id: "import-col-credit", label: t("import.colIn"), value: String(g.credit >= 0 ? g.credit : width - 1), options: colOpts(false) });
     const neg = selectField({ id: "import-negative", label: t("import.negative"), value: "expense", options: [{ value: "expense", label: t("import.negExpense") }, { value: "income", label: t("import.negIncome") }] });
-    const dateFmt = selectField({ id: "import-date-format", label: t("import.dateFormat"), value: ctx.i18n.locale === "en-US" ? "mdy" : "dmy", options: ["mdy", "dmy", "ymd"].map((v) => ({ value: v, label: t(`import.fmt.${v}`) })) });
+    const dateFmt = selectField({ id: "import-date-format", label: t("import.dateFormat"), value: ctx.i18n.locale === "en-US" ? "mdy" : ctx.i18n.locale === "zh-CN" ? "ymd" : "dmy", options: ["mdy", "dmy", "ymd"].map((v) => ({ value: v, label: t(`import.fmt.${v}`) })) });
     // Ondalik ayirici DOSYADAN tahmin edilir (dilden bagimsiz); kullanici degistirirse bir daha otomatik degismez.
     const decimal = selectField({ id: "import-decimal", label: t("import.decimal"), value: ".", options: [{ value: ".", label: t("import.dec.dot") }, { value: ",", label: t("import.dec.comma") }] });
     let decimalTouched = false;

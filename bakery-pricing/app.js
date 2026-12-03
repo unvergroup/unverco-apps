@@ -4,7 +4,7 @@
 import config from "./config.js";
 import { StoreError, createDefaultAdapter, createStore } from "./core/store.js";
 import { createEdition, storageNamespace } from "./core/edition.js";
-import { CURRENCIES, LANGS, LANG_NAMES, createI18n, getMessages, loadMessages } from "./core/i18n.js";
+import { CURRENCIES, LANGS, LANG_NAMES, createI18n, getMessages, loadAllMessages, loadMessages } from "./core/i18n.js";
 import { setMoneyCurrency } from "./core/money.js";
 import * as money from "./core/money.js";
 import { applyLanguage, createPrefs, loadSettings, sanitizeSettings, saveSettings } from "./core/settings.js";
@@ -15,6 +15,8 @@ import { isLogoDataUrl } from "./core/logo.js";
 import { needsFileDelivery, printDocument, printHeaderData } from "./core/print.js";
 import { deliverPdf, docToPdf } from "./core/canvas-doc.js";
 import { initPwa } from "./core/pwa.js";
+import { checkForUpdate } from "./core/update.js";
+import { renderHelp } from "./core/help-screen.js";
 import { errorKey } from "./core/safe.js";
 import { createSync } from "./core/sync.js";
 import { keyOf, parseRoute } from "./core/route.js";
@@ -26,7 +28,7 @@ import { mountIngredients } from "./modules/bakery/views/ingredients.js";
 import { mountPlan } from "./modules/bakery/views/plan.js";
 import { mountSales, exportOrdersCsv } from "./modules/bakery/views/sales.js";
 import { MIGRATIONS } from "./modules/bakery/logic/migrations.js";
-import { addSampleData, removeSampleData } from "./modules/bakery/logic/sample.js";
+import { addSampleData, relocalizeSamples, removeSampleData } from "./modules/bakery/logic/sample.js";
 import { icon as iconSvg } from "./core/icons.js";
 
 // Ana ekranlar (gezinme sirasi). Ayarlar (#/settings) cekirdek ekrandir; gezinmenin son simgesidir.
@@ -86,7 +88,7 @@ async function main() {
       sample: {
         load: async () => {
           try {
-            const n = await addSampleData(ctx.store, { t: ctx.i18n.t, today: todayIso(), metric: ctx.settings.lang !== "en" });
+            const n = await addSampleData(ctx.store, { t: ctx.i18n.t, today: todayIso(), metric: ctx.settings.lang !== "en", currency: ctx.settings.currency });
             // Belgelerin satici basligi bos kalmasin: isletme adi bossa ornek (uydurma) ad yazilir; "Ornek veriyi kaldir" bunu da geri alir.
             const biz = await ctx.business.get();
             if (!biz.name) await ctx.business.save({ ...biz, name: ctx.i18n.t("sample.business") });
@@ -163,8 +165,19 @@ async function main() {
             return;
           }
         }
+        const langChanged = clean.lang !== ctx.settings.lang;
         const saved = saveSettings(ls, settingsKey, next);
         build(saved);
+        // Hazir icerik dil degisince yerellesir (kural 28): kayitli ORNEK kayitlarin adlari yeni dile cevrilir; kullanicinin kendi kayitlarina dokunulmaz.
+        if (langChanged && ctx.store) {
+          try {
+            const dicts = await loadAllMessages();
+            await relocalizeSamples(ctx.store, { t: ctx.i18n.t, dicts });
+            const biz = await ctx.business.get();
+            const sameBiz = dicts.some((d) => d["sample.business"] === biz.name);
+            if (biz.name && sameBiz && biz.name !== ctx.i18n.t("sample.business")) await ctx.business.save({ ...biz, name: ctx.i18n.t("sample.business") });
+          } catch (e) { console.error(e); }
+        }
         paintChrome();
         await show(route);
         if (focusId) document.getElementById(focusId)?.focus();
@@ -183,7 +196,7 @@ async function main() {
 
   const paintChrome = () => {
     const { t, lang } = ctx.i18n;
-    document.title = `${t("app.title")} · ${t("app.subtitle")}`;
+    document.title = ctx.i18n.join([t("app.title"), t("app.subtitle")]);
     document.getElementById("app-title-text").textContent = t("app.title");
     document.getElementById("app-subtitle").textContent = t("app.subtitle");
     document.querySelector(".skip-link").textContent = t("nav.skip");
@@ -196,8 +209,48 @@ async function main() {
     const vol = document.getElementById("volatile-note");
     vol.hidden = !volatile;
     vol.textContent = t("storage.volatile");
+    paintTopButtons();
     paintBrandLogo();
   };
+
+  // Sag ust: Yardim ("?") ve "Check for updates" (yenile simgesi) HER ekranda ve her dilde gorunur (kural 19, 20).
+  const paintTopButtons = () => {
+    const { t } = ctx.i18n;
+    const help = document.getElementById("top-help");
+    const upd = document.getElementById("top-update");
+    help.replaceChildren(iconSvg("help", { size: 22 }));
+    upd.replaceChildren(iconSvg("refresh", { size: 22 }));
+    for (const [el, key] of [[help, "help.title"], [upd, "upd.check"]]) { el.setAttribute("aria-label", t(key)); el.setAttribute("title", t(key)); }
+    if (route.name === "help") help.setAttribute("aria-current", "page"); else help.removeAttribute("aria-current");
+  };
+
+  // Guncelleme denetimi: yalniz dokunulunca. Barindirilan surumde servis calisani guncellenir (tek dokunusla yeni surum), tek dosyada version.json okunur (GET; veri gonderilmez).
+  let checking = false;
+  const checkUpdates = async () => {
+    if (checking) return;
+    checking = true;
+    const b = document.getElementById("top-update");
+    b.setAttribute("aria-busy", "true"); b.classList.add("spin");
+    const { t } = ctx.i18n;
+    try {
+      const r = await checkForUpdate({ currentVersion: config.version, versionUrl: config.updateUrl, app: config.updateApp });
+      if (r.kind === "sw-available") {
+        const { confirmed } = await confirmDialog({ title: t("upd.available"), message: t("upd.swReady"), confirmLabel: t("upd.now"), cancelLabel: t("common.close") });
+        if (confirmed) r.apply();
+      } else if (r.kind === "available") {
+        await confirmDialog({ title: t("upd.available"), message: t("upd.fileAvailable", { v: r.version }), confirmLabel: t("common.close"), single: true });
+      } else {
+        ctx.notify(t(r.kind === "latest" ? "upd.latest" : r.kind === "offline" ? "upd.offline" : "upd.error", { v: config.version }), "info");
+      }
+    } catch (e) {
+      console.error(e);
+      ctx.notify(t("upd.error"), "info");
+    } finally {
+      checking = false;
+      b.removeAttribute("aria-busy"); b.classList.remove("spin");
+    }
+  };
+  document.getElementById("top-update").addEventListener("click", () => checkUpdates());
 
   // Musterinin kendi logosu: baslik sag ust kose. Logo yoksa oge GIZLI kalir (bos cerceve / yer tutucu yok).
   // src dogrudan ozellik atamasiyla verilir (h() data: adresini reddeder); alt metni isletme adidir.
@@ -257,6 +310,10 @@ async function main() {
         const stage = h("div");
         await renderSettings(stage, ctx);
         if (mine !== shown) return;
+        panel.replaceChildren(...stage.childNodes);
+      } else if (to.name === "help") {
+        const stage = h("div");
+        renderHelp(stage, ctx);
         panel.replaceChildren(...stage.childNodes);
       } else {
         const root = h("div", { class: "module-root" });

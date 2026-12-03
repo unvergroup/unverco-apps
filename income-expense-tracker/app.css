@@ -668,3 +668,21 @@ input[type="date"], input[type="time"], input[type="month"], input[type="week"],
   -webkit-appearance: none; appearance: none;
   min-block-size: var(--tap, 44px);
 }
+
+/* 1.1.0: sag ustte guncelle + yardim dugmeleri, Yardim ekrani, telefonda ac karti */
+.app-header .iconbtn { inline-size: 44px; block-size: 44px; min-inline-size: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; flex: none; border-color: var(--border); }
+.iconbtn.spin svg { animation: iet-spin .9s linear infinite; }
+@keyframes iet-spin { to { transform: rotate(360deg); } }
+.app-header .iconbtn[aria-current="page"] { border-color: var(--primary); color: var(--primary); }
+.header-actions { align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.qa { border-block-start: 1px solid var(--border); padding-block: var(--space-2); }
+.qa:first-child { border-block-start: 0; }
+.qa > summary { cursor: pointer; font-weight: 650; min-block-size: 44px; display: flex; align-items: center; overflow-wrap: anywhere; }
+.qa-a { color: var(--text); overflow-wrap: anywhere; padding-block-end: var(--space-2); }
+.steps { margin: 0; padding-inline-start: 1.25rem; display: grid; gap: var(--space-2); }
+.qrcard { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+.qrbox { inline-size: 148px; block-size: 148px; flex: none; background: #fff; border-radius: var(--r-m); padding: 4px; }
+.qrbox .qr { inline-size: 100%; block-size: 100%; display: block; }
+.qrtext { flex: 1 1 12rem; min-inline-size: 0; overflow-wrap: anywhere; }
+.qrscan { font-weight: 650; margin-block-end: var(--space-2); }
+.qraddr { font-weight: 700; color: var(--text); overflow-wrap: anywhere; }

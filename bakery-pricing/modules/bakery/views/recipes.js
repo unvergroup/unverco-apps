@@ -143,7 +143,7 @@ export async function openRecipeDetail(ctx, id, onChange) {
   if (!r) { ctx.notify(t("error.not_found"), "error"); return; }
   const c = data.costs.get(id);
   const lines = h("ul", { class: "rec-ing-list" }, c.lines.map((l) => h("li", {},
-    h("span", { text: `${qtyText(ctx, l.qty, l.unit)} · ${l.name || t("recipe.deletedIngredient")}` }),
+    h("span", { text: ctx.i18n.join([qtyText(ctx, l.qty, l.unit), l.name || t("recipe.deletedIngredient")]) }),
     h("span", { class: l.ok ? "num" : "num badge badge-warn", text: l.ok ? ctx.money.format(l.costMinor) : t("recipe.noCost") }))));
   const m = openModal(ctx, { title: r.name, className: "detail-dialog", children: [
     h("div", { class: "stack" },

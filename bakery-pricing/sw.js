@@ -1,7 +1,7 @@
 // Bakery Pricing & Orders cevrimdisi onbellek (scripts/sw-uret.py uretir; surum config.js ile ayni).
 // Strateji: once onbellek; yoksa ag; yalniz ayni kaynak (origin) GET istekleri. Uygulama hicbir yere veri gondermez.
 const PRODUCT = "unvercobpo";
-const VERSION = "1.0.6";
+const VERSION = "1.1.0";
 const CACHE = PRODUCT + "-v" + VERSION;
 const PRECACHE = [
   "./",
@@ -11,6 +11,7 @@ const PRECACHE = [
   "config.js",
   "manifest.webmanifest",
   "apple-touch-icon-180.png",
+  "favicon-16.png",
   "favicon-32.png",
   "icon-192.png",
   "icon-512-maskable.png",
@@ -24,12 +25,14 @@ const PRECACHE = [
   "core/dates.js",
   "core/edition.js",
   "core/files.js",
+  "core/help-screen.js",
   "core/i18n.js",
   "core/icons.js",
   "core/logo.js",
   "core/money.js",
   "core/number-input.js",
   "core/pdf.js",
+  "core/phone-card.js",
   "core/print.css",
   "core/print.js",
   "core/pwa.js",
@@ -41,7 +44,9 @@ const PRECACHE = [
   "core/store.js",
   "core/sync.js",
   "core/ui.js",
+  "core/update.js",
   "modules/bakery/index.js",
+  "modules/bakery/qr-web.js",
   "modules/bakery/logic/costing.js",
   "modules/bakery/logic/migrations.js",
   "modules/bakery/logic/orders.js",
@@ -64,6 +69,8 @@ const PRECACHE = [
   "locales/es.js",
   "locales/fr.js",
   "locales/pt.js",
+  "locales/tr.js",
+  "locales/zh.js",
 ];
 
 self.addEventListener("install", (event) => {

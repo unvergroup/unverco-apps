@@ -105,7 +105,7 @@ export async function backupNow(ctx) {
 // Sinir asimi metni: hangi turde kac kayit, ne kadar fazla. Asim yoksa "".
 export function overLimitMessage(overLimit, t) {
   const parts = BACKUP_COLLECTIONS.filter((n) => overLimit && overLimit[n]).map((n) => t(`bk.backup.over.${n}`, overLimit[n]));
-  return parts.length ? t("bk.backup.overLimit", { list: parts.join("; ") }) : "";
+  return parts.length ? t("bk.backup.overLimit", { list: parts.join(t("list.comma")) }) : "";
 }
 
 export async function restoreNow(ctx) {

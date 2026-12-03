@@ -177,7 +177,8 @@ export function noKids(ctx) {
         h("a", { class: "btn btn-primary", id: "go-add-kid", href: "#/kids/new" }, iconSvg("plus", { size: 18, sw: 2 }), h("span", { text: t("hs.kids.add") })),
         h("a", { class: "btn btn-secondary", id: "go-sample", href: "#/settings" }, iconSvg("sparkles", { size: 18, sw: 2 }), h("span", { text: t("hs.sample.where") })))),
     h("ol", { class: "steps", "aria-label": t("hs.how.label") },
-      ...[1, 2, 3].map((n) => h("li", {}, h("span", {}, h("strong", { text: t(`hs.how.${n}.t`) }), t(`hs.how.${n}.d`))))));
+      ...[1, 2, 3].map((n) => h("li", {}, h("span", {}, h("strong", { text: t(`hs.how.${n}.t`) }), t(`hs.how.${n}.d`))))),
+    h("p", { class: "center" }, h("a", { href: "#/help", id: "go-help", text: t("help.title") })));
 }
 
 /** replaceChildren null / false / undefined cocuklari "null" metni olarak basar; bu yardimci onlari atar. */

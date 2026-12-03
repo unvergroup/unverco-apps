@@ -7,7 +7,8 @@
 import { base64ToBytes, buildPdf } from "./pdf.js";
 
 export const DPI = 200;
-const FAMILY = "-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif";
+// Yazi tipi zinciri: Latin + Cince icin sistem CJK yazi tipleri (iOS PingFang SC, Windows Microsoft YaHei, Linux/Android Noto Sans CJK); harici yazi tipi YOK.
+export const FAMILY = "-apple-system, 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', 'Source Han Sans SC', 'WenQuanYi Micro Hei', sans-serif";
 const PAPERS = Object.freeze({
   letter: { w: 1700, h: 2200, m: 130 },
   a4: { w: 1654, h: 2339, m: 130 },
@@ -22,27 +23,61 @@ const BAND = "#eeeeee";
 const font = (size, bold = false) => `${bold ? "700" : "400"} ${size}px ${FAMILY}`;
 const str = (v) => (v === null || v === undefined ? "" : String(v));
 
-/** Metni en cok maxW genisliginde satirlara boler. Sigmayan tek sozcuk harf harf bolunur. "\n" korunur. */
+// Han / kana / tam genislikli isaretler: bosluk olmadan HER karakterden sonra satir kirilabilir (Cince).
+const CJK = /[\u2E80-\u303F\u3040-\u30FF\u3400-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF\u{20000}-\u{2FA1F}]/u;
+// kinsoku: kapanis isaretleri satir basina, acilis isaretleri satir sonuna dusmez
+const CJK_CLOSE = /^[，。、；：？！）」』》】〕”’…]$/;
+const CJK_OPEN = /^[（「『《【〔“‘]$/;
+const NOBREAK = /[\u00a0\u2007\u202f]/;
+
+/** Paragrafi kirilabilir parcalara (atom) boler: her Han karakteri ayri; ardisik Latin / rakam dizisi tek parca; bosluktan sonra gelen parcaya space isareti konur. */
+function atomsOf(para) {
+  const out = [];
+  let space = false, run = "";
+  const flush = () => { if (run) { out.push({ text: run, space }); space = false; run = ""; } };
+  for (const ch of para) {
+    if (/\s/.test(ch) && !NOBREAK.test(ch)) { flush(); space = true; } // bolunmez bosluklar (U+00A0, U+202F; fr/de para ve binlik ayiraci) sozcugun parcasidir
+    else if (CJK.test(ch)) { flush(); out.push({ text: ch, space }); space = false; }
+    else run += ch;
+  }
+  flush();
+  return out;
+}
+
+/** Metni en cok maxW genisliginde satirlara boler. Latin sozcuk bolunmez (sigmayan tek sozcuk harf harf bolunur); bosluksuz Cince metin karakter bazli kirilir
+ *  (kapanis isareti satir basina, acilis isareti satir sonuna dusmez; paragrafin son satiri tek Han karakteri olmaz). "\n" korunur. */
 export function wrapText(text, fnt, maxW, measure) {
   const out = [];
+  const join = (atoms) => atoms.map((a, i) => (i && a.space ? " " : "") + a.text).join("");
   for (const para of str(text).split("\n")) {
-    let line = "";
-    // YALNIZ normal bosluk / sekme boler: bolunmez bosluklar (U+00A0, U+202F; fr/de para ve binlik ayiraci) sozcugun parcasidir.
-    for (const word of para.split(/[ \t]+/).filter(Boolean)) {
-      const tryLine = line ? `${line} ${word}` : word;
-      if (measure(tryLine, fnt) <= maxW) { line = tryLine; continue; }
-      if (line) out.push(line);
-      line = "";
-      let rest = word;
-      while (measure(rest, fnt) > maxW && rest.length > 1) {
-        let n = rest.length - 1;
-        while (n > 1 && measure(rest.slice(0, n), fnt) > maxW) n -= 1;
-        out.push(rest.slice(0, n));
-        rest = rest.slice(n);
+    const lines = [];
+    let cur = [];
+    for (const atom of atomsOf(para)) {
+      if (!cur.length || measure(join([...cur, atom]), fnt) <= maxW) cur.push(atom);
+      else { lines.push(cur); cur = [{ ...atom, space: false }]; }
+      // tek parca satira sigmiyorsa (cok uzun Latin dizi): karakter karakter bol
+      while (cur.length === 1 && measure(cur[0].text, fnt) > maxW && Array.from(cur[0].text).length > 1) {
+        const cs = Array.from(cur[0].text);
+        let k = cs.length - 1;
+        while (k > 1 && measure(cs.slice(0, k).join(""), fnt) > maxW) k -= 1;
+        lines.push([{ text: cs.slice(0, k).join(""), space: false }]);
+        cur = [{ text: cs.slice(k).join(""), space: false }];
       }
-      line = rest;
     }
-    out.push(line);
+    lines.push(cur);
+    for (let pass = 0; pass < 6; pass += 1) {
+      let moved = false;
+      for (let i = 1; i < lines.length; i += 1) {
+        while (lines[i].length && lines[i - 1].length > 1 && CJK_CLOSE.test(lines[i][0].text)) { lines[i].unshift({ ...lines[i - 1].pop(), space: false }); moved = true; }
+        while (lines[i - 1].length > 1 && lines[i].length && CJK_OPEN.test(lines[i - 1].at(-1).text)) { lines[i].unshift({ ...lines[i - 1].pop(), space: false }); moved = true; }
+      }
+      if (!moved) break;
+    }
+    const last = lines.length - 1;
+    if (last > 0 && lines[last].length === 1 && Array.from(lines[last][0].text).length === 1 && CJK.test(lines[last][0].text) && lines[last - 1].length > 2) {
+      do lines[last].unshift({ ...lines[last - 1].pop(), space: false }); while (lines[last - 1].length > 1 && CJK_CLOSE.test(lines[last][0].text));
+    }
+    for (const l of lines) out.push(join(l));
   }
   return out.length ? out : [""];
 }
@@ -53,6 +88,13 @@ export function wrapText(text, fnt, maxW, measure) {
  * op: { t:"text", x, y, text, font, color, align } | { t:"line", x1, y1, x2, y2, color, w } | { t:"rect", x, y, w, h, color } | { t:"image", x, y, w, h }
  */
 export function layoutDoc({ doc, header = {}, mark = "", paper = "letter" }, measure) {
+  // Noktalama dilden gelir (doc.fmt, modules/*/print/docs.js kurar: punct.colon + list.sep); kod sabit noktalama yazmaz. Gerektiginde eksikse belge kurulumu hatalidir: DURUR.
+  const fmtOf = () => {
+    const f = doc && doc.fmt;
+    if (!f || typeof f.colon !== "string" || typeof f.sep !== "string") throw new Error("doc.fmt (punct.colon / list.sep) eksik");
+    return f;
+  };
+  const colon = (label, value) => fmtOf().colon.replace("{label}", () => label).replace("{value}", () => value);
   const P = PAPERS[paper] ?? PAPERS.letter;
   const roll = P.h === 0;
   const S = roll
@@ -224,7 +266,7 @@ export function layoutDoc({ doc, header = {}, mark = "", paper = "letter" }, mea
     const fh = font(S.body, true);
     const lh = Math.round(S.body * S.lh);
     for (const r of sec.rows) {
-      const head = cols.filter((c) => c.primary).map((c) => str(r[c.key])).filter(Boolean).join(" · ") || (amt ? "" : str(r[cols[0].key]));
+      const head = cols.filter((c) => c.primary).map((c) => str(r[c.key])).filter(Boolean).join(fmtOf().sep) || (amt ? "" : str(r[cols[0].key]));
       const a = amt ? str(r[amt.key]) : "";
       const aW = a ? measure(a, fh) + S.pad * 2 : 0;
       const hl = wrapText(head, fh, cw - aW, measure);
@@ -232,12 +274,12 @@ export function layoutDoc({ doc, header = {}, mark = "", paper = "letter" }, mea
       hl.forEach((ln, j) => text(left, y + S.body + j * lh, ln, fh));
       if (a) text(right, y + S.body, a, fh, { align: "right" });
       y += hl.length * lh;
-      for (const c of cols.filter((c) => !c.primary && !c.amount && r[c.key])) para(`${c.label}: ${str(r[c.key])}`, S.small, { color: MUTED });
+      for (const c of cols.filter((c) => !c.primary && !c.amount && r[c.key])) para(colon(c.label, str(r[c.key])), S.small, { color: MUTED });
       y += S.pad;
       rule(y, RULE, 1);
       y += S.pad;
     }
-    if (sec.total) para([sec.total.label, sec.total.value].filter(Boolean).join(": "), S.body, { bold: true, align: "right", gapAfter: S.pad });
+    if (sec.total) para(sec.total.label && sec.total.value ? colon(sec.total.label, sec.total.value) : str(sec.total.label || sec.total.value), S.body, { bold: true, align: "right", gapAfter: S.pad });
   };
 
   for (const sec of Array.isArray(doc?.sections) ? doc.sections : []) {

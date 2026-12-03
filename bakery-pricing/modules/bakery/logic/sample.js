@@ -25,7 +25,7 @@ export const SAMPLE_RECIPES = Object.freeze([
   ["cheesecake", 12, [["creamCheese", 32, "oz"], ["sugar", 1, "cup"], ["eggs", 4, "pc"], ["vanilla", 1, "tsp"], ["butter", 0.5, "cup"]], 250, 120, 450],
   ["layerCake", 16, [["flour", 3, "cup"], ["sugar", 2, "cup"], ["butter", 1.5, "cup"], ["eggs", 5, "pc"], ["milk", 1.25, "cup"], ["vanilla", 1, "tbsp"], ["bakingPowder", 1, "tbsp"], ["powderedSugar", 4, "cup"], ["cocoa", 0.75, "cup"]], 400, 240, 900],
 ]);
-// Metrik ornek (es / fr / de / pt arayuzu): paketler kg / g / l / ml, tarifler gram ve mililitre. Ayni tarifler, ayni satis fiyatlari.
+// Metrik ornek (en disindaki tum diller: de / fr / es / zh / tr / pt): paketler kg / g / l / ml, tarifler gram ve mililitre. Ayni tarifler, ayni satis fiyatlari.
 export const SAMPLE_INGREDIENTS_METRIC = Object.freeze([
   ["flour", 1, "kg", 129, null], ["sugar", 1, "kg", 139, null], ["butter", 250, "g", 299, null], ["eggs", 12, "pc", 359, null],
   ["milk", 1, "l", 119, null], ["vanilla", 50, "ml", 549, null], ["bakingPowder", 100, "g", 149, null], ["salt", 1, "kg", 69, null],
@@ -51,13 +51,17 @@ export const SAMPLE_ORDERS = Object.freeze([
 ]);
 export const SAMPLE_PHONES = Object.freeze({ c1: "(555) 010-2231", c2: "(555) 010-4410", c3: "(555) 010-7782", c4: "(555) 010-3109", c5: "(555) 010-5523", c6: "(555) 010-8846", c7: "(555) 010-1907", c8: "(555) 010-6650" });
 
+// Ornek tutarlar USD duzeyindedir; TRY ve CNY secili ise gercekci buyuklukte olsun diye (yaklasik kur, [Varsayim]) carpilir. Diger para birimlerinde degismez.
+export const SAMPLE_SCALE = Object.freeze({ TRY: 30, CNY: 7 });
+export const scaleMinor = (minor, currency) => Math.round(minor * (SAMPLE_SCALE[currency] ?? 1));
+
 /**
  * Ornek kayitlari depoya TEK islemde ekler (mevcut veriye dokunmaz). t: sozluk islevi (ad metinleri); metric: kg/g/l/ml ornegi.
  * Donus: eklenen kayit sayisi.
  */
-export async function addSampleData(store, { t, today, metric = false }) {
-  const INGS = metric ? SAMPLE_INGREDIENTS_METRIC : SAMPLE_INGREDIENTS;
-  const RECS = metric ? SAMPLE_RECIPES_METRIC : SAMPLE_RECIPES;
+export async function addSampleData(store, { t, today, metric = false, currency = "USD" }) {
+  const INGS = (metric ? SAMPLE_INGREDIENTS_METRIC : SAMPLE_INGREDIENTS).map(([k, q, u, p, d]) => [k, q, u, scaleMinor(p, currency), d]);
+  const RECS = (metric ? SAMPLE_RECIPES_METRIC : SAMPLE_RECIPES).map(([k, y, lines, pack, labor, sale]) => [k, y, lines, scaleMinor(pack, currency), labor, scaleMinor(sale, currency)]);
   return store.transactMany(["ingredients", "recipes", "orders"], (tx) => {
     const ing = new Map();
     for (const [k, q, u, p, d] of INGS) {
@@ -73,7 +77,9 @@ export async function addSampleData(store, { t, today, metric = false }) {
       rec.set(k, { id: r.id, name: r.name });
     }
     let n = INGS.length + RECS.length;
-    for (const [c, dd, time, status, items, fee, disc, dep] of SAMPLE_ORDERS) {
+    for (const [c, dd, time, status, itemsRaw, feeRaw, discRaw, depRaw] of SAMPLE_ORDERS) {
+      const items = itemsRaw.map(([k, qty, price]) => [k, qty, scaleMinor(price, currency)]);
+      const [fee, disc, dep] = [feeRaw, discRaw, depRaw].map((v) => scaleMinor(v, currency));
       tx.add("orders", {
         serial: tx.nextNumber("O"), customerName: t(`sample.cust.${c}`), phone: SAMPLE_PHONES[c], email: "", date: addDays(today, dd), time,
         items: items.map(([k, qty, price]) => ({ recipeId: rec.get(k).id, name: rec.get(k).name, qty, unitPriceMinor: price })),
@@ -90,6 +96,37 @@ export async function removeSampleData(store) {
   return store.transactMany(["ingredients", "recipes", "orders"], (tx) => {
     let n = 0;
     for (const c of ["orders", "recipes", "ingredients"]) for (const r of tx.list(c)) if (r.source === "sample") { tx.remove(c, r.id); n += 1; }
+    return n;
+  });
+}
+
+const SAMPLE_KEY = /^sample\.(ing|rec|yield|cust)\.|^sample\.note\.cake$/;
+
+/**
+ * Dil degisince KAYITLI ornek kayitlarin adlarini yeni dile cevirir (kural 28: hazir icerik dil degisince yerelleşir).
+ * Yalniz source === "sample" kayitlar; bir ad HERHANGI bir dilin ornek metniyle birebir ayniysa o anahtarin yeni dildeki metni yazilir.
+ * Kullanicinin degistirdigi ad hicbir dilin ornek metniyle eslesmez: dokunulmaz. dicts: tum dillerin sozlukleri. t: yeni dilin sozlugu. Donus: degisen kayit sayisi.
+ */
+export async function relocalizeSamples(store, { t, dicts }) {
+  const keyOf = new Map(); // ad -> anahtar (cakisma: ayni ad iki anahtarda ise ilk bulunan; ornek metinlerde cakisma yok)
+  for (const d of dicts) for (const [k, v] of Object.entries(d)) if (SAMPLE_KEY.test(k) && typeof v === "string" && !keyOf.has(v)) keyOf.set(v, k);
+  const re = (v) => { const k = keyOf.get(v); return k ? t(k) : v; };
+  return store.transactMany(["ingredients", "recipes", "orders"], (tx) => {
+    let n = 0;
+    const recNames = new Map();
+    for (const r of tx.list("ingredients")) if (r.source === "sample" && re(r.name) !== r.name) { tx.update("ingredients", r.id, { name: re(r.name) }); n += 1; }
+    for (const r of tx.list("recipes")) {
+      if (r.source !== "sample") continue;
+      const patch = { name: re(r.name), yieldUnit: re(r.yieldUnit) };
+      recNames.set(r.id, patch.name);
+      if (patch.name !== r.name || patch.yieldUnit !== r.yieldUnit) { tx.update("recipes", r.id, patch); n += 1; }
+    }
+    for (const r of tx.list("orders")) {
+      if (r.source !== "sample") continue;
+      const items = r.items.map((it) => ({ ...it, name: recNames.get(it.recipeId) ?? re(it.name) }));
+      const patch = { customerName: re(r.customerName), note: re(r.note), items };
+      if (patch.customerName !== r.customerName || patch.note !== r.note || items.some((it, i) => it.name !== r.items[i].name)) { tx.update("orders", r.id, patch); n += 1; }
+    }
     return n;
   });
 }

@@ -1,8 +1,8 @@
 // Homeschool Planner cevrimdisi onbellek. Surum numarasi config.js ile ayni olmali.
 // Strateji: once onbellek; yoksa ag; yalniz ayni kaynak (origin) GET istekleri. Uygulama hicbir yere veri gondermez.
-// Onbellege tum JS / CSS dosyalari, 5 dil dosyasi, manifest VE simge dosyalari girer (asagidaki PRECACHE listesi).
+// Onbellege tum JS / CSS dosyalari, 7 dil dosyasi (en de fr es zh tr + pt), manifest VE simge dosyalari girer (asagidaki PRECACHE listesi).
 const PRODUCT = "unvercohsp";
-const VERSION = "1.1.2";
+const VERSION = "1.2.0";
 const CACHE = PRODUCT + "-v" + VERSION;
 const PRECACHE = [
   "./",
@@ -45,6 +45,8 @@ const PRECACHE = [
   "core/store.js",
   "core/sync.js",
   "core/ui.js",
+  "core/update.js",
+  "modules/homeschool/qr-web.js",
   "modules/homeschool/logic/calc.js",
   "modules/homeschool/logic/csv.js",
   "modules/homeschool/logic/migrations.js",
@@ -54,15 +56,18 @@ const PRECACHE = [
   "modules/homeschool/print/render.js",
   "modules/homeschool/print/screens.js",
   "modules/homeschool/views/common.js",
+  "modules/homeschool/views/help.js",
   "modules/homeschool/views/kids.js",
   "modules/homeschool/views/library.js",
   "modules/homeschool/views/plan.js",
   "modules/homeschool/views/records.js",
   "modules/homeschool/views/today.js",
   "locales/en.js",
-  "locales/es.js",
-  "locales/fr.js",
   "locales/de.js",
+  "locales/fr.js",
+  "locales/es.js",
+  "locales/zh.js",
+  "locales/tr.js",
   "locales/pt.js",
 ];
 

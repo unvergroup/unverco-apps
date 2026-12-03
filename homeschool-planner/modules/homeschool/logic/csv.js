@@ -17,7 +17,7 @@ export function hoursCsv(data, prefs, L) {
   }
   for (const a of list(data.activities)) {
     if (!inYear(a.date, prefs)) continue;
-    for (const id of list(a.studentIds)) if (kids.has(id)) rows.push({ date: a.date, student: kids.get(id).name, subject: a.title, core: a.core ? L.yes : L.no, minutes: a.minutes || 0, note: [L.activity, a.place].filter(Boolean).join(": ") });
+    for (const id of list(a.studentIds)) if (kids.has(id)) rows.push({ date: a.date, student: kids.get(id).name, subject: a.title, core: a.core ? L.yes : L.no, minutes: a.minutes || 0, note: [L.activity, a.place].filter(Boolean).join(L.colon ?? "") });
   }
   rows.sort((x, y) => x.date.localeCompare(y.date) || x.student.localeCompare(y.student));
   return toCsv(rows, [{ key: "date", label: L.date }, { key: "student", label: L.student }, { key: "subject", label: L.subject }, { key: "core", label: L.core }, { key: "minutes", label: L.minutes }, { key: "note", label: L.note }]);

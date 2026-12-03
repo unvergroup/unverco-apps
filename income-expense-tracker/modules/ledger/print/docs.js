@@ -82,7 +82,7 @@ export function categoriesDoc(L, { entries, year, now = new Date() }) {
       const rows = entries.filter((e) => e.type === type && e.scope !== "personal" && e.categoryId === c.categoryId && inRange(e.date, range))
         .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
       sections.push({
-        kind: "table", heading: `${L.t(`type.${type}`)} · ${L.category(c.categoryId)}`,
+        kind: "table", heading: [L.t(`type.${type}`), L.category(c.categoryId)].join(L.t("punct.sep")),
         columns: [{ key: "date", label: L.t("entry.date"), primary: true, nowrap: true }, { key: "party", label: L.t("entry.party"), primary: true }, { key: "note", label: L.t("entry.note") }, { key: "amount", label: L.t("entry.amount"), num: true, amount: true }],
         rows: rows.map((e) => ({ date: L.formatDate(e.date, { dateStyle: "short" }), party: e.party ?? "", note: e.note ?? "", amount: L.formatCurrency(e.amount) })),
         total: { label: L.t("report.subtotal"), value: L.formatCurrency(c.totalMinor) },
@@ -123,9 +123,8 @@ export function mileageDoc(L, { trips, year, rateMilli, now = new Date() }) {
   return { id: "mileage", title, period, sections, notes: notesOf(L, now), empty: false };
 }
 
+// Dilin kendi ayraclari belgeyle birlikte gider (cizim katmanlari sabit ": " / " · " yazmaz; punct.colon / punct.sep).
 export function buildReport(id, L, args) {
-  if (id === "month") return monthDoc(L, args);
-  if (id === "categories") return categoriesDoc(L, args);
-  if (id === "mileage") return mileageDoc(L, args);
-  return plDoc(L, args);
+  const doc = id === "month" ? monthDoc(L, args) : id === "categories" ? categoriesDoc(L, args) : id === "mileage" ? mileageDoc(L, args) : plDoc(L, args);
+  return { ...doc, punct: { colon: L.t("punct.colon"), sep: L.t("punct.sep") } };
 }

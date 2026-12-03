@@ -207,7 +207,8 @@ export function emptyState({ title, text }) {
 }
 
 // Onay penceresi (yerel <dialog>; odak kapana, Esc iptal). Doner: { confirmed, checked }.
-export function confirmDialog({ title, message, confirmLabel, cancelLabel, danger = false, checkbox, checkbox2, notes = [] }) {
+// single: yalniz tek dugme (bilgi penceresi; "Kapat"); danger ile birlikte kullanilmaz.
+export function confirmDialog({ title, message, confirmLabel, cancelLabel, danger = false, checkbox, checkbox2, notes = [], single = false }) {
   return new Promise((resolve) => {
     const titleId = nextId("dt");
     // Cift tikin ikinci tiki pencereyi acip hemen onaylamasin / kapatmasin: ayni noktaya 800 ms icinde gelen tik yutulur (core/safe.js)
@@ -232,7 +233,7 @@ export function confirmDialog({ title, message, confirmLabel, cancelLabel, dange
         h(
           "div",
           { class: "dialog-actions" },
-          h("button", { type: "submit", value: "cancel", class: "btn btn-secondary", text: cancelLabel, on: { click: onPointer } }),
+          single ? null : h("button", { type: "submit", value: "cancel", class: "btn btn-secondary", text: cancelLabel, on: { click: onPointer } }),
           h("button", { type: "submit", value: "ok", class: `btn ${danger ? "btn-danger" : "btn-primary"}`, text: confirmLabel, on: { click: onPointer } })
         )
       )
@@ -246,7 +247,7 @@ export function confirmDialog({ title, message, confirmLabel, cancelLabel, dange
     });
     document.body.append(dlg);
     dlg.showModal();
-    dlg.querySelector("button[value=cancel]").focus(); // guvenli varsayilan: Iptal
+    (dlg.querySelector("button[value=cancel]") ?? dlg.querySelector("button[value=ok]")).focus(); // guvenli varsayilan: Iptal
   });
 }
 

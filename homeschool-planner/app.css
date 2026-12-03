@@ -9,7 +9,7 @@
 /* ================= Belirteçler ================= */
 :root {
   color-scheme: light;
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", "WenQuanYi Micro Hei", sans-serif;
   --fs-12: .75rem; --lh-12: 1rem; --fs-13: .8125rem; --lh-13: 1.125rem; --fs-14: .875rem; --lh-14: 1.25rem; --fs-16: 1rem; --lh-16: 1.5rem;
   --fs-18: 1.125rem; --lh-18: 1.625rem; --fs-20: 1.25rem; --lh-20: 1.75rem; --fs-24: 1.5rem; --lh-24: 2rem; --fs-30: 1.875rem; --lh-30: 2.375rem;
   --fw-regular: 400; --fw-semibold: 600; --fw-bold: 700; --tracking-tight: -.018em; --tracking-caps: .06em;
@@ -508,7 +508,7 @@ a { color: var(--accent); }
 /* ================= Yazdırma: kâğıt her zaman beyaz; belge çıktısı 1.0.4 ile aynı kalır ================= */
 @media print {
   :root, :root[data-theme] { color-scheme: light; --accent: #b08a1e; --heading: #0a1536; }
-  body { padding-inline-start: 0 !important; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji"; font-feature-settings: normal; line-height: 1.55; text-rendering: optimizeLegibility; }
+  body { padding-inline-start: 0 !important; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", "WenQuanYi Micro Hei", sans-serif, "Apple Color Emoji", "Segoe UI Emoji"; font-feature-settings: normal; line-height: 1.55; text-rendering: optimizeLegibility; }
   table td, table th { font-variant-numeric: tabular-nums lining-nums; }
   h1, h2, h3, h4 { line-height: 1.25; margin: 0 0 .75rem; color: #0a1536; text-wrap: balance; letter-spacing: normal; }
   h1, h2 { font-weight: 750; } h1 { letter-spacing: -.022em; } h2 { letter-spacing: -.018em; } h3 { letter-spacing: -.012em; }
@@ -524,3 +524,30 @@ input[type="date"], input[type="time"], input[type="month"], input[type="week"],
   min-block-size: var(--tap, 44px);
 }
 .banner .btn { min-block-size: var(--tap); }
+
+/* ================= 1.2.0: guncelle dugmesi (sag ust), Yardim, telefon QR karti, Cince ================= */
+.update-btn { inline-size: var(--tap); padding: 0; flex: none; }
+.update-text { display: none; }
+.update-btn.spin svg { animation: spin 1s linear infinite; }
+@media (min-width: 1024px) {
+  .update-btn { position: fixed; inset-block-start: 12px; inset-inline-end: 20px; z-index: 22; background: var(--surface); border-color: var(--border-strong); color: var(--text); box-shadow: var(--shadow-1); }
+  .update-btn:hover:not(:disabled) { background: var(--surface-2); }
+  .app-main { padding-block-start: calc(var(--sp-10) + 28px); }
+}
+@media (max-width: 559px) { .brand-sub { white-space: normal; font-size: var(--fs-16); line-height: 1.15; overflow-wrap: anywhere; } .btn.update-btn { flex: none; } }
+@media (max-width: 359px) { .update-btn { inline-size: 40px; } .brand-sub { font-size: .8125rem; } }
+.qa { border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); margin-block: var(--sp-2); }
+.qa > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); font-weight: var(--fw-bold); min-block-size: var(--tap); }
+.qa > summary::-webkit-details-marker { display: none; }
+.qa > summary > span { min-inline-size: 0; overflow-wrap: anywhere; }
+.qa > summary .qa-chev { flex: none; transition: transform .2s; } .qa[open] > summary .qa-chev { transform: rotate(180deg); }
+.qa-a { padding: 0 var(--sp-4) var(--sp-3); color: var(--text-2); overflow-wrap: anywhere; } .qa-a p + p, .qa-a p + .qrcard { margin-block-start: var(--sp-2); }
+.qa-a .steps { margin: 0; padding-inline-start: 22px; display: grid; gap: var(--sp-2); }
+.qa-list { padding: var(--sp-3); }
+.qrcard { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); }
+.qrbox { flex: none; inline-size: 168px; block-size: 168px; padding: 6px; background: #ffffff; border-radius: var(--r-md); }
+.qrbox svg { display: block; inline-size: 100%; block-size: 100%; }
+.qrtext { flex: 1 1 200px; min-inline-size: 0; } .qrtext p + p { margin-block-start: 6px; } .qrscan { font-weight: var(--fw-bold); }
+.qraddr { font-weight: var(--fw-bold); color: var(--text); user-select: all; -webkit-user-select: all; overflow-wrap: anywhere; }
+.small { font-size: var(--fs-14); }
+:lang(zh) { line-break: strict; word-break: normal; hyphens: manual; -webkit-hyphens: manual; }

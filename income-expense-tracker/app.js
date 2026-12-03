@@ -14,6 +14,7 @@ import { createBusinesses } from "./core/business.js";
 import { needsFileDelivery, printDocument, printHeaderData } from "./core/print.js";
 import { deliverPdf, docToPdf } from "./core/canvas-doc.js";
 import { initPwa } from "./core/pwa.js";
+import { checkForUpdate } from "./core/update.js";
 import { errorKey } from "./core/safe.js";
 import { createSync } from "./core/sync.js";
 import { keyOf, parseRoute } from "./core/route.js";
@@ -22,7 +23,8 @@ import { mountDashboard } from "./modules/ledger/views/dashboard.js";
 import { mountEntries } from "./modules/ledger/views/entries.js";
 import { mountMileage } from "./modules/ledger/views/mileage.js";
 import { mountReports } from "./modules/ledger/views/reports.js";
-import { ensureBase } from "./modules/ledger/views/common.js";
+import { mountHelp } from "./modules/ledger/views/help.js";
+import { ensureBase, namerFor } from "./modules/ledger/views/common.js";
 import { MIGRATIONS } from "./modules/ledger/logic/migrations.js";
 import { icon as iconSvg } from "./core/icons.js";
 
@@ -32,10 +34,11 @@ const SCREENS = [
   { id: "entries", icon: "list", labelKey: "nav.entries", mount: mountEntries },
   { id: "mileage", icon: "car", labelKey: "nav.mileage", mount: mountMileage },
   { id: "reports", icon: "report", labelKey: "nav.reports", mount: mountReports },
+  { id: "help", icon: "help", labelKey: "help.title", mount: mountHelp, hidden: true }, // gezinmede simgesi yok; baslik dugmesinden ve Ayarlar'dan acilir
 ];
 // Alt gezinme KISA etiket kullanir (nav.short.<id>); yoksa uzun etiket. Sayfa basliklari uzun halini korur.
 const navLabel = (t, s) => { const k = `nav.short.${s.id}`; const v = t(k); return v && v !== k ? v : t(s.labelKey); };
-const NAV = [...SCREENS, { id: "settings", icon: "settings", labelKey: "nav.settings" }];
+const NAV = [...SCREENS.filter((s) => !s.hidden), { id: "settings", icon: "settings", labelKey: "nav.settings" }];
 const DEFAULT_SCREEN = "dashboard";
 
 const safeLocalStorage = () => {
@@ -97,7 +100,7 @@ async function main() {
       print: async ({ title, node, business, paper, doc }) => {
         try {
           const mark = (await ctx.ledger.get()).brandMark === true ? ctx.i18n.t("print.brandMark") : "";
-          const biz = business ?? (await ctx.business.get());
+          const biz = (await namerFor(ctx)).business(business ?? (await ctx.business.get()));
           if (doc && needsFileDelivery(window)) {
             const bytes = await docToPdf({ doc, header: printHeaderData(biz), mark, paper, title });
             await deliverPdf({ bytes, filename: `${config.fileSlug}-${doc.id || "report"}`, title });
@@ -155,16 +158,52 @@ async function main() {
   for (const l of LANGS) langSel.append(h("option", { value: l, lang: l, text: LANG_NAMES[l] })); // her dil kendi adiyla
   langSel.onchange = () => ctx.updateSettings(applyLanguage(ctx.settings, langSel.value)); // para birimi DEGISMEZ
   const nav = document.getElementById("main-nav");
+  // Sag ustte HER ekranda (kural 20): guncelleme denetimi ve Yardim. Ayarlar alt gezinmede her ekrandan bir dokunusla acilir (kural 19).
+  document.getElementById("top-update").prepend(iconSvg("refresh", { size: 22 }));
+  document.getElementById("top-help").prepend(iconSvg("help", { size: 22 }));
+  document.getElementById("top-help").onclick = () => ctx.navigate("help");
+  let checking = false;
+  document.getElementById("top-update").onclick = async () => {
+    if (checking) return;
+    checking = true;
+    const b = document.getElementById("top-update");
+    b.setAttribute("aria-busy", "true"); b.classList.add("spin");
+    const { t } = ctx.i18n;
+    const say = (text, ...actions) => document.getElementById("pwa-bar").replaceChildren(h("div", { class: "banner row", role: "status", id: "update-msg-bar" }, h("span", { id: "update-msg", text }), ...actions));
+    const close = () => document.getElementById("pwa-bar").replaceChildren();
+    try {
+      const r = await checkForUpdate({ currentVersion: config.version, versionUrl: config.updateUrl, app: config.updateApp });
+      if (r.kind === "sw-available" || r.kind === "available") {
+        say(r.kind === "available" ? t("upd.fileAvailable", { v: r.version }) : t("upd.swReady"),
+          ...(r.kind === "sw-available" ? [button({ id: "update-now", label: t("upd.now"), variant: "primary", onClick: () => { close(); r.apply(); } })] : []),
+          button({ id: "update-later", label: t("common.close"), onClick: close }));
+      } else {
+        const key = r.kind === "latest" ? "upd.latest" : r.kind === "offline" ? "upd.offline" : "upd.error";
+        say(t(key, { v: config.version }), button({ id: "update-later", label: t("common.close"), onClick: close }));
+      }
+    } catch (e) {
+      console.error(e);
+      say(t("upd.error"), button({ id: "update-later", label: t("common.close"), onClick: close }));
+    } finally {
+      checking = false;
+      b.removeAttribute("aria-busy"); b.classList.remove("spin");
+    }
+  };
 
   const paintChrome = () => {
     const { t, lang } = ctx.i18n;
-    document.title = `${t("app.title")} · ${t("app.subtitle")}`;
+    document.title = [t("app.title"), t("app.subtitle")].join(t("punct.sep"));
     document.getElementById("app-title-text").textContent = t("app.title");
     document.getElementById("app-subtitle").textContent = t("app.subtitle");
     document.querySelector(".skip-link").textContent = t("nav.skip");
     langSel.value = lang;
     langSel.setAttribute("aria-label", t("settings.language"));
     nav.setAttribute("aria-label", t("nav.menu"));
+    const upd = document.getElementById("top-update");
+    upd.setAttribute("aria-label", t("upd.check")); upd.title = t("upd.check");
+    const hp = document.getElementById("top-help");
+    hp.setAttribute("aria-label", t("help.open")); hp.title = t("help.open");
+    if (route.name === "help") hp.setAttribute("aria-current", "page"); else hp.removeAttribute("aria-current");
     nav.replaceChildren(...NAV.map((s) => h("a", { class: "nav-link", id: `nav-${s.id}`, href: `#/${s.id}`, "aria-current": route.name === s.id ? "page" : "false" },
       h("span", { class: "nav-icon" }, iconSvg(s.icon, { size: 24 })), h("span", { class: "nav-text", text: navLabel(t, s) }))));
     const vol = document.getElementById("volatile-note");
@@ -317,7 +356,8 @@ async function main() {
   const pwa = initPwa({
     onUpdate: () => {
       const { t } = ctx.i18n;
-      say(t("pwa.updateAvailable"), button({ label: t("pwa.refresh"), variant: "primary", onClick: () => pwa.applyUpdate() }), button({ label: t("pwa.dismiss"), onClick: () => bar.replaceChildren() }));
+      if (document.getElementById("update-now")) return; // elle denetim zaten "Update now" gosteriyor
+      say(t("pwa.updateAvailable"), button({ id: "update-now", label: t("pwa.refresh"), variant: "primary", onClick: () => pwa.applyUpdate() }), button({ label: t("pwa.dismiss"), onClick: () => bar.replaceChildren() }));
     },
     onInstallAvailable: () => {
       const { t } = ctx.i18n;

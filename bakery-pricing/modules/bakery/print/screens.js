@@ -10,7 +10,7 @@ export function labels(ctx) {
     const [hh, mm] = hhmm.split(":").map(Number);
     return new Intl.DateTimeFormat(`${i.locale}-u-nu-latn`, { hour: "numeric", minute: "2-digit" }).format(new Date(2000, 0, 1, hh, mm));
   };
-  return { t: i.t, tn: i.tn, formatDate: i.formatDate, formatCurrency: i.formatCurrency, formatNumber: i.formatNumber, formatPercent: i.formatPercent, time, unit: (u) => i.t(`unit.${u}`) };
+  return { t: i.t, tn: i.tn, formatDate: i.formatDate, formatCurrency: i.formatCurrency, formatNumber: i.formatNumber, formatPercent: i.formatPercent, join: i.join, comma: i.comma, time, unit: (u) => i.t(`unit.${u}`) };
 }
 
 export const printDoc = (ctx, doc) => requestPrint(ctx, { title: doc.title, build: (paper) => renderDoc(doc, paper), doc });

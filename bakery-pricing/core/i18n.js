@@ -3,7 +3,7 @@
 //
 // Metinler: her dil TEK dosyadir (locales/<kod>.js, `export default { anahtar: "metin" }`); cekirdek, dort modul,
 // ornek veri ve belge metinleri hep orada. Yalniz secili dil ve yedek olarak Ingilizce yuklenir (dinamik import()).
-// Tek dosya paketinde (scripts/tek-dosya.py) 5 dilin tamami pakete gomulur ve asagidaki TEK import() satiri gomulu tablodan okunur:
+// Tek dosya paketinde (scripts/tek-dosya.py) dillerin tamami pakete gomulur ve asagidaki TEK import() satiri gomulu tablodan okunur:
 // o satirin bicimini (`await import(`../locales/${l}.js`)`) degistirme; paketleyici yalniz bu bicimi taniyor.
 // Eksik anahtar Ingilizceye duser; gelistirme sirasinda (localhost) konsola dil basina TEK uyari yazilir.
 
@@ -11,15 +11,18 @@ import { currencyDigits } from "./money.js";
 import { decimalFor } from "./number-input.js";
 import { FILE_NOTES, openedFromFile } from "./boot-file.js";
 
-// Bakery Pricing & Orders bes dil konusur: en, es, fr, de, pt. Metinler locales/<kod>.js dosyalarindan yuklenir.
-export const LANGS = ["en", "es", "fr", "de", "pt"];
-export const LANG_NAMES = { en: "English", es: "Español", fr: "Français", de: "Deutsch", pt: "Português" };
+// Bakery Pricing & Orders 6 dil + 1 ek dil konusur (kural 28 sirasi): en (ana), de, fr, es, zh (Mandarin, basitlestirilmis), tr; pt ek dildir.
+// Metinler locales/<kod>.js dosyalarindan yuklenir.
+export const LANGS = ["en", "de", "fr", "es", "zh", "tr", "pt"];
+export const LANG_NAMES = { en: "English", de: "Deutsch", fr: "Français", es: "Español", zh: "中文", tr: "Türkçe", pt: "Português" };
 export const RTL_LANGS = [];
 export const LANG_DEFAULTS = {
   en: { locale: "en-US", currency: "USD" },
-  es: { locale: "es-ES", currency: "EUR" },
-  fr: { locale: "fr-FR", currency: "EUR" },
   de: { locale: "de-DE", currency: "EUR" },
+  fr: { locale: "fr-FR", currency: "EUR" },
+  es: { locale: "es-ES", currency: "EUR" },
+  zh: { locale: "zh-CN", currency: "CNY" },
+  tr: { locale: "tr-TR", currency: "TRY" },
   pt: { locale: "pt-BR", currency: "BRL" },
 };
 export const CURRENCIES = ["USD", "EUR", "GBP", "CAD", "AUD", "CHF", "MXN", "TRY", "JPY", "CNY", "INR", "BRL"];
@@ -37,6 +40,8 @@ export const LOCALES = [
   { id: "de-CH", label: "Deutsch (Schweiz)" },
   { id: "pt-BR", label: "Português (Brasil)" },
   { id: "pt-PT", label: "Português (Portugal)" },
+  { id: "zh-CN", label: "中文 (中国)" },
+  { id: "tr-TR", label: "Türkçe (Türkiye)" },
 ];
 
 export const defaultLocaleFor = (lang) => (LANG_DEFAULTS[lang] ?? LANG_DEFAULTS.en).locale;
@@ -95,6 +100,12 @@ export async function loadMessages(lang) {
   }
   reportMissing(lang, cache.get(lang), cache.get("en"));
   return cache.get(lang);
+}
+
+// Tum dillerin sozlukleri (kayitli ornek icerigi dil degisince yerellestirmek icin: modules/bakery/logic/sample.js relocalizeSamples).
+export async function loadAllMessages() {
+  for (const l of LANGS) await loadMessages(l);
+  return LANGS.map((l) => getMessages(l));
 }
 
 export const isLoaded = (lang) => cache.has(lang);
@@ -178,8 +189,13 @@ export function createI18n({ lang = "en", locale, currency, extra = {}, messages
   };
 
   const decimal = decimalFor(locale);
+  // Noktalama dilden gelir (kod ": " ya da " · " yazmaz): etiket + deger ("punct.colon": fr " :" dar bosluklu, zh "：") ve liste ayraci ("list.sep").
+  const colon = (label, value) => t("punct.colon", { label, value });
+  const keep = (items) => items.filter((x) => x !== null && x !== undefined && x !== "");
+  const join = (items) => keep(items).join(t("list.sep")); // " · " (meta satiri: tarih · saat)
+  const comma = (items) => keep(items).join(t("list.comma")); // ", " (zh "、"): kalem listesi
   return {
-    lang, locale, currency, dir, decimal,
+    lang, locale, currency, dir, decimal, colon, join, comma,
     digits: currencyDigits(currency), // para biriminin kusurat basamagi
     csv: { delimiter: decimal === "," ? ";" : ",", decimal }, // virgullu ondaligi olan dillerde ";" (Excel)
     t, tn, formatNumber, formatCurrency, formatPercent, formatDate,
