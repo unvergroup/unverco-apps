@@ -97,6 +97,18 @@ def build(rows, metas, title):
     return "\n".join(L), cnt
 
 
+def eksik_uygulamalar(rows, istenen):
+    """--istenen kimliklerinden sonuc satiri hic olmayanlari dondurur (bos istek = denetim yok)."""
+    ids = [x.strip() for x in (istenen or "").split(",") if x.strip()]
+    if not ids:
+        return []
+    apps = json.loads((pathlib.Path(__file__).resolve().parent.parent / "apps.json").read_text(encoding="utf-8"))["apps"]
+    adlar = {a["id"]: a["name"] for a in apps}
+    adlar.update({a["dir"]: a["name"] for a in apps})
+    gorulen = {r.get("app") for r in rows}
+    return [i for i in ids if adlar.get(i, i) not in gorulen]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--in", dest="inp", required=True)
@@ -104,6 +116,7 @@ def main():
     ap.add_argument("--title", default="UNVERCO mobil QA raporu")
     ap.add_argument("--summary")
     ap.add_argument("--gate", action="store_true")
+    ap.add_argument("--istenen", default="", help="Virgullu uygulama kimlikleri; --gate ile birlikte, sonuc satiri olmayan istenen uygulama EKSIK sayilir")
     a = ap.parse_args()
     rows, metas = load(a.inp)
     out = pathlib.Path(a.out); out.mkdir(parents=True, exist_ok=True)
@@ -118,7 +131,13 @@ def main():
         with open(sm, "a", encoding="utf-8") as f:
             f.write(md[:900000] + "\n")
     print(md[:3000])
-    return 1 if (a.gate and cnt[KALDI]) else 0
+    eksik = eksik_uygulamalar(rows, a.istenen)
+    if eksik:
+        print("EKSIK: istenen uygulama(lar)in hic sonuc satiri yok: " + ", ".join(eksik), file=sys.stderr)
+        if sm:
+            with open(sm, "a", encoding="utf-8") as f:
+                f.write("\n**EKSİK:** istenen uygulamanın sonuç satırı yok: " + ", ".join(eksik) + "\n")
+    return 1 if (a.gate and (cnt[KALDI] or eksik)) else 0
 
 
 if __name__ == "__main__":

@@ -75,11 +75,30 @@ class Runner:
 
     def layout(self, pg, app):
         r = pg.evaluate(CHECKS_JS, {"main": app["main"]})
-        for _ in range(4):  # gec cizim payi: bos gorunuyorsa yeniden bak
+        for i in range(8):  # gec cizim payi: bos gorunuyorsa yeniden bak (yavas Windows runner'da Firefox 4 sn'yi asabiliyor)
             if not r["blank"]["blank"]:
                 break
+            if i == 3:
+                # cizimi durtme: 1 px kaydir ve geri al (Firefox arka plan cizim kisitlamasi)
+                try:
+                    pg.mouse.move(5, 5)
+                    pg.evaluate("() => { window.scrollBy(0, 1); window.scrollBy(0, -1); }")
+                except Exception:
+                    pass
             pg.wait_for_timeout(1000)
             r = pg.evaluate(CHECKS_JS, {"main": app["main"]})
+        if r["blank"]["blank"]:
+            # Capraz kontrol: DOM olcumu bos ama ekranda icerik ciziliyse gercek bos ekran degildir (UYARI, KALDI degil).
+            try:
+                tmp = self.shots / f"_bos-kontrol-{int(time.time() * 1000)}.png"
+                pg.screenshot(path=str(tmp), scale="css")
+                st = img_stats(tmp)
+                if st and st["renk"] >= 12 and st["baskin_oran"] < 0.85:
+                    r["blank"]["ekranDolu"] = True
+                    r["blank"]["ekranStat"] = st
+                    r["blank"]["ekranYol"] = tmp.name
+            except Exception:
+                pass
         return r
 
     def run_app(self, prof, app):
@@ -101,7 +120,7 @@ class Runner:
                 agg.setdefault(k, []).append((st, f"[{label}] {d}" if d else ""))
 
         try:
-            pg.goto(f"{self.base}{app['dir']}/", wait_until="load", timeout=20000)
+            goto_retry(pg, f"{self.base}{app['dir']}/", timeout=20000)
             for s in app["journey"]:
                 try:
                     self.step(pg, s, last)

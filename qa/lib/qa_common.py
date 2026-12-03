@@ -141,6 +141,23 @@ def short_err(e):
     return t.splitlines()[0][:200]
 
 
+GECICI_AG = ("ERR_NO_BUFFER_SPACE", "ERR_CONNECTION_RESET", "ERR_CONNECTION_REFUSED", "ERR_EMPTY_RESPONSE",
+             "NS_ERROR_NET_RESET", "NS_ERROR_CONNECTION_REFUSED", "NS_ERROR_NET_INTERRUPT")
+
+
+def goto_retry(pg, url, timeout=20000, tries=3):
+    """Sayfayi ac; Windows runner'daki gecici soket/ag hatalarinda (ERR_NO_BUFFER_SPACE vb.) 3 sn bekleyip yeniden dene.
+    Gecici olmayan hata ya da son deneme hatasi oldugu gibi yukari firlatilir."""
+    for i in range(tries):
+        try:
+            return pg.goto(url, wait_until="load", timeout=timeout)
+        except Exception as e:
+            if i == tries - 1 or not any(k in str(e) for k in GECICI_AG):
+                raise
+            print(f"GECICI AG HATASI ({i + 1}/{tries}), yeniden deneniyor: {str(e).splitlines()[0][:160]}", flush=True)
+            pg.wait_for_timeout(3000)
+
+
 def repro_text(app, profile_name, engine, env, extra=""):
     steps = " -> ".join(s.get("label", "") for s in app["journey"] if s.get("label"))
     return (f"Ortam: {env} / {engine} / {profile_name}. Depoyu klonla, kokte `python -m http.server 8000` calistir, "
@@ -151,7 +168,12 @@ def summarize_checks(res):
     """checks.js ciktisini {denetim: (durum, ayrinti)} haritasina cevirir (tek ekran)."""
     out = {}
     b = res["blank"]
-    out["Boş ekran"] = (KALDI if b["blank"] else GECTI, f"ana alan bulundu={b['mainFound']} metin={b['textLen']} gorunen={b['visible']}" if b["blank"] else "")
+    if b["blank"] and b.get("ekranDolu"):
+        # DOM olcumu bos, ekran goruntusu dolu: olcum/altyapi kaynakli; KALDI sayilmaz ama raporda gorunur.
+        out["Boş ekran"] = (UYARI, f"DOM ölçümü boş (metin={b['textLen']} gorunen={b['visible']}) ama ekran görüntüsü dolu "
+                                   f"(renk={b['ekranStat']['renk']}, baskın oran={b['ekranStat']['baskin_oran']}, {b.get('ekranYol', '')}); ölçüm/altyapı")
+    else:
+        out["Boş ekran"] = (KALDI if b["blank"] else GECTI, f"ana alan bulundu={b['mainFound']} metin={b['textLen']} gorunen={b['visible']}" if b["blank"] else "")
     o = res["overflow"]
     out["Yatay taşma"] = (KALDI if o["overflow"] else GECTI, f"scrollWidth {o['scrollWidth']} > {o['innerWidth']}; " + "; ".join(o["offenders"]) if o["overflow"] else "")
     out["Kırpılmış metin"] = (UYARI if res["clipped"] else GECTI, "; ".join(res["clipped"]) if res["clipped"] else "")

@@ -134,4 +134,4 @@ jobs:
             qa-in/
           retention-days: 14
       - name: Kapı
-        run: python qa/report/make_report.py --in qa-in --out qa-rapor --gate --summary /dev/null > /dev/null
+        run: python qa/report/make_report.py --in qa-in --out qa-rapor --gate --istenen "${{ github.event.inputs.apps }}" --summary /dev/null > /dev/null
