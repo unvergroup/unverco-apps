@@ -1,6 +1,6 @@
 // Cevrimdisi onbellek (telefon surumu). Onbellek adi: urun + surum; yalniz kendi onekli eski onbellekleri siler.
 const PRODUCT = "unv-wb";
-const VERSION = "1.3.7";
+const VERSION = "1.4.0";
 const CACHE = PRODUCT + "-v" + VERSION;
 const PRECACHE = [
   "./",
@@ -8,9 +8,11 @@ const PRECACHE = [
   "manifest.webmanifest",
   "icons/icon-192.png",
   "icons/icon-512.png",
-  "icons/icon.svg",
-  "icons/maskable.svg",
+  "icons/icon-512-maskable.png",
   "icons/apple-touch-icon.png",
+  "icons/favicon-32.png",
+  "icons/favicon-16.png",
+  "icons/app-icon-96.png",
 ];
 
 self.addEventListener("install", (event) => {
@@ -33,6 +35,7 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   if (new URL(req.url).origin !== self.location.origin) return;
+  if (new URL(req.url).pathname.endsWith("/version.json")) return; // surum bilgisi onbellege ASLA girmez
   event.respondWith(
     caches.match(req, { ignoreSearch: req.mode === "navigate" }).then((hit) => {
       if (hit) return hit;

@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4iRw/t+/5taUKNwFqc4b3T2hZ4PFzd8bPgIDTfgDZ/8='; style-src 'sha256-xUBS6R53BdeMb+BQhBquiIMcJwXXbNOEcOA9bSCP0Xk='; font-src data:; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JNykbKdm8Oa3b25wGW+RBzr9oonx/CY5VkptPRvXJx0='; style-src 'sha256-0mZKwQNJqeKnZAnDHMI29YmEy19Afb1HCFHADoQrUjc='; font-src data:; img-src 'self' data: blob:; connect-src https://unvergroup.github.io/unverco-apps/quote-and-invoice/version.json; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
   <meta name="robots" content="noindex, nofollow">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#1b6a55">
   <meta name="color-scheme" content="light dark">
@@ -542,6 +543,24 @@ input[type="date"], input[type="time"], input[type="month"], input[type="week"],
   -webkit-appearance: none; appearance: none;
   min-block-size: var(--tap, 44px);
 }
+.app-header .icon-btn { inline-size: var(--tap); min-inline-size: var(--tap); padding-inline: 0; justify-content: center; }
+.icon-btn svg { flex: none; inline-size: 20px; block-size: 20px; }
+@media (max-width: 430px) { .app-header .icon-btn { inline-size: 40px; min-inline-size: 40px; padding-inline: 0; } }
+.home-help { margin: var(--space-3) 0 0; text-align: center; }
+.qa { border: 1px solid var(--border); border-radius: var(--r-l); background: var(--surface); margin-block-end: var(--space-2); }
+.qa > summary { cursor: pointer; padding: var(--space-3) var(--space-4); min-block-size: var(--tap); font-weight: 650; display: flex; align-items: center; overflow-wrap: anywhere; }
+.qa[open] > summary { border-block-end: 1px solid var(--border); }
+.qa-a { padding: var(--space-3) var(--space-4) var(--space-4); color: var(--text); overflow-wrap: anywhere; }
+.qa-a p + p, .qa-a p + .qrcard { margin-block-start: var(--space-2); }
+.steps { margin: 0; padding-inline-start: 1.25rem; }
+.steps li + li { margin-block-start: var(--space-2); }
+.qrcard { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+.qrbox { flex: none; inline-size: 9rem; max-inline-size: 100%; background: #fff; padding: 0; border-radius: var(--r-m, 8px); border: 1px solid var(--border); line-height: 0; }
+.qrbox .qr { inline-size: 100%; block-size: auto; display: block; }
+.qrtext { flex: 1 1 12rem; min-inline-size: 0; overflow-wrap: anywhere; }
+.qrscan { margin: 0 0 var(--space-2); font-weight: 600; }
+.qrtext p.small { margin: 0 0 var(--space-1); }
+.qraddr { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; unicode-bidi: isolate; direction: ltr; display: inline-block; }
 
 @media print {
 @page { size: auto; margin: 0; }
@@ -610,9 +629,10 @@ input[type="date"], input[type="time"], input[type="month"], input[type="week"],
   <header class="app-header no-print">
     <div class="header-row">
       <button type="button" id="home-btn" class="btn btn-secondary" hidden>Home</button>
-      <h1 id="app-title"><img class="brand-icon" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KPGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJnIiBjeD0iNTAlIiBjeT0iMzUlIiByPSI3NSUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzE2Mjk1QSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBBMTQzMCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPgo8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0idXJsKCNnKSIvPgo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMDIuNDAgMTAyLjQwKSBzY2FsZSgxMi44MDAwKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRTJCQzU3IiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8cGF0aCBkPSJNMTMgMTZIOCIgLz4KICA8cGF0aCBkPSJNMTQgOEg4IiAvPgogIDxwYXRoIGQ9Ik0xNiAxMkg4IiAvPgogIDxwYXRoIGQ9Ik00IDNhMSAxIDAgMCAxIDEtMSAxLjMgMS4zIDAgMCAxIC43LjJsLjkzMy42YTEuMyAxLjMgMCAwIDAgMS40IDBsLjkzNC0uNmExLjMgMS4zIDAgMCAxIDEuNCAwbC45MzMuNmExLjMgMS4zIDAgMCAwIDEuNCAwbC45MzMtLjZhMS4zIDEuMyAwIDAgMSAxLjQgMGwuOTM0LjZhMS4zIDEuMyAwIDAgMCAxLjQgMGwuOTMzLS42QTEuMyAxLjMgMCAwIDEgMTkgMmExIDEgMCAwIDEgMSAxdjE4YTEgMSAwIDAgMS0xIDEgMS4zIDEuMyAwIDAgMS0uNy0uMmwtLjkzMy0uNmExLjMgMS4zIDAgMCAwLTEuNCAwbC0uOTM0LjZhMS4zIDEuMyAwIDAgMS0xLjQgMGwtLjkzMy0uNmExLjMgMS4zIDAgMCAwLTEuNCAwbC0uOTMzLjZhMS4zIDEuMyAwIDAgMS0xLjQgMGwtLjkzNC0uNmExLjMgMS4zIDAgMCAwLTEuNCAwbC0uOTMzLjZhMS4zIDEuMyAwIDAgMS0uNy4yIDEgMSAwIDAgMS0xLTF6IiAvPgo8L2c+Cjwvc3ZnPg==" alt="" width="28" height="28"><span id="app-title-text">Quote &amp; Invoice</span></h1>
+      <h1 id="app-title"><img class="brand-icon" src="data:image/png;base64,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" alt="" width="28" height="28"><span id="app-title-text">Quote &amp; Invoice</span></h1>
       <div class="header-actions">
         <select id="lang-select" class="btn btn-secondary lang-select" aria-label="Language"></select>
+        <button type="button" id="update-btn" class="btn btn-secondary icon-btn" aria-label="Check for updates" title="Check for updates"></button>
         <button type="button" id="settings-btn" class="btn btn-secondary">Settings</button>
       </div>
     </div>
@@ -989,6 +1009,47 @@ const __default = {
   "settings.privacyPlain": "ملفات النسخ الاحتياطي وCSV نص عادي مقروء؛ احفظها في مكان آمن.",
   "quotes.form.taxLimits": "يُخصم الخصم قبل الضريبة. لكل سطر معدل ضريبة واحد. العربون نسبة من الإجمالي شاملًا الضريبة.",
   "backup.editionUnknown": "هذه النسخة الاحتياطية من إصدار أقدم ولا تذكر أي نسخة أنشأتها. إذا كانت من نسخة مختلفة، فقد لا تُحمَّل بيانات بعض الأدوات أو قد تُحذف من هذا الجهاز.",
+
+  "punct.colon": ": ",
+  "punct.sep": " · ",
+  "upd.check": "التحقق من التحديثات",
+  "upd.available": "يتوفر تحديث",
+  "upd.now": "حدّث الآن",
+  "upd.swReady": "إصدار جديد جاهز للتثبيت. تبقى بياناتك على هذا الجهاز.",
+  "upd.latest": "لديك أحدث إصدار ({v}).",
+  "upd.offline": "لا يوجد اتصال. حاول مرة أخرى عند الاتصال.",
+  "upd.error": "لم ينجح التحقق من التحديثات. حاول مرة أخرى لاحقًا.",
+  "upd.fileAvailable": "الإصدار {v} متاح. انسخ بياناتك احتياطيًا أولًا، ثم نزّل الملف الجديد مرة أخرى من صفحة مشترياتك في Etsy وافتحه في هذا المتصفح. تبقى بياناتك في هذا المتصفح.",
+  "help.title": "مساعدة",
+  "help.open": "كيف يعمل",
+  "help.intro": "إجابات قصيرة: ماذا يفعل التطبيق، وماذا تحصل عليه، وأين بياناتك، وما الذي لا يفعله.",
+  "help.how.q": "كيف يعمل؟",
+  "help.how.s1": "اكتب اسم نشاطك وبيانات التواصل في الإعدادات. تُطبع أعلى مستنداتك.",
+  "help.how.s2": "افتح أداة من الشاشة الرئيسية: {tools}.",
+  "help.how.s3": "املأ النموذج أو أدخل أرقامك. تتحدّث الإجماليات أثناء الكتابة.",
+  "help.how.s4": "احفظ عملك. يُخزَّن في هذا المتصفح على هذا الجهاز.",
+  "help.how.s5": "اطبع المستند أو احفظه بصيغة PDF من نافذة الطباعة، ثم أرسله بنفسك. التطبيق لا يرسل شيئًا.",
+  "help.sample.q": "هل يمكنني تجربته ببيانات مثال؟",
+  "help.sample.a": "نعم. اختر «{load}» في الشاشة الرئيسية لإضافة سجلات نموذجية واقعية. و«{remove}» يزيلها مرة أخرى.",
+  "help.gets.q": "ماذا أحصل عليه؟",
+  "help.gets.a": "التطبيق الذي تستخدمه الآن: {tools}. يتوفر بـ {n} لغات ({langs})، ويعمل دون إنترنت بعد تحميله، ويطبع المستندات أو يحفظها بصيغة PDF، وينسخ بياناتك احتياطيًا في ملف.",
+  "help.needs.q": "ماذا أحتاج؟",
+  "help.needs.a": "متصفح ويب حديث على حاسوب أو هاتف أو جهاز لوحي. بعد تحميل التطبيق يعمل دون إنترنت. الطابعة اختيارية: يمكنك حفظ ملف PDF بدلًا منها.",
+  "help.data.q": "أين بياناتي؟",
+  "help.data.a": "كل شيء يبقى على هذا الجهاز، في هذا المتصفح. لا يوجد حساب ولا رفع تلقائي ولا مزامنة. للانتقال إلى جهاز آخر استخدم «{backup}» و«{restore}» في الإعدادات.",
+  "help.phone.q": "كيف أفتحه على هاتفي أو أنتقل إلى هاتف جديد؟",
+  "help.phone.a": "امسح رمز QR بكاميرا الهاتف، أو اكتب العنوان القصير في المتصفح، ثم أضف التطبيق إلى الشاشة الرئيسية. لا تنتقل بياناتك من تلقاء نفسها: أنشئ نسخة احتياطية على الجهاز القديم واستعدها على الجديد.",
+  "help.updates.q": "ماذا يفعل «{check}»؟",
+  "help.updates.a": "يبحث عن إصدار أحدث. في تطبيق الويب يمكنه تثبيته لك. أما مع الملف الذي نزّلته فيخبرك فقط بوجود إصدار أحدث؛ عندها تنزّل الملف الجديد مرة أخرى من صفحة مشترياتك في Etsy. يقرأ رقم إصدار صغيرًا فقط. لا يُرسَل أي شيء عنك أو عن مستنداتك، والتحديث لا يحذف بياناتك.",
+  "help.limits.q": "ما الذي لا يفعله؟",
+  "help.limits.a": "لا يتزامن مع سحابة، وليس فيه حسابات فريق، ولا يرسل عنك مستندات أو رسائل بريد أو تذكيرات. المستندات المنشأة هنا ليست فواتير ضريبية رسمية؛ راجع قواعد الفوترة في بلدك. النتائج تقديرات وليست استشارة ضريبية أو محاسبية أو قانونية.",
+  "phone.title": "افتحه على هاتفك",
+  "phone.scan": "وجّه كاميرا هاتفك إلى هذا الرمز لفتح التطبيق.",
+  "phone.type": "أو اكتب هذا العنوان القصير في المتصفح:",
+  "phone.note": "ثم أضف التطبيق إلى الشاشة الرئيسية. يحتفظ كل جهاز ببياناته الخاصة؛ استخدم نسخة احتياطية لنقلها.",
+  "phone.alt": "رمز QR يحمل عنوان الويب للتطبيق",
+  "set.help": "مساعدة",
+  "set.helpText": "كيف يعمل التطبيق، وماذا تحصل عليه، وأين بياناتك، وما الذي لا يفعله.",
 };
 
 return { default: __default };
@@ -1355,6 +1416,47 @@ const __default = {
   "settings.privacyPlain": "Sicherungs- und CSV-Dateien sind gut lesbarer Klartext; bewahren Sie sie sicher auf.",
   "quotes.form.taxLimits": "Rabatte werden vor der Steuer abgezogen. Jede Zeile hat einen Steuersatz. Die Anzahlung ist ein Prozentsatz der Summe inklusive Steuer.",
   "backup.editionUnknown": "Diese Sicherung stammt aus einer älteren Version und gibt nicht an, welche Ausgabe sie erstellt hat. Stammt sie aus einer anderen Ausgabe, werden die Daten einiger Tools möglicherweise nicht geladen oder von diesem Gerät entfernt.",
+
+  "punct.colon": ": ",
+  "punct.sep": " · ",
+  "upd.check": "Nach Updates suchen",
+  "upd.available": "Update verfügbar",
+  "upd.now": "Jetzt aktualisieren",
+  "upd.swReady": "Eine neue Version ist bereit zur Installation. Ihre Daten bleiben auf diesem Gerät.",
+  "upd.latest": "Sie haben die neueste Version ({v}).",
+  "upd.offline": "Offline. Versuchen Sie es erneut, wenn Sie verbunden sind.",
+  "upd.error": "Die Update-Prüfung hat nicht funktioniert. Versuchen Sie es später erneut.",
+  "upd.fileAvailable": "Version {v} ist verfügbar. Sichern Sie Ihre Daten, laden Sie dann die neue Datei erneut auf Ihrer Etsy-Seite „Käufe“ herunter und öffnen Sie sie in diesem Browser. Ihre Daten bleiben in diesem Browser.",
+  "help.title": "Hilfe",
+  "help.open": "So funktioniert es",
+  "help.intro": "Kurze Antworten: was die App kann, was Sie erhalten, wo Ihre Daten liegen und was sie nicht tut.",
+  "help.how.q": "Wie funktioniert es?",
+  "help.how.s1": "Tragen Sie in den Einstellungen Ihren Firmennamen und Ihre Kontaktdaten ein. Sie erscheinen oben auf Ihren Dokumenten.",
+  "help.how.s2": "Öffnen Sie auf dem Startbildschirm ein Werkzeug: {tools}.",
+  "help.how.s3": "Füllen Sie das Formular aus oder geben Sie Ihre Zahlen ein. Die Summen werden beim Tippen aktualisiert.",
+  "help.how.s4": "Speichern Sie Ihre Arbeit. Sie wird in diesem Browser auf diesem Gerät abgelegt.",
+  "help.how.s5": "Drucken Sie ein Dokument oder speichern Sie es im Druckfenster als PDF und senden Sie es dann selbst. Die App versendet nichts.",
+  "help.sample.q": "Kann ich es mit Beispieldaten ausprobieren?",
+  "help.sample.a": "Ja. Wählen Sie auf dem Startbildschirm „{load}“, um realistische Beispieldatensätze hinzuzufügen. Mit „{remove}“ entfernen Sie sie wieder.",
+  "help.gets.q": "Was bekomme ich?",
+  "help.gets.a": "Die App, die Sie gerade benutzen: {tools}. Sie gibt es in {n} Sprachen ({langs}), sie funktioniert nach dem Laden ohne Internet, druckt Dokumente oder speichert sie als PDF und sichert Ihre Daten in einer Datei.",
+  "help.needs.q": "Was brauche ich?",
+  "help.needs.a": "Einen aktuellen Webbrowser auf Computer, Smartphone oder Tablet. Nach dem Laden funktioniert die App ohne Internet. Ein Drucker ist optional: Sie können stattdessen ein PDF speichern.",
+  "help.data.q": "Wo sind meine Daten?",
+  "help.data.a": "Alles bleibt auf diesem Gerät, in diesem Browser. Es gibt kein Konto, keinen automatischen Upload und keine Synchronisierung. Um auf ein anderes Gerät umzuziehen, nutzen Sie in den Einstellungen „{backup}“ und „{restore}“.",
+  "help.phone.q": "Wie öffne ich die App auf dem Smartphone oder ziehe auf ein neues um?",
+  "help.phone.a": "Scannen Sie den QR-Code mit der Smartphone-Kamera oder geben Sie die kurze Adresse im Browser ein und fügen Sie die App dann zum Startbildschirm hinzu. Ihre Daten ziehen nicht von selbst um: Erstellen Sie auf dem alten Gerät eine Sicherung und stellen Sie sie auf dem neuen wieder her.",
+  "help.updates.q": "Was macht „{check}“?",
+  "help.updates.a": "Es sucht nach einer neueren Version. In der Web-App kann es sie für Sie installieren. Bei der heruntergeladenen Datei sagt es Ihnen nur, dass eine neuere Version existiert; dann laden Sie die neue Datei erneut auf Ihrer Etsy-Seite „Käufe“ herunter. Es liest nur eine kleine Versionsnummer. Nichts über Sie oder Ihre Dokumente wird gesendet, und beim Aktualisieren werden Ihre Daten nicht gelöscht.",
+  "help.limits.q": "Was macht sie nicht?",
+  "help.limits.a": "Sie synchronisiert nicht mit einer Cloud, hat keine Team-Konten und versendet keine Dokumente, E-Mails oder Erinnerungen für Sie. Hier erstellte Dokumente sind keine amtlichen Steuerrechnungen; prüfen Sie die Rechnungsregeln vor Ort. Die Ergebnisse sind Schätzungen, keine Steuer-, Buchhaltungs- oder Rechtsberatung.",
+  "phone.title": "Auf dem Smartphone öffnen",
+  "phone.scan": "Richten Sie die Smartphone-Kamera auf diesen Code, um die App zu öffnen.",
+  "phone.type": "Oder geben Sie diese kurze Adresse im Browser ein:",
+  "phone.note": "Fügen Sie die App dann zum Startbildschirm hinzu. Jedes Gerät behält seine eigenen Daten; zum Übertragen nutzen Sie eine Sicherung.",
+  "phone.alt": "QR-Code mit der Webadresse der App",
+  "set.help": "Hilfe",
+  "set.helpText": "So funktioniert die App, was Sie erhalten, wo Ihre Daten liegen und was sie nicht tut.",
 };
 
 return { default: __default };
@@ -1721,6 +1823,47 @@ const __default = {
   "settings.privacyPlain": "Backup and CSV files are plain readable text; store them safely.",
   "quotes.form.taxLimits": "Discounts come off before tax. Each line has one tax rate. The deposit is a percentage of the total including tax.",
   "backup.editionUnknown": "This backup comes from an older version and does not say which edition made it. If it came from a different edition, some tools' data may not be loaded or may be removed from this device.",
+
+  "punct.colon": ": ",
+  "punct.sep": " · ",
+  "upd.check": "Check for updates",
+  "upd.available": "Update available",
+  "upd.now": "Update now",
+  "upd.swReady": "A new version is ready to install. Your data stays on this device.",
+  "upd.latest": "You have the latest version ({v}).",
+  "upd.offline": "Offline. Try again when you are connected.",
+  "upd.error": "The update check did not work. Try again later.",
+  "upd.fileAvailable": "Version {v} is available. Back up your data, then download the new file again from your Etsy Purchases page and open it in this browser. Your data stays in this browser.",
+  "help.title": "Help",
+  "help.open": "How it works",
+  "help.intro": "Short answers about what the app does, what you get, where your data is and what it does not do.",
+  "help.how.q": "How does it work?",
+  "help.how.s1": "Add your business name and contact details in Settings. They print at the top of your documents.",
+  "help.how.s2": "Open a tool from the home screen: {tools}.",
+  "help.how.s3": "Fill in the form or enter your numbers. Totals update as you type.",
+  "help.how.s4": "Save your work. It is stored in this browser on this device.",
+  "help.how.s5": "Print a document or save it as a PDF from the print window, then send it yourself. The app sends nothing.",
+  "help.sample.q": "Can I try it with example data?",
+  "help.sample.a": "Yes. Choose “{load}” on the home screen to add realistic sample records. “{remove}” takes them out again.",
+  "help.gets.q": "What do I get?",
+  "help.gets.a": "The app you are using now: {tools}. It comes in {n} languages ({langs}), works without internet once it has loaded, prints documents or saves them as PDF, and backs up your data to a file.",
+  "help.needs.q": "What do I need?",
+  "help.needs.a": "A current web browser on a computer, phone or tablet. After the app has loaded it works without internet. A printer is optional: you can save a PDF instead.",
+  "help.data.q": "Where is my data?",
+  "help.data.a": "Everything stays on this device, in this browser. There is no account, no automatic upload and no sync. To move to another device, use “{backup}” and “{restore}” in Settings.",
+  "help.phone.q": "How do I open it on my phone or move to a new phone?",
+  "help.phone.a": "Scan the QR code with your phone camera, or type the short address in the browser, then add the app to your home screen. Your data does not move by itself: make a backup on the old device and restore it on the new one.",
+  "help.updates.q": "What does “{check}” do?",
+  "help.updates.a": "It looks for a newer version. In the web app it can install it for you. With the downloaded file it only tells you that a newer version exists; then you download the new file again from your Etsy Purchases page. It reads a small version number only. Nothing about you or your documents is sent, and updating does not delete your data.",
+  "help.limits.q": "What does it not do?",
+  "help.limits.a": "It does not sync to a cloud, has no team accounts and does not send documents, emails or reminders for you. Documents made here are not official tax invoices; check your local invoicing rules. Results are estimates, not tax, accounting or legal advice.",
+  "phone.title": "Open on your phone",
+  "phone.scan": "Point your phone camera at this code to open the app.",
+  "phone.type": "Or type this short address in the browser:",
+  "phone.note": "Then add the app to your home screen. Each device keeps its own data; use a backup to move it.",
+  "phone.alt": "QR code with the web address of the app",
+  "set.help": "Help",
+  "set.helpText": "How the app works, what you get, where your data is and what it does not do.",
 };
 
 return { default: __default };
@@ -2087,6 +2230,47 @@ const __default = {
   "settings.privacyPlain": "Las copias de seguridad y los archivos CSV son texto plano legible; guárdelos de forma segura.",
   "quotes.form.taxLimits": "El descuento se resta antes del impuesto. Cada línea tiene un solo tipo de impuesto. El anticipo es un porcentaje del total con impuestos incluidos.",
   "backup.editionUnknown": "Esta copia de seguridad proviene de una versión anterior y no indica qué edición la creó. Si proviene de otra edición, es posible que los datos de algunas herramientas no se carguen o se eliminen de este dispositivo.",
+
+  "punct.colon": ": ",
+  "punct.sep": " · ",
+  "upd.check": "Buscar actualizaciones",
+  "upd.available": "Actualización disponible",
+  "upd.now": "Actualizar ahora",
+  "upd.swReady": "Hay una versión nueva lista para instalar. Sus datos se quedan en este dispositivo.",
+  "upd.latest": "Tiene la última versión ({v}).",
+  "upd.offline": "Sin conexión. Inténtelo de nuevo cuando esté conectado.",
+  "upd.error": "La búsqueda de actualizaciones no funcionó. Inténtelo de nuevo más tarde.",
+  "upd.fileAvailable": "La versión {v} está disponible. Haga una copia de seguridad de sus datos, vuelva a descargar el archivo nuevo desde su página de Compras de Etsy y ábralo en este navegador. Sus datos se quedan en este navegador.",
+  "help.title": "Ayuda",
+  "help.open": "Cómo funciona",
+  "help.intro": "Respuestas breves: qué hace la aplicación, qué recibe, dónde están sus datos y qué no hace.",
+  "help.how.q": "¿Cómo funciona?",
+  "help.how.s1": "Escriba el nombre de su negocio y sus datos de contacto en Ajustes. Se imprimen en la parte superior de sus documentos.",
+  "help.how.s2": "Abra una herramienta desde la pantalla de inicio: {tools}.",
+  "help.how.s3": "Rellene el formulario o escriba sus cifras. Los totales se actualizan mientras escribe.",
+  "help.how.s4": "Guarde su trabajo. Se guarda en este navegador, en este dispositivo.",
+  "help.how.s5": "Imprima un documento o guárdelo como PDF desde la ventana de impresión y envíelo usted mismo. La aplicación no envía nada.",
+  "help.sample.q": "¿Puedo probarla con datos de ejemplo?",
+  "help.sample.a": "Sí. Elija «{load}» en la pantalla de inicio para añadir registros de ejemplo realistas. «{remove}» los quita de nuevo.",
+  "help.gets.q": "¿Qué recibo?",
+  "help.gets.a": "La aplicación que está usando: {tools}. Está en {n} idiomas ({langs}), funciona sin internet una vez cargada, imprime documentos o los guarda como PDF y guarda una copia de seguridad de sus datos en un archivo.",
+  "help.needs.q": "¿Qué necesito?",
+  "help.needs.a": "Un navegador web actual en un ordenador, teléfono o tableta. Una vez cargada, la aplicación funciona sin internet. La impresora es opcional: puede guardar un PDF en su lugar.",
+  "help.data.q": "¿Dónde están mis datos?",
+  "help.data.a": "Todo se queda en este dispositivo, en este navegador. No hay cuenta, ni subida automática, ni sincronización. Para pasar a otro dispositivo, use «{backup}» y «{restore}» en Ajustes.",
+  "help.phone.q": "¿Cómo la abro en el teléfono o paso a un teléfono nuevo?",
+  "help.phone.a": "Escanee el código QR con la cámara del teléfono o escriba la dirección corta en el navegador y añada la aplicación a la pantalla de inicio. Sus datos no se mueven solos: haga una copia de seguridad en el dispositivo antiguo y restáurela en el nuevo.",
+  "help.updates.q": "¿Qué hace «{check}»?",
+  "help.updates.a": "Busca una versión más reciente. En la aplicación web puede instalarla por usted. Con el archivo descargado solo le avisa de que existe una versión más reciente; entonces vuelve a descargar el archivo nuevo desde su página de Compras de Etsy. Solo lee un pequeño número de versión. No se envía nada sobre usted ni sobre sus documentos, y actualizar no borra sus datos.",
+  "help.limits.q": "¿Qué no hace?",
+  "help.limits.a": "No se sincroniza con una nube, no tiene cuentas de equipo y no envía por usted documentos, correos ni recordatorios. Los documentos creados aquí no son facturas fiscales oficiales; consulte las normas de facturación de su zona. Los resultados son estimaciones, no asesoramiento fiscal, contable ni jurídico.",
+  "phone.title": "Abrir en el teléfono",
+  "phone.scan": "Apunte la cámara del teléfono a este código para abrir la aplicación.",
+  "phone.type": "O escriba esta dirección corta en el navegador:",
+  "phone.note": "Después añada la aplicación a la pantalla de inicio. Cada dispositivo guarda sus propios datos; use una copia de seguridad para trasladarlos.",
+  "phone.alt": "Código QR con la dirección web de la aplicación",
+  "set.help": "Ayuda",
+  "set.helpText": "Cómo funciona la aplicación, qué recibe, dónde están sus datos y qué no hace.",
 };
 
 return { default: __default };
@@ -2453,6 +2637,47 @@ const __default = {
   "settings.privacyPlain": "Les sauvegardes et les fichiers CSV sont du texte brut lisible ; conservez-les en lieu sûr.",
   "quotes.form.taxLimits": "La remise est déduite avant la taxe. Chaque ligne a un seul taux de taxe. L'acompte est un pourcentage du total taxes comprises.",
   "backup.editionUnknown": "Cette sauvegarde provient d'une ancienne version et n'indique pas quelle édition l'a créée. Si elle vient d'une autre édition, les données de certains outils peuvent ne pas être chargées ou être supprimées de cet appareil.",
+
+  "punct.colon": "\u00a0: ",
+  "punct.sep": " · ",
+  "upd.check": "Rechercher des mises à jour",
+  "upd.available": "Mise à jour disponible",
+  "upd.now": "Mettre à jour maintenant",
+  "upd.swReady": "Une nouvelle version est prête à être installée. Vos données restent sur cet appareil.",
+  "upd.latest": "Vous avez la dernière version ({v}).",
+  "upd.offline": "Hors ligne. Réessayez une fois connecté.",
+  "upd.error": "La recherche de mise à jour n’a pas fonctionné. Réessayez plus tard.",
+  "upd.fileAvailable": "La version {v} est disponible. Sauvegardez vos données, puis téléchargez à nouveau le nouveau fichier depuis votre page Achats Etsy et ouvrez-le dans ce navigateur. Vos données restent dans ce navigateur.",
+  "help.title": "Aide",
+  "help.open": "Comment ça marche",
+  "help.intro": "Réponses courtes : ce que fait l’application, ce que vous recevez, où se trouvent vos données et ce qu’elle ne fait pas.",
+  "help.how.q": "Comment ça marche ?",
+  "help.how.s1": "Saisissez le nom de votre entreprise et vos coordonnées dans les Réglages. Ils s’impriment en haut de vos documents.",
+  "help.how.s2": "Ouvrez un outil depuis l’écran d’accueil : {tools}.",
+  "help.how.s3": "Remplissez le formulaire ou saisissez vos chiffres. Les totaux se mettent à jour pendant la saisie.",
+  "help.how.s4": "Enregistrez votre travail. Il est conservé dans ce navigateur, sur cet appareil.",
+  "help.how.s5": "Imprimez un document ou enregistrez-le en PDF depuis la fenêtre d’impression, puis envoyez-le vous-même. L’application n’envoie rien.",
+  "help.sample.q": "Puis-je l’essayer avec des données d’exemple ?",
+  "help.sample.a": "Oui. Choisissez « {load} » sur l’écran d’accueil pour ajouter des fiches d’exemple réalistes. « {remove} » les supprime à nouveau.",
+  "help.gets.q": "Que reçois-je ?",
+  "help.gets.a": "L’application que vous utilisez : {tools}. Elle existe en {n} langues ({langs}), fonctionne sans internet une fois chargée, imprime les documents ou les enregistre en PDF et sauvegarde vos données dans un fichier.",
+  "help.needs.q": "De quoi ai-je besoin ?",
+  "help.needs.a": "D’un navigateur web récent sur ordinateur, téléphone ou tablette. Une fois chargée, l’application fonctionne sans internet. Une imprimante est facultative : vous pouvez enregistrer un PDF à la place.",
+  "help.data.q": "Où sont mes données ?",
+  "help.data.a": "Tout reste sur cet appareil, dans ce navigateur. Il n’y a ni compte, ni envoi automatique, ni synchronisation. Pour passer à un autre appareil, utilisez « {backup} » et « {restore} » dans les Réglages.",
+  "help.phone.q": "Comment l’ouvrir sur mon téléphone ou passer à un nouveau téléphone ?",
+  "help.phone.a": "Scannez le code QR avec l’appareil photo du téléphone, ou saisissez l’adresse courte dans le navigateur, puis ajoutez l’application à l’écran d’accueil. Vos données ne se déplacent pas toutes seules : faites une sauvegarde sur l’ancien appareil et restaurez-la sur le nouveau.",
+  "help.updates.q": "Que fait « {check} » ?",
+  "help.updates.a": "Il cherche une version plus récente. Dans l’application web, il peut l’installer pour vous. Avec le fichier téléchargé, il vous indique seulement qu’une version plus récente existe ; vous téléchargez alors à nouveau le nouveau fichier depuis votre page Achats Etsy. Il ne lit qu’un petit numéro de version. Rien sur vous ni sur vos documents n’est envoyé, et la mise à jour ne supprime pas vos données.",
+  "help.limits.q": "Que ne fait-elle pas ?",
+  "help.limits.a": "Elle ne se synchronise pas avec un cloud, n’a pas de comptes d’équipe et n’envoie pour vous ni documents, ni e-mails, ni rappels. Les documents créés ici ne sont pas des factures fiscales officielles ; vérifiez les règles de facturation locales. Les résultats sont des estimations, pas un conseil fiscal, comptable ou juridique.",
+  "phone.title": "Ouvrir sur votre téléphone",
+  "phone.scan": "Pointez l’appareil photo du téléphone vers ce code pour ouvrir l’application.",
+  "phone.type": "Ou saisissez cette adresse courte dans le navigateur :",
+  "phone.note": "Ajoutez ensuite l’application à l’écran d’accueil. Chaque appareil garde ses propres données ; utilisez une sauvegarde pour les déplacer.",
+  "phone.alt": "Code QR avec l’adresse web de l’application",
+  "set.help": "Aide",
+  "set.helpText": "Comment fonctionne l’application, ce que vous recevez, où se trouvent vos données et ce qu’elle ne fait pas.",
 };
 
 return { default: __default };
@@ -2819,6 +3044,47 @@ const __default = {
   "settings.privacyPlain": "बैकअप और CSV फ़ाइलें सादा, पढ़ने योग्य टेक्स्ट होती हैं; इन्हें सुरक्षित रखें।",
   "quotes.form.taxLimits": "छूट कर से पहले घटाई जाती है। हर पंक्ति की एक ही कर दर होती है। अग्रिम राशि कर सहित कुल का प्रतिशत है।",
   "backup.editionUnknown": "यह बैकअप पुराने संस्करण का है और इसमें यह नहीं लिखा कि इसे किस संस्करण ने बनाया। अगर यह किसी दूसरे संस्करण का है, तो कुछ टूल का डेटा लोड नहीं होगा या इस डिवाइस से हट सकता है।",
+
+  "punct.colon": ": ",
+  "punct.sep": " · ",
+  "upd.check": "अपडेट जाँचें",
+  "upd.available": "अपडेट उपलब्ध है",
+  "upd.now": "अभी अपडेट करें",
+  "upd.swReady": "नया संस्करण इंस्टॉल के लिए तैयार है। आपका डेटा इसी डिवाइस पर रहता है।",
+  "upd.latest": "आपके पास नवीनतम संस्करण ({v}) है।",
+  "upd.offline": "ऑफ़लाइन। कनेक्ट होने पर फिर से कोशिश करें।",
+  "upd.error": "अपडेट की जाँच नहीं हो सकी। बाद में फिर कोशिश करें।",
+  "upd.fileAvailable": "संस्करण {v} उपलब्ध है। पहले अपने डेटा का बैकअप लें, फिर अपने Etsy खरीदारी पृष्ठ से नई फ़ाइल दोबारा डाउनलोड करें और इसी ब्राउज़र में खोलें। आपका डेटा इसी ब्राउज़र में रहता है।",
+  "help.title": "सहायता",
+  "help.open": "यह कैसे काम करता है",
+  "help.intro": "संक्षिप्त उत्तर: ऐप क्या करता है, आपको क्या मिलता है, आपका डेटा कहाँ है और यह क्या नहीं करता।",
+  "help.how.q": "यह कैसे काम करता है?",
+  "help.how.s1": "सेटिंग्स में अपने व्यवसाय का नाम और संपर्क विवरण भरें। ये आपके दस्तावेज़ों के ऊपर छपते हैं।",
+  "help.how.s2": "होम स्क्रीन से कोई टूल खोलें: {tools}।",
+  "help.how.s3": "फ़ॉर्म भरें या अपनी संख्याएँ डालें। टाइप करते ही कुल राशि बदलती रहती है।",
+  "help.how.s4": "अपना काम सहेजें। यह इसी डिवाइस के इसी ब्राउज़र में रखा जाता है।",
+  "help.how.s5": "प्रिंट विंडो से दस्तावेज़ प्रिंट करें या PDF के रूप में सहेजें, फिर खुद भेजें। ऐप कुछ भी नहीं भेजता।",
+  "help.sample.q": "क्या मैं उदाहरण डेटा के साथ आज़मा सकता हूँ?",
+  "help.sample.a": "हाँ। यथार्थवादी नमूना रिकॉर्ड जोड़ने के लिए होम स्क्रीन पर “{load}” चुनें। “{remove}” उन्हें फिर हटा देता है।",
+  "help.gets.q": "मुझे क्या मिलता है?",
+  "help.gets.a": "जो ऐप आप अभी इस्तेमाल कर रहे हैं: {tools}। यह {n} भाषाओं ({langs}) में है, लोड होने के बाद बिना इंटरनेट के चलता है, दस्तावेज़ प्रिंट करता है या PDF के रूप में सहेजता है, और आपके डेटा का बैकअप एक फ़ाइल में रखता है।",
+  "help.needs.q": "मुझे क्या चाहिए?",
+  "help.needs.a": "कंप्यूटर, फ़ोन या टैबलेट पर एक अद्यतन वेब ब्राउज़र। ऐप लोड होने के बाद बिना इंटरनेट के चलता है। प्रिंटर वैकल्पिक है: आप इसके बजाय PDF सहेज सकते हैं।",
+  "help.data.q": "मेरा डेटा कहाँ है?",
+  "help.data.a": "सब कुछ इसी डिवाइस पर, इसी ब्राउज़र में रहता है। कोई खाता नहीं, कोई स्वचालित अपलोड नहीं, कोई सिंक नहीं। दूसरे डिवाइस पर जाने के लिए सेटिंग्स में “{backup}” और “{restore}” का उपयोग करें।",
+  "help.phone.q": "इसे फ़ोन पर कैसे खोलूँ या नए फ़ोन पर कैसे जाऊँ?",
+  "help.phone.a": "फ़ोन के कैमरे से QR कोड स्कैन करें, या ब्राउज़र में छोटा पता लिखें, फिर ऐप को होम स्क्रीन पर जोड़ें। आपका डेटा अपने आप नहीं जाता: पुराने डिवाइस पर बैकअप लें और नए पर रीस्टोर करें।",
+  "help.updates.q": "“{check}” क्या करता है?",
+  "help.updates.a": "यह नया संस्करण खोजता है। वेब ऐप में यह उसे आपके लिए इंस्टॉल कर सकता है। डाउनलोड की गई फ़ाइल में यह केवल बताता है कि नया संस्करण मौजूद है; तब आप नई फ़ाइल अपने Etsy खरीदारी पृष्ठ से दोबारा डाउनलोड करते हैं। यह केवल एक छोटा संस्करण नंबर पढ़ता है। आपके या आपके दस्तावेज़ों के बारे में कुछ नहीं भेजा जाता, और अपडेट करने से आपका डेटा नहीं हटता।",
+  "help.limits.q": "यह क्या नहीं करता?",
+  "help.limits.a": "यह क्लाउड से सिंक नहीं होता, इसमें टीम खाते नहीं हैं और यह आपके लिए दस्तावेज़, ईमेल या रिमाइंडर नहीं भेजता। यहाँ बने दस्तावेज़ आधिकारिक कर चालान नहीं हैं; अपने क्षेत्र के चालान नियम देखें। परिणाम अनुमान हैं, कर, लेखा या कानूनी सलाह नहीं।",
+  "phone.title": "फ़ोन पर खोलें",
+  "phone.scan": "ऐप खोलने के लिए फ़ोन का कैमरा इस कोड की ओर करें।",
+  "phone.type": "या ब्राउज़र में यह छोटा पता लिखें:",
+  "phone.note": "फिर ऐप को होम स्क्रीन पर जोड़ें। हर डिवाइस अपना डेटा खुद रखता है; ले जाने के लिए बैकअप का उपयोग करें।",
+  "phone.alt": "ऐप के वेब पते वाला QR कोड",
+  "set.help": "सहायता",
+  "set.helpText": "ऐप कैसे काम करता है, आपको क्या मिलता है, आपका डेटा कहाँ है और यह क्या नहीं करता।",
 };
 
 return { default: __default };
@@ -3185,6 +3451,47 @@ const __default = {
   "settings.privacyPlain": "バックアップと CSV ファイルは、そのまま読めるテキストです。安全な場所に保管してください。",
   "quotes.form.taxLimits": "値引きは税の前に差し引かれます。各行の税率は1つです。デポジットは、税込み合計に対する割合です。",
   "backup.editionUnknown": "このバックアップは古いバージョンのもので、どの版で作成されたかが書かれていません。別の版のものである場合、一部のツールのデータが読み込まれない、またはこの端末から削除されることがあります。",
+
+  "punct.colon": "：",
+  "punct.sep": "・",
+  "upd.check": "アップデートを確認",
+  "upd.available": "アップデートがあります",
+  "upd.now": "今すぐ更新",
+  "upd.swReady": "新しいバージョンをインストールできます。データはこの端末に残ります。",
+  "upd.latest": "最新バージョン（{v}）をお使いです。",
+  "upd.offline": "オフラインです。接続してからもう一度お試しください。",
+  "upd.error": "アップデートの確認に失敗しました。後でもう一度お試しください。",
+  "upd.fileAvailable": "バージョン {v} が利用できます。先にデータをバックアップし、Etsy の購入履歴ページから新しいファイルをもう一度ダウンロードして、このブラウザで開いてください。データはこのブラウザに残ります。",
+  "help.title": "ヘルプ",
+  "help.open": "使い方",
+  "help.intro": "アプリでできること、手に入るもの、データの場所、できないことを短くまとめています。",
+  "help.how.q": "どのように使いますか？",
+  "help.how.s1": "設定で事業名と連絡先を入力します。書類の上部に印刷されます。",
+  "help.how.s2": "ホーム画面からツールを開きます：{tools}。",
+  "help.how.s3": "フォームに入力するか、数字を入れます。合計は入力に合わせて更新されます。",
+  "help.how.s4": "作業を保存します。この端末のこのブラウザに保存されます。",
+  "help.how.s5": "印刷画面から書類を印刷するか PDF として保存し、ご自身で送ります。アプリは何も送信しません。",
+  "help.sample.q": "サンプルデータで試せますか？",
+  "help.sample.a": "はい。ホーム画面で「{load}」を選ぶと、実際に近いサンプルの記録が追加されます。「{remove}」でもう一度削除できます。",
+  "help.gets.q": "何が手に入りますか？",
+  "help.gets.a": "今お使いのアプリ：{tools}。{n} 言語（{langs}）に対応し、読み込み後はインターネットなしで動作し、書類の印刷や PDF 保存ができ、データをファイルにバックアップできます。",
+  "help.needs.q": "何が必要ですか？",
+  "help.needs.a": "パソコン、スマートフォン、タブレットの最新のウェブブラウザ。アプリを読み込んだ後はインターネットなしで動作します。プリンターは必須ではなく、代わりに PDF を保存できます。",
+  "help.data.q": "データはどこにありますか？",
+  "help.data.a": "すべてこの端末のこのブラウザに残ります。アカウントも、自動アップロードも、同期もありません。別の端末に移すには、設定の「{backup}」と「{restore}」を使います。",
+  "help.phone.q": "スマートフォンで開くには、または新しい端末に移すには？",
+  "help.phone.a": "スマートフォンのカメラで QR コードを読み取るか、短いアドレスをブラウザに入力して、アプリをホーム画面に追加します。データは自動では移りません。古い端末でバックアップを取り、新しい端末で復元してください。",
+  "help.updates.q": "「{check}」は何をしますか？",
+  "help.updates.a": "新しいバージョンを探します。ウェブアプリでは、そのままインストールできます。ダウンロードしたファイルでは、新しいバージョンがあることを知らせるだけです。その場合は Etsy の購入履歴ページから新しいファイルをもう一度ダウンロードします。読み取るのは小さなバージョン番号だけです。あなたや書類に関する情報は送信されず、更新してもデータは削除されません。",
+  "help.limits.q": "何ができませんか？",
+  "help.limits.a": "クラウドとの同期、チームアカウント、書類・メール・リマインダーの代理送信はありません。ここで作成した書類は正式な税務上の請求書ではありません。お住まいの地域の請求書ルールをご確認ください。結果は目安であり、税務・会計・法律の助言ではありません。",
+  "phone.title": "スマートフォンで開く",
+  "phone.scan": "スマートフォンのカメラをこのコードに向けると、アプリが開きます。",
+  "phone.type": "または、この短いアドレスをブラウザに入力します：",
+  "phone.note": "そのあとアプリをホーム画面に追加します。データは端末ごとに保存されます。移すにはバックアップを使ってください。",
+  "phone.alt": "アプリのウェブアドレスの QR コード",
+  "set.help": "ヘルプ",
+  "set.helpText": "アプリの使い方、手に入るもの、データの場所、できないことを説明します。",
 };
 
 return { default: __default };
@@ -3551,6 +3858,47 @@ const __default = {
   "settings.privacyPlain": "Os backups e os arquivos CSV são texto simples e legível; guarde-os com segurança.",
   "quotes.form.taxLimits": "O desconto é abatido antes do imposto. Cada linha tem uma única alíquota. O sinal é uma porcentagem do total com impostos.",
   "backup.editionUnknown": "Este backup vem de uma versão antiga e não informa qual edição o criou. Se veio de outra edição, os dados de algumas ferramentas podem não ser carregados ou podem ser removidos deste dispositivo.",
+
+  "punct.colon": ": ",
+  "punct.sep": " · ",
+  "upd.check": "Verificar atualizações",
+  "upd.available": "Atualização disponível",
+  "upd.now": "Atualizar agora",
+  "upd.swReady": "Uma nova versão está pronta para instalar. Seus dados continuam neste dispositivo.",
+  "upd.latest": "Você está com a versão mais recente ({v}).",
+  "upd.offline": "Sem conexão. Tente de novo quando estiver conectado.",
+  "upd.error": "A verificação de atualizações não funcionou. Tente de novo mais tarde.",
+  "upd.fileAvailable": "A versão {v} está disponível. Faça um backup dos seus dados, baixe o novo arquivo de novo na sua página de Compras do Etsy e abra-o neste navegador. Seus dados continuam neste navegador.",
+  "help.title": "Ajuda",
+  "help.open": "Como funciona",
+  "help.intro": "Respostas curtas: o que o app faz, o que você recebe, onde estão seus dados e o que ele não faz.",
+  "help.how.q": "Como funciona?",
+  "help.how.s1": "Informe o nome do seu negócio e os dados de contato em Configurações. Eles saem impressos no topo dos seus documentos.",
+  "help.how.s2": "Abra uma ferramenta na tela inicial: {tools}.",
+  "help.how.s3": "Preencha o formulário ou digite seus números. Os totais se atualizam enquanto você digita.",
+  "help.how.s4": "Salve seu trabalho. Ele fica guardado neste navegador, neste dispositivo.",
+  "help.how.s5": "Imprima um documento ou salve-o como PDF na janela de impressão e envie você mesmo. O app não envia nada.",
+  "help.sample.q": "Posso testar com dados de exemplo?",
+  "help.sample.a": "Sim. Escolha “{load}” na tela inicial para adicionar registros de exemplo realistas. “{remove}” os remove de novo.",
+  "help.gets.q": "O que eu recebo?",
+  "help.gets.a": "O app que você está usando agora: {tools}. Ele vem em {n} idiomas ({langs}), funciona sem internet depois de carregado, imprime documentos ou os salva como PDF e faz backup dos seus dados em um arquivo.",
+  "help.needs.q": "Do que eu preciso?",
+  "help.needs.a": "De um navegador atual em computador, celular ou tablet. Depois de carregado, o app funciona sem internet. A impressora é opcional: você pode salvar um PDF.",
+  "help.data.q": "Onde estão meus dados?",
+  "help.data.a": "Tudo fica neste dispositivo, neste navegador. Não há conta, envio automático nem sincronização. Para mudar de dispositivo, use “{backup}” e “{restore}” em Configurações.",
+  "help.phone.q": "Como abro no celular ou passo para um celular novo?",
+  "help.phone.a": "Escaneie o QR code com a câmera do celular ou digite o endereço curto no navegador e adicione o app à tela inicial. Seus dados não se movem sozinhos: faça um backup no aparelho antigo e restaure no novo.",
+  "help.updates.q": "O que “{check}” faz?",
+  "help.updates.a": "Procura uma versão mais nova. No app web, ele pode instalá-la para você. Com o arquivo baixado, ele só avisa que existe uma versão mais nova; aí você baixa o arquivo novo de novo na sua página de Compras do Etsy. Ele lê apenas um pequeno número de versão. Nada sobre você ou seus documentos é enviado, e atualizar não apaga seus dados.",
+  "help.limits.q": "O que ele não faz?",
+  "help.limits.a": "Não sincroniza com a nuvem, não tem contas de equipe e não envia documentos, e-mails ou lembretes por você. Os documentos feitos aqui não são notas fiscais oficiais; confira as regras de faturamento do seu local. Os resultados são estimativas, não orientação fiscal, contábil ou jurídica.",
+  "phone.title": "Abrir no celular",
+  "phone.scan": "Aponte a câmera do celular para este código para abrir o app.",
+  "phone.type": "Ou digite este endereço curto no navegador:",
+  "phone.note": "Depois adicione o app à tela inicial. Cada dispositivo guarda os próprios dados; use um backup para levá-los.",
+  "phone.alt": "QR code com o endereço web do app",
+  "set.help": "Ajuda",
+  "set.helpText": "Como o app funciona, o que você recebe, onde estão seus dados e o que ele não faz.",
 };
 
 return { default: __default };
@@ -3917,6 +4265,47 @@ const __default = {
   "settings.privacyPlain": "Yedek ve CSV dosyaları düz, okunabilir metindir; güvenli bir yerde saklayın.",
   "quotes.form.taxLimits": "İndirim vergiden önce düşülür. Her satırın tek bir vergi oranı vardır. Kapora, vergi dahil toplamın yüzdesidir.",
   "backup.editionUnknown": "Bu yedek eski bir sürümden geliyor ve hangi sürümün aldığını belirtmiyor. Farklı bir sürümden geldiyse bazı araçların verisi yüklenmeyebilir ya da bu cihazdan silinebilir.",
+
+  "punct.colon": ": ",
+  "punct.sep": " · ",
+  "upd.check": "Güncellemeleri denetle",
+  "upd.available": "Güncelleme var",
+  "upd.now": "Şimdi güncelle",
+  "upd.swReady": "Yeni sürüm kuruluma hazır. Verilerin bu cihazda kalır.",
+  "upd.latest": "En güncel sürümü kullanıyorsun ({v}).",
+  "upd.offline": "Çevrimdışı. Bağlandığında tekrar dene.",
+  "upd.error": "Güncelleme denetimi çalışmadı. Daha sonra tekrar dene.",
+  "upd.fileAvailable": "{v} sürümü hazır. Önce verilerini yedekle, sonra yeni dosyayı Etsy Satın Alımlar sayfandan yeniden indir ve bu tarayıcıda aç. Verilerin bu tarayıcıda kalır.",
+  "help.title": "Yardım",
+  "help.open": "Nasıl çalışır",
+  "help.intro": "Kısa yanıtlar: uygulama ne yapar, ne alırsın, verilerin nerede durur ve neyi yapmaz.",
+  "help.how.q": "Nasıl çalışır?",
+  "help.how.s1": "Ayarlar'da işletme adını ve iletişim bilgilerini yaz. Belgelerinin en üstünde basılır.",
+  "help.how.s2": "Ana ekrandan bir araç aç: {tools}.",
+  "help.how.s3": "Formu doldur ya da rakamlarını gir. Toplamlar sen yazdıkça güncellenir.",
+  "help.how.s4": "Çalışmanı kaydet. Bu cihazdaki bu tarayıcıda saklanır.",
+  "help.how.s5": "Yazdırma penceresinden belgeyi yazdır ya da PDF olarak kaydet, sonra kendin gönder. Uygulama hiçbir şey göndermez.",
+  "help.sample.q": "Örnek verilerle deneyebilir miyim?",
+  "help.sample.a": "Evet. Gerçekçi örnek kayıtlar eklemek için ana ekranda “{load}” düğmesini seç. “{remove}” onları yeniden kaldırır.",
+  "help.gets.q": "Ne alıyorum?",
+  "help.gets.a": "Şu an kullandığın uygulama: {tools}. {n} dilde gelir ({langs}), yüklendikten sonra internetsiz çalışır, belgeleri yazdırır ya da PDF olarak kaydeder ve verilerini bir dosyaya yedekler.",
+  "help.needs.q": "Neye ihtiyacım var?",
+  "help.needs.a": "Bilgisayarda, telefonda ya da tablette güncel bir web tarayıcısı. Uygulama yüklendikten sonra internetsiz çalışır. Yazıcı isteğe bağlıdır: onun yerine PDF kaydedebilirsin.",
+  "help.data.q": "Verilerim nerede?",
+  "help.data.a": "Her şey bu cihazda, bu tarayıcıda kalır. Hesap yok, otomatik yükleme yok, eşitleme yok. Başka bir cihaza geçmek için Ayarlar'daki “{backup}” ve “{restore}” düğmelerini kullan.",
+  "help.phone.q": "Telefonumda nasıl açarım ya da yeni telefona nasıl geçerim?",
+  "help.phone.a": "Telefon kamerasıyla QR kodu tara ya da kısa adresi tarayıcıya yaz, sonra uygulamayı ana ekrana ekle. Verilerin kendiliğinden taşınmaz: eski cihazda yedek al, yenisinde geri yükle.",
+  "help.updates.q": "“{check}” ne yapar?",
+  "help.updates.a": "Daha yeni bir sürüm arar. Web uygulamasında yeni sürümü senin için kurabilir. İndirilen dosyada yalnızca daha yeni bir sürüm olduğunu söyler; bu durumda yeni dosyayı Etsy Satın Alımlar sayfandan yeniden indirirsin. Yalnızca küçük bir sürüm numarası okur. Senin ya da belgelerin hakkında hiçbir şey gönderilmez ve güncelleme verilerini silmez.",
+  "help.limits.q": "Neyi yapmaz?",
+  "help.limits.a": "Bulutla eşitlenmez, ekip hesabı yoktur ve senin yerine belge, e-posta ya da hatırlatma göndermez. Burada hazırlanan belgeler resmî vergi faturası değildir; bulunduğun yerdeki fatura kurallarına bak. Sonuçlar tahmindir, vergi, muhasebe ya da hukuk tavsiyesi değildir.",
+  "phone.title": "Telefonda aç",
+  "phone.scan": "Uygulamayı açmak için telefon kamerasını bu koda tut.",
+  "phone.type": "Ya da bu kısa adresi tarayıcıya yaz:",
+  "phone.note": "Sonra uygulamayı ana ekrana ekle. Her cihaz kendi verisini saklar; taşımak için yedek kullan.",
+  "phone.alt": "Uygulamanın web adresini içeren QR kod",
+  "set.help": "Yardım",
+  "set.helpText": "Uygulama nasıl çalışır, ne alırsın, verilerin nerede durur ve neyi yapmaz.",
 };
 
 return { default: __default };
@@ -4194,8 +4583,8 @@ const __default = {
   "quotes.print.payments": "已收款项",
   "quotes.print.notes": "备注与条款",
 
-  "quotes.prefix.quote": "Q",
-  "quotes.prefix.invoice": "INV",
+  "quotes.prefix.quote": "BJ",
+  "quotes.prefix.invoice": "FP",
 
 
 
@@ -4227,7 +4616,7 @@ const __default = {
 
 
 
-  "sample.tag": "SAMPLE",
+  "sample.tag": "样例",
   "sample.business.name": "海港陶艺工坊",
   "sample.business.line1": "海港区示例路 12 号",
   "sample.business.line2": "138 0000 0000",
@@ -4283,6 +4672,47 @@ const __default = {
   "settings.privacyPlain": "备份文件和 CSV 文件是可直接阅读的纯文本；请妥善保管。",
   "quotes.form.taxLimits": "折扣在税前扣除。每一行只有一个税率。定金是含税总额的百分比。",
   "backup.editionUnknown": "此备份来自旧版本，未注明由哪个版本创建。如果它来自其他版本，部分工具的数据可能不会被载入，或会从此设备上删除。",
+
+  "punct.colon": "：",
+  "punct.sep": "·",
+  "upd.check": "检查更新",
+  "upd.available": "有可用更新",
+  "upd.now": "立即更新",
+  "upd.swReady": "新版本已准备好安装。您的数据仍保留在此设备上。",
+  "upd.latest": "您使用的已是最新版本（{v}）。",
+  "upd.offline": "当前离线。联网后请重试。",
+  "upd.error": "检查更新失败。请稍后重试。",
+  "upd.fileAvailable": "有新版本 {v}。请先备份数据，然后在您的 Etsy 购买页面重新下载新文件，并在此浏览器中打开。您的数据仍保留在此浏览器中。",
+  "help.title": "帮助",
+  "help.open": "使用说明",
+  "help.intro": "简短解答：应用能做什么、您得到什么、数据在哪里，以及它不做什么。",
+  "help.how.q": "如何使用？",
+  "help.how.s1": "在“设置”中填写您的企业名称和联系方式。它们会印在文档顶部。",
+  "help.how.s2": "在主屏幕上打开一个工具：{tools}。",
+  "help.how.s3": "填写表单或输入数字。合计会随输入实时更新。",
+  "help.how.s4": "保存您的工作。数据存放在此设备的此浏览器中。",
+  "help.how.s5": "在打印窗口中打印文档或另存为 PDF，然后自行发送。应用不会发送任何内容。",
+  "help.sample.q": "可以用示例数据试用吗？",
+  "help.sample.a": "可以。在主屏幕上选择“{load}”即可添加逼真的示例记录；选择“{remove}”可再次移除。",
+  "help.gets.q": "我能得到什么？",
+  "help.gets.a": "您正在使用的应用：{tools}。它提供 {n} 种语言（{langs}），加载后无需联网即可使用，可打印文档或保存为 PDF，并可将数据备份为文件。",
+  "help.needs.q": "需要什么？",
+  "help.needs.a": "电脑、手机或平板上的较新网页浏览器。应用加载后无需联网即可使用。打印机不是必需的：可以改为保存 PDF。",
+  "help.data.q": "我的数据在哪里？",
+  "help.data.a": "所有内容都保存在此设备的此浏览器中。没有账号，没有自动上传，也没有同步。要换到另一台设备，请使用“设置”中的“{backup}”和“{restore}”。",
+  "help.phone.q": "如何在手机上打开，或换新手机？",
+  "help.phone.a": "用手机相机扫描二维码，或在浏览器中输入短地址，然后将应用添加到主屏幕。数据不会自动转移：请在旧设备上备份，再在新设备上恢复。",
+  "help.updates.q": "“{check}”有什么作用？",
+  "help.updates.a": "它会查找更新的版本。在网页应用中，它可以为您安装。下载的文件只会告诉您有更新的版本；然后请在您的 Etsy 购买页面重新下载新文件。它只读取一个很小的版本号，不会发送任何关于您或您的文档的信息，更新也不会删除您的数据。",
+  "help.limits.q": "它不做什么？",
+  "help.limits.a": "它不会同步到云端，没有团队账号，也不会替您发送文档、邮件或提醒。这里生成的文档不是正式税务发票；请查看您所在地的开票规定。结果仅为估算，不构成税务、会计或法律建议。",
+  "phone.title": "在手机上打开",
+  "phone.scan": "用手机相机对准此二维码即可打开应用。",
+  "phone.type": "或在浏览器中输入这个短地址：",
+  "phone.note": "然后将应用添加到主屏幕。每台设备各自保存自己的数据；如需转移，请使用备份。",
+  "phone.alt": "含应用网址的二维码",
+  "set.help": "帮助",
+  "set.helpText": "应用如何使用、您得到什么、数据在哪里，以及它不做什么。",
 };
 
 return { default: __default };
@@ -4294,8 +4724,12 @@ const __default = Object.freeze({
   mode: "full",
   demoLimits: Object.freeze({}),
   storagePrefix: "unv-wb",
-  version: "1.3.7",
+  version: "1.4.0",
+  released: "2026-12-03",
   schemaVersion: 1,
+  links: Object.freeze({
+    qi: Object.freeze({ app: "quote-and-invoice", shortUrl: "app.unverco.com/quote", updateUrl: "https://unvergroup.github.io/unverco-apps/quote-and-invoice/version.json" }),
+  }),
   preview: false,
 });
 
@@ -5759,10 +6193,10 @@ const { currencyDigits } = __m["core/money.js"];
 const { decimalFor } = __m["core/number-input.js"];
 const { FILE_NOTES, openedFromFile } = __m["core/boot-file.js"];
 
-const LANGS = ["en", "es", "zh", "hi", "ar", "pt", "fr", "de", "ja", "tr"];
+const LANGS = ["en", "de", "fr", "es", "zh", "tr", "hi", "ar", "pt", "ja"];
 const LANG_NAMES = {
-  en: "English", es: "Español", zh: "简体中文", hi: "हिन्दी", ar: "العربية",
-  pt: "Português", fr: "Français", de: "Deutsch", ja: "日本語", tr: "Türkçe",
+  en: "English", de: "Deutsch", fr: "Français", es: "Español", zh: "简体中文", tr: "Türkçe",
+  hi: "हिन्दी", ar: "العربية", pt: "Português", ja: "日本語",
 };
 const RTL_LANGS = ["ar"];
 const LANG_DEFAULTS = {
@@ -5906,12 +6340,19 @@ function createI18n({ lang = "en", locale, currency, extra = {}, messages } = {}
     return isolate(new Intl.DateTimeFormat(intl, opts).format(d));
   };
 
+  const colon = dict["punct.colon"];
+  const sep = dict["punct.sep"];
+  const label = (text) => `${text}${colon}`;
+  const kv = (text, value) => `${text}${colon}${value}`;
+  const join = (items) => items.filter((x) => x !== null && x !== undefined && x !== "").join(sep);
+
   const decimal = decimalFor(locale);
   return {
     lang, locale, currency, dir, decimal,
     digits: currencyDigits(currency),
     csv: { delimiter: decimal === "," ? ";" : ",", decimal },
     t, tn, formatNumber, formatCurrency, formatPercent, formatDate,
+    colon, sep, label, kv, join,
   };
 }
 
@@ -6479,7 +6920,8 @@ async function renderHome(panel, ctx, modules) {
         sampleOn ? button({ id: "btn-sample-remove", label: t("sample.remove"), onClick: remove }) : null
       )
     ),
-    h("footer", { class: "home-foot" }, h("p", { class: "home-privacy", text: t("home.privacy") }))
+    h("footer", { class: "home-foot" }, h("p", { class: "home-privacy", text: t("home.privacy") }),
+      h("p", { class: "home-help" }, button({ id: "home-help", label: t("help.open"), onClick: () => ctx.navigate("help") })))
   );
 }
 
@@ -7000,6 +7442,76 @@ async function deleteAllNow(ctx) {
 
 return { backupNow, restoreNow, deleteAllNow };
 })();
+__m["core/qr-web.js"] = (function () {
+const QR_WEB = Object.freeze({
+  wb: Object.freeze({ modules: 37, path: "M4 4h7v1h-7zM12 4h1v1h-1zM19 4h6v1h-6zM26 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM16 5h1v1h-1zM18 5h2v1h-2zM21 5h2v1h-2zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM13 6h2v1h-2zM17 6h3v1h-3zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM28 6h3v1h-3zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h3v1h-3zM20 7h4v1h-4zM26 7h1v1h-1zM28 7h3v1h-3zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM15 8h1v1h-1zM17 8h1v1h-1zM23 8h1v1h-1zM26 8h1v1h-1zM28 8h3v1h-3zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM18 9h1v1h-1zM21 9h4v1h-4zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h7v1h-7zM12 11h3v1h-3zM16 11h3v1h-3zM21 11h4v1h-4zM4 12h1v1h-1zM6 12h2v1h-2zM9 12h3v1h-3zM14 12h5v1h-5zM20 12h4v1h-4zM26 12h1v1h-1zM29 12h1v1h-1zM31 12h2v1h-2zM7 13h3v1h-3zM11 13h1v1h-1zM16 13h1v1h-1zM19 13h2v1h-2zM23 13h2v1h-2zM26 13h3v1h-3zM32 13h1v1h-1zM4 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM10 14h2v1h-2zM14 14h1v1h-1zM18 14h2v1h-2zM22 14h1v1h-1zM24 14h2v1h-2zM27 14h2v1h-2zM30 14h2v1h-2zM6 15h1v1h-1zM9 15h1v1h-1zM11 15h2v1h-2zM16 15h4v1h-4zM22 15h1v1h-1zM24 15h5v1h-5zM32 15h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM10 16h1v1h-1zM13 16h2v1h-2zM16 16h1v1h-1zM21 16h1v1h-1zM23 16h1v1h-1zM29 16h2v1h-2zM5 17h1v1h-1zM7 17h2v1h-2zM14 17h4v1h-4zM23 17h2v1h-2zM26 17h2v1h-2zM30 17h3v1h-3zM5 18h1v1h-1zM9 18h2v1h-2zM14 18h1v1h-1zM16 18h1v1h-1zM18 18h1v1h-1zM20 18h6v1h-6zM30 18h3v1h-3zM5 19h1v1h-1zM7 19h2v1h-2zM12 19h1v1h-1zM17 19h1v1h-1zM19 19h1v1h-1zM23 19h4v1h-4zM28 19h1v1h-1zM31 19h1v1h-1zM4 20h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1zM12 20h2v1h-2zM16 20h1v1h-1zM19 20h1v1h-1zM22 20h4v1h-4zM28 20h2v1h-2zM31 20h1v1h-1zM7 21h3v1h-3zM12 21h1v1h-1zM14 21h2v1h-2zM17 21h1v1h-1zM19 21h1v1h-1zM22 21h1v1h-1zM24 21h2v1h-2zM27 21h1v1h-1zM29 21h3v1h-3zM4 22h1v1h-1zM6 22h6v1h-6zM16 22h1v1h-1zM19 22h4v1h-4zM24 22h1v1h-1zM28 22h1v1h-1zM30 22h1v1h-1zM7 23h2v1h-2zM11 23h2v1h-2zM14 23h1v1h-1zM19 23h1v1h-1zM21 23h1v1h-1zM23 23h2v1h-2zM26 23h2v1h-2zM30 23h1v1h-1zM5 24h1v1h-1zM7 24h1v1h-1zM10 24h3v1h-3zM14 24h1v1h-1zM17 24h1v1h-1zM20 24h11v1h-11zM12 25h3v1h-3zM17 25h2v1h-2zM20 25h3v1h-3zM24 25h1v1h-1zM28 25h5v1h-5zM4 26h7v1h-7zM12 26h2v1h-2zM15 26h3v1h-3zM23 26h2v1h-2zM26 26h1v1h-1zM28 26h2v1h-2zM31 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM12 27h1v1h-1zM14 27h3v1h-3zM19 27h1v1h-1zM22 27h1v1h-1zM24 27h1v1h-1zM28 27h2v1h-2zM31 27h2v1h-2zM4 28h1v1h-1zM6 28h3v1h-3zM10 28h1v1h-1zM14 28h1v1h-1zM18 28h1v1h-1zM21 28h1v1h-1zM24 28h5v1h-5zM30 28h2v1h-2zM4 29h1v1h-1zM6 29h3v1h-3zM10 29h1v1h-1zM12 29h1v1h-1zM18 29h4v1h-4zM25 29h1v1h-1zM28 29h2v1h-2zM32 29h1v1h-1zM4 30h1v1h-1zM6 30h3v1h-3zM10 30h1v1h-1zM12 30h7v1h-7zM21 30h1v1h-1zM23 30h1v1h-1zM27 30h1v1h-1zM30 30h1v1h-1zM32 30h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM14 31h1v1h-1zM17 31h4v1h-4zM22 31h3v1h-3zM27 31h3v1h-3zM31 31h1v1h-1zM4 32h7v1h-7zM12 32h1v1h-1zM22 32h4v1h-4zM27 32h1v1h-1zM31 32h1v1h-1z" }),
+  qi: Object.freeze({ modules: 37, path: "M4 4h7v1h-7zM12 4h1v1h-1zM14 4h1v1h-1zM17 4h2v1h-2zM20 4h3v1h-3zM26 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM16 5h4v1h-4zM23 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM15 6h1v1h-1zM18 6h1v1h-1zM21 6h4v1h-4zM26 6h1v1h-1zM28 6h3v1h-3zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h1v1h-1zM14 7h2v1h-2zM23 7h1v1h-1zM26 7h1v1h-1zM28 7h3v1h-3zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h2v1h-2zM15 8h1v1h-1zM21 8h2v1h-2zM26 8h1v1h-1zM28 8h3v1h-3zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h2v1h-2zM15 9h2v1h-2zM20 9h2v1h-2zM23 9h1v1h-1zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h7v1h-7zM12 11h1v1h-1zM15 11h1v1h-1zM17 11h1v1h-1zM19 11h5v1h-5zM4 12h1v1h-1zM8 12h1v1h-1zM10 12h3v1h-3zM17 12h1v1h-1zM21 12h1v1h-1zM23 12h7v1h-7zM32 12h1v1h-1zM5 13h3v1h-3zM16 13h3v1h-3zM20 13h1v1h-1zM25 13h8v1h-8zM4 14h1v1h-1zM8 14h1v1h-1zM10 14h2v1h-2zM13 14h3v1h-3zM20 14h2v1h-2zM26 14h3v1h-3zM32 14h1v1h-1zM5 15h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1zM16 15h1v1h-1zM18 15h1v1h-1zM21 15h4v1h-4zM26 15h1v1h-1zM28 15h2v1h-2zM31 15h2v1h-2zM4 16h2v1h-2zM7 16h2v1h-2zM10 16h4v1h-4zM15 16h1v1h-1zM17 16h5v1h-5zM24 16h2v1h-2zM31 16h1v1h-1zM4 17h2v1h-2zM11 17h2v1h-2zM15 17h2v1h-2zM24 17h1v1h-1zM26 17h1v1h-1zM28 17h5v1h-5zM4 18h2v1h-2zM8 18h1v1h-1zM10 18h10v1h-10zM21 18h2v1h-2zM24 18h1v1h-1zM27 18h1v1h-1zM29 18h2v1h-2zM32 18h1v1h-1zM4 19h1v1h-1zM8 19h1v1h-1zM11 19h1v1h-1zM17 19h1v1h-1zM19 19h7v1h-7zM27 19h1v1h-1zM31 19h2v1h-2zM5 20h6v1h-6zM12 20h1v1h-1zM15 20h1v1h-1zM17 20h1v1h-1zM21 20h1v1h-1zM24 20h2v1h-2zM27 20h1v1h-1zM31 20h1v1h-1zM4 21h2v1h-2zM11 21h1v1h-1zM14 21h2v1h-2zM17 21h2v1h-2zM20 21h3v1h-3zM25 21h5v1h-5zM31 21h2v1h-2zM6 22h2v1h-2zM10 22h1v1h-1zM12 22h2v1h-2zM15 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM26 22h2v1h-2zM30 22h1v1h-1zM32 22h1v1h-1zM6 23h3v1h-3zM13 23h1v1h-1zM16 23h1v1h-1zM18 23h1v1h-1zM21 23h3v1h-3zM25 23h1v1h-1zM27 23h1v1h-1zM31 23h2v1h-2zM4 24h3v1h-3zM9 24h4v1h-4zM16 24h6v1h-6zM23 24h7v1h-7zM32 24h1v1h-1zM12 25h1v1h-1zM15 25h2v1h-2zM23 25h2v1h-2zM28 25h1v1h-1zM32 25h1v1h-1zM4 26h7v1h-7zM12 26h4v1h-4zM17 26h3v1h-3zM21 26h4v1h-4zM26 26h1v1h-1zM28 26h3v1h-3zM32 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM13 27h1v1h-1zM15 27h3v1h-3zM19 27h3v1h-3zM23 27h2v1h-2zM28 27h1v1h-1zM32 27h1v1h-1zM4 28h1v1h-1zM6 28h3v1h-3zM10 28h1v1h-1zM12 28h2v1h-2zM15 28h3v1h-3zM21 28h1v1h-1zM23 28h7v1h-7zM31 28h2v1h-2zM4 29h1v1h-1zM6 29h3v1h-3zM10 29h1v1h-1zM17 29h2v1h-2zM20 29h1v1h-1zM22 29h2v1h-2zM25 29h1v1h-1zM27 29h1v1h-1zM31 29h1v1h-1zM4 30h1v1h-1zM6 30h3v1h-3zM10 30h1v1h-1zM13 30h1v1h-1zM15 30h2v1h-2zM20 30h3v1h-3zM25 30h1v1h-1zM29 30h4v1h-4zM4 31h1v1h-1zM10 31h1v1h-1zM13 31h1v1h-1zM15 31h1v1h-1zM21 31h4v1h-4zM26 31h1v1h-1zM29 31h1v1h-1zM31 31h2v1h-2zM4 32h7v1h-7zM12 32h1v1h-1zM15 32h1v1h-1zM17 32h1v1h-1zM19 32h1v1h-1zM22 32h1v1h-1zM24 32h2v1h-2zM28 32h2v1h-2zM31 32h1v1h-1z" }),
+});
+
+return { QR_WEB };
+})();
+__m["core/help-screen.js"] = (function () {
+const { LANGS, LANG_NAMES } = __m["core/i18n.js"];
+const { QR_WEB } = __m["core/qr-web.js"];
+const { button, h } = __m["core/ui.js"];
+
+const NS = "http://www.w3.org/2000/svg";
+const STEPS = 5;
+
+const linksFor = (config) => config.links[config.edition ?? "wb"];
+
+const showsPhone = (ctx) => ctx.config.mode !== "demo" && ctx.config.preview !== true;
+
+function qrSvg(ctx, label) {
+  const { modules: n, path } = QR_WEB[ctx.config.edition ?? "wb"];
+  const svg = document.createElementNS(NS, "svg");
+  for (const [k, v] of [["viewBox", `0 0 ${n} ${n}`], ["shape-rendering", "crispEdges"], ["role", "img"], ["aria-label", label], ["class", "qr"]]) svg.setAttribute(k, v);
+  const bg = document.createElementNS(NS, "rect");
+  bg.setAttribute("width", String(n)); bg.setAttribute("height", String(n)); bg.setAttribute("fill", "#ffffff");
+  const dots = document.createElementNS(NS, "path");
+  dots.setAttribute("fill", "#000000"); dots.setAttribute("d", path);
+  svg.append(bg, dots);
+  return svg;
+}
+
+function phoneCard(ctx, idp = "qr") {
+  const { t } = ctx.i18n;
+  return h("div", { class: "qrcard", id: `${idp}-card` },
+    h("div", { class: "qrbox" }, qrSvg(ctx, t("phone.alt"))),
+    h("div", { class: "qrtext" },
+      h("p", { class: "qrscan", text: t("phone.scan") }),
+      h("p", { class: "muted small" }, `${t("phone.type")} `, h("span", { class: "qraddr", id: `${idp}-addr`, translate: "no", text: linksFor(ctx.config).shortUrl })),
+      h("p", { class: "muted small", text: t("phone.note") })));
+}
+
+const list = (lang, names, type) => {
+  try { return new Intl.ListFormat(lang, { type }).format(names); } catch { return names.join(" "); }
+};
+
+function renderHelp(container, ctx, modules) {
+  const { t, lang } = ctx.i18n;
+  const tools = list(lang, modules.map((m) => t(m.titleKey)), "conjunction");
+  const langs = list(lang, LANGS.map((l) => LANG_NAMES[l]), "conjunction");
+  const qa = (k, open, params, ...answer) => h("details", { class: "qa", id: `help-${k}`, open },
+    h("summary", {}, h("span", { text: t(`help.${k}.q`, params) })),
+    h("div", { class: "qa-a" }, ...answer));
+  const steps = h("ol", { class: "steps" }, Array.from({ length: STEPS }, (_, i) => h("li", { text: t(`help.how.s${i + 1}`, { tools }) })));
+  container.replaceChildren(
+    h("h2", { id: "help-title", text: t("help.title") }),
+    h("p", { class: "muted", id: "help-intro", text: t("help.intro") }),
+    qa("how", true, {}, steps),
+    qa("sample", false, {}, h("p", { text: t("help.sample.a", { load: t("sample.load"), remove: t("sample.remove") }) })),
+    qa("gets", false, {}, h("p", { text: t("help.gets.a", { tools, n: LANGS.length, langs }) })),
+    qa("needs", false, {}, h("p", { text: t("help.needs.a") })),
+    qa("data", false, {}, h("p", { text: t("help.data.a", { backup: t("settings.backup"), restore: t("settings.restore") }) })),
+    showsPhone(ctx) ? qa("phone", false, {}, h("p", { text: t("help.phone.a") }), phoneCard(ctx, "help-qr")) : null,
+    qa("updates", false, { check: t("upd.check") }, h("p", { text: t("help.updates.a") })),
+    qa("limits", false, {}, h("p", { text: t("help.limits.a") })),
+    h("div", { class: "row" }, button({ id: "help-back", label: t("nav.home"), onClick: () => ctx.navigate("") })));
+}
+
+return { linksFor, showsPhone, qrSvg, phoneCard, renderHelp };
+})();
 __m["core/settings-screen.js"] = (function () {
 const { CURRENCIES, LANGS, LANG_NAMES, LOCALES } = __m["core/i18n.js"];
 const { MAX_CONTACT_LINES, linesFromText, linesToText } = __m["core/business.js"];
@@ -7008,6 +7520,7 @@ const { backupNow, deleteAllNow, restoreNow } = __m["core/data-actions.js"];
 const { currencyDigits } = __m["core/money.js"];
 const { button, confirmDialog, field, h, select } = __m["core/ui.js"];
 const { LIMITS } = __m["core/limits.js"];
+const { phoneCard, showsPhone } = __m["core/help-screen.js"];
 
 async function renderSettings(container, ctx) {
   const { t } = ctx.i18n;
@@ -7044,6 +7557,15 @@ async function renderSettings(container, ctx) {
 
   container.replaceChildren(
     h("h2", { text: t("settings.title") }),
+    h(
+      "div",
+      { class: "card stack", id: "settings-help" },
+      h("h3", { text: t("set.help") }),
+      h("p", { class: "muted", text: t("set.helpText") }),
+      h("div", { class: "row" }, button({ id: "open-help", label: t("help.open"), onClick: () => ctx.navigate("help") })),
+      showsPhone(ctx) ? h("h3", { id: "set-phone-title", text: t("phone.title") }) : null,
+      showsPhone(ctx) ? phoneCard(ctx, "set-qr") : null
+    ),
     h(
       "div",
       { class: "card stack" },
@@ -7121,9 +7643,7 @@ async function renderSettings(container, ctx) {
       h("p", { id: "settings-privacy-duty", text: t("settings.privacyDuty") }),
       h("p", {
         class: "muted",
-        text: `${t("app.title")} · ${t("settings.version", { version: ctx.config.version })} · ${t(
-          ctx.edition.isDemo ? "settings.edition.demo" : "settings.edition.full"
-        )}`,
+        text: ctx.i18n.join([t("app.title"), t("settings.version", { version: ctx.config.version }), t(ctx.edition.isDemo ? "settings.edition.demo" : "settings.edition.full")]),
       })
     ),
     h(
@@ -7141,6 +7661,79 @@ async function renderSettings(container, ctx) {
 }
 
 return { renderSettings };
+})();
+__m["core/update.js"] = (function () {
+
+function parseSemver(v) {
+  const m = /^v?(\d{1,6})\.(\d{1,6})\.(\d{1,6})$/.exec(String(v ?? "").trim());
+  return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+}
+
+function compareSemver(a, b) {
+  const x = parseSemver(a), y = parseSemver(b);
+  if (!x || !y) return null;
+  for (let i = 0; i < 3; i += 1) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1;
+  return 0;
+}
+
+const isHttp = (win) => Boolean(win.location) && /^https?:$/.test(win.location.protocol);
+
+function waitInstalled(worker, ms) {
+  return new Promise((resolve) => {
+    if (!worker || worker.state === "installed" || worker.state === "activated") { resolve(worker || null); return; }
+    const timer = setTimeout(() => resolve(null), ms);
+    worker.addEventListener("statechange", () => {
+      if (worker.state === "installed") { clearTimeout(timer); resolve(worker); }
+      else if (worker.state === "redundant") { clearTimeout(timer); resolve(null); }
+    });
+  });
+}
+
+function applyWaiting(worker, win = globalThis) {
+  let done = false;
+  win.navigator.serviceWorker.addEventListener("controllerchange", () => { if (done) return; done = true; win.location.reload(); });
+  worker.postMessage({ type: "SKIP_WAITING" });
+}
+
+async function checkForUpdate({ currentVersion, versionUrl, app, win = globalThis, timeoutMs = 5000 }) {
+  const nav = win.navigator || {};
+  const sw = nav.serviceWorker;
+  let reg = null;
+  if (isHttp(win) && sw && typeof sw.getRegistration === "function") {
+    try { reg = await sw.getRegistration(); } catch { reg = null; }
+  }
+  if (reg) {
+    if (nav.onLine === false) return { kind: "offline" };
+    try {
+      let timer;
+      const slow = new Promise((_, no) => { timer = setTimeout(() => no(new Error("timeout")), timeoutMs); });
+      try { await Promise.race([reg.update(), slow]); } finally { clearTimeout(timer); }
+    } catch { return { kind: "offline" }; }
+    const waiting = reg.waiting || (await waitInstalled(reg.installing, 10000));
+    if (waiting && sw.controller) return { kind: "sw-available", apply: () => applyWaiting(waiting, win) };
+    return { kind: "latest", version: currentVersion };
+  }
+  if (nav.onLine === false) return { kind: "offline" };
+  const ctrl = typeof win.AbortController === "function" ? new win.AbortController() : null;
+  const timer = setTimeout(() => ctrl && ctrl.abort(), timeoutMs);
+  let res;
+  try {
+    res = await win.fetch(versionUrl, { method: "GET", cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", mode: "cors", signal: ctrl ? ctrl.signal : undefined });
+  } catch {
+    return { kind: "offline" };
+  } finally {
+    clearTimeout(timer);
+  }
+  if (!res || !res.ok) return { kind: "error" };
+  let info;
+  try { info = await res.json(); } catch { return { kind: "error" }; }
+  if (!info || (app && info.app !== app)) return { kind: "error" };
+  const cmp = compareSemver(currentVersion, info.version);
+  if (cmp === null) return { kind: "error" };
+  return cmp < 0 ? { kind: "available", version: info.version } : { kind: "latest", version: currentVersion };
+}
+
+return { parseSemver, compareSemver, applyWaiting, checkForUpdate };
 })();
 __m["core/print.js"] = (function () {
 const { DEFAULT_ACCENT } = __m["core/business.js"];
@@ -7424,7 +8017,7 @@ __m["core/canvas-doc.js"] = (function () {
 const { base64ToBytes, buildPdf } = __m["core/pdf.js"];
 
 const DPI = 200;
-const FAMILY = "-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif";
+const FAMILY = "-apple-system, 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif";
 const PAPERS = Object.freeze({
   letter: { w: 1700, h: 2200, m: 130 },
   a4: { w: 1654, h: 2339, m: 130 },
@@ -7443,7 +8036,7 @@ function wrapText(text, fnt, maxW, measure) {
   const out = [];
   for (const para of str(text).split("\n")) {
     let line = "";
-    for (const word of para.split(/\s+/).filter(Boolean)) {
+    for (const word of para.split(/[^\S\u00a0\u202f]+/).filter(Boolean)) {
       const tryLine = line ? `${line} ${word}` : word;
       if (measure(tryLine, fnt) <= maxW) { line = tryLine; continue; }
       if (line) out.push(line);
@@ -7462,7 +8055,9 @@ function wrapText(text, fnt, maxW, measure) {
   return out.length ? out : [""];
 }
 
-function layoutDoc({ doc, header = {}, mark = "", paper = "letter" }, measure) {
+function layoutDoc({ doc, header = {}, mark = "", paper = "letter", punct = {} }, measure) {
+  const colon = punct.colon ?? " ";
+  const sep = punct.sep ?? " ";
   const P = PAPERS[paper] ?? PAPERS.letter;
   const roll = P.h === 0;
   const S = roll
@@ -7618,7 +8213,7 @@ function layoutDoc({ doc, header = {}, mark = "", paper = "letter" }, measure) {
     const fh = font(S.body, true);
     const lh = Math.round(S.body * S.lh);
     for (const r of sec.rows) {
-      const head = cols.filter((c) => c.primary).map((c) => str(r[c.key])).filter(Boolean).join(" · ") || (amt ? "" : str(r[cols[0].key]));
+      const head = cols.filter((c) => c.primary).map((c) => str(r[c.key])).filter(Boolean).join(sep) || (amt ? "" : str(r[cols[0].key]));
       const a = amt ? str(r[amt.key]) : "";
       const aW = a ? measure(a, fh) + S.pad * 2 : 0;
       const hl = wrapText(head, fh, cw - aW, measure);
@@ -7626,12 +8221,12 @@ function layoutDoc({ doc, header = {}, mark = "", paper = "letter" }, measure) {
       hl.forEach((ln, j) => text(left, y + S.body + j * lh, ln, fh));
       if (a) text(right, y + S.body, a, fh, { align: "right" });
       y += hl.length * lh;
-      for (const c of cols.filter((c) => !c.primary && !c.amount && r[c.key])) para(`${c.label}: ${str(r[c.key])}`, S.small, { color: MUTED });
+      for (const c of cols.filter((c) => !c.primary && !c.amount && r[c.key])) para(`${c.label}${colon}${str(r[c.key])}`, S.small, { color: MUTED });
       y += S.pad;
       rule(y, RULE, 1);
       y += S.pad;
     }
-    if (sec.total) para([sec.total.label, sec.total.value].filter(Boolean).join(": "), S.body, { bold: true, align: "right", gapAfter: S.pad });
+    if (sec.total) para([sec.total.label, sec.total.value].filter(Boolean).join(colon), S.body, { bold: true, align: "right", gapAfter: S.pad });
   };
 
   for (const sec of Array.isArray(doc?.sections) ? doc.sections : []) {
@@ -7668,12 +8263,12 @@ function loadImage(src, doc) {
   });
 }
 
-async function docToPdf({ doc, header = {}, mark = "", paper = "letter", title = "" }, { document: d = globalThis.document } = {}) {
+async function docToPdf({ doc, header = {}, mark = "", paper = "letter", title = "", punct }, { document: d = globalThis.document } = {}) {
   const img = await loadImage(header.logo, d);
   const canvas = d.createElement("canvas");
   const c2d = canvas.getContext("2d");
   const measure = (t, fnt) => { c2d.font = fnt; return c2d.measureText(t).width; };
-  const lay = layoutDoc({ doc, header: { ...header, logo: img ? { w: img.naturalWidth, h: img.naturalHeight } : null }, mark, paper }, measure);
+  const lay = layoutDoc({ doc, header: { ...header, logo: img ? { w: img.naturalWidth, h: img.naturalHeight } : null }, mark, paper, punct }, measure);
   const pages = [];
   for (const page of lay.pages) {
     canvas.width = lay.width;
@@ -7778,7 +8373,7 @@ return { isIos, initPwa };
 __m["core/route.js"] = (function () {
 const routeFromHash = (hash, ids) => {
   const id = String(hash ?? "").replace(/^#\/?/, "");
-  return id === "settings" || ids.includes(id) ? id : "";
+  return id === "settings" || id === "help" || ids.includes(id) ? id : "";
 };
 
 return { routeFromHash };
@@ -7869,7 +8464,7 @@ function createLineItemsEditor({ ctx, items = [], showTax = false, showSums = tr
       h(
         "div",
         { class: "li-foot" },
-        h("p", { class: "li-total" }, h("span", { class: "muted", text: `${t("lineitems.lineTotal")}: ` }), r.out),
+        h("p", { class: "li-total" }, h("span", { class: "muted", text: ctx.i18n.label(t("lineitems.lineTotal")) }), r.out),
         button({ label: t("common.remove"), variant: "danger", ariaLabel: t("lineitems.remove", { n }), onClick: () => removeRow(r) })
       )
     );
@@ -8012,9 +8607,9 @@ function buildPrintDocument(ctx, data = {}) {
   const payments = (doc.payments ?? []);
   const paySection = isInvoice
     ? h("section", { class: "doc-notes" },
-        h("p", {}, h("strong", { text: `${t("quotes.print.paymentStatus")}: ` }), t(`quotes.status.${status}`)),
+        h("p", {}, h("strong", { text: ctx.i18n.label(t("quotes.print.paymentStatus")) }), t(`quotes.status.${status}`)),
         payments.length ? h("p", { class: "muted", text: t("quotes.print.payments") }) : null,
-        payments.map((p) => h("p", { text: `${formatDate(p.date)}: ${money(p.amountMinor)}` })))
+        payments.map((p) => h("p", { text: ctx.i18n.kv(formatDate(p.date), money(p.amountMinor)) })))
     : null;
 
   return h("section", { class: "doc-body" },
@@ -8177,8 +8772,8 @@ const __default = {
             c.contact ? h("p", { class: "muted", text: c.contact }) : null,
             c.address ? h("p", { class: "muted", text: c.address }) : null,
             h("div", { class: "row" },
-              button({ label: t("common.edit"), ariaLabel: `${t("common.edit")}: ${c.name}`, onClick: () => go("clients", { editClientId: c.id }) }),
-              button({ label: t("common.delete"), variant: "danger", ariaLabel: `${t("common.delete")}: ${c.name}`, onClick: guard(async () => {
+              button({ label: t("common.edit"), ariaLabel: ctx.i18n.kv(t("common.edit"), c.name), onClick: () => go("clients", { editClientId: c.id }) }),
+              button({ label: t("common.delete"), variant: "danger", ariaLabel: ctx.i18n.kv(t("common.delete"), c.name), onClick: guard(async () => {
                 if (!(await ctx.confirm({ title: t("quotes.clients.deleteTitle"), message: t("quotes.clients.deleteText", { name: c.name }), danger: true }))) return;
                 await ctx.store.remove(CLIENTS, c.id);
                 await render(true);
@@ -8401,7 +8996,7 @@ const __default = {
             shortfall > 0 ? button({ label: `${t("quotes.pay.fillDeposit")} (${money(shortfall)})`, onClick: () => { pAmount.input.value = loc(ctx.money.formatMinorPlain(shortfall)); pAmount.refreshReadout(); pAmount.input.focus(); } }) : null));
         payBtn = button({ label: t("quotes.addPayment"), variant: "primary", disabled: calc.balanceMinor <= 0, onClick: () => { payBox.hidden = !payBox.hidden; if (!payBox.hidden) pAmount.input.focus(); } });
         const list = (doc.payments ?? []).map((p, i) => h("li", {},
-          `${formatDate(p.date)}: ${money(p.amountMinor)} `,
+          `${ctx.i18n.kv(formatDate(p.date), money(p.amountMinor))} `,
           button({ label: t("common.remove"), variant: "danger", ariaLabel: t("quotes.pay.remove", { n: i + 1 }), onClick: guard(async () => {
             if (!(await ctx.confirm({ title: t("quotes.pay.removeTitle"), message: t("quotes.pay.removeText", { amount: money(p.amountMinor), date: formatDate(p.date) }), danger: true }))) return;
             await ctx.store.update(DOCS, doc.id, { payments: doc.payments.filter((_, j) => j !== i) });
@@ -8439,8 +9034,8 @@ const __default = {
         isInvoice && calc.paidMinor > calc.totalMinor ? h("p", { class: "banner banner-error", role: "alert", text: t("quotes.warn.overpaid", { amount: money(calc.paidMinor - calc.totalMinor) }) }) : null,
         h("div", { class: "toolbar row" }, actions),
         !isInvoice && calc.depositMinor > 0
-          ? h("div", { class: "card" }, h("p", {}, h("strong", { text: `${t("quotes.totals.deposit", { pct: ctx.i18n.formatNumber(doc.depositPercent, { maximumFractionDigits: 2 }) })}: ${money(calc.depositMinor)}` })),
-              h("p", { class: "muted", text: `${t("quotes.totals.afterDeposit")}: ${money(calc.afterDepositMinor)}` }))
+          ? h("div", { class: "card" }, h("p", {}, h("strong", { text: ctx.i18n.kv(t("quotes.totals.deposit", { pct: ctx.i18n.formatNumber(doc.depositPercent, { maximumFractionDigits: 2 }) }), money(calc.depositMinor)) })),
+              h("p", { class: "muted", text: ctx.i18n.kv(t("quotes.totals.afterDeposit"), money(calc.afterDepositMinor)) }))
           : null,
         payment,
         preview,
@@ -8487,6 +9082,8 @@ const { markLtrFields } = __m["core/number-field.js"];
 const { applyLanguage, loadSettings, sanitizeSettings, saveSettings } = __m["core/settings.js"];
 const { rescaleStoreForCurrency } = __m["core/currency-change.js"];
 const { renderSettings } = __m["core/settings-screen.js"];
+const { linksFor, renderHelp } = __m["core/help-screen.js"];
+const { checkForUpdate } = __m["core/update.js"];
 const { createBusinessProfile } = __m["core/business.js"];
 const { createSequencer } = __m["core/numbering.js"];
 const money = __m["core/money.js"];
@@ -8510,6 +9107,18 @@ const safeLocalStorage = () => {
     return null;
   }
 };
+
+function refreshIcon() {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  for (const [k, v] of [["viewBox", "0 0 24 24"], ["width", "20"], ["height", "20"], ["fill", "none"], ["stroke", "currentColor"], ["stroke-width", "2"], ["stroke-linecap", "round"], ["stroke-linejoin", "round"], ["aria-hidden", "true"], ["focusable", "false"]]) svg.setAttribute(k, v);
+  for (const d of ["M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8", "M21 3v5h-5", "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16", "M8 16H3v5"]) {
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d);
+    svg.append(p);
+  }
+  return svg;
+}
 
 async function main() {
   const ns = storageNamespace(config);
@@ -8543,6 +9152,7 @@ async function main() {
       nextNumber: (prefix, opts) => ctx.sequencer.next(prefix, opts),
       sequencer: old ? old.sequencer : null,
       refresh: () => show(route),
+      checkUpdate: () => checkUpdate(),
       navigate: (to) => { location.hash = to ? `#/${to}` : "#/"; },
       notify: (message, kind = "info", opts = {}) => toast(message, { kind, ...opts, closeLabel: ctx.i18n.t("common.close") }),
       fail: (err) => {
@@ -8567,7 +9177,7 @@ async function main() {
             const biz = business ?? await ctx.business.get();
             const doc = nodeToDoc(node, { id: "document", fallbackTitle: title });
             const paper = ctx.i18n.lang === "en" ? "letter" : "a4";
-            const bytes = await docToPdf({ doc, header: printHeaderData(biz), paper, title });
+            const bytes = await docToPdf({ doc, header: printHeaderData(biz), paper, title, punct: { colon: ctx.i18n.colon, sep: ctx.i18n.sep } });
             await deliverPdf({ bytes, filename: `${slugOf(document.title)}-${slugOf(title)}`, title });
           } catch (e) {
             console.error(e);
@@ -8645,7 +9255,42 @@ async function main() {
     vol.hidden = !volatile;
     vol.textContent = t("storage.volatile");
     document.getElementById("home-btn").onclick = () => ctx.navigate("");
+    const up = document.getElementById("update-btn");
+    up.setAttribute("aria-label", t("upd.check"));
+    up.title = t("upd.check");
+    up.onclick = () => ctx.checkUpdate();
+    if (!up.firstChild) up.append(refreshIcon());
     sb.onclick = () => ctx.navigate("settings");
+  };
+
+  let checking = false;
+  const checkUpdate = async () => {
+    if (checking) return;
+    checking = true;
+    const b = document.getElementById("update-btn");
+    b.disabled = true;
+    const { t } = ctx.i18n;
+    try {
+      const links = linksFor(config);
+      const r = await checkForUpdate({ currentVersion: config.version, versionUrl: links.updateUrl, app: links.app });
+      if (r.kind === "sw-available" || r.kind === "available") {
+        const { confirmed } = await confirmDialog({
+          title: t("upd.available"),
+          message: r.kind === "available" ? t("upd.fileAvailable", { v: r.version }) : t("upd.swReady"),
+          confirmLabel: r.kind === "sw-available" ? t("upd.now") : t("common.close"),
+          cancelLabel: r.kind === "sw-available" ? t("common.close") : undefined,
+        });
+        if (confirmed && r.kind === "sw-available") r.apply();
+      } else {
+        ctx.notify(t(r.kind === "latest" ? "upd.latest" : r.kind === "offline" ? "upd.offline" : "upd.error", { v: config.version }), r.kind === "latest" ? "success" : "info");
+      }
+    } catch (e) {
+      console.error(e);
+      ctx.notify(t("upd.error"), "info");
+    } finally {
+      checking = false;
+      b.disabled = false;
+    }
   };
 
   const show = async (to) => {
@@ -8659,9 +9304,9 @@ async function main() {
     }
     paintChrome();
     try {
-      if (to === "" || to === "settings") {
+      if (to === "" || to === "settings" || to === "help") {
         const stage = h("div");
-        if (to === "") await renderHome(stage, ctx, modules); else await renderSettings(stage, ctx);
+        if (to === "") await renderHome(stage, ctx, modules); else if (to === "help") renderHelp(stage, ctx, modules); else await renderSettings(stage, ctx);
         if (mine !== shown) return;
         panel.replaceChildren(...stage.childNodes);
       } else {
