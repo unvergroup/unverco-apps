@@ -76,6 +76,12 @@ def main():
         t0 = time.time()
         sh(f"xcrun simctl boot {dev['udid']}", check=False); sh(f"xcrun simctl bootstatus {dev['udid']} -b", timeout=900)
         print(f"ALTYAPI-SURE simulator acilis: {time.time()-t0:.0f} sn", flush=True)
+        # Safari'yi isit: ilk soguk acilis (WebKit hazirligi) Appium oturumunun disinda odensin (kosu 46961067838)
+        try:   # isitma basarisiz olursa (zaman asimi dahil) oturum yine denenir
+            sh(f"xcrun simctl launch {dev['udid']} com.apple.mobilesafari", check=False, timeout=180); time.sleep(20)
+            sh(f"xcrun simctl terminate {dev['udid']} com.apple.mobilesafari", check=False, timeout=60)
+        except Exception as e:
+            print(f"ALTYAPI Safari isitma olmadi ({type(e).__name__}); devam", flush=True)
         from appium import webdriver
         from appium.options.ios import XCUITestOptions
         o = XCUITestOptions()
@@ -86,12 +92,15 @@ def main():
         o.set_capability("appium:showXcodeLog", True)  # WDA derleme/baslatma ilerlemesi appium.log'a (artifact) yazilsin
         o.set_capability("appium:newCommandTimeout", 600); o.set_capability("appium:safariIgnoreFraudWarning", True)
         o.set_capability("appium:autoAcceptAlerts", True)
+        o.set_capability("appium:webviewConnectTimeout", 120000)   # Intel'de Safari sayfasi birkac sn'de gelmiyor
         # Onbellekte derlenmis WDA varsa yeniden derleme (xcodebuild) yapma: ~9 dk -> ~1 dk
         prebuilt = bool(list(pathlib.Path(a.wda_cache).glob("Build/Products/*.xctestrun")))
         print(f"ALTYAPI WDA onbellek: {'var, derlemesiz baslatma' if prebuilt else 'yok, derlenecek'}", flush=True)
 
         def oturum(hazir):
             o.set_capability("appium:usePrebuiltWDA", hazir)
+            sn = 420 if hazir else WDA_SN   # derlemesiz deneme hizli dussun (46968391760'ta 19 dk yandi)
+            o.set_capability("appium:wdaLaunchTimeout", sn * 1000); o.set_capability("appium:wdaConnectionTimeout", sn * 1000)
             t1 = time.time()
             dd = webdriver.Remote("http://127.0.0.1:4723", options=o)
             print(f"ALTYAPI-SURE Appium oturumu (usePrebuiltWDA={hazir}): {time.time()-t1:.0f} sn", flush=True)
@@ -102,6 +111,8 @@ def main():
         except Exception as e:
             if not prebuilt: raise
             print(f"ALTYAPI derlemesiz baslatma olmadi ({type(e).__name__}); derleyerek yeniden deneniyor", flush=True)
+            sh(f"xcrun simctl terminate {dev['udid']} com.apple.mobilesafari", check=False)
+            sh("pkill -f WebDriverAgentRunner || true", check=False)
             d = oturum(False)
         ua = d.execute_script("return navigator.userAgent"); print("UA:", ua, flush=True)
         with static_server(8000, obj=True) as server:

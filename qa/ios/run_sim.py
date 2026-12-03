@@ -67,6 +67,7 @@ def method_a(dev, apps, base, res, out, label):
     t0 = time.time()
     sh(f"xcrun simctl boot {u}", check=False)
     sh(f"xcrun simctl bootstatus {u} -b", timeout=900)
+    sh(f"xcrun simctl terminate {u} com.apple.mobilesafari", check=False)   # Appium'dan kalan takili Safari
     print(f"ALTYAPI-SURE simulator acilis: {time.time()-t0:.0f} sn", flush=True)
     time.sleep(5)
     home = shots / "ios-sim-ana-ekran.png"
@@ -76,7 +77,11 @@ def method_a(dev, apps, base, res, out, label):
         repro = f"Simülatörde Mobile Safari ile {base}{app['dir']}/ adresini aç (yerel sunucu)."
         ok = False
         for attempt in (1, 2):
-            sh(f"xcrun simctl openurl {u} '{base}{app['dir']}/'")
+            try:
+                sh(f"xcrun simctl openurl {u} '{base}{app['dir']}/'", timeout=90)
+            except Exception as e:   # tek uygulamanin openurl hatasi tum yedegi bitirmesin (46951516203)
+                print(f"    openurl hatasi (deneme {attempt}): {e}", flush=True)
+                sh(f"xcrun simctl terminate {u} com.apple.mobilesafari", check=False); time.sleep(5); continue
             time.sleep(14 if attempt == 1 else 20)
             sh(f"xcrun simctl io {u} screenshot '{p}'")
             ratio = diff_ratio(home, p) if home.exists() else 1.0
