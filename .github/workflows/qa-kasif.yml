@@ -55,6 +55,13 @@ jobs:
         working-directory: qa/kasif
         run: |
           node kasif.mjs --dist "$GITHUB_WORKSPACE/${{ matrix.app }}" --yapilandirma kasif.bulut.json --cikti "$RUNNER_TEMP/kasif-${{ matrix.app }}" | tail -40
+      - name: Bulgular (günlüğe; artefakt indirilemeyen ortamlar için)
+        if: always()
+        run: |
+          echo "=====KASIF-BULGULAR-JSON-BASLA====="
+          cat "$RUNNER_TEMP/kasif-${{ matrix.app }}/bulgular.json" 2>/dev/null || echo "{}"
+          echo
+          echo "=====KASIF-BULGULAR-JSON-BITTI====="
       - name: Sonuç
         if: always()
         uses: actions/upload-artifact@v4
