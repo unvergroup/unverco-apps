@@ -1,0 +1,16 @@
+{
+  "name": "kasif",
+  "version": "1.0.0",
+  "private": true,
+  "description": "UNVERCO uygulamaları için model tabanlı keşif testi (fast-check + Playwright)",
+  "type": "module",
+  "main": "kasif.mjs",
+  "scripts": {
+    "kasif": "node kasif.mjs"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@playwright/test": "1.65.2",
+    "fast-check": "^4.11.0"
+  }
+}
