@@ -6,9 +6,10 @@ import { clampField } from "./logic/normalize.js";
 import { liveMealId, liveTableId } from "./logic/schema.js";
 import { isSampleId, sampleLoadPlan, sampleRemovePlan } from "./logic/sample.js";
 import { canAddMeal, deleteMealPlan, freeMealSlot, tableLoads } from "./logic/tables.js";
-import { applySteps, loadData, newId, now } from "./data.js";
+import { applySteps, loadData, newId, now, sampleLabels } from "./data.js";
 import { badge, flashTarget, focusKey, guestName, mealWithMark, plural, rsvpLabel } from "./parts.js";
 import { openImport, pickCsv } from "./view-import.js";
+import { openHelpDialog } from "./view-help.js";
 
 const FILTERS = ["all", "yes", "pending", "no"];
 const pass = { all: () => true, yes: (g) => g.rsvp === "yes", no: (g) => g.rsvp === "no", pending: (g) => g.rsvp !== "yes" && g.rsvp !== "no" };
@@ -80,7 +81,7 @@ export async function renderGuests(root, env, params = {}) {
   function loadSample(ev) {
     return exclusive(ev && ev.currentTarget, async () => {
       try {
-        const plan = sampleLoadPlan(data);
+        const plan = sampleLoadPlan(data, sampleLabels(t));
         if (plan.needsConfirm) {
           const r = await confirmDialog({ title: t("guests.sample.loadTitle"), message: t("guests.sample.loadText"), confirmLabel: t("guests.sample.load"), cancelLabel: t("common.cancel") });
           if (!r.confirmed) return;
@@ -300,7 +301,7 @@ export async function renderGuests(root, env, params = {}) {
       return h("li", { class: "chip" }, h("div", { class: "grow" }, f.element), save, sm(button({ label: t("common.cancel"), onClick: stop })));
     }
     return h("li", { class: "chip" },
-      h("span", { class: "chip-name" }, mealWithMark(m), " ", h("span", { class: "muted", text: `· ${used}` })),
+      h("span", { class: "chip-name" }, mealWithMark(m), " ", h("span", { class: "muted", text: `${t("list.dotShort")}${used}` })),
       keyed(sm(button({ label: t("guests.meal.rename"), ariaLabel: t("guests.meal.renameAria", { label: m.label }), onClick: () => { S.renaming = m.id; draw(); } })), `rename:${m.id}`),
       keyed(sm(button({ label: t("common.delete"), ariaLabel: t("guests.meal.deleteAria", { label: m.label }), onClick: (e) => deleteMeal(m, e) })), `del-meal:${m.id}`));
   }
@@ -334,7 +335,7 @@ export async function renderGuests(root, env, params = {}) {
   function strip() {
     const c = counts(data.guests);
     const li = (value, label) => h("li", { class: "stat" }, h("span", { class: "stat-value", text: String(value) }), h("span", { class: "stat-label", text: label }));
-    const people = `${plural(t, "guests.strip.adults", c.adults)}, ${plural(t, "guests.strip.children", c.children)}`;
+    const people = [plural(t, "guests.strip.adults", c.adults), plural(t, "guests.strip.children", c.children)].join(t("list.comma"));
     return h("ul", { class: "stat-strip", "aria-label": t("guests.strip.label") },
       li(c.invited, t("guests.strip.guests")), li(c.attending, t("guests.strip.attending", { people })), li(c.pending, t("guests.strip.pending")), li(c.declined, t("guests.strip.declined")));
   }
@@ -397,7 +398,7 @@ export async function renderGuests(root, env, params = {}) {
         h("h2", { id: "empty-h", text: t("guests.start.title") }),
         h("p", { text: t("guests.start.text") }),
         h("div", { class: "row" }, ...actions),
-        h("p", { class: "muted" }, t("guests.start.looking"), " ", keyed(button({ label: t("guests.start.sample"), variant: "ghost", onClick: loadSample }), "load-sample"))));
+        h("p", { class: "muted" }, t("guests.start.looking"), " ", keyed(button({ label: t("guests.start.sample"), variant: "ghost", onClick: loadSample }), "load-sample"), " ", keyed(button({ label: t("help.open"), variant: "ghost", onClick: () => openHelpDialog(ctx) }), "help"))));
     } else {
       parts.push(h("div", { class: "view-head" }, h("h2", { text: t("guests.tab.guests") }), h("div", { class: "row" }, ...actions)));
       parts.push(strip());

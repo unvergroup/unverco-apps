@@ -17,6 +17,9 @@ const NOT_BILLED = ["cancelled", "no_show"];
 const num = (v) => (Number.isSafeInteger(v) ? v : 0);
 const byName = (a, b) => String(a.name ?? "").localeCompare(String(b.name ?? ""), undefined, { sensitivity: "base" });
 
+// Noktalama dilin kendi anahtarindan (L.pair / L.list); testlerdeki sade L nesnesi icin yedek.
+const pairOf = (L, a, b) => (L.pair ? L.pair(a, b) : `${a}: ${b}`);
+const listOf = (L, items) => (L.list ? L.list(items) : items.filter(Boolean).join(" \u00b7 "));
 const emptyDoc = (L, { id, title, period, notes = [] }) => ({ id, title, period, sections: [{ kind: "empty", text: L.t("pl.empty") }], notes, empty: true });
 const stamp = (L, now) => L.t("income.report.generated", { date: L.formatDate(now, { dateStyle: "long" }) });
 
@@ -26,7 +29,7 @@ export function periodText(L, range, periodLabel) {
   const span = range.from === range.to
     ? L.formatDate(range.from, { dateStyle: "long" })
     : `${L.formatDate(range.from, { dateStyle: "long" })} – ${L.formatDate(range.to, { dateStyle: "long" })}`;
-  return periodLabel ? `${periodLabel}: ${span}` : span;
+  return periodLabel ? pairOf(L, periodLabel, span) : span;
 }
 
 const apptRows = (L, data, list, withDate = false) => list.map((a) => ({
@@ -133,7 +136,7 @@ function buildClientsDoc_(L, { data, clients, query = "", now = new Date() }) {
 function buildRemindersDoc_(L, { data, today, filter = "all", now = new Date() }) {
   const title = L.t("pl.reminders.title", { days: REMINDER_DAYS });
   const to = addDays(today, REMINDER_DAYS);
-  const period = `${L.formatDate(today, { dateStyle: "long" })} – ${L.formatDate(to, { dateStyle: "long" })} · ${L.t(`rem.filter.${filter}`)}`;
+  const period = listOf(L, [`${L.formatDate(today, { dateStyle: "long" })} – ${L.formatDate(to, { dateStyle: "long" })}`, L.t(`rem.filter.${filter}`)]);
   const list = filterReminders(getReminders(data, { today }), filter);
   if (!list.length) return emptyDoc(L, { id: "reminders", title, period, notes: [stamp(L, now)] });
   return {
@@ -252,7 +255,7 @@ function buildCashDoc_(L, { data, range, periodLabel, now = new Date() }) {
 }
 
 // Her belgenin ikinci satiri "Donem: ..." olur (secili donem / gorunum her cikti basinda yazar).
-const withPeriod = (fn) => (L, args) => { const d = fn(L, args); return { ...d, period: `${L.t("pl.period")}: ${d.period}` }; };
+const withPeriod = (fn) => (L, args) => { const d = fn(L, args); return { ...d, period: pairOf(L, L.t("pl.period"), d.period) }; };
 export const buildTodayDoc = withPeriod(buildTodayDoc_);
 export const buildCalendarDoc = withPeriod(buildCalendarDoc_);
 export const buildClientsDoc = withPeriod(buildClientsDoc_);

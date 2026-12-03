@@ -48,7 +48,7 @@ export async function mountActivity(ctx, root, { state, result: res, today }) {
       ul.append(h("li", { class: "item" },
         h("span", { class: "chipico" }, icon(x.type === "income" ? "banknote" : x.type === "adjust" ? "scale" : x.debtId ? "coins" : x.billId ? "receipt" : x.fundId ? "piggy" : envIcon(state, x.envelopeId))),
         h("span", { class: "tx" }, h("button", { type: "button", class: "linklike", id: `act-${x.id}`, "aria-label": t(ro ? "tx.viewNamed" : "tx.editNamed", { name: label }), on: { click: () => openTxEdit(ctx, state, x, { readOnly: ro }) } }, h("b", { text: label })),
-          h("small", { text: [x.type === "expense" ? envName(ctx, e) : "", t(`source.${x.source || "manual"}`)].filter(Boolean).join(" · ") })),
+          h("small", { text: [x.type === "expense" ? envName(ctx, e) : "", t(`source.${x.source || "manual"}`)].filter(Boolean).join(t("list.sep")) })),
         h("span", { class: `amt num${sign > 0 ? " plus" : ""}`, text: money(ctx, sign) })));
     }
     list.replaceChildren(...out);
@@ -134,7 +134,7 @@ async function openImport(ctx, state) {
   let plan = null;
   const take = new Set(), link = new Set();
   const reasonKey = (r) => `imp.skip.${r}`;
-  const row = (it, extra) => h("li", {}, h("span", {}, h("span", { class: "d", text: `${t("imp.line", { n: it.line })} · ${formatDate(it.date, { month: "short", day: "numeric" })} · ` }), it.description || "—"), h("span", { class: "num", text: money(ctx, it.type === "expense" ? -it.amountMinor : it.amountMinor) }), extra ?? null);
+  const row = (it, extra) => h("li", {}, h("span", {}, h("span", { class: "d", text: `${t("imp.line", { n: it.line })}${t("list.sep")}${formatDate(it.date, { month: "short", day: "numeric" })}${t("list.sep")}` }), it.description || "—"), h("span", { class: "num", text: money(ctx, it.type === "expense" ? -it.amountMinor : it.amountMinor) }), extra ?? null);
   function paint() {
     const map = { date: m.date, description: m.description, amount: m.amount, debit: m.debit, credit: m.credit };
     const { items, skipped } = rowsToItems(rows, map, { hasHeader: m.hasHeader, dateFormat: m.dateFormat, decimal: m.decimal, negativeIs: m.negativeIs });

@@ -21,6 +21,16 @@ function fromWords(words) {
   return { first: words.slice(0, n - 1).join(" "), last: words[n - 1] };
 }
 
+const HAN_ONLY = /^\p{Script=Han}+$/u;
+
+// How a guest's name is written on screen and on paper. Han names run family name first and unspaced ("张" + "伟" -> "张伟"),
+// everything else is "first last". The fields keep their meaning (first = given name, last = family name); only the display differs.
+export function displayName(first, last) {
+  const f = String(first ?? "").trim(), l = String(last ?? "").trim();
+  if (f && l && HAN_ONLY.test(f) && HAN_ONLY.test(l)) return l + f;
+  return [f, l].filter(Boolean).join(" ");
+}
+
 export function splitName(text) {
   let s = squash(text);
   const twoPeople = TWO_PEOPLE.test(` ${s} `);

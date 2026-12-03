@@ -3,7 +3,7 @@
 //
 // Metinler: her dil TEK dosyadir (locales/<kod>.js, `export default { anahtar: "metin" }`); cekirdek, dort modul,
 // ornek veri ve belge metinleri hep orada. Yalniz secili dil ve yedek olarak Ingilizce yuklenir (dinamik import()).
-// Tek dosya paketinde (scripts/tek-dosya.py) 10 dilin tamami pakete gomulur ve asagidaki TEK import() satiri gomulu tablodan okunur:
+// Tek dosya paketinde (scripts/tek-dosya.py) 6 dilin tamami pakete gomulur ve asagidaki TEK import() satiri gomulu tablodan okunur:
 // o satirin bicimini (`await import(`../locales/${l}.js`)`) degistirme; paketleyici yalniz bu bicimi taniyor.
 // Eksik anahtar Ingilizceye duser; gelistirme sirasinda (localhost) konsola dil basina TEK uyari yazilir.
 
@@ -11,27 +11,29 @@ import { currencyDigits } from "./money.js";
 import { decimalFor } from "./number-input.js";
 import { FILE_NOTES, openedFromFile } from "./boot-file.js";
 
-// Claimtag bes dil konusur: English, Espanol, Francais, Deutsch, Turkce (Etsy hazirlik standardi bolum 2).
-export const LANGS = ["en", "es", "fr", "de", "tr"];
-export const LANG_NAMES = { en: "English", es: "Español", fr: "Français", de: "Deutsch", tr: "Türkçe" };
+// Claimtag 6 dilde (kural 28): en (ana), de, fr, es, zh (Mandarin, basitlestirilmis), tr. Yeni dil = locales/<kod>.js + LANGS.
+export const LANGS = ["en", "de", "fr", "es", "zh", "tr"];
+export const LANG_NAMES = { en: "English", de: "Deutsch", fr: "Français", es: "Español", zh: "中文", tr: "Türkçe" };
 export const RTL_LANGS = [];
 export const LANG_DEFAULTS = {
   en: { locale: "en-US", currency: "USD" },
-  es: { locale: "es-ES", currency: "EUR" },
-  fr: { locale: "fr-FR", currency: "EUR" },
   de: { locale: "de-DE", currency: "EUR" },
+  fr: { locale: "fr-FR", currency: "EUR" },
+  es: { locale: "es-ES", currency: "EUR" },
+  zh: { locale: "zh-CN", currency: "CNY" },
   tr: { locale: "tr-TR", currency: "TRY" },
 };
 export const CURRENCIES = ["USD", "EUR", "GBP", "CAD", "AUD", "TRY", "JPY", "CNY", "INR", "BRL"];
-// Bicim listesi: en-US, en-GB, en-CA, en-AU, es-ES, fr-FR, de-DE, tr-TR
+// Bicim listesi: en-US, en-GB, en-CA, en-AU, de-DE, fr-FR, es-ES, zh-CN, tr-TR
 export const LOCALES = [
   { id: "en-US", label: "English (US)" },
   { id: "en-GB", label: "English (UK)" },
   { id: "en-CA", label: "English (Canada)" },
   { id: "en-AU", label: "English (Australia)" },
-  { id: "es-ES", label: "Español (España)" },
-  { id: "fr-FR", label: "Français (France)" },
   { id: "de-DE", label: "Deutsch (Deutschland)" },
+  { id: "fr-FR", label: "Français (France)" },
+  { id: "es-ES", label: "Español (España)" },
+  { id: "zh-CN", label: "中文（中国）" },
   { id: "tr-TR", label: "Türkçe" },
 ];
 

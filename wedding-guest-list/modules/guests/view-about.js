@@ -1,15 +1,17 @@
-// Fixed screens under Settings (U5, spec 9): About, Privacy, Licenses. Text from messages.js guests.fixed.*; the Lora copyright line and
+// Fixed screens under Settings (U5, spec 9): Help, About, Privacy, Licenses. Text from messages.js guests.fixed.*; the Lora copyright line and
 // the OFL text from licenses-text.js. No links, no network, nothing is collected. Opened from core/settings-screen.js.
 import { button, h } from "../../core/ui.js";
 import { OFL_TEXT } from "./licenses-text.js";
+import { renderHelp } from "./view-help.js";
 
-export const FIXED_SCREENS = Object.freeze(["about", "privacy", "licenses"]);
-export const BUILD_DATE = "2026-11-25"; // the day this version was built (shown next to the version number)
+export const FIXED_SCREENS = Object.freeze(["help", "about", "privacy", "licenses"]);
+export const BUILD_DATE = "2026-12-03"; // the day this version was built (shown next to the version number)
 
 const isFile = () => globalThis.location && globalThis.location.protocol === "file:";
 
-// container: the app panel; which: "about" | "privacy" | "licenses"; back(): returns to Settings.
+// container: the app panel; which: "help" | "about" | "privacy" | "licenses"; back(): returns to Settings.
 export function renderFixed(container, ctx, which, back) {
+  if (which === "help") { renderHelp(container, ctx, back); return; }
   const { t } = ctx.i18n;
   const title = h("h2", { tabindex: "-1", text: t(`guests.fixed.${which}`) });
   const para = (key, params) => h("p", { text: t(key, params) });
@@ -22,7 +24,7 @@ export function renderFixed(container, ctx, which, back) {
     body = [
       para("guests.fixed.about.p1"),
       para("guests.fixed.about.p2"),
-      h("p", { class: "muted", text: `${ctx.config.appName} · ${t("guests.fixed.about.version", { version: ctx.config.version, date: ctx.i18n.formatDate(BUILD_DATE) })}` }),
+      h("p", { class: "muted", text: [ctx.config.appName, t("guests.fixed.about.version", { version: ctx.config.version, date: ctx.i18n.formatDate(BUILD_DATE) })].join(t("list.dot")) }),
     ];
   } else {
     body = [

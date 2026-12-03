@@ -116,8 +116,8 @@
 
 :root {
   /* Yazı */
-  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Inter Display", Inter, Roboto, sans-serif;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", "WenQuanYi Micro Hei", sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Inter Display", Inter, Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", "WenQuanYi Micro Hei", sans-serif;
   --fs-hero: 52px;   /* Spendable today (390 px'te ≥ 44 px kuralı) */
   --fs-xl: 28px;
   --fs-lg: 20px;
@@ -856,6 +856,7 @@ dialog[open] { display: block; }
 .moreitem .tx small { display: block; color: var(--text-2); font-size: 13px; }
 .moreitem .chev { transform: rotate(-90deg); color: var(--text-2); }
 .moreitem:hover { box-shadow: var(--shadow-1), var(--glow-blue); }
+.chipico.m-help { color: var(--cyan); } button.moreitem { width: 100%; text-align: start; font: inherit; color: inherit; cursor: pointer; border: 1px solid var(--glass-edge); }
 .chipico.m-budget { color: var(--mint); } .chipico.m-activity { color: var(--cyan); } .chipico.m-print { color: var(--gold-text); } .chipico.m-settings { color: var(--violet-text); }
 
 /* Net aciklamalar (kurulum + Hakkinda) */
@@ -898,3 +899,21 @@ dialog[open] { display: block; }
 .hello.with-action > * { grid-column: 1; }
 .hello.with-action > .hello-act { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
 @media (min-width: 768px) { .hello.with-action { padding-right: 112px; } } /* masaustu: ust sagdaki guncelle + Ayarlar ile ortusmez */
+
+/* ---- Yardim (soru-cevap) ve telefon QR karti (1.1: kural 32, kisa adres) ---- */
+.qa { border: 1px solid var(--glass-edge); border-radius: 14px; background: var(--glass-1); margin: 10px 0; }
+.qa > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; font-weight: 700; min-height: 44px; }
+.qa > summary::-webkit-details-marker { display: none; }
+.qa > summary > span { min-width: 0; overflow-wrap: anywhere; }
+.qa > summary .qa-chev { flex: none; transition: transform .2s; } .qa[open] > summary .qa-chev { transform: rotate(180deg); }
+.qa-a { padding: 0 14px 12px; color: var(--text-2); overflow-wrap: anywhere; } .qa-a p + p, .qa-a p + .qrcard { margin-top: 8px; }
+.qa-a .steps { margin: 0; padding-inline-start: 22px; display: grid; gap: 6px; }
+.qrcard { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.qrbox { flex: none; width: 168px; height: 168px; padding: 6px; background: #ffffff; border-radius: 12px; }
+.qrbox svg { display: block; width: 100%; height: 100%; }
+.qrtext { flex: 1 1 200px; min-width: 0; } .qrtext p + p { margin-top: 6px; } .qrscan { font-weight: 700; }
+.qraddr { font-weight: 700; color: var(--text-1); user-select: all; -webkit-user-select: all; overflow-wrap: anywhere; }
+.mut { color: var(--text-2); font-size: var(--fs-sm); margin: 0; }
+.help-open { margin-top: 10px; }
+.qa-a p { margin: 0; }
+.qa-a p + p, .qa-a p + .qrcard { margin-top: 8px; }

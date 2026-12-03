@@ -41,7 +41,7 @@ export function buildCsv(ctx, jobs, data) {
     return [
       j.number, t(`repairs.status.${j.status}`), j.receivedDate, j.readyDate ?? "", j.handedOverDate ?? "", c?.name ?? "", c?.phone ?? "", c?.email ?? "", c?.address ?? "",
       d ? t(`repairs.type.${d.type}`) : "", d?.model ?? "", d?.serial ?? "", j.problem,
-      lines.map((l) => l.name).join("; "), lines.filter((l) => l.kind === "part").map((l) => t(`repairs.part.${l.partType}`)).join("; "),
+      lines.map((l) => l.name).join(t("list.sep")), lines.filter((l) => l.kind === "part").map((l) => t(`repairs.part.${l.partType}`)).join(t("list.sep")),
       num(k.subtotalMinor), num(k.taxMinor), num(k.totalMinor), num(k.paidMinor), num(k.balanceMinor), num(k.costMinor), k.profitMinor === null ? "" : num(k.profitMinor),
       j.warrantyDays ?? "", j.warrantyEnd ?? "", latestContact(j) ?? "", { n: remindersSince(contactDates(j), j.readyDate).length },
     ];
@@ -82,11 +82,11 @@ export async function mountFind(ctx, root) {
     return order.map((dId) => ({ device: data.dById.get(dId), jobs: (byDevice.get(dId) ?? []).filter((j) => passes(j, state.filter) || !jobs.length).sort((a, b) => (a.receivedAt < b.receivedAt ? 1 : -1)) })).filter((g) => g.jobs.length);
   }
 
-  const workText = (j) => (j.lines ?? []).map((l) => (l.kind === "part" && l.partType !== "unspecified" ? `${l.name} (${t(`repairs.part.${l.partType}`)})` : l.name)).join(", ");
+  const workText = (j) => (j.lines ?? []).map((l) => (l.kind === "part" && l.partType !== "unspecified" ? t("punct.paren", { name: l.name, detail: t(`repairs.part.${l.partType}`) }) : l.name)).join(t("list.sep"));
   const groupView = (g) => {
     const d = g.device;
     const c = d ? data.cById.get(d.customerId) : null;
-    const title = d ? [deviceTitle(ctx, d), d.serial].filter(Boolean).join(" · ") : t("repairs.placeholder.unknownDevice");
+    const title = d ? [deviceTitle(ctx, d), d.serial].filter(Boolean).join(t("list.dot")) : t("repairs.placeholder.unknownDevice");
     const cols = [
       { key: "number", label: t("repairs.find.col.ticket"), nowrap: true, render: (j) => h("a", { href: `#/pickup/${j.id}`, class: "find-link", text: j.number }) },
       { key: "date", label: t("repairs.find.col.date"), nowrap: true, render: (j) => fmtDate(ctx, j.receivedDate) },

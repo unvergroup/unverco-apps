@@ -2,11 +2,13 @@
 import { h, button, setChildren } from "../../../core/ui.js";
 import { SAMPLES } from "../logic/sample.js";
 import { effectiveVerdict, VERDICT_KEY } from "../logic/verdict.js";
+import { localData } from "../logic/loc.js";
 import { counts, envCards, honestyNote, metaList, openImportDialog, verdictBadge } from "./common.js";
 
 export async function mountHome(ctx, root) {
   const { t } = ctx;
-  const entry = ctx.history.latest();
+  const stored = ctx.history.latest();
+  const entry = stored ? { ...stored, data: localData(ctx, stored) } : null;
   if (!entry) {
     setChildren(root, 
       h("h1", { text: t("home.title") }),

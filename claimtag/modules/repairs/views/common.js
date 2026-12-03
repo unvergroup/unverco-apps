@@ -16,7 +16,7 @@ export async function loadAll(ctx) {
 export const typeNames = (ctx) => Object.fromEntries(TYPES.map((k) => [k, ctx.i18n.t(`repairs.type.${k}`)]));
 export const deviceTitle = (ctx, device) => deviceName(device, typeNames(ctx), ctx.i18n.t("repairs.type.fallback"));
 // Kisa cihaz satiri: "Phone · Phone A · 3540…"
-export const deviceLine = (ctx, d) => (d ? [ctx.i18n.t(`repairs.type.${d.type}`), d.model, d.serial].filter(Boolean).join(" · ") : "");
+export const deviceLine = (ctx, d) => (d ? [ctx.i18n.t(`repairs.type.${d.type}`), d.model, d.serial].filter(Boolean).join(ctx.i18n.t("list.dot")) : "");
 
 export const money = (ctx, minor) => ctx.i18n.formatCurrency(minor);
 export const fmtDate = (ctx, iso) => (iso ? ctx.i18n.formatDate(iso) : "");

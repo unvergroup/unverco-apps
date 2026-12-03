@@ -15,13 +15,13 @@ function recentLines(ctx, { pets, appointments, serviceName }) {
   const { t, formatDate } = ctx.i18n;
   const petName = new Map(pets.map((p) => [p.id, p.name]));
   return [...appointments].sort((a, b) => (a.date + a.time < b.date + b.time ? 1 : -1)).slice(0, RECENT)
-    .map((a) => [formatDate(a.date), a.time, serviceName(a.service), petName.get(a.petId), t(`status.${a.status}`)].filter(Boolean).join(" - "));
+    .map((a) => [formatDate(a.date), a.time, serviceName(a.service), petName.get(a.petId), t(`status.${a.status}`)].filter(Boolean).join(ctx.i18n.punct.sep));
 }
 
 // data: { client, pets, appointments, serviceName(key) } -> DOM dugumu
 export function buildCard(ctx, data) {
   const { t } = ctx.i18n;
-  const card = buildClientCard({ ...cardInput(ctx, data), t });
+  const card = buildClientCard({ ...cardInput(ctx, data), t, sep: ctx.i18n.punct.sep });
   const recent = recentLines(ctx, data);
   const section = recent.length
     ? h("div", { class: "rc-sec" }, h("h3", { text: t("print.recentAppointments") }), h("ul", { class: "rc-list" }, recent.map((line) => h("li", { text: line }))))
@@ -42,7 +42,7 @@ export function cardDoc(ctx, data) {
     period: "",
     sections: [
       ...(info.length ? [{ kind: "kv", rows: info }] : []),
-      ...(d.pets.length ? [{ kind: "note", heading: P("pets"), text: d.pets.map((p) => [p.name, p.kind, p.notes].filter(Boolean).join(" - ")).join("\n") }] : []),
+      ...(d.pets.length ? [{ kind: "note", heading: P("pets"), text: d.pets.map((p) => [p.name, p.kind, p.notes].filter(Boolean).join(ctx.i18n.punct.sep)).join("\n") }] : []),
       ...(recent.length ? [{ kind: "note", heading: t("print.recentAppointments"), text: recent.join("\n") }] : []),
       ...(d.notes ? [{ kind: "note", heading: P("notes"), text: d.notes }] : []),
     ],

@@ -3,14 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src https://unvergroup.github.io/unverco-apps/wedding-guest-list/version.json; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0a1030">
   <meta name="color-scheme" content="light dark">
   <title>Wedding Guest List to Print</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="app.css">
   <link rel="stylesheet" href="modules/guests/guests.css">
   <link rel="stylesheet" href="core/print.css" media="print">
@@ -18,7 +19,10 @@
 <body>
   <a class="skip-link" href="#panel">Skip to content</a>
   <header class="app-header no-print">
-    <h1 id="app-title">Wedding Guest List to Print</h1>
+    <div class="header-row">
+      <h1 id="app-title">Wedding Guest List to Print</h1>
+      <div class="header-actions" id="header-actions"></div>
+    </div>
     <nav id="nav" aria-label="Main"></nav>
   </header>
   <div id="pwa-bar" class="no-print"></div>

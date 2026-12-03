@@ -33,7 +33,7 @@ export async function mountGoals(ctx, root, { state, today }) {
         f.targetMinor > 0 ? h("span", { class: "pct num", text: `${pct}%` }) : null),
       h("p", { class: "gc-big num" }, h("b", { text: money(ctx, saved) }), f.targetMinor > 0 ? ` ${t("fund.of")} ${money(ctx, f.targetMinor)}` : ` ${t("fund.savedPlain")}`),
       f.targetMinor > 0 ? bar(pct, "", "pbar") : null,
-      h("p", { class: "num gc-sub" }, reached ? h("span", { class: "tag mint", text: t("fund.reached") }) : t("fund.perPay", { amount: money(ctx, share) }), f.targetDate ? ` · ${t("fund.by", { date: md(ctx, f.targetDate) })}` : ""),
+      h("p", { class: "num gc-sub" }, reached ? h("span", { class: "tag mint", text: t("fund.reached") }) : t("fund.perPay", { amount: money(ctx, share) }), f.targetDate ? `${t("list.sep")}${t("fund.by", { date: md(ctx, f.targetDate) })}` : ""),
       h("div", { class: "row2" },
         btn({ label: t("fund.addMoney"), cls: "ghost sm", id: `fund-money-${f.id}`, onClick: () => openFundMoney(ctx, f, "add", today) }),
         btn({ label: t("fund.spend"), cls: "ghost sm", id: `fund-spend-${f.id}`, onClick: () => openFundMoney(ctx, f, "spend", today) }))));
@@ -52,7 +52,7 @@ export async function mountGoals(ctx, root, { state, today }) {
       : est.status === "noCover"
         ? h("p", { class: "fact", id: `debt-est-${d.id}`, role: "note" }, icon("info"), h("span", { text: `${t("debt.noCover")}. ${t("debt.noCoverDetail", { amount: money(ctx, est.interestMinor) })}` }))
         : h("p", { class: "gc-est muted", id: `debt-est-${d.id}`, text: t(est.status === "done" ? "debt.done" : est.status === "tooLong" ? "debt.tooLong" : "debt.noPayment") });
-    const facts = [d.minPaymentMinor ? t("debt.minShow", { amount: money(ctx, d.minPaymentMinor) }) : "", d.aprBp ? t("debt.aprShow", { rate: ctx.i18n.formatPercent(d.aprBp / 100) }) : "", linked ? t("debt.linkedShow", { bill: linked.name }) : ""].filter(Boolean).join(" · ");
+    const facts = [d.minPaymentMinor ? t("debt.minShow", { amount: money(ctx, d.minPaymentMinor) }) : "", d.aprBp ? t("debt.aprShow", { rate: ctx.i18n.formatPercent(d.aprBp / 100) }) : "", linked ? t("debt.linkedShow", { bill: linked.name }) : ""].filter(Boolean).join(t("list.sep"));
     debtSec.append(h("article", { class: "debt gcard glass", id: `debt-${d.id}` },
       h("div", { class: "gc-head" }, h("span", { class: "chipico debt" }, icon("coins")),
         h("h3", {}, h("button", { type: "button", class: "linklike", id: `debt-edit-${d.id}`, "aria-label": t("debt.editNamed", { name: d.name }), on: { click: () => openDebtForm(ctx, state, d) } }, d.name)),

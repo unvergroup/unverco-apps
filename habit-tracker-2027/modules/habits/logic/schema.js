@@ -49,6 +49,23 @@ export function templateHabit(tpl, t) {
   };
 }
 
+/**
+ * Dil degisince hazir sablondan gelen aliskanliklarin adi ve birimi yeni dile cevrilir (kural 28; Challenge 1.0.2 dersi).
+ * Kullanici adi degistirdiyse (eski dildeki sablon adiyla ayni degilse) dokunulmaz. tOld / tNew: t(anahtar) islevleri.
+ * Doner: [{ id, name, unit }] yalniz degisecekler.
+ */
+export function relocalizePlan(habits, tOld, tNew) {
+  const out = [];
+  for (const h of habits) {
+    const tpl = TEMPLATES.find((x) => tOld(x.nameKey) === h.name);
+    if (!tpl) continue;
+    const name = tNew(tpl.nameKey).slice(0, NAME_MAX);
+    const unit = tpl.unitKey && h.unit === tOld(tpl.unitKey) ? tNew(tpl.unitKey).slice(0, UNIT_MAX) : h.unit;
+    if (name !== h.name || unit !== h.unit) out.push({ id: h.id, name, unit });
+  }
+  return out;
+}
+
 const str = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const int = (v, lo, hi, def) => (Number.isInteger(v) && v >= lo && v <= hi ? v : def);
 

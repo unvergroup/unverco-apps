@@ -1,7 +1,7 @@
 // 2027 Habit Tracker cevrimdisi onbellek. Surum numarasi config.js ile ayni olmali (tests/files.test.mjs denetler).
 // Strateji: once onbellek; yoksa ag; yalniz ayni kaynak (origin) GET istekleri. Uygulama hicbir yere veri gondermez.
 const PRODUCT = "unverco-habit-2027";
-const VERSION = "1.0.7";
+const VERSION = "1.1.0";
 const CACHE = PRODUCT + "-v" + VERSION;
 const PRECACHE = [
   "./",
@@ -15,6 +15,7 @@ const PRECACHE = [
   "icon-512.png",
   "icon-512-maskable.png",
   "apple-touch-icon-180.png",
+  "favicon-16.png",
   "favicon-32.png",
   "app-icon-320.webp",
   "unverco-logo-altin.png",
@@ -37,11 +38,14 @@ const PRECACHE = [
   "core/store.js",
   "core/sync.js",
   "core/ui.js",
+  "core/update.js",
   "locales/de.js",
   "locales/en.js",
   "locales/es.js",
   "locales/fr.js",
   "locales/pt.js",
+  "locales/tr.js",
+  "locales/zh.js",
   "modules/habits/logic/calc.js",
   "modules/habits/logic/csv.js",
   "modules/habits/logic/dates.js",
@@ -51,6 +55,7 @@ const PRECACHE = [
   "modules/habits/logic/sample.js",
   "modules/habits/logic/schema.js",
   "modules/habits/print/docs.js",
+  "modules/habits/qr-web.js",
   "modules/habits/views/common.js",
   "modules/habits/views/data-actions.js",
   "modules/habits/views/day-editor.js",
@@ -59,6 +64,7 @@ const PRECACHE = [
   "modules/habits/views/habits.js",
   "modules/habits/views/month.js",
   "modules/habits/views/more.js",
+  "modules/habits/views/phone.js",
   "modules/habits/views/today.js",
   "modules/habits/views/welcome.js",
   "modules/habits/views/year.js",
@@ -87,6 +93,7 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.endsWith("/version.json")) return; // guncelleme denetimi her zaman agdan okur; onbellege ASLA girmez
   event.respondWith(
     caches.match(req, { ignoreSearch: req.mode === "navigate" }).then((hit) => {
       if (hit) return hit;

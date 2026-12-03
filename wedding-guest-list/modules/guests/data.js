@@ -1,7 +1,9 @@
 // Shared data helpers of the Planner views: reading the three collections and applying write plans.
 // Every write goes through store.transact (one step per collection). Order of collections: meals, tables, guests (spec 3).
 import { orderWrites, PLAN_DEFAULTS, sanitize } from "./logic/schema.js";
-import { sampleData } from "./logic/sample.js";
+import { isSampleId, sampleData } from "./logic/sample.js";
+import { MESSAGES, TRANSLATIONS } from "../../core/i18n.js";
+import messages from "./messages.js";
 
 const arr = (v) => (Array.isArray(v) ? v.filter((r) => r && typeof r === "object") : []);
 
@@ -128,4 +130,39 @@ export function prepareRestore(data, { limits = {} } = {}) {
     if (own > limit) throw Object.assign(new Error(`Demo limit: ${own} ${c} in the backup, the demo holds ${limit}.`), { name: "BackupError", code: "demo_limit" });
   }
   return { data: clean, report: fixes.length ? summarize(fixes) : null };
+}
+
+// ---- Built-in sample in the interface language (rule 28) ----
+// The four sample meals and the two party names are words, so they follow the language: the first-open sample is made in the current language,
+// and when the language changes the sample records that still carry a built-in label (in ANY of the six languages) are relabelled.
+// A label the person edited is not a built-in label, so it stays as it is. Guest names are invented international names and do not change.
+const SAMPLE_MEAL_KEYS = [0, 1, 2, 3].map((i) => `sample.meal.${i}`);
+
+export const sampleLabels = (t) => ({
+  meals: SAMPLE_MEAL_KEYS.map((k) => t(k)),
+  family: t("sample.party.brown"),
+  friends: t("sample.party.friends"),
+});
+
+const builtIn = (key) => new Set([messages.en[key] ?? MESSAGES.en[key], ...Object.values(TRANSLATIONS).map((d) => d[key])].filter(Boolean));
+
+// -> number of records relabelled (0 when nothing needed to change).
+export async function relocalizeSample(store, t) {
+  const { guests, meals } = await loadData(store);
+  const mealItems = [], guestItems = [];
+  SAMPLE_MEAL_KEYS.forEach((key, i) => {
+    const m = meals.find((r) => r.id === `sample-m${i}`);
+    if (m && builtIn(key).has(m.label) && m.label !== t(key)) mealItems.push({ id: m.id, patch: { label: t(key) } });
+  });
+  const parties = [["sample.party.brown"], ["sample.party.friends"]].map(([key]) => ({ key, set: builtIn(key) }));
+  for (const g of guests) {
+    if (!isSampleId(g.id)) continue;
+    const hit = parties.find((p) => p.set.has(g.party));
+    if (hit && g.party !== t(hit.key)) guestItems.push({ id: g.id, patch: { party: t(hit.key) } });
+  }
+  const steps = [];
+  if (mealItems.length) steps.push({ op: "patch", collection: "meals", items: mealItems });
+  if (guestItems.length) steps.push({ op: "patch", collection: "guests", items: guestItems });
+  if (steps.length) await applySteps(store, steps);
+  return mealItems.length + guestItems.length;
 }

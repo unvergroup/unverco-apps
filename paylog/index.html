@@ -2,24 +2,27 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BePCWzkJPjgSHEqpRKe09uHzNM/iEeXGv5tBP4+BXEw='; style-src 'sha256-f8FpvM2AveZCIDMVi0HR9saTHnBR6br6vfQEI3AdRzA='; font-src data:; img-src 'self' data: blob:; connect-src 'none'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ioGBmBeCQQsKwyq0HZCGbAd710QTkH61HZEkFN221C0='; style-src 'sha256-vLrhuFXs8kAnf3VvwvmaoIVTW8iBWdESBXcRbiwURAE='; font-src data:; img-src 'self' data: blob:; connect-src https://unvergroup.github.io/unverco-apps/paylog/version.json; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1a5c3a">
   <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex, nofollow">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="PayLog">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>PayLog</title>
   <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
   <link rel="apple-touch-icon" href="apple-touch-icon-180.png">
   <style>:root {
   color-scheme: light;
   --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --font-cjk: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", "WenQuanYi Micro Hei", sans-serif;
   --font-display: var(--font-ui);
   --bg: #f8fafc; --surface: #ffffff; --surface-2: #eef2f6; --surface-3: #e2e8f0;
-  --text: #1A1A2E; --muted: #6B7280; --border: #E5E7EB; --border-strong: #8a93a0;
+  --text: #1A1A2E; --muted: #5a6371; --border: #E5E7EB; --border-strong: #8a93a0;
   --primary: #1a5c3a; --primary-hover: #134a2e; --primary-text: #fff; --primary-tint: #e3f1e9; --primary-tint-border: #b5d8c4;
   --danger: #D32F2F; --danger-hover: #b32323; --danger-text: #fff; --danger-tint: #fdeaea;
   --focus: #c2410c; --success: #1b6a3a; --warn: #8a5a00;
@@ -64,6 +67,8 @@ body {
   overflow-wrap: anywhere; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
 }
 :root:is(:lang(zh), :lang(ja), :lang(ko), :lang(ar), :lang(fa), :lang(he), :lang(hi), :lang(bn), :lang(th)) { --font-display: var(--font-ui); }
+:root:lang(zh) { --font-ui: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", "WenQuanYi Micro Hei", Roboto, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji"; --font-display: var(--font-ui); }
+:root:lang(zh) body { line-break: strict; word-break: normal; }
 :lang(zh), :lang(ja), :lang(ko) { line-height: 1.75; }
 :lang(ar), :lang(fa), :lang(hi), :lang(bn), :lang(th) { line-height: 1.8; }
 h1, h2, h3, h4 { line-height: 1.25; margin: 0 0 var(--space-3); text-wrap: balance; }
@@ -267,7 +272,7 @@ html { scroll-padding-bottom: var(--toast-space, 0px); }
   --st-ok: #22c55e; --st-warn: #eab308; --st-bad: #ef4444; --st-none: #9ca3af; --st-trial: #f97316;
   --bad-bg: #fee2e2; --bad-text: #991b1b;
   --trial-bg: #ffedd5; --trial-text: #9a3412;
-  --wa: #1f8f4e; --nav-h: 3.75rem; --sidebar-w: 15.5rem;
+  --wa: #17703c; --nav-h: 3.75rem; --sidebar-w: 15.5rem;
   --sidebar-bg: #1a5c3a; --sidebar-text: #e6f2ea;
   --bar: #1a5c3a;
 }
@@ -409,7 +414,7 @@ html { scroll-padding-bottom: var(--toast-space, 0px); }
 .burn-card { background: linear-gradient(135deg, #1a5c3a, #134a2e); color: #fff; border-color: transparent; text-align: center; padding-block: var(--space-5); }
 .burn-card .muted { color: rgba(255, 255, 255, .8); }
 .burn-label { margin: 0 0 var(--space-1); font-size: var(--fs-s); letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .85); font-weight: 650; }
-.burn-amount { margin: 0; color: #D9BC62; font-size: clamp(2.5rem, 9vw, 4.25rem); font-weight: 800; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums lining-nums; }
+.burn-amount { margin: 0; color: #F2DC8F; font-size: clamp(2.5rem, 9vw, 4.25rem); font-weight: 800; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums lining-nums; }
 .burn-sub { margin: var(--space-1) 0 var(--space-2); font-size: 1.0625rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .alert-card { border-color: var(--st-warn); border-inline-start: 5px solid var(--st-warn); background: color-mix(in srgb, var(--st-warn) 9%, var(--surface)); }
 .banner-trial { border-inline-start-color: var(--st-trial); background: var(--trial-bg); color: var(--trial-text); display: flex; flex-direction: column; gap: var(--space-2); }
@@ -528,6 +533,30 @@ input[type="date"], input[type="time"], input[type="month"], input[type="week"],
   min-block-size: var(--tap, 44px);
 }
 @media (max-width: 899px) { .nav-link { min-inline-size: var(--tap); } }
+.header-actions { align-items: center; flex-wrap: nowrap; min-inline-size: 0; }
+.iconbtn { display: inline-flex; align-items: center; justify-content: center; flex: none; inline-size: var(--tap); block-size: var(--tap); padding: 0; border-radius: var(--r-m); border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer; text-decoration: none; }
+.iconbtn:hover { background: var(--surface-2); }
+.iconbtn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.iconbtn[aria-current="page"] { background: var(--primary-tint); border-color: var(--primary-tint-border); }
+.iconbtn.spin svg { animation: iconspin .9s linear infinite; }
+@keyframes iconspin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .iconbtn.spin svg { animation: none; } }
+.qa { border: 1px solid var(--border); border-radius: var(--r-m); background: var(--surface); margin-block: var(--space-2); }
+.qa > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); font-weight: 650; min-block-size: var(--tap); }
+.qa > summary::-webkit-details-marker { display: none; }
+.qa > summary::after { content: ""; flex: none; margin-inline-start: auto; inline-size: .5em; block-size: .5em; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s; }
+.qa[open] > summary::after { transform: rotate(-135deg); }
+.qa > summary > span { min-inline-size: 0; overflow-wrap: anywhere; }
+.qa-a { padding: 0 var(--space-4) var(--space-4); overflow-wrap: anywhere; }
+.qa-a p + p, .qa-a p + .qrcard { margin-block-start: var(--space-2); }
+.qa-a .steps { margin: 0; padding-inline-start: 1.4rem; display: grid; gap: var(--space-2); }
+.qrcard { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+.qrbox { flex: none; inline-size: 168px; block-size: 168px; padding: 6px; background: #ffffff; border-radius: var(--r-m); }
+.qrbox svg { display: block; inline-size: 100%; block-size: 100%; }
+.qrtext { flex: 1 1 12rem; min-inline-size: 0; overflow-wrap: anywhere; }
+.qrtext p + p { margin-block-start: var(--space-2); }
+.qrscan { font-weight: 650; }
+.qraddr { font-weight: 650; color: var(--text); overflow-wrap: anywhere; }
 
 @media print {
 @page { size: auto; margin: 0; }
@@ -609,9 +638,11 @@ input[type="date"], input[type="time"], input[type="month"], input[type="week"],
     <aside class="sidebar no-print">
       <header class="app-header">
         <div class="header-row">
-          <h1 id="app-title"><img class="brand-icon" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20512%20512'%3E%3Crect%20width='512'%20height='512'%20rx='112'%20fill='%231a5c3a'/%3E%3Cpath%20fill='%23fff'%20d='M140%2092h232a20%2020%200%200%201%2020%2020v268l-34-22-34%2022-34-22-34%2022-34-22-34%2022-34-22-34%2022V112a20%2020%200%200%201%2020-20z'/%3E%3Crect%20x='184'%20y='150'%20width='144'%20height='20'%20rx='10'%20fill='%231a5c3a'/%3E%3Crect%20x='184'%20y='198'%20width='104'%20height='20'%20rx='10'%20fill='%231a5c3a'%20opacity='.55'/%3E%3Crect%20x='184'%20y='246'%20width='124'%20height='20'%20rx='10'%20fill='%231a5c3a'%20opacity='.55'/%3E%3Ccircle%20cx='386'%20cy='378'%20r='80'%20fill='%23C9A84C'/%3E%3Cpath%20d='M350%20380l26%2026%2044-52'%20fill='none'%20stroke='%231a5c3a'%20stroke-width='22'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E" alt="" width="34" height="34"><span class="brand-text"><span id="app-title-text">PayLog</span><span id="app-subtitle" class="brand-sub">Bill &amp; Subscription Tracker</span></span></h1>
+          <h1 id="app-title"><img class="brand-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAIAAABt+uBvAAA5XklEQVR42o29d6xk6XUndsL33VTpxc5puntyJieQnBmKVIK5pJa7kkwFYiWs5BW8f9iAvbCNXQswZO0a/sOwZRmrhSzYWmmVsFrJtJUoQhQFUUPOcBIn9ITununpmenw+qV6r9IN33eO//juvVVvSMKubnTXq7pVr+65J/7O75zCLmXQ3BCBFBEZAEgBEQEAkah5EgkICOuDMRwAiAzYPtK8ClABARABMPxBACBAQKDwQggHIIAi6PwN60+i7cdCUJp/SuX2Pkj4T5uDRSX8qAAS/lfQcAMVbe4CeBUFDM8CiIgIQvssAIgqABgArT9q+OTND/W5AxIoKCEykAK0J9CeDGJzeHt67Zk3b7J4PNDCwYioqqiINH91I+OFXwYAoAit6FXb58L51IcAIakqIIAqAQqCNi8EhVb+qsJIrhYGghKgAigiAYi276lq5ucM4cMyApCGN8Nw8RARUBGQYEEG9dNIHxYZECJBUKFagT4srINvUiuUKqBSLRxACB8a6l+KsHifmjMNJ6+1AEAVNSgCkogQoCJqrQRAgB4EgtAAGMEHBQQgYFCRBRmhqgCY+VXV2iBI6wuCiKhBCIA4lw7Obak1KFy8+NSIhVojrCUNcFDRABEVCBe1BQGCbGsloiAuFEQMdldfldpkg16LKigAgiqAAiooEgWbkvD+AqBKiBJEqgBKhCK1gBGBAHzzAwIA1wJCRG2Vub7oBIRAjVa30mmOQIJaEDCXVWM+rXktSBBIKVzkRRHhAQlj+HA0V7ygQ/WFouaFVF81raWEoEq166l9DQZfgqiiQRooBCBAigAiiOFwAlQMqgeIyEoCAgiqGszf4IK34VYKEBQqPIyIiPWpQeuHafHMDj4SvPD8qeCtCQAouI32JYsSDIpAsGCMwZqwtfbwekJUxqBZAkgIQXtABFRRVAlEEESD4BRRVRQBhFBUSQgQBARJVYAApDVxJFIV1drfIBoEIG10Vudxpb66hCGiHVALwAO6A9CaVSuYuU7V91vZE4CEQ+igbYIKLsgCFxxWeK9goYxKCIxBwxlAkLAonKrG1joRVRAlUQ1/URr1UQDV+iIoErAHERIUBASP4UhFIEJVrX2VQQXF1vU0jlDnJ88hTlGjhYC8IJ3arOobLYYnOnD2sGBLHN4P55kEIEAcG3HqVYPxAyCgUh0egFAJFBEZ0aBaAmMABYylWV6eP7/OBG9f2kwi9h68gAB4AVEQVFFAaXyJIogoQlGKEhKRgKIoAwoKACgqKoEGMQYfpEiNRRDS3LhqNa6dJRIBIOOieGotQCRacCdzZ4S4IMnWh0Gd1+A8iomvTp1Yu359bzp1hluRKjVXLJg/IVqCiMESwmwvNt45jMikDIqQRMiGHIoX9QqE6BW8EooSAgooQFmJIcwLf+ZUfzTKt3ZKYhRCEGUkDxr+NNkZcoqpCZ8akBoVCH6HFs6v1Z1aGkSN16S5dBqtYQqZAdVvNFcwDGlo+ygRUf0WvLOTgyhTcyxBuGxMwEiEwASG0TJGhqJy9J984ft//ue/ePRIKtPd9965ursz7fW7hoFCchDEqcptlCAQXy4NTOkVAJkgL3yltfHVGVmbfbUGlFFcPxYyZkUi/rB0AINuL5oPN4Jqz5brU6W5FMP9IM3wUOPmuX1JczxzkzggISFjsABkhPC7mMkQRExVPnniwdu/8C/+G4t428N3P/Hpp+6/8yT7/a3rH1SVN1FqDVXOrS7Hp06s3rq1by0h4nSc/9QXH7v/vmPPPvNuHNvxxImEtEubQB/C7EKIBeCMkvAUY0j35/XEQt2AHNz1giAQCaE9vfbBBV2hWqcIoVEzaMREOBcNNkKG9tWNrBfuEBoERrSMCH61mzx570mttoebN6tpceTc7Q9/6lMfvfesTLc2rr3vvCZp6koZDafIhKqAYi3u7kxeeOEqoAEAbnKYheQXF6qfEPo1CAi5zoebS36wtmpNj5B4riBIRMHdchO+5upDQWramBkQAtGCWh1QN6yfqi9QkB/UGkTIBIbQEBpGJozjaHtn94M3Xh/0+NDqoNOJRsOt0e7O6uGTD336kw/dcXK89f7Na9eVLUeMTQ5BxDvDmQhTnYbPK6c6eitoXTO0tSFwRkmTjITPC1RnK/VFZaIFu2gEEU4BgQ7oDiMBzbUG2otPiNyYIx3QmvpenfuFNwRCUkZiQkZkDtJhS2gYDKNBtFF0fTh+9ltvXnj1QjXZP3pobWV1aTbe3d8ZHjp+5tFPfuLU4fTalYt7e5MozcLlBUXLrUnVfgfatB0xpLGKCguVIHc5nYun1p15Vc7IoWaYO5258gfpUGNCwTQIsX6KiJiYidrD5qpFGFLQoDWNdMLbtofUv8gyWoLIYGwpMhTEBIRRZKIs3Z/Iq2++9+0XXp3tbp88fmR5bXk43Mqn5Zn7HvjE4w/7/Y1337mCJrLGAMiCymgIU+FPqFRb2KEttQCAu5TiQoVZByIEgrn/pcafEAFRfWEbR4zU3oLIiIiIibixJqq9TuN5gkEBNSo5V0iunVr9u0PYigitIVbvZ2PwpUEykTWGLKoCsOU4y3JPb1y69tLz3/b53h23nUqyZPvmRpT2Hvz0E6fXk8sXLkzKKkmSAHDMYQg4oCwhlQwlMGKdIHKH0uB7CELsa0rTJnjXHiSIBmkeqoiYuJEXMXIQStCaWlcWXEstydokG8WhOgA3UmpDJFBwOoSRIaqqU3386b//5H23H0e/X+0Pi3wGzLGxjOC9WsYkS2ZiLrx+5a2XX1sfpKfO3zbNx/vD8dn7Hn7kwbvev/zGzY2duNudwzvzQm4B0WhAgvAgoXKXM0RkWKjOmx+bEwNGJGSe21eQCxGiITJBXwhNo0jETWCu/xIhcm2VIT0CooCeNN4LmqDXpAKMyESGkAAH7H7xv/rH5z/3I2fuOvfYJx9/+P7b1/tUDbf3d3edYhRHQOAdIEOcpTsT/9xzL09u3bj37nNZN9va2BysHX3qkx8bbV9/5/I7UdIRDHFtrj0LGjQPaHMfNK8G6xq91R1gDC62NitiDrJoJcIc7hMTEpEhnj/C4S8zsyFiZkNMzIZqXVsQzfzWamiwMsOkvjx7fP2Hfurzexffmmx/4L3vrR+67ZHHHv/YI2eOL7m9rc2bt7yATSMAFVFr2STdt67cfOPFb589sX701IntnV3l6NGnPhERvHnhgrUWiVUVQMu8YmNqVLKtkBfAmCAgWiyqGAkQOARvqqMPM3JI1ZiY2RIbYsNsmJnJGjbM1pAxbAwbY6xhazjYHQKAqnhxrqiKsirLsnBeNTKR5cY/LTgyrPNSCKHARHa6t39XWh47s0xUudlsuj/Md3cFzZE773nwySfuOrky2bxxa2MT2RhjvYCCxlk6nPpvPfPCwNCdD9w5HU2mk/KBTzy6srz02kvPkYlV2UZ05uyhnZ1RcEsBIFE4oEY84GwBcKgzmqYCIBM8DSMTGubImMgag8YwMyOgoqp67yvvXeGKqpzl1WxWzmYuL3yZg68YXBqbXjddWx+cOHbotvOn7rzj7MlTRzqdaGd3Ny99nFhcwOAYoPFYocJAgyhIL79xZbhxi7RcWuoOllJCmY33Z3s7vizXb7vjoSceO7kUb1y5sjcamzgFBBEx1oDJXnrpNRntPPCR+yrv9nb3737o/kOHT7z8wjfQxITU6US7wyk2clE9kCApKh6zq3XWQ41boFD4ECEZ4pCbWTZsuJjOfJEnkUnSKI2iLEuyTtbrdXu9bm/Q7/Z7/cGgN+j1Br1ev9fpduM0iSNrmQwR+EqqsirzYrS3u73tSzd2+JUvf/2Vd7aWsthrwPm0zfEJFAEIwRBEBIhS5XlC1eGV+MG7jn/kI3eeOHvMOxxNZkjGdnq91TUZ7vzlH3/pb775MqYDNaxOAQWQxnu3nnjo7Bd/7ouj0s+K6tCZM3/3t8//zm/8hqf+/tQpUl5K5bXy6r04US8qDcCPx6K1JrkOGVqIr1hLh8AYjo0ti0qKyROP3vf3Pv+Z03ee6/X7cRRHcWxthChSeZcXZTGejabj/dFkuDva2xvt7o6Hw/F4f7S3N55Mi0k+yYtpUZXOFaLH+slHbj+9durw0y9dfel61U+N6rw5gQqIAR5SRjWEBsEaZBLnneSzlP29dxx+8on7br/zTCk6mVRobLa0lHY7l5955g//8E+3p2iyrHIeQIhxMtx59J5j//gXfmZUSllWq7ed+4s//6s/+u0/gHR5NvOzylelFqLeaSXiBeYCOh6tteAYN8UGI1kiZrJMibG+LM4eXvvZL3zmvu/7+HtX3r98+cp4OCxGo3K0V4xnk8ksn81meV6UznkpvVRAAoRESgbZIhs0hojZgDGREk0m43xWrMnkyTPdz/zU5/7V7zw/3Btba+adHlCs4VdAFALlOtUAi8AMCFrlkwiq+8+v/cAPP3LqtjP7k9w5wDhZWT80u3nz3/3b37v47o1osFoW3qOzhsc72x+7/+TP/MLP7s5yFVk5c/vv/Nbvf/VPv4LxyjSv8lJKr6UT79WJeEURDwBzAXGT9DASExkkY9CwSRFXY/u//covb9y49Cu/8m/evjmzccTGEFsmBmYiNsRkGIgZELnGjKhpezRpFCKRq0qDxaNPfezujzw4Loq9yxfvOJJ+9Zmrz1243u/GXgQAQbTNVihURqgU5BXAVlQmNYysUOajhMpPfvzOH/yhj1OSjsY5ctRfXrFM/9fv//u/++a3k95aKU5UGGg03PqBx87/+M//9PbONLImOXLyf/4f/qe33rjssDfNq6KU0kvl1XkVBREVFe4HJx2qJyAI5Q8SMhrimBlm43/42R9+8MHb/+1//0uvjZLeymqWZlGcRFFsrI0MWyZDaBANAIGyeAIhVQAlkJC3MwIi5LPi/PH+v/iVf/Xpn/zC9ubm9s33148d7x07uXHzypUrWzaKQ62Ec1ytxqSbNlDbwwjwqQqCiSOg9K3L1y9eePP40cGJE+vTvCiLElQf+ORTBHj51W+bJPNKqhqn2VtvX02lvPcjDwxH4xjkno989FtPf7MoKwX2oiKggtpENFCoBRQywIUUkRiJGSPDMJt97nOfwe13/+6ZVzagG6MXL6pSQ7wKWLdhQ4tGQ8lS1xxIjGSIiFjEf/LRu//JP//PL1/b/P1/9YvDi6/cfPmFP//yn73/wcYjp449cv+hy9dH3nniJgFvgTict8rqqjs4J8S6jYFqs2R/Ur30/BsZyZ13nS6cqxxUk/E9jz/GSefiSy9ESSZeBSRKswuvvHFqrXf2jvNbW7uH11f7R44+//TTZBLn0Yv6kCDVsKLywHSaRkoDa9VlARpEy0ar6mOPP5zI+MKb79yYiaX6kzLUlZQNcASSQTKMhsgyGWZDRIyGyVhTlvkdJ0/8/H/2c3/1zWef/q1//eh99793o+x1j55Y7r70+osTin7w8fvWT5588cWLSZq06H5bGbY6VZeS0LiounxCFTXWqkleeeVSMdp+8IHz4stKTLW3e/fjjwHxpZdfMmnmHYACmvj1C689fP+dveWlve3tO++/58bNnXfeukQ2cV5VVTR0RABQuW86If2BBSAnXPlQa1VFcfbUiaMDe/Xq++9s+yQiBLBIlpkVDSrVLW6PzoNz4ESqSssKy4LLglxpfeX3h09+4mNVil/949/97Cce+52vXHh/a/recJxmR+5fwgtb20eOnzl9fOm1NzfFO2yTxbroBwroYiM1PIjm1K10ESCIOtmlt29s37z50EO3izhHttrZuufjT4zHo6tvvsVpd5rPzpw9UTi59MorT33q8WklWJV3PPjAs998fn+UeyAvoalfNxcNfOj3wMIlUlXVCmDj5jacObOcWIAcFAyiL/JqOl21UWxsHHOWxEmSpGnUSZMsS7JulnWybjfLep1OJ+t0sl6/k6ys/vrv/95tp07euDUuPa4ud5Mk9qynDp97e/rq9eEw33qPLTsHRIzBgAFUPUAN3i806JWkhm1UvUjw4SiiWmncXf7Wazfk3/3ZF//R5yauKDUZv/vmj37xpzc3Ni69fjlJOlff2yTEGx9sfe3P/urTX/iRzRv764POqfVD735wia2ZV2Kqimg+3As+ePMqQObW1k6pZyyH3gjm0+Kxe47/wk98PqEs62VpFpsshdhCEoElYAIQEAUtofJQFZBPgfHKq2++f/Wduz/7986dPnroyhgVIhtvb9xcfuSpx9eWLl6/euPmu+rO2ygSUabgCebNZK1pGxQ+eFtMKtStdAFEAYegIHGn/9zr1+0f/NlP/8znh+NZ7qJo4+pP/Pw/+de//Ms7oxKAK1fa/toffvkbd5276+jZ8x88/fQbb102cSZeFdpePgGowabj2/ZttFYfUAVRIOabO3vTcZmDIgMAlN4dO9w//dHzcGlXislkd2MynU6n09FkMpkU43w6zYvJtJjl+aR0hfe5k8KpEs5m4+vb23ceG5xat6+9tdVdkjQypx+8b+fK24euvnH28e/70jPXIopEVRRVnKoL6IyCAHDos6tK6BgHNkvddw49v2AXgqVK3F1++qX3l5a+9tkf/cHtYb430fVe//M/+zO/+b/8KtnukeOHPri+M5t1/uWv/u6540fefO/60FkCKKWOPrUpqZq52i7eFABVAFUBmbf3x9NJGWXGkLpKBr3sK0+/+e3n/mv2WHrvEAHQIYUARmiUiZmJqS5tmZFNElnruy9/6xkzy+995P4j91QXn3+FffXcs1+/86Mf4ctrMRX7ozdiY4lja5Cwz7yikAOoAmNIbYUk8H1EQpc5NESVQvYEolS3mb0k/ZUvf+3V40dX73/04Z39cvfGjfvuu+OR7/vUN776tZs32VcCJtot8WtvXIuihFEK74NagFLNgQDkge0SwIcaWPPWBAAzzYry7pNHwO1e2chzAcOIJhoJzYyRNMIkpTQ1aRJ30ihNoyxN0zhK6lQpshxyJSJMk2XIh1tbG/d/9PHjg+zd15/d3N7pzSZPfPwJs370heefL8lmWQJaVuWocsMk8pEZMLFlMAREwIwBi1zwlgvMqgUMPjBcKLKXLl554N5z3X5aOKRifOb+B1985tnRtBSgyosoMBsRCBWGV/RaV4SiAAA8sJ3FFkYQVUs+QEAiLCp/bKU/MNP3t4u9CiJGQowiYyODhtGSIhODIgiAVyeixCZk04yMzGw4MmY0k7tOnHjyobs+9eM/fuPl506vHzp/7vZzjz225eTG9i4PVm87c/bEiRNHl1cjhFnpRMbdaJYmmXgTWbLUwkgtE6d2p8G8EEBR6viDoACGaTSrdjauf/yxB/Kqyiu/tpRItvzysy+QSUonlRfn1al6VRGUkCIKSJNG8MB2sGacHOh/Esxh87zyR/udIz3Z2J/dGrk0YmYaTafT8Yig8q5idYxqLWax6Xfi7qAr3hMjkbHWxNZGkXWz4u4Ty6eO9ieuunH9A0i6+xi7/mCvgv3ZjG3c6ffJoqI51InvWV1mpmmeJ1ZPHbGDXuSKKk4iYzhQYRZIZdD4TJi3AGv+HKiCTeJrH9xa70fn7zg9yUsp/dnz55574ZXdnbEgO6dOwYuE3EeaJLr5H4wqfI8gphpaRApKtDOeeU8Js4IDpLIoPvXUI48/+WhkbZp10n6amMimCRvkKDGzrT/+P//9S5e3VjpxbExiDbnywUfuPH36+F99/et75eRU6ZeOHOmsrvYOH+n2+lHWBSDxRZnPpvv7uj/sJfaTd+BqN373+vsnz9790Kd/+Mprr77wdy+VFUxLnBUVAZTY4lskAKzeB/qGigKBiq9ZMYrJ4M++/MyDj96XJexmEG/c6CO87YCsSuBVAWqd/NRpdIsrGPgewqlBNlBRMIz7eT4rYmsCOVBVcdCLsgFPR3vDG9enlyaz2Ww2mbnZbDYr/XQyHmk3TqzhThJn4J/4we//6M/97MUvf3llafn0odvjXs8u94+fv+fQ2fNRmpCxgdrinZb5ZHdra/OdN3ubxUOnji13o4nq4PwjDz38H1Xl//jG86+aKMLAPURS0CCLQEik0NUiUhEFRCCvXj1Eht/fc//3f/ibn/yJfwA8ef3FFy++t2XjpHReFCUwZgClqZIVEQRAEUAMIuiBDPFAKAvWjUiTQsa5Sy2gkleN0vhLf/6N/+dPv5YlERlLyIYMWWPYGkZrozSKOgnayGSGj60uffQnvgCDtWo6Xl1fgyQFQ2ncyfpdm8RVPnVFpaAIzJGJ4+T0+bt7g+ULX7m5tz88sbq+D/r+C18/+an/+KEf+vs7169vbe2LRFoHs/AvKqhXQhEkFK86//zoVYtK4mTwl89cvPj2rx0a9F64fL3AWAXEg69dFgIIAkrNxKrhRAhdajiA6aMg8EF1YqCZl1FZJRaZQFWdSLfXZTNAJktMhiwQExKjJbJMkUEyphtFqeWzD9wHR47D5i2pHDE50m63t3z0WJL1yslktjfcunGtmE1ARRGiOM16A7ZWEa5NZqLu9OG1ya3rsvOBPfXAnY99bPbXX1NC70VqzxqyIxQCVCBFwZqP2lhYYHaqQ3Pyo3c984039is2lionZGh5YDduTRvLwgONjVC3LWTw38UVhV9ADIXI/kx7A7CMlSKpOi8UGhuiLFj3qwOph5AQLYgRSWM+8/BDQDTb2pqMRgJIbHqHDh8+f3vWXxIA2+lO9vd2rl+blVOoSvAeAwXNVUy8PSsG07yX5sMrb66snDjz+KdvvPVGef1mmopz3nvxQqLKosoEoKKKhArYeNoQ1UAUFM3bF2+qR2BTiXoFFZ2OHRF6WWiGNVli0EMzf7CBWhbLwBC5GcArTAsxqtZA4SU2rCrD4Thi6GQJExjDkbFkLLFNOO50bL/XW18aHF1fXzl3BwDsvndlMt7zqpaxs7LS6S85BFa0kY27HQR101yqElwJ4hEUSVHBe7m1P+z2BtON91b2rsHSyfNPfHL3T76klVaVq7x3QiLiBUVAEIlAJRAPSNA39ZqKqhK/8dYGMSGC9yAA3mEhXheKUIUPd8haDQrRTAPNbh7ntGnRqk6deoXEQu4h0Ed++sc+c+zcGSTMelmWJXGWxVFkrSUTQC4U7yK1cGgNNm9tv3sln+YOwXKMZLwoE6n6YpoX47H33nsvzqn3Ko5UEDyqZ8TRrNwd7q6k6fDKW0sPHVm//4kTb75++ZVXk9iWpXNOHCMLimBgbYaEBinQ2EQDA09BFaLIehEvIqAiqIGzqK36zEVVyyGUGovWFDqxetAUwysKD7nzCbMoeEBWXD3cWTvane7tzYYbWzems8mkmM6KvPSzXEqPXhKRf/if/lPg6OYrL9+8+s50OoHIxlkWRXFZjCObiJdyPC3z3Iuo995X4irw3qsj8KFEB9St4V5/0MuvX9ET53Dt9NlHnrx55Z3ST+LIlM47T96LEHoiUY8SkjrBxkwWam+tg7qGPEYbV36gI92wqQQRzJypDw29fhEBUQj1M4DmgnlZpcxelFQLhV/9td+PGbKkE9g3bNiwNZZim2Rx1LFmPbFZbwDvXbn8ja9vb94qFC2pjaO00ymLCpVUoCqmZZH7ynnv1VfiBbyHGkUWIEXGSTG9tbV1LO7uvPP66uqR7vn7jt9x5/4LL8SxzStXOc8eSdAoiYoyMqAqImnAH2skAFtBYG00utiKP9BzRhIVBBDuc2feeYY5r37ezKO6ACHC5bhME3ttD5IIESHLejbrsYltlpokTeLYxja2kbWMhpi4LIpDy7HbG1769kv7k0nlHTJ119aWjp0wbLwIAJT5dLi5OdrZcrOpc169V/HqRUVUPQaUGLFypTVgVKNO3y6fSKm6efGNwhXi1XsRCTCggGKgYWINCAdcq77WNUNzngi2wy2tiNoUIRR2yn3TmaOajZgWi9cAm4frsZq6XhK/O9TQDSVEG0DV0JxXIkICBkRCQaSZ8z1fTHe3NzZvjYuiVEWA7tLS2unTxkQgCiDOy+jWrb3NjTzP1QmoBG8p3ql3IArgQRVRi8IZX1IU907dFi+tjj+4tLuxpQDOeV/PHAQZSHPSAjD3pnXUn5cjc/EAalvMtVhiUKwacp1rzsJQUzsSEdRI1QzM9HA3vrwLsUFmct4Nd/dIKvCFVCW6CsUjessaGVuBryo1mO/t742m+cRXzjtATbq9w7edjdJMxSMoOBlubuxtbBT5TCshRmstM7uq9FWhqioemk9NKky6tHqUl09amd58+03vxHvxoR0KKiqoLR3qoKOBxSJLG9/TyqzVKQkQ8kIUC8djmynhd6/MWCcOLWlM4AGlKM4cP/yjv/BFSqMoitNumiRRFEc2iqMkTlie+dKffOlvLiS99Zs33hckBUQCD7q7tb23dSvrD1BVlcM0TuUql5cKYG2ULi2nUTwe7gxv3ZAqV1IATw6Z/TjP7dbGzjuvHz5xdu32Bw+feHr21uUoMmXlnEMRFGFVMbUQkABZUbXmAyuKIiAhCCIIhoGpeXjXD0V7nGfSrQUitiapqFIXPBpMuaigFJ9YLlUJCXwV94Wt5Pu3hjvFdDzJZ9NiVhRFKXk+2h4D2ls7W7v5GMEyE7MRxOHu9gdvvB4nWdof2CgObTBfFVVZASJ10sHK6vKhw/3JYa3Knc1rBCiqXsQ5V1U8mU5uvff22sb7fPjciXseuPnuVQcSFZW34uu8GkBRmABqRpk2FE1WCkMKXNP8BVHroZmmF0AC0nDyFMDUYy3zhGeRjdbO3gEhgEIuwCCx5clUuol5f2v/l37p17vWsrVESGwDg8ggAzJFHNvk1va4FIcqzMTsPOjuePzuW2+Kd0tHj/WWVqM0zUf7+ayYFTkTKS/FccpxknLUWVkd7m74siRA8Sqkzld5Xo22bmxfvnDo8Knj93z0nRefnb77QZxYH4pOrT00hLZWzd6d81rYoyJ6VvIQch3CkDxh7Y3CpAbWzr7prM5dNBK0Y2LzINZgaXr7Eu0WZjuHmNUY0+31Oc1slJostUkcRzHbiCNrrbGEXtWSL6pp5VVUvHivoqC5c9V0OhkPRzs7w82bw83NveGwKEtATaxJ+/0ky4hInUyG21WVYz26BjUrBitjzfqhk7B+Ava3b71/BTHAr6oLwFDjdgLK3zgcbWZaAEL7sz20GWFsXgYACNzjrJkonc+gUgPWUTt4g6CIJP7sEjrN3tuvOhHXvFSi2LAxSNAQ8WrIyjuBBJ1z05koaKCVqKh49UVR5dNpPh4XeSHiy8p7V6kqESWdrDtYMtYqUbE3zEcjRY9AgcqIjIaNqEs6vc6JM700nW5eH+3tsanTP2xcqUI7YnogfKmGyiGMU0n9c50EYDvyGkTKXU7nQ1u0OIF7YGol9Oy8yMmu72a9t7anncgw0Xg2m+3vgRSuKtGXJGIIogiTyC71uoN+7547btsbbW3vjQyTNO4tzPEYtCaKssjaOFb1VVmqKiMlke0MlmySGuIyn0z3dp33XDNtay4aoBimtUMn6PDJpSyZbF3Pp1NiBvV1PdBM3IEiYA1jYdP6gDYz0iaoNdoGoA0erSGTrgMcNiNkbblaN6UWWFdeYT+X86smcCDHk+lnP/X4D33uBwonnSyycRzFsY1rMr56IUP5/vjlf/ktVfVewiwdoffeqfeVOudd4Vykam1krC2KwokvZnk+naSDJcPcGazGWa+qKtAAAYF4cb6qqni4eXPr3YtrS4c7dzx053iv+Juv7O+NAFLEvCbP1oxfD44BAFQAUB0qKyuCgiAyhhbGgdIEEbEBbU0Y6QwAkIoit8kCgIByLVJUEFBF3HflUppwXTPT1s7Gu9cuDYd702k+m+R5PpvN8mJalmVR5MUsd+h8zB6JvIbEX50qe+/am/cqwoaNMVVZepHZLJ+O9ntr65ykca/X6a/MRkP1VejzhKJNK1dMZjsfvL188jwfPr523yfuGI0uPPe3xMGDQuNKm2GMBuaqo5x60RCgmyRYEFEW0I4PVfN1iK9HgqQZK67NtWakCymNc2GjEVMlEifRty5c/cZzr9s4IjaW2RjDbBFDaUaECVu0ugeoosrh8wVPVN9UREXVEBljkEhVS1fkk2k1nUVxHEVJujQw20k59dC0M1XJK3pX7m/dHF69uDpYgrRz4qNPTEe7Vy68LIpE0DDZkcqafIPg6qRRRRk1AACEJCgoSIAeMYyzau1hVJW7nEI9aL04ENlMUFKbUiMiCqPx+UOnV1+7mVdeGCGKorTbS9I0SZIoToy1xrAxxEzhGoISa5G7XOuxPUCsScLGmsjYyNrImDhOVFWqyqsSUsym0+/FnS4RA1K+NyyKCYKGNIID29YQkWFj+r0lygaQdvv9JZnsV750rkJEU48KhBOZj81rPdAbGo2hQgFRUGhquVZfoBHQgRlvaqdEsd2b0GRRhtz0wRPLb29V06oyRNpobVP8iIiqgkgdLUXJGOfc1ClxOxTDgTZsrLVxZOPIRknChp3z3jtCZMNJmnb6/ShJCGE83M1HIwSoG7bMzExskZlIjE27yytgLHf6nSSNkzixxrvSuxkoAgrXYxIhnLVQdr2aIQzxiqqA1G2fGpdGAJkLaD4qheABuJ5Wno/UEYKiOl/du57eGPvNqUsMtVOWzRKEmiBWF4AICmgBRKaV1rTeEIYMk7U2iqIoiuIoSpLYGOO995UTEWYTJXGSdZAon0xGOxtlUYTJGKo5f8xMbCwjKJlOmtresiLYwWpvaS3Nut2sx0zAEDGBiPoKazC2rkhFAwagIjWqpuFhbZ5HBQDuUIIHRuJREbuJCfnB4uh2yNNcVd2xZvaq6ObEpaYpbLXNB6jdy0GAgCiolgllVnitp2CIDDMzW2tiG8VRlMSxNZatVRBXVmH+gxS8r8rpZLw3LKZTda6Wbi2demgmTC8YE2WdASUZMGDSSZYOdQfLaaebxBwn0fLy8mDQR6y8L9UBEImIqIr4Wka1Us2ZQaqBigeccbKw9qD24p967Pi1m2NXQUsVBFRSRMTS+XOrNpfog708M+wBdvbGzDYyTITjWT6ZFQiYGFN5X5aFEwAP/Vj2iiIyTBjGXYwxFFnLxiTWJtamne7S2nqn0wMVAkUyiOid81Xlyty5SiHQQLkdsmIyyGEIIFwdzeIYOQYQIKZeP+utJHEHxUNk1g4fXTt2NCJF9ZPJFBGdFy/iJYQLaETWZEVN+ckdThr31exUILx0dV9hYY/CnAGHlbjDiZ5YW33+ylY3jdjjj3z8vu3R3t64zIv84/fe/WNP3Htja/vG7gQU/unnf+gT51dNpOPxcGdWRMYQ1Q4oimwU207SWV0ZHDpy9MhtZ0/ecWdv9ZD3TlxlENEYQhINCDIgKoYhGhMctcHa4hiUEbxUuSucZTEmhsDAiuKoN0iiNO72++tH02zJGhtbJILd3V1BrJw48c6JD1Jq8KGaihRqt4xigMUdCtAu0/iQmw7DeobsoQF89smHc69Pv/nuf/dzP3X3mr33SHJ1d+oq+1/82KffeuWbn3nqgTc+2H7q/vvPLekrr774/Y/e++zrV/ZLn0ZsmEPkSmPTSbqHVpaPnzx99PY7jt92rreyFqepOHBlIaphPGaBMlAP6LExxIaMJcNhVgIoQEHgq6IqZlqWETEyAwggGBtlq0fj9SPpYN1GcZmPDh0/feW1VzxyXlXOiffqgxJp7ZKCIxJQAOCUIkWlxa0b0Hrdg8tIEAihcNLpDUbbN7/vgbNH0/7hrvzaf/iSjeIn7z351D13f+lrf/7sOzdQ3Ocev3uF5Pf+6itXXYcnezf3J1PvM2tiE0XWJFEUJ/Gg0zt69PCpu+85duZctrRMJo6NQSJf5l58zeRo5s2QsHY9xjBbjqxatmTC3AQCgqoT58rCzSZVMfVFwSpQFkAWO5mqYncZyoINdforF5/9m1J4WlXeSeW8l9phBwanBi5woL+kGNXmpQsrbODgVK+2y4U0ZnpvewbMmu8/fHL5N7/8l++5ZSATVeMb29e+9salMj5TiS/GO99469UbRbbvspU4mlajsZNeFMfWRJFJojiNk0Gnc/K2287c+0B3ZQWZGEmJmFlU1DngA+oTDIqNIWM5sjZOk05mOn2K03bdCgF676uqKKbjajLK93ZEXba0BhwjANjOxoVvHn3oyUtP/8UHly9NHEwL55yrXHBG4kVdHfTnQxGcYtT0O4hgPq2JizN5B5YpaRbzjf2SlF69fuP6BNOkvzWSUalvbQyNXbeG9nPdnrlhnhibIahFQSkLkV6SJNbG1iZRnMbxoNc5cvLU4bPnTJQwEjETGmSsJyBD1QA1U7/OfozlyNgkTXtLvdXjy+uH424fySh4UjKgFlCdFMVsMtqrqiJOO8ZERhWTbPuVr2cr6zAdf/0P//f9Aid5mRdVWfnKeefE1U66SdabZVQN5AoCFKBJBAzmhxwkiQLKinXLRABRtBvxpa1ZbAhtH1USQzf3fRR1IwRUsUSTgmIyBBLWFTiUmDlijgxHxkbGRIatMYLonUC9FIORENVmvQGzsWnK1hJRMZuRK4PnZGIT2SRJuyurK0dPdlfWq9lk116bbEk13gPACFVBvROnKqqjrVvldNrtDW598E7U6ZxeWv2Lf/NLo7HPS1dW3vsQ5ps+RyOVWkoKqmrCyG+I/RIq4HqMs0ZXUAFQau6notYYClhGACFFAQLQiCUsmwl5kEGvigqMgMtduznCmCliExsbsY2YY2Yi9s7ls3Ha6wITErIxiGRsZLPUpimHZQygVUlePCKwMbGN06VBtrTaXVlJspRQkiSdRAlGU3SewYP64HGn+6NyOrZIb954r7eydvLsHX/0v/7i5u449zyeFUVZOecX/c+8M9Lm2gBGW0Spzn6l2QWjYVdM04RknYPWNSsXm+S5wemgwXIFFZFx5uT0SpaQF+HY2KA+xnDExlBkiPwsn45GvaUVGxMAhAilAAwa2RiZxHtflaJjVkVCG5mkO+gurXSXlm2cKZJ3zouAF63Uu2rfmMK5vCjFFai+mo53d7cPHTvOAl/+3d/YLZynbJLPZnmZV75y4rx6L4Fh1sol1NLaVvPBeFAUuAbtEQVqelkrr0BJwoZ5C4CgAsAIKqFrUDcsoQYWUCFiOjWww+kwtcZEFNsoZmuYjGFjmQC9q6rxpJzOiDnKEuKYuGm+RBh3e2l3VIxHlXMgnqI4TrNOr99dWuksrXBkfZnn0/Fkf1hVpe0tRWk2Ho+mG+9Vs6krppPdzcjGx06dG21ee+4bfz3RCDErq1lRuaJ0ZelK5533YYbFqzTJdN2kCIzgD/XmtY3p9bgLtJUbtUvnBIFBRBGRAxWtmc0PqwEJUA3TrKjuOLpkyROYfspRFPfi2BrDzNZEoepHgKrMZ+P9qJNaGyNhANsBAT1HzCaJg1wI0KRp2ul2B0vpypqJEqny6XAvn+Yrh46cuvM+Neb6pdcnVy6Ohpv57tCgHD56CgRee/GZD7ZvOuyBGudnlfPO+cr5otYgcSJeVQVFxQcsZgFgNAot+BOIdwdIi4tMGAGs68/2EF1samuTcKshmhZlP4nvONQf57P1fp+ZExtFxiAhEbM11hhjLZC6qnSuYg6a46HerIGh6Qoe2Ng460RxkmRZ0u0ly0uRSRBAgLKl5e7quvhy58aN6xdf23j7zfHORkx0/MSZKMneeuPlixdfLoz1OnCVFy28F+fFe3G+lo73InWiqKEvonUDsj4101gXYdNYDFssGppHy3fQdvNZM0Id+nBhdK5RMRCDPMuL9UH3sw+fn0wm3aWVThITWUWnil5EEMmwsbYecRYPIuq1Eh+BAY+AIqLiS5fPfFXZJMm4H3XSbDBIuz20Vp0Us3G+Pxrv7uxtbezeuLa3db3YG0aWz931YG9l+fKFV57/678YzUY26eWFyasSwypJAefFi/denfdV25L14DXE+dD+0QbNb00MdV6RtZyRZl9gvddRBSjIiKBt3gYebL1vCxhplhdHlno/+fEH86JIl1cPHz2S9Xre++l4Op2Oy6Ko1APVFT0igIp3Lp9OOQs7IBwiSOVcWbgit2maLS1FnY6NYlCc7o1Gu1vj3Z3x7vZ4f2c62i/HIy2rfjc78/CjvZVD7198/at/8NvXN67brOPjteGwICxB66I0sBzEqxfvJEwWikhN5atLjbBOsVnyaRboeLViA9ThecHuahpJs8ayiV0LxkgEDFiJ78T2xz52/+Zw9+iRIyfOnl0/f3vS7RbDva3r18z2xnRvVPhClNQEGIvFgyvyfLyHBC7tsiEA8N4bIhOnxkaiOtnZmY1Ho+HudG9vNhmV+TSfTnxRpAbX1g4tHTrS6S/fuHLpq3/662+/9zanKXfW9qZSuSkrVAHWmKM/4r14FS+qHlwN/oJvBaSi9c5FBQBTry7TRV5inQ+GYN+4bf1ubXtd0DRlgsm0/Ec/+Oi1WxuT6eyJp546/bEnstVDgH6WbTpfBcWFKVcqGgpxBPW+nM1mw2FVFsYOiYltknS6Ua+LhFVZuCKfjcfj4e5oZ2s43KkmY0O0nGWdoyeypeUoy4ZbG8/8yR+98vKLDr3prOeFTGYlg6pqJV60mWKuc+Ua1qglEkJYbV4gIYpJm7yoQfhu02nQtNUQF3kSAspYw4aqUk//hGWoiHlR3H780Pnj67/1ly+dWlndunnjgdUVPH8WZrMoil3r2ofDKs9LFSAihaoqcToFwJRNmg26aytJvxvFGRmDyEw4Gg6Hm7e2blwrp6OlLOsdPZZ0OmRjAdm7tfnq03/72svP7e6PorirQuNhpeBRfdUAGKK6KBoNBhUeFJCgSrXugII2CVCNvBr40DaGA1RyXEgA6oJMm9btXGhQz3LOyvLOk8fXVpZckU9ULlx4XX/z/7jr458YHD5SeclH+1KUIBJ64eg0qLE13FtdXjpyfOX4yWxpydoI0CCjd2463N2+dnXn2gck/vSJE9lgUJTldDTdH+5t3rr+1psXLl2+tL8/sVFG0SAvnPhKNJQP4muxqDZD8BIeDDJQ0HoCIcCr4e8Cr6oBpQ0uLiX+EN8F4LtQy+fmRu1cTXgwNnY03Lv/099/51/85dVbtzYtv/ziSx9cvtQb9CMbCULlxYU8noms5dhGUb8/WOofPrJy9EQ2WDHWeufL2e5kb2e6vV2VZdbpnr/vAe/ctbff+fZLLw03N4bjnes3bm1ub1eCUdSJ0iXnvM/Lul+mQT5BIkFdWlNaqLZ0jrTWQCLMNylLQyNSAFw1ne9UH25B2DDCqrC4nQUX1tcw1czx2HBsoqwa/7f//J89/g9+7E9+9VcufvuFYjozbMLKGDWEZNSwsREncbbcWz5x/Nhd9xw5ddqmmS+KKp+5shJxxti0003SrHLlxvvvXXzl5Yuvv7axcb1jYS932/sza1NjrYg4V9dSIiFgN3pTgzvei4DCAlYYGi511S5QlxTatDOkhaQ/1Dj8LvN08L2mOKTesd0kitIUeAJek+4f//bvoMiP/Jf/DMjuvHt58/I7mx+8P9zZmk5GZe6892TQpkm33xv0l+Ki2L50UQ0naZz1VrLBwDDNJrOrb1+8+uaFd9++ONzemRRlFNEDJw+DwLc/2E0yK96XRdlIRgOao+pFQOtoVSuMNGbT3m1q9/nyiQXFmg/5zAme31WDmiXFtQa1P8732QESc9iixUQxsWVKrbGM6/3Ok3edXx90s8OHjt9+19rxY1maopDLp/l4PJ4MZ/uTYjqeiUdrIU1s2sHYllU12d/b2drYunF9uL05neUeUCkWpNJ59SLe701mRIjivavl4UMEr/0vNK430KDnShOek5pfV9tVwCSkocA0zM62wPr/J6DWtFjb7iKEFR9hXRcTMLEhsowRc2qNIe3Y7N47TxyJ48n25nA8KlzlRJyCI3AAnggNR/1OkqaG2XvnS+e8iAqi4cggRYjkQ8JS36TyHsT7UByo+BZklzC00WLu7R3QgzrSkM+kllhTcH2H4tQDh/VC4P8PAbWrWtsd1M2ePCJuBERMZAltjfiwMSB5lXbSpaxjLFaVy13unHfqKi+CYWaAmcgYDrwOawyZyNRbC1TaBn7QidrzNpVB44eDIbW2VHd1AeoDmqav1NVnKLDUNzNCCyuomx2u0A7i1dRPgx9i4S8ki4sbKuviDNuBjpZ8Xl8jj0CiFXhFtUI2sqWXjb1Ru08KkVUZuV29GJaVkQh5pyoeq7ykdrFRfSa1IoiqhhW2zdIRlYV0pvGt0nIjQsGJB5f+Q9sgbFvwrVktmBi0KwPrsfDvTINCex9bKEwEKIwWt1Mdoaxd8OWqouDCqBSJk3bpIiBiWGmtTSdbEeq9XIKeCF0Nt7Z7DIOQDECKYEGMQed16mSi4oIe1UV3a1jBn0Cb18xJA7Vc5lG8/U/mliUHtaSd9mwWC6jqd8pItN4i0uic1uMfi/vj2lH7ul8LDkUEPCF5aNZLhqXrGnYxNsRrISUvzTIMHxbuQbtlOmFYjWAlgpSEALzAzOpmobcKKaXJa0QXUeSQBLfkeQ911QAHpSML6aB+6P/vuJkaN/0eMsLatMJdqVc8150PZWy/kKFRZISg/Khh305L5WsW0Ye14wjtrj6UsFtyvrNbUWPClQQPJ5Bw4HCBITUIBkBFSycTUfALomlNCWCBtqEtX6MGheXAwG6Lsn4XI2oGMU2YRfyuwgMAQaW2kMdAi9Sw6gxQa6YMhnXyYT+bgmqlytpQrptvFBEiACSv9Tpy8hQ0tMbBcU4lQe0zLlkwVH+tQzgVIbBGVyPZKXQkEGCJhVYEwpx9IE3Qqq/bnHeoLYKu811E9caGeVXROlkDNUkFvmdiqAvfm6DNBmQK2hFY2A1/lBQBUzYAvvK+5thg/fUnJC1xWRUQBQSkJq4ubC1HQiRNCI0Bp2hA3cIHUVVLkHE9uFJXDwD11yC0DqW5nlIPYsyJlq3CLGwPaIZ/DpZZYV2HUfgOL93SfKB9sWDbDaqXsRC2DPxm61GlEqNd62aVuJv740LVzrFtlHoiWUBRGuqgSE3KnlczHsOGdVH14RtQWieo4EGVkRFQpAJFwVr921wYDvji+ks12hC34GvaXLDhudZfogMLQ2Ya8CBZMML6xSg4J6w14y/aLsvClpOtzcyeoABg4VwSRUc7fQa6vr9fQs1LBFANG9SDWSmh1l8CUaO5WP9DiAwgAk4EQOekW0WtcZxAsGgqA5kneAtpDaiqn5+SHhiCaqmcBx1z06ZY+DYPAO5yvDAs1WxXbFjpB76uJ6TU9c7WeiCm3ewPoISooAnzkeWlLIoqV03K0jVgtWJNX65/BbTgNrQM7jpHVc2sZlE9MSKAIV45VefVedwrdZirW5j4WojdWsfvub85UKm3ovkeYevAbDMicofjA8z9+utxdDE/arhBEJa6GkJCaHcW1A4W6rXVKj6zptfJLIEK5lXlERYznCYzmNO2G+ZofcaEmhqNSQI3NkClTsEJlF5LB3uljst6uGKBCV6/3C/qSR3XZbEOl4NyWRRTcyrzj8odjrUJ1c1Wp/qCUyOi9tua6vW/TMGupd2p21BDENApqvoksr2004liQ1g63+Bt+CGVXPgqqMbaEBAhZmUKXThUVa/gBQoHuZOZg1GFuUCl7VzXhw3noKM5+Oz3lk77kQLZJfz4/wIO1GWvfJ0pWAAAAABJRU5ErkJggg==" alt="" width="34" height="34"><span class="brand-text"><span id="app-title-text">PayLog</span><span id="app-subtitle" class="brand-sub">Bill &amp; Subscription Tracker</span></span></h1>
           <div class="header-actions">
             <select id="lang-select" class="btn btn-secondary lang-select" aria-label="Language"></select>
+            <a id="top-help" class="iconbtn" href="#/help" aria-label="Help" title="Help"></a>
+            <button id="top-update" class="iconbtn" type="button" aria-label="Check for updates" title="Check for updates"></button>
           </div>
         </div>
       </header>
@@ -656,7 +687,7 @@ const __default = {
   "settings.version": "Version {version}",
   "settings.licenses": "Lizenzen / Info",
   "backup.done": "Sicherung heruntergeladen.",
-  "backup.never": "Du hast deine Daten noch nicht gesichert. Lade eine Sicherung herunter, damit du nie etwas verlierst.",
+  "backup.never": "Du hast deine Daten noch nicht gesichert. Lade eine Sicherung herunter, um eine Kopie deiner Einträge zu behalten.",
   "backup.reminder": "Deine letzte Sicherung war am {when}. Zeit für eine neue.",
   "backup.later": "Später",
   "backup.restoreTitle": "Diese Sicherung wiederherstellen?",
@@ -716,7 +747,7 @@ const __default = {
   "paylog.backup.tooManyRecords": "Diese Sicherung enthält mehr Einträge, als die App erlaubt (Grenze: {max} pro Liste). Es wurde nichts geändert.",
   "paylog.repaired": "{n} beschädigte Einträge der Sicherung wurden repariert oder übersprungen.",
   "paylog.common.plainTextFile": "Diese Datei enthält deine Rechnungen, Abos und Kontodaten als Klartext. Bewahre sie sicher auf.",
-  "paylog.privacy.text": "Deine Rechnungen, Abos und Zahlungen bleiben auf diesem Gerät. PayLog hat kein Konto, keinen Server und kein Tracking und sendet deine Daten nirgendwohin. Die WhatsApp- und SMS-Schaltflächen öffnen nur deine eigene App, wenn du sie antippst.",
+  "paylog.privacy.text": "Deine Rechnungen, Abos und Zahlungen bleiben auf diesem Gerät. PayLog hat kein Konto, keinen Server und kein Tracking, und deine Daten werden nirgendwohin gesendet. „Nach Updates suchen“ liest nur eine kleine Versionsnummer. Die WhatsApp- und SMS-Schaltflächen öffnen nur deine eigene App, wenn du sie antippst.",
   "paylog.license.product": "PayLog verwendet nur die Systemschriften deines Geräts und enthält keinen Code von Dritten.",
   "app.name": "PayLog",
   "app.title": "PayLog",
@@ -785,7 +816,7 @@ const __default = {
   "dashboard.reviewIt": "Prüfen",
   "dashboard.noZombies": "Keine Zombies gefunden. Trage bei einem Abo das Datum der letzten Nutzung ein, damit diese Prüfung genau bleibt.",
   "dashboard.noBills": "Noch nichts erfasst",
-  "dashboard.noBillsHint": "Füge deine Rechnungen und Abos hinzu, um zu sehen, was du jeden Monat zahlst, und keinen Termin zu verpassen.",
+  "dashboard.noBillsHint": "Füge deine Rechnungen und Abos hinzu, um zu sehen, was du jeden Monat zahlst und wann jede fällig ist.",
   "dashboard.addFirst": "Erste Rechnung hinzufügen",
   "dashboard.addFirstSub": "Abo hinzufügen",
   "dashboard.addBill": "Rechnung hinzufügen",
@@ -1042,6 +1073,46 @@ const __default = {
   "billtrack.month.10": "Oktober",
   "billtrack.month.11": "November",
   "billtrack.month.12": "Dezember",
+  "punct.colon": ": ",
+  "list.sep": " · ",
+  "upd.check": "Nach Updates suchen",
+  "upd.available": "Update verfügbar",
+  "upd.now": "Jetzt aktualisieren",
+  "upd.swReady": "Eine neue Version ist bereit zur Installation. Deine Daten bleiben auf diesem Gerät.",
+  "upd.latest": "Du hast die neueste Version ({v}).",
+  "upd.offline": "Offline. Versuche es erneut, wenn du verbunden bist.",
+  "upd.error": "Die Update-Suche hat nicht funktioniert. Versuche es später noch einmal.",
+  "upd.fileAvailable": "Version {v} ist verfügbar. Lade die neue Datei erneut von deiner Seite „Käufe“ bei Etsy herunter und ersetze diese Datei. Deine Daten bleiben in diesem Browser.",
+  "set.updatesHint": "„Nach Updates suchen“ liest nur eine kleine Versionsnummer. Es werden keine Daten gesendet.",
+  "set.help": "Hilfe",
+  "set.helpText": "Wie PayLog funktioniert, was du bekommst, wo deine Daten liegen und was es nicht tut.",
+  "phone.title": "Auf dem Handy öffnen",
+  "phone.scan": "Richte die Handykamera auf diesen Code, um die App zu öffnen.",
+  "phone.type": "Oder gib diese Kurzadresse im Browser ein:",
+  "phone.note": "Füge die App danach zum Startbildschirm hinzu. Jedes Gerät behält seine eigenen Daten; nutze eine Sicherung, um deine Rechnungen zu übertragen.",
+  "phone.alt": "QR-Code mit der Webadresse der App",
+  "help.title": "Hilfe",
+  "help.open": "So funktioniert es",
+  "help.intro": "Kurze Antworten darauf, was PayLog tut, was du bekommst, wo deine Daten liegen und was es nicht tut.",
+  "help.how.q": "Wie funktioniert es?",
+  "help.how.s1": "Füge deine Rechnungen (Miete, Strom, Internet) und deine Abos hinzu. Ein Name, ein Betrag und der Rhythmus genügen.",
+  "help.how.s2": "Lege den Fälligkeitstag fest. Bei einer kostenlosen Testphase schalte die Testphasen-Option ein und gib das Enddatum ein.",
+  "help.how.s3": "Wenn du zahlst, tippe auf „Als bezahlt markieren“. Die Zahlung landet im Verlauf und der nächste Termin rückt weiter.",
+  "help.how.s4": "Die Übersicht zeigt deine Monatssumme, was überfällig oder bald fällig ist, endende Testphasen und Abos, die du vielleicht nicht mehr nutzt.",
+  "help.how.s5": "Der Kalender zeigt alle Fälligkeiten pro Monat. Die Berichte zeigen die Kosten nach Kategorie und was Kündigungen sparen würden.",
+  "help.how.s6": "Drucke eine Zahlungsübersicht oder teile eine Erinnerung über deine eigene WhatsApp- oder SMS-App. Mache ab und zu eine Sicherung.",
+  "help.get.q": "Was bekomme ich?",
+  "help.get.a": "Eine App-Datei (paylog.html) und eine Start-Here-Anleitung (PDF). Die App hat fünf Bildschirme (Übersicht, Rechnungen, Abos, Kalender, Berichte) und die Einstellungen. Sie gibt es in sechs Sprachen: Englisch, Deutsch, Französisch, Spanisch, Chinesisch und Türkisch. Du zahlst einmal; es gibt kein Abo.",
+  "help.not.q": "Was tut sie nicht?",
+  "help.not.a": "Sie verbindet sich nicht mit deiner Bank und liest keine Konten: Du gibst alles selbst ein. Sie bezahlt keine Rechnungen für dich und kündigt keine Abos: Gekündigt wird weiterhin beim Anbieter. Sie sendet von selbst keine Benachrichtigungen oder Nachrichten: Hinweise erscheinen in der App, wenn du sie öffnest, und die WhatsApp- und SMS-Schaltflächen öffnen nur deine eigene App mit einer fertigen Nachricht, die du selbst abschickst. Es gibt kein Konto, keine Cloud-Synchronisierung und keine automatische Sicherung: Jedes Gerät behält seine eigenen Daten. Sie ist keine Finanz-, Steuer- oder Rechtsberatung.",
+  "help.need.q": "Was brauche ich?",
+  "help.need.a": "Einen Computer oder ein Handy mit einem aktuellen Browser (Chrome, Edge, Safari oder Firefox). Auf dem Computer entpackst du den Download und öffnest paylog.html. Auf dem Handy scannst du den QR-Code oder gibst die Kurzadresse ein und fügst die App zum Startbildschirm hinzu; das erste Öffnen braucht Internet, danach funktioniert sie offline. Ein Drucker ist optional.",
+  "help.data.q": "Wo sind meine Daten?",
+  "help.data.a": "Alles bleibt auf diesem Gerät, in diesem Browser. Es gibt kein Konto, keinen Server, kein Tracking und keinen automatischen Upload. Wenn du die Browserdaten löschst, sind sie weg; nutze deshalb ab und zu „{backup}“ in den Einstellungen. Mit „{restore}“ holst du eine Sicherung zurück, auf diesem oder einem anderen Gerät.",
+  "help.phone.q": "Wie öffne ich sie auf dem Handy?",
+  "help.phone.a": "Scanne den QR-Code mit der Handykamera oder gib die Kurzadresse im Browser ein und füge die App dann zum Startbildschirm hinzu. Deine Rechnungen wandern nicht von selbst: Mache auf einem Gerät eine Sicherung und stelle sie auf dem anderen wieder her.",
+  "help.updates.q": "Wie bekomme ich eine neue Version?",
+  "help.updates.a": "Tippe oben rechts auf „{check}“. In der installierten App wird die neue Version geladen, sobald eine bereitsteht. In der heruntergeladenen Datei erfährst du, wenn es eine neuere Version gibt: Lade sie erneut von deiner Seite „Käufe“ bei Etsy herunter und ersetze die alte Datei. Deine Daten bleiben in deinem Browser. Die Suche liest nur eine kleine Versionsnummer; es werden keine Daten gesendet.",
 };
 
 return { default: __default };
@@ -1071,7 +1142,7 @@ const __default = {
   "settings.version": "Version {version}",
   "settings.licenses": "Licenses / About",
   "backup.done": "Backup downloaded.",
-  "backup.never": "You have not backed up your data yet. Download a backup so you never lose your records.",
+  "backup.never": "You have not backed up your data yet. Download a backup to keep a copy of your records.",
   "backup.reminder": "Your last backup was on {when}. Time for a new one.",
   "backup.later": "Later",
   "backup.restoreTitle": "Restore this backup?",
@@ -1131,7 +1202,7 @@ const __default = {
   "paylog.backup.tooManyRecords": "This backup has more records than the app allows (limit {max} per list). Nothing was changed.",
   "paylog.repaired": "{n} damaged entries in the backup were repaired or skipped.",
   "paylog.common.plainTextFile": "This file contains your bills, subscriptions and account details as plain text. Keep it somewhere safe.",
-  "paylog.privacy.text": "Your bills, subscriptions and payments stay on this device. PayLog has no account, no server and no tracking, and it never sends your data anywhere. The WhatsApp and SMS buttons only open your own app when you tap them.",
+  "paylog.privacy.text": "Your bills, subscriptions and payments stay on this device. PayLog has no account, no server and no tracking, and your data is never sent anywhere. Check for updates reads a small version number only. The WhatsApp and SMS buttons only open your own app when you tap them.",
   "paylog.license.product": "PayLog uses only your device's system fonts and contains no third-party code.",
   "app.name": "PayLog",
   "app.title": "PayLog",
@@ -1200,7 +1271,7 @@ const __default = {
   "dashboard.reviewIt": "Review",
   "dashboard.noZombies": "No zombies found. Set a Last used date on a subscription to keep this check accurate.",
   "dashboard.noBills": "Nothing tracked yet",
-  "dashboard.noBillsHint": "Add your bills and subscriptions to see what you pay each month and never miss a due date.",
+  "dashboard.noBillsHint": "Add your bills and subscriptions to see what you pay each month and when each one is due.",
   "dashboard.addFirst": "Add your first bill",
   "dashboard.addFirstSub": "Add a subscription",
   "dashboard.addBill": "Add Bill",
@@ -1457,6 +1528,46 @@ const __default = {
   "billtrack.month.10": "October",
   "billtrack.month.11": "November",
   "billtrack.month.12": "December",
+  "punct.colon": ": ",
+  "list.sep": " · ",
+  "upd.check": "Check for updates",
+  "upd.available": "Update available",
+  "upd.now": "Update now",
+  "upd.swReady": "A new version is ready to install. Your data stays on this device.",
+  "upd.latest": "You have the latest version ({v}).",
+  "upd.offline": "Offline. Try again when you are connected.",
+  "upd.error": "The update check did not work. Try again later.",
+  "upd.fileAvailable": "Version {v} is available. Download the new file again from your Etsy Purchases page and replace this one. Your data stays in this browser.",
+  "set.updatesHint": "Check for updates reads a small version number only. No data is sent.",
+  "set.help": "Help",
+  "set.helpText": "How PayLog works, what you get, where your data is and what it does not do.",
+  "phone.title": "Open on your phone",
+  "phone.scan": "Point your phone camera at this code to open the app.",
+  "phone.type": "Or type this short address in the browser:",
+  "phone.note": "Then add the app to your home screen. Each device keeps its own data; use a backup to move your bills.",
+  "phone.alt": "QR code with the web address of the app",
+  "help.title": "Help",
+  "help.open": "How it works",
+  "help.intro": "Short answers about what PayLog does, what you get, where your data is and what it does not do.",
+  "help.how.q": "How does it work?",
+  "help.how.s1": "Add your bills (rent, electricity, internet) and your subscriptions. A name, an amount and how often it repeats are enough.",
+  "help.how.s2": "Set the due day. For a free trial, turn on the free-trial option and enter the day it ends.",
+  "help.how.s3": "When you pay, tap Mark paid. The payment goes into the history and the next due date moves on.",
+  "help.how.s4": "The Dashboard shows your monthly total, what is overdue or due soon, trials that are ending and subscriptions you may no longer use.",
+  "help.how.s5": "The Calendar shows every due date by month. Reports show costs by category and what cancelling subscriptions would save.",
+  "help.how.s6": "Print a payment summary, or share a reminder through your own WhatsApp or SMS app. Make a backup from time to time.",
+  "help.get.q": "What do I get?",
+  "help.get.a": "One app file (paylog.html) and a Start Here guide (PDF). The app has five screens (Dashboard, Bills, Subscriptions, Calendar, Reports) and Settings. It comes in six languages: English, German, French, Spanish, Chinese and Turkish. You pay once; there is no subscription.",
+  "help.not.q": "What does it not do?",
+  "help.not.a": "It does not connect to your bank or read your accounts: you enter everything yourself. It does not pay bills for you and does not cancel subscriptions: cancelling is still done with the provider. It does not send notifications or messages by itself: alerts appear in the app when you open it, and the WhatsApp and SMS buttons only open your own app with a ready message that you send yourself. There is no account, no cloud sync and no automatic backup: each device keeps its own data. It is not financial, tax or legal advice.",
+  "help.need.q": "What do I need?",
+  "help.need.a": "A computer or phone with a current web browser (Chrome, Edge, Safari or Firefox). On a computer, unzip the download and open paylog.html. On a phone, scan the QR code or type the short address, then add the app to your home screen; the first open needs internet, after that it works offline. A printer is optional.",
+  "help.data.q": "Where is my data?",
+  "help.data.a": "Everything stays on this device, in this browser. There is no account, no server, no tracking and no automatic upload. If you clear your browser data, it is gone, so use “{backup}” in Settings now and then. “{restore}” brings a backup back, on this or another device.",
+  "help.phone.q": "How do I open it on my phone?",
+  "help.phone.a": "Scan the QR code with your phone camera, or type the short address in the browser, then add the app to your home screen. Your bills do not move by themselves: make a backup on one device and restore it on the other.",
+  "help.updates.q": "How do I get a new version?",
+  "help.updates.a": "Tap “{check}” at the top right. In the installed app it loads the new version when one is ready. In the downloaded file it tells you when a newer version exists: download it again from your Etsy Purchases page and replace the old file. Your data stays in your browser. The check reads a small version number only; no data is sent.",
 };
 
 return { default: __default };
@@ -1486,7 +1597,7 @@ const __default = {
   "settings.version": "Versión {version}",
   "settings.licenses": "Licencias / Acerca de",
   "backup.done": "Copia de seguridad descargada.",
-  "backup.never": "Todavía no has hecho una copia de seguridad. Descarga una para no perder tus registros.",
+  "backup.never": "Todavía no has hecho una copia de seguridad. Descarga una para conservar una copia de tus registros.",
   "backup.reminder": "Tu última copia fue el {when}. Es hora de hacer otra.",
   "backup.later": "Más tarde",
   "backup.restoreTitle": "¿Restaurar esta copia?",
@@ -1546,7 +1657,7 @@ const __default = {
   "paylog.backup.tooManyRecords": "Esta copia tiene más registros de los que permite la app (límite de {max} por lista). No se cambió nada.",
   "paylog.repaired": "{n} entradas dañadas de la copia se repararon o se omitieron.",
   "paylog.common.plainTextFile": "Este archivo contiene tus facturas, suscripciones y datos de cuenta en texto plano. Guárdalo en un lugar seguro.",
-  "paylog.privacy.text": "Tus facturas, suscripciones y pagos se quedan en este dispositivo. PayLog no tiene cuenta, ni servidor, ni rastreo, y nunca envía tus datos a ningún sitio. Los botones de WhatsApp y SMS solo abren tu propia app cuando los tocas.",
+  "paylog.privacy.text": "Tus facturas, suscripciones y pagos se quedan en este dispositivo. PayLog no tiene cuenta, ni servidor, ni rastreo, y tus datos no se envían a ningún sitio. «Buscar actualizaciones» solo lee un pequeño número de versión. Los botones de WhatsApp y SMS solo abren tu propia app cuando los tocas.",
   "paylog.license.product": "PayLog usa solo las fuentes del sistema de tu dispositivo y no contiene código de terceros.",
   "app.name": "PayLog",
   "app.title": "PayLog",
@@ -1615,7 +1726,7 @@ const __default = {
   "dashboard.reviewIt": "Revisar",
   "dashboard.noZombies": "No hay zombis. Indica la fecha de último uso en una suscripción para que esta revisión sea precisa.",
   "dashboard.noBills": "Todavía no hay nada",
-  "dashboard.noBillsHint": "Añade tus facturas y suscripciones para ver cuánto pagas al mes y no olvidar ningún vencimiento.",
+  "dashboard.noBillsHint": "Añade tus facturas y suscripciones para ver cuánto pagas al mes y cuándo vence cada una.",
   "dashboard.addFirst": "Añade tu primera factura",
   "dashboard.addFirstSub": "Añadir una suscripción",
   "dashboard.addBill": "Añadir factura",
@@ -1872,6 +1983,46 @@ const __default = {
   "billtrack.month.10": "octubre",
   "billtrack.month.11": "noviembre",
   "billtrack.month.12": "diciembre",
+  "punct.colon": ": ",
+  "list.sep": " · ",
+  "upd.check": "Buscar actualizaciones",
+  "upd.available": "Actualización disponible",
+  "upd.now": "Actualizar ahora",
+  "upd.swReady": "Hay una versión nueva lista para instalar. Tus datos se quedan en este dispositivo.",
+  "upd.latest": "Tienes la última versión ({v}).",
+  "upd.offline": "Sin conexión. Inténtalo de nuevo cuando estés conectado.",
+  "upd.error": "La búsqueda de actualizaciones no funcionó. Inténtalo más tarde.",
+  "upd.fileAvailable": "La versión {v} está disponible. Vuelve a descargar el archivo nuevo desde tu página de compras de Etsy y sustituye este. Tus datos se quedan en este navegador.",
+  "set.updatesHint": "«Buscar actualizaciones» solo lee un pequeño número de versión. No se envía ningún dato.",
+  "set.help": "Ayuda",
+  "set.helpText": "Cómo funciona PayLog, qué recibes, dónde están tus datos y qué no hace.",
+  "phone.title": "Abrir en tu teléfono",
+  "phone.scan": "Apunta la cámara del teléfono a este código para abrir la app.",
+  "phone.type": "O escribe esta dirección corta en el navegador:",
+  "phone.note": "Después añade la app a tu pantalla de inicio. Cada dispositivo guarda sus propios datos; usa una copia de seguridad para pasar tus facturas.",
+  "phone.alt": "Código QR con la dirección web de la app",
+  "help.title": "Ayuda",
+  "help.open": "Cómo funciona",
+  "help.intro": "Respuestas breves sobre qué hace PayLog, qué recibes, dónde están tus datos y qué no hace.",
+  "help.how.q": "¿Cómo funciona?",
+  "help.how.s1": "Añade tus facturas (alquiler, luz, internet) y tus suscripciones. Basta con un nombre, un importe y cada cuánto se repite.",
+  "help.how.s2": "Indica el día de vencimiento. Para una prueba gratuita, activa la opción de prueba gratuita e introduce el día en que termina.",
+  "help.how.s3": "Cuando pagues, toca «Marcar pagado». El pago pasa al historial y el siguiente vencimiento avanza.",
+  "help.how.s4": "El panel muestra tu total mensual, lo que está vencido o vence pronto, las pruebas que terminan y las suscripciones que quizá ya no uses.",
+  "help.how.s5": "El calendario muestra cada vencimiento por mes. Los informes muestran los costes por categoría y lo que ahorrarías cancelando suscripciones.",
+  "help.how.s6": "Imprime un resumen de pagos o comparte un recordatorio con tu propia app de WhatsApp o SMS. Haz una copia de seguridad de vez en cuando.",
+  "help.get.q": "¿Qué recibo?",
+  "help.get.a": "Un archivo de la app (paylog.html) y una guía Start Here (PDF). La app tiene cinco pantallas (panel, facturas, suscripciones, calendario, informes) y los ajustes. Viene en seis idiomas: inglés, alemán, francés, español, chino y turco. Pagas una sola vez; no hay suscripción.",
+  "help.not.q": "¿Qué no hace?",
+  "help.not.a": "No se conecta a tu banco ni lee tus cuentas: lo introduces todo tú. No paga facturas por ti ni cancela suscripciones: la cancelación se sigue haciendo con el proveedor. No envía notificaciones ni mensajes por sí sola: los avisos aparecen en la app cuando la abres, y los botones de WhatsApp y SMS solo abren tu propia app con un mensaje preparado que envías tú. No hay cuenta, ni sincronización en la nube, ni copia de seguridad automática: cada dispositivo guarda sus propios datos. No es asesoramiento financiero, fiscal ni legal.",
+  "help.need.q": "¿Qué necesito?",
+  "help.need.a": "Un ordenador o un teléfono con un navegador actual (Chrome, Edge, Safari o Firefox). En el ordenador, descomprime la descarga y abre paylog.html. En el teléfono, escanea el código QR o escribe la dirección corta y añade la app a tu pantalla de inicio; la primera vez necesita internet, después funciona sin conexión. Una impresora es opcional.",
+  "help.data.q": "¿Dónde están mis datos?",
+  "help.data.a": "Todo se queda en este dispositivo, en este navegador. No hay cuenta, ni servidor, ni rastreo, ni subida automática. Si borras los datos del navegador, desaparecen, así que usa de vez en cuando «{backup}» en los ajustes. «{restore}» recupera una copia de seguridad, en este u otro dispositivo.",
+  "help.phone.q": "¿Cómo la abro en el teléfono?",
+  "help.phone.a": "Escanea el código QR con la cámara del teléfono o escribe la dirección corta en el navegador y añade la app a tu pantalla de inicio. Tus facturas no se pasan solas: haz una copia de seguridad en un dispositivo y restáurala en el otro.",
+  "help.updates.q": "¿Cómo consigo una versión nueva?",
+  "help.updates.a": "Toca «{check}» arriba a la derecha. En la app instalada se carga la versión nueva cuando está lista. En el archivo descargado te avisa de que existe una versión más reciente: vuelve a descargarla desde tu página de compras de Etsy y sustituye el archivo antiguo. Tus datos se quedan en tu navegador. La búsqueda solo lee un pequeño número de versión; no se envía ningún dato.",
 };
 
 return { default: __default };
@@ -1901,7 +2052,7 @@ const __default = {
   "settings.version": "Version {version}",
   "settings.licenses": "Licences / À propos",
   "backup.done": "Sauvegarde téléchargée.",
-  "backup.never": "Vous n’avez pas encore sauvegardé vos données. Téléchargez une sauvegarde pour ne jamais perdre vos enregistrements.",
+  "backup.never": "Vous n’avez pas encore sauvegardé vos données. Téléchargez une sauvegarde pour garder une copie de vos enregistrements.",
   "backup.reminder": "Votre dernière sauvegarde date du {when}. Il est temps d’en faire une nouvelle.",
   "backup.later": "Plus tard",
   "backup.restoreTitle": "Restaurer cette sauvegarde ?",
@@ -1961,7 +2112,7 @@ const __default = {
   "paylog.backup.tooManyRecords": "Cette sauvegarde contient plus d’enregistrements que l’application n’en autorise (limite de {max} par liste). Rien n’a été modifié.",
   "paylog.repaired": "{n} entrées endommagées de la sauvegarde ont été réparées ou ignorées.",
   "paylog.common.plainTextFile": "Ce fichier contient vos factures, abonnements et coordonnées de compte en texte clair. Conservez-le en lieu sûr.",
-  "paylog.privacy.text": "Vos factures, abonnements et paiements restent sur cet appareil. PayLog n’a ni compte, ni serveur, ni suivi, et n’envoie jamais vos données nulle part. Les boutons WhatsApp et SMS n’ouvrent votre propre application que lorsque vous les touchez.",
+  "paylog.privacy.text": "Vos factures, abonnements et paiements restent sur cet appareil. PayLog n’a ni compte, ni serveur, ni suivi, et vos données ne sont envoyées nulle part. « Vérifier les mises à jour » lit seulement un petit numéro de version. Les boutons WhatsApp et SMS n’ouvrent votre propre application que lorsque vous les touchez.",
   "paylog.license.product": "PayLog utilise uniquement les polices système de votre appareil et ne contient aucun code tiers.",
   "app.name": "PayLog",
   "app.title": "PayLog",
@@ -2030,7 +2181,7 @@ const __default = {
   "dashboard.reviewIt": "Examiner",
   "dashboard.noZombies": "Aucun zombie trouvé. Renseignez la date de dernière utilisation d’un abonnement pour garder cette vérification précise.",
   "dashboard.noBills": "Rien de suivi pour l’instant",
-  "dashboard.noBillsHint": "Ajoutez vos factures et abonnements pour voir ce que vous payez chaque mois et ne manquer aucune échéance.",
+  "dashboard.noBillsHint": "Ajoutez vos factures et abonnements pour voir ce que vous payez chaque mois et la date d’échéance de chacun.",
   "dashboard.addFirst": "Ajouter votre première facture",
   "dashboard.addFirstSub": "Ajouter un abonnement",
   "dashboard.addBill": "Ajouter une facture",
@@ -2287,6 +2438,46 @@ const __default = {
   "billtrack.month.10": "octobre",
   "billtrack.month.11": "novembre",
   "billtrack.month.12": "décembre",
+  "punct.colon": " : ",
+  "list.sep": " · ",
+  "upd.check": "Vérifier les mises à jour",
+  "upd.available": "Mise à jour disponible",
+  "upd.now": "Mettre à jour maintenant",
+  "upd.swReady": "Une nouvelle version est prête à être installée. Vos données restent sur cet appareil.",
+  "upd.latest": "Vous avez la dernière version ({v}).",
+  "upd.offline": "Hors ligne. Réessayez lorsque vous serez connecté.",
+  "upd.error": "La vérification des mises à jour n’a pas fonctionné. Réessayez plus tard.",
+  "upd.fileAvailable": "La version {v} est disponible. Téléchargez de nouveau le nouveau fichier depuis votre page « Achats » d’Etsy et remplacez celui-ci. Vos données restent dans ce navigateur.",
+  "set.updatesHint": "« Vérifier les mises à jour » lit seulement un petit numéro de version. Aucune donnée n’est envoyée.",
+  "set.help": "Aide",
+  "set.helpText": "Comment PayLog fonctionne, ce que vous recevez, où se trouvent vos données et ce qu’il ne fait pas.",
+  "phone.title": "Ouvrir sur votre téléphone",
+  "phone.scan": "Pointez l’appareil photo de votre téléphone vers ce code pour ouvrir l’application.",
+  "phone.type": "Ou saisissez cette adresse courte dans le navigateur :",
+  "phone.note": "Ajoutez ensuite l’application à votre écran d’accueil. Chaque appareil garde ses propres données ; utilisez une sauvegarde pour transférer vos factures.",
+  "phone.alt": "QR code avec l’adresse web de l’application",
+  "help.title": "Aide",
+  "help.open": "Comment ça marche",
+  "help.intro": "Des réponses courtes sur ce que fait PayLog, ce que vous recevez, où se trouvent vos données et ce qu’il ne fait pas.",
+  "help.how.q": "Comment ça marche ?",
+  "help.how.s1": "Ajoutez vos factures (loyer, électricité, internet) et vos abonnements. Un nom, un montant et la fréquence suffisent.",
+  "help.how.s2": "Indiquez le jour d’échéance. Pour un essai gratuit, activez l’option d’essai gratuit et saisissez sa date de fin.",
+  "help.how.s3": "Quand vous payez, touchez « Marquer payé ». Le paiement entre dans l’historique et la prochaine échéance avance.",
+  "help.how.s4": "Le tableau de bord montre votre total mensuel, ce qui est en retard ou bientôt dû, les essais qui se terminent et les abonnements que vous n’utilisez peut-être plus.",
+  "help.how.s5": "Le calendrier montre chaque échéance mois par mois. Les rapports montrent les coûts par catégorie et ce que rapporterait la résiliation d’abonnements.",
+  "help.how.s6": "Imprimez un récapitulatif des paiements ou partagez un rappel via votre propre application WhatsApp ou SMS. Faites une sauvegarde de temps en temps.",
+  "help.get.q": "Que recevrai-je ?",
+  "help.get.a": "Un fichier d’application (paylog.html) et un guide Start Here (PDF). L’application compte cinq écrans (tableau de bord, factures, abonnements, calendrier, rapports) et les réglages. Elle existe en six langues : anglais, allemand, français, espagnol, chinois et turc. Vous payez une seule fois ; il n’y a pas d’abonnement.",
+  "help.not.q": "Que ne fait-il pas ?",
+  "help.not.a": "Il ne se connecte pas à votre banque et ne lit pas vos comptes : vous saisissez tout vous-même. Il ne paie pas vos factures et ne résilie pas vos abonnements : la résiliation se fait toujours auprès du fournisseur. Il n’envoie ni notifications ni messages de lui-même : les alertes apparaissent dans l’application quand vous l’ouvrez, et les boutons WhatsApp et SMS ouvrent seulement votre propre application avec un message prêt que vous envoyez vous-même. Il n’y a ni compte, ni synchronisation cloud, ni sauvegarde automatique : chaque appareil garde ses propres données. Ce n’est pas un conseil financier, fiscal ou juridique.",
+  "help.need.q": "De quoi ai-je besoin ?",
+  "help.need.a": "D’un ordinateur ou d’un téléphone avec un navigateur récent (Chrome, Edge, Safari ou Firefox). Sur ordinateur, décompressez le téléchargement et ouvrez paylog.html. Sur téléphone, scannez le QR code ou saisissez l’adresse courte, puis ajoutez l’application à votre écran d’accueil ; la première ouverture demande internet, ensuite elle fonctionne hors ligne. Une imprimante est facultative.",
+  "help.data.q": "Où sont mes données ?",
+  "help.data.a": "Tout reste sur cet appareil, dans ce navigateur. Il n’y a ni compte, ni serveur, ni suivi, ni envoi automatique. Si vous effacez les données du navigateur, elles disparaissent : utilisez donc de temps en temps « {backup} » dans les réglages. « {restore} » rapporte une sauvegarde, sur cet appareil ou un autre.",
+  "help.phone.q": "Comment l’ouvrir sur mon téléphone ?",
+  "help.phone.a": "Scannez le QR code avec l’appareil photo de votre téléphone ou saisissez l’adresse courte dans le navigateur, puis ajoutez l’application à votre écran d’accueil. Vos factures ne passent pas d’un appareil à l’autre toutes seules : faites une sauvegarde sur l’un et restaurez-la sur l’autre.",
+  "help.updates.q": "Comment obtenir une nouvelle version ?",
+  "help.updates.a": "Touchez « {check} » en haut à droite. Dans l’application installée, la nouvelle version se charge dès qu’elle est prête. Dans le fichier téléchargé, vous êtes averti lorsqu’une version plus récente existe : téléchargez-la de nouveau depuis votre page « Achats » d’Etsy et remplacez l’ancien fichier. Vos données restent dans votre navigateur. La vérification lit seulement un petit numéro de version ; aucune donnée n’est envoyée.",
 };
 
 return { default: __default };
@@ -2300,7 +2491,7 @@ const __default = {
   "settings.currencyConfirmTitle": "Para birimi değişsin mi?",
   "settings.currencyConfirmText": "Tutarlar çevrilmez; yalnızca para birimi simgesi değişir.",
   "settings.currencyConfirmRescale": "{from} ve {to} farklı sayıda ondalık basamak kullanır; bu yüzden kayıtlı tutarlar aynı değer görünsün diye yeniden ölçeklenir (örneğin 1.500,00 USD, 1.500 JPY olur).",
-  "settings.currencyConfirmRound": "Kuruşlar yuvarlanır ve yeniden değiştirirseniz geri gelmez.",
+  "settings.currencyConfirmRound": "Kuruşlar yuvarlanır ve yeniden değiştirirsen geri gelmez.",
   "settings.currencyConfirmButton": "Para birimini değiştir",
   "settings.currencyChangedElsewhere": "Para birimi başka bir sekmede değiştirildi. Bu sekme artık {currency} kullanıyor.",
   "settings.locale": "Sayı ve tarih biçimi",
@@ -2316,42 +2507,42 @@ const __default = {
   "settings.version": "Sürüm {version}",
   "settings.licenses": "Lisanslar / Hakkında",
   "backup.done": "Yedek indirildi.",
-  "backup.never": "Verilerinizi henüz yedeklemediniz. Kayıtlarınızı kaybetmemek için bir yedek indirin.",
-  "backup.reminder": "Son yedeğiniz {when} tarihindeydi. Yeni bir yedek alma zamanı.",
+  "backup.never": "Verilerini henüz yedeklemedin. Kayıtlarının bir kopyasını saklamak için bir yedek indir.",
+  "backup.reminder": "Son yedeğin {when} tarihindeydi. Yeni bir yedek alma zamanı.",
   "backup.later": "Sonra",
   "backup.restoreTitle": "Bu yedek geri yüklensin mi?",
   "backup.restoreText": "Bu işlem uygulamadaki tüm verilerin yerine geçer.",
   "backup.autoBackup": "Önce mevcut verilerimin yedeğini indir",
   "backup.restoreButton": "Geri yükle",
   "backup.restored": "Yedek geri yüklendi. Kayıt sayısı: {records}.",
-  "backup.currencyUnknown": "Bu, para birimini belirtmeyen eski bir yedek. Tutarları {current} olarak okunacak. Geri yükledikten sonra kontrol edin.",
+  "backup.currencyUnknown": "Bu, para birimini belirtmeyen eski bir yedek. Tutarlar {current} olarak okunacak. Geri yükledikten sonra kontrol et.",
   "backup.currencyDiffers": "Bu yedek {backup} ile alınmış, ancak uygulama {current} olarak ayarlı.",
-  "backup.currencyKeepNote": "Tutarlar hiçbir zaman çevrilmez. Değiştirmezseniz aynı sayılar {current} olarak gösterilir ve kuruşlar yuvarlanabilir.",
+  "backup.currencyKeepNote": "Tutarlar hiçbir zaman çevrilmez. Değiştirmezsen aynı sayılar {current} olarak gösterilir ve kuruşlar yuvarlanabilir.",
   "backup.currencySwitch": "Para birimi ayarını {backup} olarak değiştir (önerilir)",
   "backup.error.invalid_file": "Bu dosya geçerli bir yedek değil.",
   "backup.error.wrong_app": "Bu yedek başka bir uygulamaya ait.",
-  "backup.error.newer_schema": "Bu yedek uygulamanın daha yeni bir sürümüyle alınmış. Uygulamayı güncelleyip tekrar deneyin.",
+  "backup.error.newer_schema": "Bu yedek uygulamanın daha yeni bir sürümüyle alınmış. Uygulamayı güncelleyip tekrar dene.",
   "backup.error.checksum": "Bu yedek dosyası bozuk ve geri yüklenemez.",
   "backup.error.too_large": "Bu yedek dosyası çok büyük (10 MB üzeri). Hiçbir şey değiştirilmedi.",
   "backup.error.too_many": "Bu yedekte bir listede çok fazla kayıt var. Hiçbir şey değiştirilmedi.",
   "backup.error.demo_limit": "Bu yedek, deneme sürümünün izin verdiğinden büyük.",
-  "error.generic": "Bir şeyler ters gitti ve işlem tamamlanmadı. Lütfen tekrar deneyin.",
-  "error.not_found": "Bu öğe artık yok. Başka bir sekmede silinmiş olabilir. Listeye dönün.",
-  "error.quota": "Tarayıcı depolama alanı dolu. Son değişiklik kaydedilmedi. Bir yedek indirin, sonra yer açın.",
-  "error.staleCurrency": "Para birimi başka bir sekmede değiştirildi, bu yüzden bu değişiklik kaydedilmedi. Sayfa güncellendi; lütfen tekrar deneyin.",
-  "error.load": "Bu ekran yüklenemedi. Lütfen tekrar deneyin.",
-  "error.loadHint": "Kayıtlı bir kayıt bozulmuş olabilir. Ayarları açabilir veya bir yedeği geri yükleyebilirsiniz.",
+  "error.generic": "Bir şeyler ters gitti ve işlem tamamlanmadı. Lütfen tekrar dene.",
+  "error.not_found": "Bu öğe artık yok. Başka bir sekmede silinmiş olabilir. Listeye dön.",
+  "error.quota": "Tarayıcı depolama alanı dolu. Son değişikliğin kaydedilmedi. Bir yedek indir, sonra yer aç.",
+  "error.staleCurrency": "Para birimi başka bir sekmede değiştirildi, bu yüzden bu değişiklik kaydedilmedi. Sayfa güncellendi; lütfen tekrar dene.",
+  "error.load": "Bu ekran yüklenemedi. Lütfen tekrar dene.",
+  "error.loadHint": "Kayıtlı bir kayıt bozulmuş olabilir. Ayarları açabilir ya da bir yedeği geri yükleyebilirsin.",
   "error.restoreBackup": "Yedekten geri yükle",
-  "error.start": "Uygulama başlatılırken bir şeyler ters gitti. Sayfayı yenileyip tekrar deneyin.",
-  "storage.volatile": "Dosya doğrudan açıldığında bu tarayıcı kayıtlarınızı saklamıyor. Bu sayfayı kapatmadan önce bir yedek indirin.",
-  "storage.error": "Tarayıcınız depolamayı engelliyor, bu yüzden hiçbir şey kaydedilemiyor. Tarayıcı ayarlarında site verilerine izin verin ya da gizli gezinmeden çıkıp sayfayı yenileyin.",
+  "error.start": "Uygulama başlatılırken bir şeyler ters gitti. Sayfayı yenileyip tekrar dene.",
+  "storage.volatile": "Dosya doğrudan açıldığında bu tarayıcı kayıtlarını saklamıyor. Bu sayfayı kapatmadan önce bir yedek indir.",
+  "storage.error": "Tarayıcın depolamayı engelliyor, bu yüzden hiçbir şey kaydedilemiyor. Tarayıcı ayarlarında site verilerine izin ver ya da gizli gezinmeden çıkıp sayfayı yenile.",
   "storage.corrupt": "Kayıtlı bazı veriler okunamadı. Bunlar kenara alındı ve uygulama onlarsız başladı.",
   "pwa.install": "PayLog’u yükle",
-  "pwa.installIos": "PayLog’u iPhone ya da iPad’e yüklemek için Paylaş’a, sonra Ana Ekrana Ekle’ye dokunun.",
+  "pwa.installIos": "PayLog’u iPhone ya da iPad’e yüklemek için Paylaş’a, sonra Ana Ekrana Ekle’ye dokun.",
   "pwa.updateAvailable": "PayLog’un yeni bir sürümü hazır.",
   "pwa.refresh": "Yenile",
   "pwa.dismiss": "Kapat",
-  "print.error": "Yazdırma başlatılamadı. Lütfen tekrar deneyin.",
+  "print.error": "Yazdırma başlatılamadı. Lütfen tekrar dene.",
   "paylog.saved": "Ayarlar kaydedildi.",
   "paylog.set.reminders": "Hatırlatmalar",
   "paylog.set.leadDays": "Kaç gün önceden hatırlat",
@@ -2362,22 +2553,22 @@ const __default = {
   "paylog.set.paper.a4": "A4",
   "paylog.set.paper.thermal80": "80 mm fiş rulosu",
   "paylog.set.format": "Dil ve biçim",
-  "paylog.set.data": "Verileriniz",
+  "paylog.set.data": "Verilerin",
   "paylog.set.backupEvery": "Yedek almayı şu sıklıkla hatırlat (gün)",
   "paylog.set.usage": "Faturalar: {bills} / {maxBills} · Abonelikler: {subscriptions} / {maxSubscriptions} · Ödemeler: {payments} / {maxPayments} · Yedek boyutu: {mb} / {maxMb} MB",
   "paylog.set.resetDefaults": "Ayarları {language} varsayılanlarına döndür",
-  "paylog.set.resetDefaultsConfirm": "Hatırlatma günü, kâğıt boyutu ve yedek hatırlatması {language} varsayılanlarına döner. Faturalarınıza, aboneliklerinize ve ödemelerinize dokunulmaz.",
+  "paylog.set.resetDefaultsConfirm": "Hatırlatma günü, kâğıt boyutu ve yedek hatırlatması {language} varsayılanlarına döner. Faturalarına, aboneliklerine ve ödemelerine dokunulmaz.",
   "paylog.err.required": "Bu alan zorunludur.",
-  "paylog.err.days": "1 ile {max} arasında tam sayı olarak gün girin.",
-  "paylog.err.leadDays": "{min} ile {max} arasında tam sayı olarak gün girin.",
-  "paylog.limit.sizeNear": "Yedek büyüyor ({mb} / {max} MB). Yakında yeni bir dosya başlatmayı düşünün.",
+  "paylog.err.days": "1 ile {max} arasında tam sayı olarak gün gir.",
+  "paylog.err.leadDays": "{min} ile {max} arasında tam sayı olarak gün gir.",
+  "paylog.limit.sizeNear": "Yedek büyüyor ({mb} / {max} MB). Yakında yeni bir dosya başlatmayı düşün.",
   "paylog.backup.download": "Yedeği indir",
-  "paylog.backup.tooLarge": "Yedek dosyası 10 MB’tan büyük ve geri yüklenemeyebilir. Yakında yeni bir dosya başlatın.",
+  "paylog.backup.tooLarge": "Yedek dosyası 10 MB’tan büyük ve geri yüklenemeyebilir. Yakında yeni bir dosya başlat.",
   "paylog.backup.tooManyRecords": "Bu yedekte uygulamanın izin verdiğinden fazla kayıt var (liste başına sınır {max}). Hiçbir şey değiştirilmedi.",
   "paylog.repaired": "Yedekteki {n} bozuk kayıt onarıldı ya da atlandı.",
-  "paylog.common.plainTextFile": "Bu dosya faturalarınızı, aboneliklerinizi ve hesap bilgilerinizi düz metin olarak içerir. Güvenli bir yerde saklayın.",
-  "paylog.privacy.text": "Faturalarınız, abonelikleriniz ve ödemeleriniz bu cihazda kalır. PayLog’un hesabı, sunucusu ve izleme kodu yoktur; verilerinizi hiçbir yere göndermez. WhatsApp ve SMS düğmeleri yalnızca dokunduğunuzda kendi uygulamanızı açar.",
-  "paylog.license.product": "PayLog yalnızca cihazınızın sistem yazı tiplerini kullanır ve üçüncü taraf kod içermez.",
+  "paylog.common.plainTextFile": "Bu dosya faturalarını, aboneliklerini ve hesap bilgilerini düz metin olarak içerir. Güvenli bir yerde sakla.",
+  "paylog.privacy.text": "Faturaların, aboneliklerin ve ödemelerin bu cihazda kalır. PayLog’un hesabı, sunucusu ve izleme kodu yoktur; verilerin hiçbir yere gönderilmez. Güncellemeleri denetle yalnızca küçük bir sürüm numarasını okur. WhatsApp ve SMS düğmeleri yalnızca dokunduğunda kendi uygulamanı açar.",
+  "paylog.license.product": "PayLog yalnızca cihazının sistem yazı tiplerini kullanır ve üçüncü taraf kod içermez.",
   "app.name": "PayLog",
   "app.title": "PayLog",
   "app.tagline": "Fatura ve Abonelik Takibi",
@@ -2437,16 +2628,16 @@ const __default = {
   "dashboard.noUpcoming": "Önümüzdeki {n} gün içinde vadesi gelen bir şey yok.",
   "dashboard.noUpcoming.one": "Önümüzdeki {n} gün içinde vadesi gelen bir şey yok.",
   "dashboard.recentPayments": "Son ödemeler",
-  "dashboard.noRecent": "Henüz kayıtlı ödeme yok. Bir fatura ödediğinizde Ödedim’e dokunun.",
+  "dashboard.noRecent": "Henüz kayıtlı ödeme yok. Bir fatura ödediğinde Ödedim’e dokun.",
   "dashboard.zombieHunt": "Zombi Avı",
-  "dashboard.zombieHint": "{days}+ gündür ödediğiniz ama büyük olasılıkla kullanmadığınız abonelikler. Bunlara göz atın, gerek duymadıklarınızı iptal edin.",
+  "dashboard.zombieHint": "{days}+ gündür ödediğin ama büyük olasılıkla kullanmadığın abonelikler. Bunlara göz at, gerek duymadıklarını iptal et.",
   "dashboard.zombieLastUsed": "Son kullanım {date} ({days} gün önce)",
   "dashboard.zombieNeverUsed": "{days} gündür kullanım kaydı yok",
   "dashboard.reviewIt": "İncele",
-  "dashboard.noZombies": "Zombi abonelik bulunamadı. Bu kontrolün doğru çalışması için aboneliklere Son kullanım tarihi girin.",
+  "dashboard.noZombies": "Zombi abonelik bulunamadı. Bu kontrolün doğru çalışması için aboneliklere Son kullanım tarihi gir.",
   "dashboard.noBills": "Henüz takip edilen bir şey yok",
-  "dashboard.noBillsHint": "Her ay ne ödediğinizi görmek ve hiçbir vadeyi kaçırmamak için fatura ve aboneliklerinizi ekleyin.",
-  "dashboard.addFirst": "İlk faturanızı ekleyin",
+  "dashboard.noBillsHint": "Her ay ne ödediğini ve her birinin vadesinin ne zaman olduğunu görmek için fatura ve aboneliklerini ekle.",
+  "dashboard.addFirst": "İlk faturanı ekle",
   "dashboard.addFirstSub": "Abonelik ekle",
   "dashboard.addBill": "Fatura Ekle",
   "dashboard.addSubscription": "Abonelik Ekle",
@@ -2474,7 +2665,7 @@ const __default = {
   "bills.notes": "Notlar",
   "bills.markPaid": "Ödedim",
   "bills.active": "Aktif",
-  "bills.activeLabel": "Aktif (duraklatmak için işareti kaldırın)",
+  "bills.activeLabel": "Aktif (duraklatmak için işareti kaldır)",
   "bills.paused": "Duraklatıldı",
   "bills.groupBasic": "Fatura",
   "bills.groupSchedule": "Zamanlama",
@@ -2486,7 +2677,7 @@ const __default = {
   "bills.paymentHistory": "Ödeme geçmişi",
   "bills.noPayments": "Henüz kayıtlı ödeme yok.",
   "bills.empty": "Henüz fatura yok",
-  "bills.emptyHint": "Kira, elektrik, internet ya da düzenli gelen herhangi bir faturayı ekleyin.",
+  "bills.emptyHint": "Kira, elektrik, internet ya da düzenli gelen herhangi bir faturayı ekle.",
   "bills.notFound": "Bu fatura artık yok.",
   "bills.monthlyTotal": "Aylık faturalar",
   "bills.count": "{n} fatura",
@@ -2497,13 +2688,13 @@ const __default = {
   "subscriptions.deleteSubscription": "Aboneliği sil",
   "subscriptions.confirmDelete": "{name} silinsin mi? Ödeme geçmişi ({n}) de silinir. Bu işlem geri alınamaz.",
   "subscriptions.quickAdd": "Hızlı ekle",
-  "subscriptions.quickAddHint": "Bilgileri hazır gelsin diye popüler bir hizmete dokunun. Fiyatı kontrol edip kaydedin.",
+  "subscriptions.quickAddHint": "Bilgileri hazır gelsin diye popüler bir hizmete dokun. Fiyatı kontrol edip kaydet.",
   "subscriptions.name": "Ad",
   "subscriptions.category": "Kategori",
   "subscriptions.amount": "Tutar",
   "subscriptions.frequency": "Faturalama dönemi",
   "subscriptions.cancel": "Aboneliği iptal et",
-  "subscriptions.cancelConfirm": "{name} bugün iptal edildi olarak işaretlensin mi? Geçmişinizde kalır ve aylık toplamınıza sayılmaz (yılda yaklaşık {yearly}). PayLog yalnızca kaydeder: aboneliği firmadan da ayrıca iptal etmeniz gerekir.",
+  "subscriptions.cancelConfirm": "{name} bugün iptal edildi olarak işaretlensin mi? Geçmişinde kalır ve aylık toplamına sayılmaz (yılda yaklaşık {yearly}). PayLog yalnızca kaydeder: aboneliği firmadan da ayrıca iptal etmen gerekir.",
   "subscriptions.cancelled": "İptal edildi",
   "subscriptions.cancelledGroup": "İptal edilen abonelikler",
   "subscriptions.resume": "Aboneliği sürdür",
@@ -2511,8 +2702,8 @@ const __default = {
   "subscriptions.isTrial": "Bu bir ücretsiz deneme",
   "subscriptions.trialEnds": "Deneme bitişi",
   "subscriptions.trialEndDate": "Deneme bitiş tarihi",
-  "subscriptions.trialLeft": "Ücretsiz denemeniz {date} tarihinde bitiyor ({when}). Ücret çekilmemesi için öncesinde iptal edin.",
-  "subscriptions.trialOver": "Ücretsiz denemeniz {date} tarihinde bitti. Ücret alınmaya başlanmış olabilir.",
+  "subscriptions.trialLeft": "Ücretsiz denemen {date} tarihinde bitiyor ({when}). Ücret çekilmemesi için öncesinde iptal et.",
+  "subscriptions.trialOver": "Ücretsiz denemen {date} tarihinde bitti. Ücret alınmaya başlanmış olabilir.",
   "subscriptions.cancelUrl": "İptal bağlantısı",
   "subscriptions.cancelLink": "Nasıl iptal edilir",
   "subscriptions.startDate": "Başlangıç tarihi",
@@ -2522,15 +2713,15 @@ const __default = {
   "subscriptions.provider": "Firma",
   "subscriptions.notes": "Notlar",
   "subscriptions.lastUsed": "Son kullanım",
-  "subscriptions.lastUsedHint": "İsteğe bağlı. Zombi Avı, artık kullanmadığınız abonelikleri bulmak için bunu kullanır.",
-  "subscriptions.activeLabel": "Aktif (duraklatmak için işareti kaldırın)",
+  "subscriptions.lastUsedHint": "İsteğe bağlı. Zombi Avı, artık kullanmadığın abonelikleri bulmak için bunu kullanır.",
+  "subscriptions.activeLabel": "Aktif (duraklatmak için işareti kaldır)",
   "subscriptions.groupBasic": "Abonelik",
   "subscriptions.groupBilling": "Faturalama",
   "subscriptions.groupTrial": "Ücretsiz deneme",
   "subscriptions.groupDetails": "Ayrıntılar",
   "subscriptions.details": "Abonelik ayrıntıları",
   "subscriptions.empty": "Henüz abonelik yok",
-  "subscriptions.emptyHint": "Dizi-film platformlarını, yazılımları ya da sizden tekrar tekrar ücret alan her hizmeti ekleyin.",
+  "subscriptions.emptyHint": "Dizi-film platformlarını, yazılımları ya da senden tekrar tekrar ücret alan her hizmeti ekle.",
   "subscriptions.notFound": "Bu abonelik artık yok.",
   "subscriptions.monthlyTotal": "Aylık abonelikler",
   "subscriptions.activeCount": "{n} aktif",
@@ -2546,7 +2737,7 @@ const __default = {
   "calendar.prev": "Önceki ay",
   "calendar.next": "Sonraki ay",
   "calendar.noPayments": "Bu gün için ödeme yok.",
-  "calendar.pickDay": "Ödemelerini görmek için bir gün seçin.",
+  "calendar.pickDay": "Ödemelerini görmek için bir gün seç.",
   "calendar.paid": "Ödendi",
   "calendar.unpaid": "Ödenmedi",
   "calendar.legend": "Renk anahtarı",
@@ -2562,7 +2753,7 @@ const __default = {
   "reports.year": "Yıl",
   "reports.monthlyCosts": "Aylık maliyetler",
   "reports.categoryBreakdown": "Kategoriye göre maliyet",
-  "reports.categoryHint": "Ödediğiniz her şeyin aylık karşılığı, kategoriye göre.",
+  "reports.categoryHint": "Ödediğin her şeyin aylık karşılığı, kategoriye göre.",
   "reports.yearlyTotal": "Yıllık toplam",
   "reports.paidInYear": "Bu yıl kaydedilen ödemeler",
   "reports.paidThisMonth": "Bu ay ödenen",
@@ -2570,14 +2761,14 @@ const __default = {
   "reports.vsLastMonth": "geçen aya göre",
   "reports.noPrevious": "Karşılaştırmak için geçen ay ödeme yok",
   "reports.savingsCalculator": "İptal edersem?",
-  "reports.selectToCancel": "İptal etmeyi düşündüğünüz abonelikleri işaretleyin.",
-  "reports.potentialSavings": "Tasarruf edersiniz",
+  "reports.selectToCancel": "İptal etmeyi düşündüğün abonelikleri işaretle.",
+  "reports.potentialSavings": "Tasarruf edersin",
   "reports.noSubs": "Seçilecek aktif abonelik yok.",
   "reports.print": "Özeti yazdır",
   "reports.share": "WhatsApp’ta paylaş",
   "reports.shareSms": "SMS ile paylaş",
   "reports.noData": "Gösterilecek veri henüz yok.",
-  "reports.noDataHint": "Rapor görmek için bir fatura ya da abonelik ekleyin ve ödemeleri kaydedin.",
+  "reports.noDataHint": "Rapor görmek için bir fatura ya da abonelik ekle ve ödemeleri kaydet.",
   "reports.shareTemplate": "PayLog {year}: aylık toplam {burn}, yıllık projeksiyon {yearly}, şimdiye kadar ödenen {paid}. Aktif abonelik: {n}.",
   "categories.housing": "Konut",
   "categories.utilities": "Faturalı giderler",
@@ -2622,24 +2813,24 @@ const __default = {
   "messages.billDeleted": "Fatura silindi.",
   "messages.subscriptionSaved": "Abonelik kaydedildi.",
   "messages.subscriptionDeleted": "Abonelik silindi.",
-  "messages.subscriptionCancelled": "Abonelik iptal edildi olarak işaretlendi. Firmadan da iptal etmeyi unutmayın.",
+  "messages.subscriptionCancelled": "Abonelik iptal edildi olarak işaretlendi. Firmadan da iptal etmeyi unutma.",
   "messages.subscriptionResumed": "Abonelik sürdürüldü.",
   "messages.paymentRecorded": "Ödeme kaydedildi.",
   "messages.paymentDeleted": "Ödeme silindi.",
   "messages.backupCreated": "Yedek oluşturuldu.",
   "messages.backupRestored": "Yedek geri yüklendi.",
-  "messages.limitReached": "Bu listedeki {max} kayıt sınırına ulaştınız.",
+  "messages.limitReached": "Bu listedeki {max} kayıt sınırına ulaştın.",
   "errors.required": "Bu alan zorunludur.",
-  "errors.too_long": "En fazla {max} karakter kullanın.",
-  "errors.enum": "Listedeki seçeneklerden birini seçin.",
+  "errors.too_long": "En fazla {max} karakter kullan.",
+  "errors.enum": "Listedeki seçeneklerden birini seç.",
   "errors.range": "Bu değer izin verilen aralığın dışında.",
-  "errors.invalid": "Geçerli bir değer girin.",
-  "errors.amount": "Geçerli bir tutar girin, örneğin 45,50.",
-  "errors.number": "Sıfır ya da daha büyük bir tam sayı girin.",
-  "errors.date": "Geçerli bir tarih girin.",
-  "errors.url": "https:// ile başlayan bir web adresi girin.",
-  "errors.dueDay": "1 ile 31 arasında bir gün girin.",
-  "errors.customDays": "1 ile 3650 arasında bir gün sayısı girin.",
+  "errors.invalid": "Geçerli bir değer gir.",
+  "errors.amount": "Geçerli bir tutar gir, örneğin 45,50.",
+  "errors.number": "Sıfır ya da daha büyük bir tam sayı gir.",
+  "errors.date": "Geçerli bir tarih gir.",
+  "errors.url": "https:// ile başlayan bir web adresi gir.",
+  "errors.dueDay": "1 ile 31 arasında bir gün gir.",
+  "errors.customDays": "1 ile 3650 arasında bir gün sayısı gir.",
   "whatsapp.reminderTemplate": "Ödeme hatırlatması: {name} ({amount}). Vade: {when}.",
   "whatsapp.trialAlertTemplate": "Ücretsiz deneme uyarısı: {name} denemesinin bitişi: {when}.",
   "whatsapp.trialEndedTemplate": "Ücretsiz deneme uyarısı: {name} denemesi {date} tarihinde bitti.",
@@ -2702,6 +2893,501 @@ const __default = {
   "billtrack.month.10": "Ekim",
   "billtrack.month.11": "Kasım",
   "billtrack.month.12": "Aralık",
+  "punct.colon": ": ",
+  "list.sep": " · ",
+  "upd.check": "Güncellemeleri denetle",
+  "upd.available": "Güncelleme var",
+  "upd.now": "Şimdi güncelle",
+  "upd.swReady": "Yeni bir sürüm yüklenmeye hazır. Verilerin bu cihazda kalır.",
+  "upd.latest": "En son sürümü kullanıyorsun ({v}).",
+  "upd.offline": "Çevrimdışısın. Bağlandığında tekrar dene.",
+  "upd.error": "Güncelleme denetimi çalışmadı. Daha sonra tekrar dene.",
+  "upd.fileAvailable": "{v} sürümü hazır. Yeni dosyayı Etsy’deki Satın Alımlar sayfandan yeniden indir ve bu dosyayla değiştir. Verilerin bu tarayıcıda kalır.",
+  "set.updatesHint": "Güncellemeleri denetle yalnızca küçük bir sürüm numarasını okur. Hiçbir veri gönderilmez.",
+  "set.help": "Yardım",
+  "set.helpText": "PayLog nasıl çalışır, neler alırsın, verilerin nerede durur ve neleri yapmaz.",
+  "phone.title": "Telefonunda aç",
+  "phone.scan": "Uygulamayı açmak için telefon kameranı bu koda doğrult.",
+  "phone.type": "Ya da bu kısa adresi tarayıcıya yaz:",
+  "phone.note": "Sonra uygulamayı ana ekranına ekle. Her cihaz kendi verisini tutar; faturalarını taşımak için yedek kullan.",
+  "phone.alt": "Uygulamanın web adresini taşıyan QR kod",
+  "help.title": "Yardım",
+  "help.open": "Nasıl çalışır",
+  "help.intro": "PayLog’un ne yaptığı, neler aldığın, verilerinin nerede durduğu ve neleri yapmadığı hakkında kısa cevaplar.",
+  "help.how.q": "Nasıl çalışır?",
+  "help.how.s1": "Faturalarını (kira, elektrik, internet) ve aboneliklerini ekle. Bir ad, bir tutar ve ne sıklıkla tekrarlandığı yeterli.",
+  "help.how.s2": "Vade gününü belirle. Ücretsiz deneme için deneme seçeneğini aç ve bitiş gününü gir.",
+  "help.how.s3": "Ödeme yapınca “Ödedim” düğmesine dokun. Ödeme geçmişe girer ve bir sonraki vade ilerler.",
+  "help.how.s4": "Genel Bakış aylık toplamını, geciken ya da yaklaşan ödemeleri, biten denemeleri ve artık kullanmıyor olabileceğin abonelikleri gösterir.",
+  "help.how.s5": "Takvim her vadeyi ay ay gösterir. Raporlar maliyeti kategoriye göre ve abonelikleri iptal edersen ne kadar tasarruf edeceğini gösterir.",
+  "help.how.s6": "Ödeme özetini yazdır ya da hatırlatmayı kendi WhatsApp veya SMS uygulaman üzerinden paylaş. Ara sıra yedek al.",
+  "help.get.q": "Neler alıyorum?",
+  "help.get.a": "Bir uygulama dosyası (paylog.html) ve bir Start Here rehberi (PDF). Uygulamada beş ekran (Genel Bakış, Faturalar, Abonelikler, Takvim, Raporlar) ve Ayarlar var. Altı dilde gelir: İngilizce, Almanca, Fransızca, İspanyolca, Çince ve Türkçe. Bir kez ödersin; abonelik yoktur.",
+  "help.not.q": "Neleri yapmaz?",
+  "help.not.a": "Bankana bağlanmaz ve hesaplarını okumaz: her şeyi kendin girersin. Senin yerine fatura ödemez ve abonelik iptal etmez: iptal yine sağlayıcıyla yapılır. Kendiliğinden bildirim ya da mesaj göndermez: uyarılar uygulamayı açtığında görünür; WhatsApp ve SMS düğmeleri yalnızca kendi uygulamanı hazır bir mesajla açar ve göndermeyi sen yaparsın. Hesap, bulut eşitlemesi ve otomatik yedek yoktur: her cihaz kendi verisini tutar. Finans, vergi ya da hukuk tavsiyesi değildir.",
+  "help.need.q": "Neye ihtiyacım var?",
+  "help.need.a": "Güncel bir tarayıcısı (Chrome, Edge, Safari ya da Firefox) olan bir bilgisayar ya da telefon. Bilgisayarda indirdiğin dosyayı aç ve paylog.html dosyasını çalıştır. Telefonda QR kodu tara ya da kısa adresi yaz, sonra uygulamayı ana ekranına ekle; ilk açılış internet ister, sonrasında çevrimdışı çalışır. Yazıcı isteğe bağlıdır.",
+  "help.data.q": "Verilerim nerede?",
+  "help.data.a": "Her şey bu cihazda, bu tarayıcıda kalır. Hesap, sunucu, izleme ve otomatik yükleme yoktur. Tarayıcı verilerini temizlersen veriler silinir; bu yüzden ara sıra Ayarlar’daki “{backup}” düğmesini kullan. “{restore}” bir yedeği bu cihazda ya da başka bir cihazda geri getirir.",
+  "help.phone.q": "Telefonumda nasıl açarım?",
+  "help.phone.a": "QR kodu telefon kameranla tara ya da kısa adresi tarayıcıya yaz, sonra uygulamayı ana ekranına ekle. Faturaların kendiliğinden taşınmaz: bir cihazda yedek al, diğerinde geri yükle.",
+  "help.updates.q": "Yeni sürümü nasıl alırım?",
+  "help.updates.a": "Sağ üstteki “{check}” düğmesine dokun. Yüklü uygulamada yeni sürüm hazırsa yüklenir. İndirdiğin dosyada daha yeni bir sürüm olduğunda sana haber verir: Etsy’deki Satın Alımlar sayfandan yeniden indir ve eski dosyayla değiştir. Verilerin tarayıcında kalır. Denetim yalnızca küçük bir sürüm numarasını okur; hiçbir veri gönderilmez.",
+};
+
+return { default: __default };
+})();
+__m["locales/zh.js"] = (function () {
+const __default = {
+  "settings.title": "设置",
+  "settings.language": "界面语言",
+  "settings.langNote": "原文语言：英语。其他语言为 AI 辅助翻译。",
+  "settings.currency": "货币",
+  "settings.currencyConfirmTitle": "更改货币？",
+  "settings.currencyConfirmText": "金额不会被换算，只有货币符号会改变。",
+  "settings.currencyConfirmRescale": "{from} 和 {to} 的小数位数不同，所以已保存的金额会按比例调整，以保持显示的数值不变（例如 1,500.00 USD 会变成 1,500 JPY）。",
+  "settings.currencyConfirmRound": "分会被四舍五入，再切换回来也无法恢复。",
+  "settings.currencyConfirmButton": "更改货币",
+  "settings.currencyChangedElsewhere": "货币已在另一个标签页中更改。此标签页现在使用 {currency}。",
+  "settings.locale": "数字和日期格式",
+  "settings.theme": "主题",
+  "settings.theme.system": "跟随设备",
+  "settings.theme.light": "浅色",
+  "settings.theme.dark": "深色",
+  "settings.restore": "从备份恢复",
+  "settings.deleteAll": "删除所有数据",
+  "settings.deleteTitle": "删除所有数据？",
+  "settings.deleteText": "此设备上保存在本应用中的所有内容都将被清除，且无法撤销。",
+  "settings.deleted": "所有数据已删除。",
+  "settings.version": "版本 {version}",
+  "settings.licenses": "许可 / 关于",
+  "backup.done": "备份已下载。",
+  "backup.never": "你还没有备份过数据。请下载一份备份，保留一份记录副本。",
+  "backup.reminder": "你上次备份是在 {when}。该做一次新的备份了。",
+  "backup.later": "稍后",
+  "backup.restoreTitle": "恢复此备份？",
+  "backup.restoreText": "这会替换应用中当前的所有数据。",
+  "backup.autoBackup": "先下载一份当前数据的备份",
+  "backup.restoreButton": "恢复",
+  "backup.restored": "备份已恢复。记录数：{records}。",
+  "backup.currencyUnknown": "这是一份较旧的备份，没有注明所用货币。其中的金额将按 {current} 读取。恢复后请核对。",
+  "backup.currencyDiffers": "此备份使用 {backup}，但本应用当前设置为 {current}。",
+  "backup.currencyKeepNote": "金额永远不会被换算。如果不切换，同样的数字会按 {current} 显示，且分可能被四舍五入。",
+  "backup.currencySwitch": "将货币设置切换为 {backup}（推荐）",
+  "backup.error.invalid_file": "此文件不是有效的备份。",
+  "backup.error.wrong_app": "此备份属于另一个应用。",
+  "backup.error.newer_schema": "此备份由更新版本的应用创建。请更新应用后重试。",
+  "backup.error.checksum": "此备份文件已损坏，无法恢复。",
+  "backup.error.too_large": "此备份文件太大（超过 10 MB）。没有任何改动。",
+  "backup.error.too_many": "此备份的某个列表中记录过多。没有任何改动。",
+  "backup.error.demo_limit": "此备份超出了演示版允许的大小。",
+  "error.generic": "出了点问题，操作没有完成。请重试。",
+  "error.not_found": "该项目已不存在，可能已在另一个标签页中被删除。请返回列表。",
+  "error.quota": "浏览器存储空间已满，你的最后一次更改没有保存。请先下载备份，再腾出空间。",
+  "error.staleCurrency": "货币已在另一个标签页中更改，因此此更改没有保存。页面已更新，请重试。",
+  "error.load": "无法加载此页面。请重试。",
+  "error.loadHint": "某条已保存的记录可能已损坏。你可以打开设置，或从备份恢复。",
+  "error.restoreBackup": "从备份恢复",
+  "error.start": "应用启动时出了点问题。请重新加载页面后再试。",
+  "storage.volatile": "直接打开文件时，此浏览器不会保存你的记录。关闭此页面之前请先下载备份。",
+  "storage.error": "你的浏览器阻止了存储，因此无法保存任何内容。请在浏览器设置中允许网站数据，或退出无痕浏览，然后重新加载。",
+  "storage.corrupt": "部分已保存的数据无法读取，已被单独存放，应用在没有这些数据的情况下启动。",
+  "pwa.install": "安装 PayLog",
+  "pwa.installIos": "要在 iPhone 或 iPad 上安装 PayLog，请点按“分享”，然后选择“添加到主屏幕”。",
+  "pwa.updateAvailable": "PayLog 有新版本可用。",
+  "pwa.refresh": "刷新",
+  "pwa.dismiss": "关闭",
+  "print.error": "无法开始打印。请重试。",
+  "paylog.saved": "设置已保存。",
+  "paylog.set.reminders": "提醒",
+  "paylog.set.leadDays": "提前多少天提醒我",
+  "paylog.set.leadDaysHint": "整数天数，范围 {min} 到 {max}。此范围内的账单和订阅会算作即将到期。",
+  "paylog.set.printing": "打印",
+  "paylog.set.paper": "纸张大小",
+  "paylog.set.paper.letter": "Letter",
+  "paylog.set.paper.a4": "A4",
+  "paylog.set.paper.thermal80": "80 毫米小票纸",
+  "paylog.set.format": "语言和格式",
+  "paylog.set.data": "你的数据",
+  "paylog.set.backupEvery": "每隔多少天提醒我备份",
+  "paylog.set.usage": "账单：{bills} / {maxBills} · 订阅：{subscriptions} / {maxSubscriptions} · 付款：{payments} / {maxPayments} · 备份大小：{mb} / {maxMb} MB",
+  "paylog.set.resetDefaults": "将设置恢复为{language}默认值",
+  "paylog.set.resetDefaultsConfirm": "提醒天数、纸张大小和备份提醒将恢复为{language}的默认值。你的账单、订阅和付款不会受到影响。",
+  "paylog.err.required": "此项为必填。",
+  "paylog.err.days": "请输入 1 到 {max} 之间的整数天数。",
+  "paylog.err.leadDays": "请输入 {min} 到 {max} 之间的整数天数。",
+  "paylog.limit.sizeNear": "备份正在变大（{mb} / {max} MB）。请考虑尽快新建一个文件。",
+  "paylog.backup.download": "下载备份",
+  "paylog.backup.tooLarge": "备份文件超过 10 MB，可能无法恢复。请尽快新建一个文件。",
+  "paylog.backup.tooManyRecords": "此备份的记录数超过应用允许的上限（每个列表最多 {max} 条）。没有任何改动。",
+  "paylog.repaired": "备份中有 {n} 条损坏的记录已被修复或跳过。",
+  "paylog.common.plainTextFile": "此文件以纯文本形式包含你的账单、订阅和账户信息。请妥善保管。",
+  "paylog.privacy.text": "你的账单、订阅和付款都保存在此设备上。PayLog 没有账户、没有服务器、没有跟踪，你的数据也不会被发送到任何地方。“检查更新”只读取一个很小的版本号。WhatsApp 和短信按钮只有在你点按时才会打开你自己的应用。",
+  "paylog.license.product": "PayLog 只使用你设备的系统字体，不含任何第三方代码。",
+  "app.name": "PayLog",
+  "app.title": "PayLog",
+  "app.tagline": "账单与订阅管理",
+  "app.subtitle": "账单与订阅管理",
+  "app.version": "版本 {version}",
+  "nav.skip": "跳到主要内容",
+  "nav.menu": "主导航",
+  "nav.dashboard": "总览",
+  "nav.bills": "账单",
+  "nav.subscriptions": "订阅",
+  "nav.calendar": "日历",
+  "nav.reports": "报告",
+  "nav.settings": "设置",
+  "common.save": "保存",
+  "common.cancel": "取消",
+  "common.delete": "删除",
+  "common.edit": "编辑",
+  "common.add": "添加",
+  "common.search": "搜索",
+  "common.filter": "筛选",
+  "common.back": "返回",
+  "common.noResults": "没有符合这些筛选条件的内容。",
+  "common.loading": "加载中…",
+  "common.confirm": "确认",
+  "common.yes": "是",
+  "common.no": "否",
+  "common.all": "全部",
+  "common.total": "合计",
+  "common.perMonth": "/月",
+  "common.perYear": "/年",
+  "common.print": "打印",
+  "common.export": "导出",
+  "common.import": "导入",
+  "common.close": "关闭",
+  "common.unknown": "未知",
+  "common.actions": "操作",
+  "common.details": "详情",
+  "common.shareWhatsApp": "通过 WhatsApp 分享",
+  "common.shareSms": "通过短信分享",
+  "common.today": "今天",
+  "common.tomorrow": "明天",
+  "common.inDays": "{n} 天后",
+  "common.inDays.one": "{n} 天后",
+  "common.daysOverdue": "已逾期 {n} 天",
+  "common.daysOverdue.one": "已逾期 {n} 天",
+  "dashboard.title": "总览",
+  "dashboard.monthlyBurn": "每月支出",
+  "dashboard.yearlyProjection": "全年预计",
+  "dashboard.burnCounts": "账单：{bills} · 订阅：{subs}",
+  "dashboard.trialAlerts": "免费试用提醒",
+  "dashboard.trialEnds": "试用于 {date} 结束（{when}）",
+  "dashboard.trialEnded": "试用已于 {date} 结束。你可能已经被扣费。",
+  "dashboard.thenCharge": "之后 {amount}",
+  "dashboard.upcoming": "已逾期与即将到期",
+  "dashboard.overdue": "已逾期",
+  "dashboard.openCalendar": "打开日历",
+  "dashboard.noUpcoming": "未来 {n} 天内没有到期的项目。",
+  "dashboard.noUpcoming.one": "未来 {n} 天内没有到期的项目。",
+  "dashboard.recentPayments": "最近的付款",
+  "dashboard.noRecent": "还没有付款记录。付款后请点按“标记已付”。",
+  "dashboard.zombieHunt": "僵尸订阅排查",
+  "dashboard.zombieHint": "你已经付费 {days}+ 天、但很可能没在使用的订阅。请逐一查看，取消不需要的。",
+  "dashboard.zombieLastUsed": "上次使用 {date}（{days} 天前）",
+  "dashboard.zombieNeverUsed": "{days} 天内没有使用记录",
+  "dashboard.reviewIt": "查看",
+  "dashboard.noZombies": "没有发现僵尸订阅。请为订阅设置“上次使用”日期，让此检查保持准确。",
+  "dashboard.noBills": "还没有任何记录",
+  "dashboard.noBillsHint": "添加你的账单和订阅，查看每月支出以及每一项的到期日。",
+  "dashboard.addFirst": "添加第一笔账单",
+  "dashboard.addFirstSub": "添加订阅",
+  "dashboard.addBill": "添加账单",
+  "dashboard.addSubscription": "添加订阅",
+  "bills.title": "账单",
+  "bills.addBill": "添加账单",
+  "bills.editBill": "编辑账单",
+  "bills.deleteBill": "删除账单",
+  "bills.confirmDelete": "删除 {name}？它的付款历史（{n} 条）也会被删除，且无法撤销。",
+  "bills.name": "名称",
+  "bills.category": "类别",
+  "bills.amount": "金额",
+  "bills.amountHint": "对于每月金额不同的账单，填写估算值即可。",
+  "bills.frequency": "周期",
+  "bills.customDays": "每隔多少天重复",
+  "bills.dueDay": "每月到期日",
+  "bills.dueDayHint": "1 到 31 之间的数字。在较短的月份，会使用该月最后一天。",
+  "bills.dueWeekdayLabel": "每周到期日",
+  "bills.dueDayOf": "每月 {day} 日到期",
+  "bills.dueWeekday": "每{day}到期",
+  "bills.autopay": "自动扣款",
+  "bills.autopayLabel": "自动支付（自动扣款）",
+  "bills.provider": "服务商",
+  "bills.accountNumber": "账号",
+  "bills.website": "网站",
+  "bills.notes": "备注",
+  "bills.markPaid": "标记已付",
+  "bills.active": "启用中",
+  "bills.activeLabel": "启用（取消勾选即暂停）",
+  "bills.paused": "已暂停",
+  "bills.groupBasic": "账单",
+  "bills.groupSchedule": "日程",
+  "bills.groupDetails": "详细信息",
+  "bills.details": "账单详情",
+  "bills.equivalent": "折合每月",
+  "bills.nextDue": "下次到期",
+  "bills.totalPaid": "已付总额",
+  "bills.paymentHistory": "付款历史",
+  "bills.noPayments": "还没有付款记录。",
+  "bills.empty": "还没有账单",
+  "bills.emptyHint": "添加房租、电费、网费，或任何按周期出现的账单。",
+  "bills.notFound": "此账单已不存在。",
+  "bills.monthlyTotal": "每月账单",
+  "bills.count": "{n} 笔账单",
+  "bills.count.one": "{n} 笔账单",
+  "subscriptions.title": "订阅",
+  "subscriptions.addSubscription": "添加订阅",
+  "subscriptions.editSubscription": "编辑订阅",
+  "subscriptions.deleteSubscription": "删除订阅",
+  "subscriptions.confirmDelete": "删除 {name}？它的付款历史（{n} 条）也会被删除，且无法撤销。",
+  "subscriptions.quickAdd": "快速添加",
+  "subscriptions.quickAddHint": "点按一个常用服务，即可带着已填好的信息开始。核对价格后保存。",
+  "subscriptions.name": "名称",
+  "subscriptions.category": "类别",
+  "subscriptions.amount": "金额",
+  "subscriptions.frequency": "计费周期",
+  "subscriptions.cancel": "取消订阅",
+  "subscriptions.cancelConfirm": "将 {name} 标记为今天已取消？它会保留在你的历史中，并且不再计入每月合计（每年约 {yearly}）。PayLog 只做记录：你仍然需要向服务商办理取消。",
+  "subscriptions.cancelled": "已取消",
+  "subscriptions.cancelledGroup": "已取消的订阅",
+  "subscriptions.resume": "恢复订阅",
+  "subscriptions.trial": "免费试用",
+  "subscriptions.isTrial": "这是免费试用",
+  "subscriptions.trialEnds": "试用结束",
+  "subscriptions.trialEndDate": "试用结束日期",
+  "subscriptions.trialLeft": "你的免费试用将于 {date} 结束（{when}）。请在此之前取消，以免被扣费。",
+  "subscriptions.trialOver": "你的免费试用已于 {date} 结束。你可能已经被扣费。",
+  "subscriptions.cancelUrl": "取消链接",
+  "subscriptions.cancelLink": "如何取消",
+  "subscriptions.startDate": "开始日期",
+  "subscriptions.nextBilling": "下次扣费",
+  "subscriptions.markPaid": "标记已付",
+  "subscriptions.website": "网站",
+  "subscriptions.provider": "服务商",
+  "subscriptions.notes": "备注",
+  "subscriptions.lastUsed": "上次使用",
+  "subscriptions.lastUsedHint": "可选。僵尸订阅排查会用它找出你不再使用的订阅。",
+  "subscriptions.activeLabel": "启用（取消勾选即暂停）",
+  "subscriptions.groupBasic": "订阅",
+  "subscriptions.groupBilling": "计费",
+  "subscriptions.groupTrial": "免费试用",
+  "subscriptions.groupDetails": "详细信息",
+  "subscriptions.details": "订阅详情",
+  "subscriptions.empty": "还没有订阅",
+  "subscriptions.emptyHint": "添加流媒体、软件，或任何反复向你扣费的服务。",
+  "subscriptions.notFound": "此订阅已不存在。",
+  "subscriptions.monthlyTotal": "每月订阅",
+  "subscriptions.activeCount": "{n} 个启用中",
+  "subscriptions.activeCount.one": "{n} 个启用中",
+  "payment.date": "付款日期",
+  "payment.amount": "实付金额",
+  "payment.method": "付款方式",
+  "payment.notes": "备注（可选）",
+  "payment.delete": "删除付款",
+  "payment.confirmDelete": "删除 {date} 的 {amount} 付款？此操作无法撤销。",
+  "calendar.title": "付款日历",
+  "calendar.today": "今天",
+  "calendar.prev": "上个月",
+  "calendar.next": "下个月",
+  "calendar.noPayments": "这一天没有付款。",
+  "calendar.pickDay": "选择一天，查看当天的付款。",
+  "calendar.paid": "已付",
+  "calendar.unpaid": "未付",
+  "calendar.legend": "颜色说明",
+  "calendar.count": "{n} 笔付款",
+  "calendar.count.one": "{n} 笔付款",
+  "calendar.bill": "账单",
+  "calendar.subscription": "订阅",
+  "calendar.state.paid": "已付",
+  "calendar.state.upcoming": "即将到来",
+  "calendar.state.overdue": "已逾期",
+  "calendar.state.trial": "试用结束",
+  "reports.title": "报告",
+  "reports.year": "年份",
+  "reports.monthlyCosts": "每月支出",
+  "reports.categoryBreakdown": "按类别的支出",
+  "reports.categoryHint": "你支付的所有项目，按类别折合成每月金额。",
+  "reports.yearlyTotal": "全年合计",
+  "reports.paidInYear": "今年已记录的付款",
+  "reports.paidThisMonth": "本月已付",
+  "reports.lastMonth": "上个月",
+  "reports.vsLastMonth": "与上个月相比",
+  "reports.noPrevious": "上个月没有付款，无法比较",
+  "reports.savingsCalculator": "如果我取消呢？",
+  "reports.selectToCancel": "勾选你考虑取消的订阅。",
+  "reports.potentialSavings": "你将节省",
+  "reports.noSubs": "没有可供选择的启用中订阅。",
+  "reports.print": "打印汇总",
+  "reports.share": "通过 WhatsApp 分享",
+  "reports.shareSms": "通过短信分享",
+  "reports.noData": "暂时没有可显示的数据。",
+  "reports.noDataHint": "添加账单或订阅并记录付款后，即可查看报告。",
+  "reports.shareTemplate": "PayLog {year}：每月合计 {burn}，全年预计 {yearly}，截至目前已付 {paid}。启用中的订阅：{n} 个。",
+  "categories.housing": "住房",
+  "categories.utilities": "水电燃气",
+  "categories.insurance": "保险",
+  "categories.transportation": "交通",
+  "categories.phone_internet": "电话与网络",
+  "categories.entertainment": "娱乐",
+  "categories.software_tools": "软件与工具",
+  "categories.health_fitness": "健康与健身",
+  "categories.food_delivery": "外卖",
+  "categories.education": "教育",
+  "categories.shopping": "购物",
+  "categories.cloud_storage": "云存储",
+  "categories.music": "音乐",
+  "categories.gaming": "游戏",
+  "categories.news_media": "新闻与媒体",
+  "categories.finance": "金融",
+  "categories.other": "其他",
+  "frequencies.weekly": "每周",
+  "frequencies.biweekly": "每两周",
+  "frequencies.monthly": "每月",
+  "frequencies.quarterly": "每季度",
+  "frequencies.semi_annual": "每六个月",
+  "frequencies.annual": "每年",
+  "frequencies.lifetime": "终身（一次性）",
+  "frequencies.custom": "自定义",
+  "frequencies.customEvery": "每 {n} 天",
+  "frequencies.customEvery.one": "每 {n} 天",
+  "paymentMethods.cash": "现金",
+  "paymentMethods.credit_card": "信用卡",
+  "paymentMethods.debit_card": "借记卡",
+  "paymentMethods.bank_transfer": "银行转账",
+  "paymentMethods.paypal": "PayPal",
+  "paymentMethods.other": "其他",
+  "status.overdue": "已逾期",
+  "status.due_soon": "即将到期",
+  "status.trial_ending": "试用即将结束",
+  "status.active": "启用中",
+  "status.cancelled": "已取消",
+  "status.paused": "已暂停",
+  "messages.billSaved": "账单已保存。",
+  "messages.billDeleted": "账单已删除。",
+  "messages.subscriptionSaved": "订阅已保存。",
+  "messages.subscriptionDeleted": "订阅已删除。",
+  "messages.subscriptionCancelled": "订阅已标记为已取消。别忘了也向服务商办理取消。",
+  "messages.subscriptionResumed": "订阅已恢复。",
+  "messages.paymentRecorded": "付款已记录。",
+  "messages.paymentDeleted": "付款已删除。",
+  "messages.backupCreated": "备份已创建。",
+  "messages.backupRestored": "备份已恢复。",
+  "messages.limitReached": "此列表已达到 {max} 条记录的上限。",
+  "errors.required": "此项为必填。",
+  "errors.too_long": "最多使用 {max} 个字符。",
+  "errors.enum": "请从列出的选项中选择一个。",
+  "errors.range": "此值超出范围。",
+  "errors.invalid": "请输入有效的值。",
+  "errors.amount": "请输入有效的金额，例如 45.50。",
+  "errors.number": "请输入大于或等于零的整数。",
+  "errors.date": "请输入有效的日期。",
+  "errors.url": "请输入以 https:// 开头的网址。",
+  "errors.dueDay": "请输入 1 到 31 之间的日期。",
+  "errors.customDays": "请输入 1 到 3650 之间的天数。",
+  "whatsapp.reminderTemplate": "付款提醒：{name}（{amount}）。到期：{when}。",
+  "whatsapp.trialAlertTemplate": "免费试用提醒：{name} 的试用结束时间：{when}。",
+  "whatsapp.trialEndedTemplate": "免费试用提醒：{name} 的试用已于 {date} 结束。",
+  "whatsapp.cancelAt": "取消入口：{cancelUrl}",
+  "billtrack.print.summaryTitle": "付款汇总",
+  "billtrack.print.subscriptionsTitle": "订阅",
+  "billtrack.print.monthly": "每月合计",
+  "billtrack.print.yearly": "全年合计",
+  "billtrack.print.total": "合计",
+  "billtrack.print.col.category": "类别",
+  "billtrack.print.col.count": "项数",
+  "billtrack.print.col.monthly": "每月",
+  "billtrack.print.col.month": "月份",
+  "billtrack.print.col.paid": "已付",
+  "billtrack.print.col.name": "名称",
+  "billtrack.print.col.status": "状态",
+  "billtrack.print.col.frequency": "计费",
+  "billtrack.print.col.amount": "金额",
+  "billtrack.print.col.next": "下次扣费",
+  "billtrack.category.housing": "住房",
+  "billtrack.category.utilities": "水电燃气",
+  "billtrack.category.insurance": "保险",
+  "billtrack.category.transportation": "交通",
+  "billtrack.category.phone_internet": "电话与网络",
+  "billtrack.category.entertainment": "娱乐",
+  "billtrack.category.software_tools": "软件与工具",
+  "billtrack.category.health_fitness": "健康与健身",
+  "billtrack.category.food_delivery": "外卖",
+  "billtrack.category.education": "教育",
+  "billtrack.category.shopping": "购物",
+  "billtrack.category.cloud_storage": "云存储",
+  "billtrack.category.music": "音乐",
+  "billtrack.category.gaming": "游戏",
+  "billtrack.category.news_media": "新闻与媒体",
+  "billtrack.category.finance": "金融",
+  "billtrack.category.other": "其他",
+  "billtrack.status.overdue": "已逾期",
+  "billtrack.status.due_soon": "即将到期",
+  "billtrack.status.trial_ending": "试用即将结束",
+  "billtrack.status.active": "启用中",
+  "billtrack.status.cancelled": "已取消",
+  "billtrack.status.paused": "已暂停",
+  "billtrack.frequency.weekly": "每周",
+  "billtrack.frequency.biweekly": "每两周",
+  "billtrack.frequency.monthly": "每月",
+  "billtrack.frequency.quarterly": "每季度",
+  "billtrack.frequency.semi_annual": "每六个月",
+  "billtrack.frequency.annual": "每年",
+  "billtrack.frequency.lifetime": "终身（一次性）",
+  "billtrack.frequency.custom": "自定义",
+  "billtrack.month.1": "一月",
+  "billtrack.month.2": "二月",
+  "billtrack.month.3": "三月",
+  "billtrack.month.4": "四月",
+  "billtrack.month.5": "五月",
+  "billtrack.month.6": "六月",
+  "billtrack.month.7": "七月",
+  "billtrack.month.8": "八月",
+  "billtrack.month.9": "九月",
+  "billtrack.month.10": "十月",
+  "billtrack.month.11": "十一月",
+  "billtrack.month.12": "十二月",
+  "punct.colon": "：",
+  "list.sep": " · ",
+  "upd.check": "检查更新",
+  "upd.available": "有可用更新",
+  "upd.now": "立即更新",
+  "upd.swReady": "新版本已准备好安装。你的数据保留在此设备上。",
+  "upd.latest": "你使用的已是最新版本（{v}）。",
+  "upd.offline": "当前离线。联网后再试。",
+  "upd.error": "检查更新没有成功。请稍后再试。",
+  "upd.fileAvailable": "版本 {v} 已发布。请从 Etsy 的“已购买商品”页面重新下载新文件，并替换当前文件。你的数据保留在此浏览器中。",
+  "set.updatesHint": "“检查更新”只读取一个很小的版本号，不会发送任何数据。",
+  "set.help": "帮助",
+  "set.helpText": "PayLog 如何运作、你会获得什么、数据保存在哪里，以及它不做什么。",
+  "phone.title": "在手机上打开",
+  "phone.scan": "用手机相机对准此二维码即可打开应用。",
+  "phone.type": "或在浏览器中输入这个短网址：",
+  "phone.note": "然后把应用添加到主屏幕。每台设备各自保存数据；如需转移账单，请使用备份。",
+  "phone.alt": "包含应用网址的二维码",
+  "help.title": "帮助",
+  "help.open": "使用说明",
+  "help.intro": "简要说明 PayLog 能做什么、你会获得什么、数据保存在哪里，以及它不做什么。",
+  "help.how.q": "它是如何运作的？",
+  "help.how.s1": "添加你的账单（房租、电费、网费）和订阅。只需名称、金额和重复周期。",
+  "help.how.s2": "设置到期日。如果是免费试用，请打开免费试用选项并填写结束日期。",
+  "help.how.s3": "付款后，点按“标记已付”。付款会进入历史记录，下一个到期日也会随之推进。",
+  "help.how.s4": "总览会显示你的每月合计、已逾期或即将到期的项目、即将结束的试用，以及你可能不再使用的订阅。",
+  "help.how.s5": "日历按月显示每个到期日。报告按类别显示支出，以及取消订阅后能节省多少。",
+  "help.how.s6": "打印付款汇总，或通过你自己的 WhatsApp 或短信应用分享提醒。请不时做一次备份。",
+  "help.get.q": "我会获得什么？",
+  "help.get.a": "一个应用文件（paylog.html）和一份 Start Here 指南（PDF）。应用包含五个页面（总览、账单、订阅、日历、报告）和设置，提供六种语言：英语、德语、法语、西班牙语、中文和土耳其语。一次付费，没有订阅。",
+  "help.not.q": "它不做什么？",
+  "help.not.a": "它不会连接你的银行，也不会读取你的账户：所有内容都由你自己输入。它不会替你付账单，也不会替你取消订阅：取消仍需向服务商办理。它不会自行发送通知或消息：提醒会在你打开应用时显示，WhatsApp 和短信按钮只会用准备好的消息打开你自己的应用，由你自己发送。没有账户、没有云同步、没有自动备份：每台设备各自保存数据。它不构成财务、税务或法律建议。",
+  "help.need.q": "我需要准备什么？",
+  "help.need.a": "一台装有较新浏览器（Chrome、Edge、Safari 或 Firefox）的电脑或手机。在电脑上，解压下载的文件并打开 paylog.html。在手机上，扫描二维码或输入短网址，然后把应用添加到主屏幕；第一次打开需要联网，之后可离线使用。打印机是可选的。",
+  "help.data.q": "我的数据在哪里？",
+  "help.data.a": "所有内容都保存在此设备的这个浏览器中。没有账户、没有服务器、没有跟踪，也没有自动上传。如果清除浏览器数据，这些内容就会消失，所以请不时使用设置中的“{backup}”。“{restore}”可以在此设备或另一台设备上恢复备份。",
+  "help.phone.q": "如何在手机上打开？",
+  "help.phone.a": "用手机相机扫描二维码，或在浏览器中输入短网址，然后把应用添加到主屏幕。你的账单不会自动转移：请在一台设备上做备份，再在另一台设备上恢复。",
+  "help.updates.q": "如何获得新版本？",
+  "help.updates.a": "点按右上角的“{check}”。在已安装的应用中，新版本准备好后会自动加载。在下载的文件中，如果有更新的版本，它会告诉你：请从 Etsy 的“已购买商品”页面重新下载，并替换旧文件。你的数据保留在浏览器中。检查只读取一个很小的版本号，不会发送任何数据。",
 };
 
 return { default: __default };
@@ -2713,8 +3399,12 @@ const __default = Object.freeze({
   mode: "full",
   demoLimits: Object.freeze({}),
   storagePrefix: "paylog",
-  version: "1.0.2",
+  version: "1.1.0",
+  released: "2026-12-03",
   schemaVersion: 1,
+  updateApp: "paylog",
+  shortUrl: "app.unverco.com/paylog",
+  updateUrl: "https://unvergroup.github.io/unverco-apps/paylog/version.json",
   preview: false,
 });
 
@@ -3460,14 +4150,15 @@ const { currencyDigits } = __m["core/money.js"];
 const { decimalFor } = __m["core/number-input.js"];
 const { FILE_NOTES, openedFromFile } = __m["core/boot-file.js"];
 
-const LANGS = ["en", "es", "fr", "de", "tr"];
-const LANG_NAMES = { en: "English", es: "Español", fr: "Français", de: "Deutsch", tr: "Türkçe" };
+const LANGS = ["en", "de", "fr", "es", "zh", "tr"];
+const LANG_NAMES = { en: "English", de: "Deutsch", fr: "Français", es: "Español", zh: "简体中文", tr: "Türkçe" };
 const RTL_LANGS = [];
 const LANG_DEFAULTS = {
   en: { locale: "en-US", currency: "USD" },
-  es: { locale: "es-ES", currency: "USD" },
-  fr: { locale: "fr-FR", currency: "USD" },
   de: { locale: "de-DE", currency: "USD" },
+  fr: { locale: "fr-FR", currency: "USD" },
+  es: { locale: "es-ES", currency: "USD" },
+  zh: { locale: "zh-CN", currency: "USD" },
   tr: { locale: "tr-TR", currency: "USD" },
 };
 
@@ -3483,6 +4174,7 @@ const LOCALES = [
   { id: "fr-CA", label: "Français (Canada)" },
   { id: "de-DE", label: "Deutsch (Deutschland)" },
   { id: "de-CH", label: "Deutsch (Schweiz)" },
+  { id: "zh-CN", label: "简体中文（中国）" },
   { id: "tr-TR", label: "Türkçe" },
 ];
 
@@ -3608,12 +4300,16 @@ function createI18n({ lang = "en", locale, currency, extra = {}, messages } = {}
     return isolate(new Intl.DateTimeFormat(intl, opts).format(d));
   };
 
+  const punct = { colon: dict["punct.colon"] ?? ": ", sep: dict["list.sep"] ?? " \u00b7 " };
+  const pair = (label, value) => `${label}${punct.colon}${value}`;
+  const list = (items) => items.filter((x) => x !== null && x !== undefined && x !== "").join(punct.sep);
+
   const decimal = decimalFor(locale);
   return {
     lang, locale, currency, dir, decimal,
     digits: currencyDigits(currency),
     csv: { delimiter: decimal === "," ? ";" : ",", decimal },
-    t, tn, formatNumber, formatCurrency, formatPercent, formatDate,
+    t, tn, pair, list, punct, formatNumber, formatCurrency, formatPercent, formatDate,
   };
 }
 
@@ -4569,6 +5265,44 @@ async function deleteAllNow(ctx) {
 
 return { SIZE_WARN_BYTES, SIZE_STOP_BYTES, sanitizeAppData, rescaleDataset, rescaleStoreForCurrency, usage, backupNow, restoreNow, deleteAllNow };
 })();
+__m["core/qr-web.js"] = (function () {
+const QR_WEB_MODULES = 37;
+const QR_WEB_PATH = "M4 4h7v1h-7zM13 4h2v1h-2zM16 4h4v1h-4zM21 4h4v1h-4zM26 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM14 5h2v1h-2zM17 5h4v1h-4zM24 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM12 6h2v1h-2zM15 6h3v1h-3zM19 6h1v1h-1zM23 6h2v1h-2zM26 6h1v1h-1zM28 6h3v1h-3zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h1v1h-1zM15 7h2v1h-2zM18 7h2v1h-2zM21 7h3v1h-3zM26 7h1v1h-1zM28 7h3v1h-3zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h3v1h-3zM16 8h1v1h-1zM19 8h6v1h-6zM26 8h1v1h-1zM28 8h3v1h-3zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM15 9h2v1h-2zM21 9h1v1h-1zM24 9h1v1h-1zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h7v1h-7zM12 11h1v1h-1zM15 11h2v1h-2zM18 11h1v1h-1zM20 11h1v1h-1zM23 11h1v1h-1zM4 12h1v1h-1zM6 12h5v1h-5zM13 12h4v1h-4zM20 12h2v1h-2zM26 12h5v1h-5zM4 13h5v1h-5zM11 13h2v1h-2zM14 13h1v1h-1zM16 13h4v1h-4zM23 13h2v1h-2zM26 13h3v1h-3zM32 13h1v1h-1zM4 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM10 14h2v1h-2zM13 14h1v1h-1zM16 14h5v1h-5zM22 14h1v1h-1zM4 15h2v1h-2zM7 15h2v1h-2zM11 15h2v1h-2zM14 15h1v1h-1zM16 15h2v1h-2zM19 15h1v1h-1zM22 15h3v1h-3zM27 15h1v1h-1zM29 15h1v1h-1zM31 15h1v1h-1zM5 16h1v1h-1zM8 16h1v1h-1zM10 16h3v1h-3zM15 16h2v1h-2zM18 16h2v1h-2zM21 16h1v1h-1zM23 16h1v1h-1zM29 16h2v1h-2zM4 17h3v1h-3zM8 17h2v1h-2zM11 17h4v1h-4zM16 17h1v1h-1zM19 17h2v1h-2zM22 17h2v1h-2zM25 17h2v1h-2zM28 17h1v1h-1zM32 17h1v1h-1zM5 18h1v1h-1zM8 18h6v1h-6zM22 18h1v1h-1zM24 18h1v1h-1zM26 18h1v1h-1zM28 18h3v1h-3zM4 19h2v1h-2zM7 19h1v1h-1zM9 19h1v1h-1zM11 19h1v1h-1zM14 19h3v1h-3zM18 19h1v1h-1zM20 19h1v1h-1zM23 19h4v1h-4zM28 19h1v1h-1zM31 19h1v1h-1zM5 20h3v1h-3zM9 20h2v1h-2zM20 20h2v1h-2zM23 20h1v1h-1zM27 20h1v1h-1zM29 20h2v1h-2zM4 21h5v1h-5zM11 21h2v1h-2zM14 21h1v1h-1zM17 21h3v1h-3zM21 21h1v1h-1zM23 21h2v1h-2zM26 21h3v1h-3zM30 21h1v1h-1zM32 21h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM10 22h1v1h-1zM12 22h1v1h-1zM16 22h5v1h-5zM22 22h1v1h-1zM24 22h1v1h-1zM28 22h1v1h-1zM30 22h1v1h-1zM4 23h1v1h-1zM6 23h1v1h-1zM9 23h1v1h-1zM11 23h3v1h-3zM15 23h1v1h-1zM17 23h1v1h-1zM19 23h1v1h-1zM23 23h1v1h-1zM25 23h2v1h-2zM28 23h1v1h-1zM31 23h1v1h-1zM4 24h1v1h-1zM8 24h1v1h-1zM10 24h2v1h-2zM16 24h1v1h-1zM18 24h2v1h-2zM21 24h1v1h-1zM24 24h5v1h-5zM30 24h3v1h-3zM12 25h1v1h-1zM14 25h3v1h-3zM19 25h4v1h-4zM24 25h1v1h-1zM28 25h5v1h-5zM4 26h7v1h-7zM14 26h1v1h-1zM16 26h1v1h-1zM23 26h2v1h-2zM26 26h1v1h-1zM28 26h3v1h-3zM4 27h1v1h-1zM10 27h1v1h-1zM12 27h4v1h-4zM18 27h1v1h-1zM20 27h1v1h-1zM22 27h3v1h-3zM28 27h1v1h-1zM31 27h2v1h-2zM4 28h1v1h-1zM6 28h3v1h-3zM10 28h1v1h-1zM12 28h3v1h-3zM21 28h1v1h-1zM24 28h5v1h-5zM30 28h1v1h-1zM32 28h1v1h-1zM4 29h1v1h-1zM6 29h3v1h-3zM10 29h1v1h-1zM12 29h1v1h-1zM14 29h2v1h-2zM17 29h3v1h-3zM21 29h2v1h-2zM24 29h1v1h-1zM27 29h1v1h-1zM29 29h2v1h-2zM4 30h1v1h-1zM6 30h3v1h-3zM10 30h1v1h-1zM12 30h1v1h-1zM14 30h2v1h-2zM17 30h1v1h-1zM19 30h3v1h-3zM25 30h7v1h-7zM4 31h1v1h-1zM10 31h1v1h-1zM15 31h1v1h-1zM18 31h1v1h-1zM20 31h1v1h-1zM23 31h2v1h-2zM27 31h3v1h-3zM31 31h1v1h-1zM4 32h7v1h-7zM12 32h1v1h-1zM14 32h2v1h-2zM17 32h1v1h-1zM19 32h1v1h-1zM21 32h1v1h-1zM23 32h1v1h-1zM28 32h1v1h-1zM30 32h1v1h-1z";
+
+return { QR_WEB_MODULES, QR_WEB_PATH };
+})();
+__m["core/phone-card.js"] = (function () {
+const { h } = __m["core/ui.js"];
+const { QR_WEB_MODULES, QR_WEB_PATH } = __m["core/qr-web.js"];
+
+const NS = "http://www.w3.org/2000/svg";
+
+const showsPhone = (ctx) => Boolean(ctx.config.shortUrl);
+
+function qrSvg(label) {
+  const n = QR_WEB_MODULES;
+  const svg = document.createElementNS(NS, "svg");
+  for (const [k, v] of [["viewBox", `0 0 ${n} ${n}`], ["shape-rendering", "crispEdges"], ["role", "img"], ["aria-label", label], ["class", "qr"]]) svg.setAttribute(k, v);
+  const bg = document.createElementNS(NS, "rect");
+  bg.setAttribute("width", String(n)); bg.setAttribute("height", String(n)); bg.setAttribute("fill", "#ffffff");
+  const dots = document.createElementNS(NS, "path");
+  dots.setAttribute("fill", "#000000"); dots.setAttribute("d", QR_WEB_PATH);
+  svg.append(bg, dots);
+  return svg;
+}
+
+function phoneCard(ctx, idp = "qr") {
+  const { t } = ctx.i18n;
+  return h("div", { class: "qrcard", id: `${idp}-card` },
+    h("div", { class: "qrbox" }, qrSvg(t("phone.alt"))),
+    h("div", { class: "qrtext" },
+      h("p", { class: "qrscan", text: t("phone.scan") }),
+      h("p", { class: "muted" }, `${t("phone.type")} `, h("span", { class: "qraddr", id: `${idp}-addr`, translate: "no", text: ctx.config.shortUrl })),
+      h("p", { class: "muted", text: t("phone.note") })));
+}
+
+return { showsPhone, qrSvg, phoneCard };
+})();
 __m["core/settings-screen.js"] = (function () {
 const { CURRENCIES, LANGS, LANG_NAMES, LOCALES } = __m["core/i18n.js"];
 const { THEMES, applyLanguage, checkBackupDays, checkLeadDays, PAPERS, LEAD_DAYS_MIN, LEAD_DAYS_MAX, LIMITS } = __m["core/settings.js"];
@@ -4576,6 +5310,7 @@ const { backupNow, deleteAllNow, restoreNow, usage, SIZE_WARN_BYTES } = __m["cor
 const { currencyDigits } = __m["core/money.js"];
 const { guardWrite } = __m["core/safe.js"];
 const { button, confirmDialog, field, focusFirstInvalid, h, select } = __m["core/ui.js"];
+const { phoneCard, showsPhone } = __m["core/phone-card.js"];
 
 const ERR_KEY = { leadDays: "paylog.err.leadDays", days: "paylog.err.days" };
 
@@ -4680,9 +5415,16 @@ async function renderSettings(container, ctx) {
   container.replaceChildren(
     h("h2", { text: t("settings.title") }),
     reminders, printing, format, data,
+    showsPhone(ctx) ? h("div", { class: "card stack", id: "set-phone" }, h("h3", { text: t("phone.title") }), phoneCard(ctx, "qr")) : null,
+    h("div", { class: "card stack", id: "set-help" },
+      h("h3", { text: t("set.help") }),
+      h("p", { class: "muted", text: t("set.helpText") }),
+      h("div", { class: "row" }, h("a", { class: "btn", id: "open-help", href: "#/help", text: t("help.open") }))),
     h("div", { class: "card stack", id: "set-about" },
       h("p", { id: "settings-privacy", text: t("paylog.privacy.text") }),
-      h("p", { class: "muted", text: `${t("app.title")} · ${t("settings.version", { version: ctx.config.version })}` })),
+      h("p", { class: "muted", id: "settings-version", text: ctx.i18n.list([t("app.title"), t("settings.version", { version: ctx.config.version })]) }),
+      h("p", { class: "muted", text: t("set.updatesHint") }),
+      h("div", { class: "row" }, button({ id: "settings-update", label: t("upd.check"), onClick: () => ctx.checkUpdate() }))),
     h("div", { class: "card stack", id: "settings-licenses" },
       h("h3", { text: t("settings.licenses") }),
       h("p", { text: t("paylog.license.product") })),
@@ -4853,7 +5595,8 @@ __m["core/canvas-doc.js"] = (function () {
 const { base64ToBytes, buildPdf } = __m["core/pdf.js"];
 
 const DPI = 200;
-const FAMILY = "-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif";
+const FAMILY = "-apple-system, 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif";
+const FALLBACK_PUNCT = Object.freeze({ colon: ": ", sep: " \u00b7 " });
 const PAPERS = Object.freeze({
   letter: { w: 1700, h: 2200, m: 130 },
   a4: { w: 1654, h: 2339, m: 130 },
@@ -4868,30 +5611,69 @@ const BAND = "#eeeeee";
 const font = (size, bold = false) => `${bold ? "700" : "400"} ${size}px ${FAMILY}`;
 const str = (v) => (v === null || v === undefined ? "" : String(v));
 
+const CJK = /[\u2E80-\u303F\u3040-\u30FF\u3400-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF\u{20000}-\u{2FA1F}]/u;
+const CJK_CLOSE = /^[，。、；：？！）」』》】〕”’…]$/, CJK_OPEN = /^[（「『《【〔“‘]$/;
+
+const NOBREAK = /[\u00a0\u2007\u202f]/;
+const WJ = "\u2060";
+function atomsOf(para) {
+  const out = [];
+  let space = false, run = "", join = false;
+  const flush = () => { if (run) { out.push({ text: run, space }); space = false; run = ""; } };
+  for (const ch of para) {
+    if (ch === WJ) { join = true; continue; }
+    if (join) {
+      join = false;
+      if (!run && out.length) { const last = out.pop(); run = last.text; space = last.space; }
+      if (!/\s/.test(ch) || NOBREAK.test(ch)) { run += ch; continue; }
+    }
+    if (/\s/.test(ch) && !NOBREAK.test(ch)) { flush(); space = true; }
+    else if (CJK.test(ch)) { flush(); out.push({ text: ch, space }); space = false; }
+    else run += ch;
+  }
+  flush();
+  return out;
+}
+
 function wrapText(text, fnt, maxW, measure) {
   const out = [];
-  for (const para of str(text).split("\n")) {
-    let line = "";
-    for (const word of para.split(/\s+/).filter(Boolean)) {
-      const tryLine = line ? `${line} ${word}` : word;
-      if (measure(tryLine, fnt) <= maxW) { line = tryLine; continue; }
-      if (line) out.push(line);
-      line = "";
-      let rest = word;
-      while (measure(rest, fnt) > maxW && rest.length > 1) {
-        let n = rest.length - 1;
-        while (n > 1 && measure(rest.slice(0, n), fnt) > maxW) n -= 1;
-        out.push(rest.slice(0, n));
-        rest = rest.slice(n);
+  for (const para of String(text ?? "").split("\n")) {
+    const lines = [];
+    let cur = [];
+    const str = (atoms) => atoms.map((a, i) => (i && a.space ? " " : "") + a.text).join("");
+    for (const atom of atomsOf(para)) {
+      const tryL = str([...cur, atom]);
+      if (!cur.length || measure(tryL, fnt) <= maxW) { cur.push(atom); }
+      else { lines.push(cur); cur = [{ ...atom, space: false }]; }
+      while (cur.length === 1 && measure(cur[0].text, fnt) > maxW && Array.from(cur[0].text).length > 1) {
+        const cs = Array.from(cur[0].text);
+        let k = cs.length - 1;
+        while (k > 1 && measure(cs.slice(0, k).join(""), fnt) > maxW) k -= 1;
+        lines.push([{ text: cs.slice(0, k).join(""), space: false }]);
+        cur = [{ text: cs.slice(k).join(""), space: false }];
       }
-      line = rest;
     }
-    out.push(line);
+    lines.push(cur);
+    for (let pass = 0; pass < 6; pass += 1) {
+      let moved = false;
+      for (let i = 1; i < lines.length; i += 1) {
+        while (lines[i].length && lines[i - 1].length > 1 && CJK_CLOSE.test(lines[i][0].text)) { lines[i].unshift({ ...lines[i - 1].pop(), space: false }); moved = true; }
+        while (lines[i - 1].length > 1 && lines[i].length && CJK_OPEN.test(lines[i - 1].at(-1).text)) { lines[i].unshift({ ...lines[i - 1].pop(), space: false }); moved = true; }
+      }
+      if (!moved) break;
+    }
+    const last = lines.length - 1;
+    if (last > 0 && lines[last].length === 1 && Array.from(lines[last][0].text).length === 1 && CJK.test(lines[last][0].text) && lines[last - 1].length > 2) {
+      do lines[last].unshift({ ...lines[last - 1].pop(), space: false }); while (lines[last - 1].length > 1 && CJK_CLOSE.test(lines[last][0].text));
+    }
+    for (const l of lines) out.push(str(l));
   }
-  return out.length ? out : [""];
+  while (out.length > 1 && out[out.length - 1] === "") out.pop();
+  return out;
 }
 
 function layoutDoc({ doc, header = {}, mark = "", paper = "letter" }, measure) {
+  const punct = { ...FALLBACK_PUNCT, ...(doc && doc.punct) };
   const P = PAPERS[paper] ?? PAPERS.letter;
   const roll = P.h === 0;
   const S = roll
@@ -5047,7 +5829,7 @@ function layoutDoc({ doc, header = {}, mark = "", paper = "letter" }, measure) {
     const fh = font(S.body, true);
     const lh = Math.round(S.body * S.lh);
     for (const r of sec.rows) {
-      const head = cols.filter((c) => c.primary).map((c) => str(r[c.key])).filter(Boolean).join(" · ") || (amt ? "" : str(r[cols[0].key]));
+      const head = cols.filter((c) => c.primary).map((c) => str(r[c.key])).filter(Boolean).join(punct.sep) || (amt ? "" : str(r[cols[0].key]));
       const a = amt ? str(r[amt.key]) : "";
       const aW = a ? measure(a, fh) + S.pad * 2 : 0;
       const hl = wrapText(head, fh, cw - aW, measure);
@@ -5055,12 +5837,12 @@ function layoutDoc({ doc, header = {}, mark = "", paper = "letter" }, measure) {
       hl.forEach((ln, j) => text(left, y + S.body + j * lh, ln, fh));
       if (a) text(right, y + S.body, a, fh, { align: "right" });
       y += hl.length * lh;
-      for (const c of cols.filter((c) => !c.primary && !c.amount && r[c.key])) para(`${c.label}: ${str(r[c.key])}`, S.small, { color: MUTED });
+      for (const c of cols.filter((c) => !c.primary && !c.amount && r[c.key])) para(`${c.label}${punct.colon}${str(r[c.key])}`, S.small, { color: MUTED });
       y += S.pad;
       rule(y, RULE, 1);
       y += S.pad;
     }
-    if (sec.total) para([sec.total.label, sec.total.value].filter(Boolean).join(": "), S.body, { bold: true, align: "right", gapAfter: S.pad });
+    if (sec.total) para([sec.total.label, sec.total.value].filter(Boolean).join(punct.colon), S.body, { bold: true, align: "right", gapAfter: S.pad });
   };
 
   for (const sec of Array.isArray(doc?.sections) ? doc.sections : []) {
@@ -5204,6 +5986,107 @@ function initPwa({ onUpdate, onInstallAvailable, swUrl = "sw.js", win = globalTh
 
 return { isIos, initPwa };
 })();
+__m["core/update.js"] = (function () {
+
+function parseSemver(v) {
+  const m = /^v?(\d{1,6})\.(\d{1,6})\.(\d{1,6})$/.exec(String(v ?? "").trim());
+  return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+}
+
+function compareSemver(a, b) {
+  const x = parseSemver(a), y = parseSemver(b);
+  if (!x || !y) return null;
+  for (let i = 0; i < 3; i += 1) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1;
+  return 0;
+}
+
+const isHttp = (win) => Boolean(win.location) && /^https?:$/.test(win.location.protocol);
+
+function waitInstalled(worker, ms) {
+  return new Promise((resolve) => {
+    if (!worker || worker.state === "installed" || worker.state === "activated") { resolve(worker || null); return; }
+    const timer = setTimeout(() => resolve(null), ms);
+    worker.addEventListener("statechange", () => {
+      if (worker.state === "installed") { clearTimeout(timer); resolve(worker); }
+      else if (worker.state === "redundant") { clearTimeout(timer); resolve(null); }
+    });
+  });
+}
+
+function applyWaiting(worker, win = globalThis) {
+  let done = false;
+  win.navigator.serviceWorker.addEventListener("controllerchange", () => { if (done) return; done = true; win.location.reload(); });
+  worker.postMessage({ type: "SKIP_WAITING" });
+}
+
+async function checkForUpdate({ currentVersion, versionUrl, app, win = globalThis, timeoutMs = 5000 }) {
+  const nav = win.navigator || {};
+  const sw = nav.serviceWorker;
+  let reg = null;
+  if (isHttp(win) && sw && typeof sw.getRegistration === "function") {
+    try { reg = await sw.getRegistration(); } catch { reg = null; }
+  }
+  if (reg) {
+    if (nav.onLine === false) return { kind: "offline" };
+    try {
+      let timer;
+      const slow = new Promise((_, no) => { timer = setTimeout(() => no(new Error("timeout")), timeoutMs); });
+      try { await Promise.race([reg.update(), slow]); } finally { clearTimeout(timer); }
+    } catch { return { kind: "offline" }; }
+    const waiting = reg.waiting || (await waitInstalled(reg.installing, 10000));
+    if (waiting && sw.controller) return { kind: "sw-available", apply: () => applyWaiting(waiting, win) };
+    return { kind: "latest", version: currentVersion };
+  }
+  if (nav.onLine === false) return { kind: "offline" };
+  const ctrl = typeof win.AbortController === "function" ? new win.AbortController() : null;
+  const timer = setTimeout(() => ctrl && ctrl.abort(), timeoutMs);
+  let res;
+  try {
+    res = await win.fetch(versionUrl, { method: "GET", cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", mode: "cors", signal: ctrl ? ctrl.signal : undefined });
+  } catch {
+    return { kind: "offline" };
+  } finally {
+    clearTimeout(timer);
+  }
+  if (!res || !res.ok) return { kind: "error" };
+  let info;
+  try { info = await res.json(); } catch { return { kind: "error" }; }
+  if (!info || (app && info.app !== app)) return { kind: "error" };
+  const cmp = compareSemver(currentVersion, info.version);
+  if (cmp === null) return { kind: "error" };
+  return cmp < 0 ? { kind: "available", version: info.version } : { kind: "latest", version: currentVersion };
+}
+
+return { parseSemver, compareSemver, applyWaiting, checkForUpdate };
+})();
+__m["core/help-screen.js"] = (function () {
+const { h } = __m["core/ui.js"];
+const { phoneCard, showsPhone } = __m["core/phone-card.js"];
+
+const STEPS = 6;
+
+function renderHelp(container, ctx) {
+  const { t } = ctx.i18n;
+  const qa = (k, open, ...answer) => h("details", { class: "qa", id: `help-${k}`, open },
+    h("summary", {}, h("span", { text: t(`help.${k}.q`) })),
+    h("div", { class: "qa-a" }, ...answer));
+  const steps = h("ol", { class: "steps" }, Array.from({ length: STEPS }, (_, i) => h("li", { text: t(`help.how.s${i + 1}`) })));
+  const params = { backup: t("paylog.backup.download"), restore: t("settings.restore"), check: t("upd.check") };
+  container.replaceChildren(
+    h("h2", { text: t("help.title") }),
+    h("p", { class: "muted", id: "help-intro", text: t("help.intro") }),
+    qa("how", true, steps),
+    qa("get", false, h("p", { text: t("help.get.a") })),
+    qa("not", false, h("p", { text: t("help.not.a") })),
+    qa("need", false, h("p", { text: t("help.need.a") })),
+    qa("data", false, h("p", { text: t("help.data.a", params) })),
+    showsPhone(ctx) ? qa("phone", false, h("p", { text: t("help.phone.a") }), phoneCard(ctx, "help-qr")) : null,
+    qa("updates", false, h("p", { text: t("help.updates.a", params) })),
+  );
+}
+
+return { renderHelp };
+})();
 __m["core/sync.js"] = (function () {
 function createSync({ name, env = globalThis } = {}) {
   const subs = new Set();
@@ -5236,7 +6119,7 @@ function createSync({ name, env = globalThis } = {}) {
 return { createSync };
 })();
 __m["core/route.js"] = (function () {
-const SCREENS = Object.freeze(["dashboard", "bills", "subscriptions", "calendar", "reports", "settings"]);
+const SCREENS = Object.freeze(["dashboard", "bills", "subscriptions", "calendar", "reports", "settings", "help"]);
 const WITH_PARAM = new Set(["bills", "subscriptions"]);
 
 function parseRoute(hash, screenIds = SCREENS, fallback = "dashboard") {
@@ -5248,7 +6131,7 @@ function parseRoute(hash, screenIds = SCREENS, fallback = "dashboard") {
   } catch {
     param = undefined;
   }
-  if (name === "settings") return { name, param: undefined };
+  if (name === "settings" || name === "help") return { name, param: undefined };
   if (!screenIds.includes(name)) return { name: fallback, param: undefined };
   return { name, param: WITH_PARAM.has(name) ? param : undefined };
 }
@@ -5866,6 +6749,14 @@ const SUBSCRIPTION_TEMPLATES = Object.freeze([
   T("hbo-max", "HBO Max", 1099, "entertainment", "monthly", "https://www.hbomax.com/account"),
   T("canva-pro", "Canva Pro", 1500, "software_tools", "monthly", "https://www.canva.com/settings/billing-and-teams"),
 ]);
+const GENERIC_NAMES = Object.freeze({
+  "gym-membership": Object.freeze({ en: "Gym Membership", de: "Fitnessstudio", fr: "Salle de sport", es: "Gimnasio", zh: "健身房会员", tr: "Spor salonu üyeliği" }),
+});
+const templateName = (tpl, lang) => (GENERIC_NAMES[tpl.id] ? GENERIC_NAMES[tpl.id][lang] ?? GENERIC_NAMES[tpl.id].en : tpl.name);
+function localizeName(name, lang) {
+  for (const names of Object.values(GENERIC_NAMES)) if (Object.values(names).includes(name)) return names[lang] ?? names.en;
+  return name;
+}
 const getTemplate = (id) => SUBSCRIPTION_TEMPLATES.find((t) => t.id === id) ?? null;
 
 function subscriptionFromTemplate(templateId, overrides = {}, opts = {}) {
@@ -5907,7 +6798,7 @@ const digits = (p) => (typeof p === "string" ? p.replace(/[^0-9]/g, "") : "");
 const whatsappLink = (text, phone) => `https://wa.me/${digits(phone)}?text=${encodeURIComponent(text ?? "")}`;
 const smsLink = (text, phone) => `sms:${typeof phone === "string" ? phone.replace(/[^0-9+]/g, "") : ""}?&body=${encodeURIComponent(text ?? "")}`;
 
-return { SUBSCRIPTION_TEMPLATES, getTemplate, subscriptionFromTemplate, formatMoney, MESSAGE_TEMPLATES, reminderMessage, trialMessage, whatsappLink, smsLink };
+return { SUBSCRIPTION_TEMPLATES, GENERIC_NAMES, templateName, localizeName, getTemplate, subscriptionFromTemplate, formatMoney, MESSAGE_TEMPLATES, reminderMessage, trialMessage, whatsappLink, smsLink };
 })();
 __m["modules/billtrack/views/common.js"] = (function () {
 const { addDays, daysInMonth, diffDays, toIso, todayIso, weekday } = __m["core/dates.js"];
@@ -5920,7 +6811,7 @@ const { CATEGORIES, PAYMENT_METHODS, cleanRecord } = __m["modules/billtrack/logi
 const { paymentForBill, sortBills } = __m["modules/billtrack/logic/bills.js"];
 const { advanceBilling, nextBilling, paymentForSubscription, sortSubscriptions } = __m["modules/billtrack/logic/subscriptions.js"];
 const { monthlyAmount, yearlyAmount } = __m["modules/billtrack/logic/calc.js"];
-const { smsLink, whatsappLink } = __m["modules/billtrack/logic/templates.js"];
+const { localizeName, smsLink, whatsappLink } = __m["modules/billtrack/logic/templates.js"];
 
 const CATEGORY_ICONS = Object.freeze({
   housing: "🏠", utilities: "⚡", insurance: "🛡️", transportation: "🚗", phone_internet: "📱", entertainment: "🎬", software_tools: "💻",
@@ -6020,13 +6911,13 @@ const methodBadge = (ctx, m) => h("span", { class: "tag method-tag", text: `${me
 const autopayBadge = (ctx) => h("span", { class: "badge badge-ok autopay-badge", text: `🔁 ${ctx.i18n.t("bills.autopay")}` });
 const trialBadge = (ctx) => h("span", { class: "badge trial-badge", text: ctx.i18n.t("subscriptions.trial") });
 
-function barChart({ items, ariaLabel, formatValue, formatLabel = formatValue }) {
+function barChart({ items, ariaLabel, formatValue, formatLabel = formatValue, pair }) {
   const pct = barPercents(items.map((i) => i.value));
   return h("div", { class: "bar-chart", role: "group", "aria-label": ariaLabel },
     items.map((it, i) => {
       const fill = h("span", { class: "bar-fill" });
       fill.style.setProperty("--p", `${pct[i]}%`);
-      return h("div", { class: "bar-col", role: "img", "aria-label": `${it.label}: ${formatValue(it.value)}` },
+      return h("div", { class: "bar-col", role: "img", "aria-label": pair(it.label, formatValue(it.value)) },
         h("span", { class: "bar-amount", "aria-hidden": "true", text: it.value > 0 ? formatLabel(it.value) : "" }),
         h("span", { class: "bar-track", "aria-hidden": "true" }, fill),
         h("span", { class: "bar-name", "aria-hidden": "true", text: it.label }));
@@ -6069,8 +6960,10 @@ function calendarGrid(ctx, { year, month, eventsByDay, selected, today, onSelect
 }
 
 async function loadAll(ctx) {
-  const [bills, subs, payments] = await Promise.all(["bills", "subscriptions", "payments"].map((n) => ctx.store.list(n)));
+  let [bills, subs, payments] = await Promise.all(["bills", "subscriptions", "payments"].map((n) => ctx.store.list(n)));
   const pay = await ctx.pay.get();
+  const show = (r) => { const name = localizeName(r.name, ctx.i18n.lang); return name === r.name ? r : { ...r, name }; };
+  bills = bills.map(show); subs = subs.map(show);
   return {
     bills: sortBills(bills), subs: sortSubscriptions(subs), payments, lead: pay.reminderLeadDays, paper: pay.paper, today: todayIso(),
     bById: new Map(bills.map((b) => [b.id, b])), sById: new Map(subs.map((s) => [s.id, s])),
@@ -6239,7 +7132,7 @@ function openPayForm(ctx, { kind, item }) {
   const method = selectField({ label: t("payment.method"), value: "credit_card", options: methodOptions(ctx) });
   const notes = field({ label: t("payment.notes"), value: "", maxlength: 500, autocomplete: "off" });
   return openForm(ctx, {
-    title: `${t("bills.markPaid")}: ${item.name}`,
+    title: ctx.i18n.pair(t("bills.markPaid"), item.name),
     saveLabel: t("bills.markPaid"),
     groups: [{ legend: "", nodes: [date.element, amount.element, method.element, notes.element] }],
     onSave: async () => {
@@ -6361,18 +7254,18 @@ async function mountList(ctx, root) {
   function card(b) {
     const status = billStatus(b, data.payments, statusCtx(data));
     const info = billDueInfo(b, data.payments, data.today);
-    const dueLine = status === "paused" ? t("bills.paused") : info.dueDate ? `${t("bills.nextDue")}: ${fmtDate(ctx, info.dueDate)} · ${dueText(ctx, info.dueDate, data.today)}` : "";
+    const dueLine = status === "paused" ? t("bills.paused") : info.dueDate ? ctx.i18n.pair(t("bills.nextDue"), ctx.i18n.list([fmtDate(ctx, info.dueDate), dueText(ctx, info.dueDate, data.today)])) : "";
     return h("article", { class: "card item-card", "data-status": status },
       h("div", { class: "item-top" },
         h("span", { class: "row-icon", "aria-hidden": "true", text: categoryIcon(b.category) }),
         h("div", { class: "row-main" },
           h("a", { class: "item-name", href: `#/bills/${encodeURIComponent(b.id)}`, text: b.name }),
-          h("span", { class: "muted", text: [categoryName(ctx, b.category), b.provider].filter(Boolean).join(" · ") })),
+          h("span", { class: "muted", text: ctx.i18n.list([categoryName(ctx, b.category), b.provider]) })),
         h("div", { class: "item-amount" }, h("strong", { text: b.amount > 0 ? fmtMoney(ctx, b.amount) : "–" }), h("span", { class: "muted", text: frequencyLabel(ctx, b) }))),
       h("div", { class: "item-badges" }, statusBadge(ctx, status), b.autopay ? autopayBadge(ctx) : null, h("span", { class: "muted", text: dueRule(ctx, b) })),
       dueLine ? h("p", { class: "due-text", "data-status": status, text: dueLine }) : null,
       h("div", { class: "card-actions row" },
-        status === "paused" ? null : button({ label: `✓ ${t("bills.markPaid")}`, variant: "primary", ariaLabel: `${t("bills.markPaid")}: ${b.name}`, onClick: async () => { if (await openPayForm(ctx, { kind: "bill", item: b })) await reload(); } }),
+        status === "paused" ? null : button({ label: `✓ ${t("bills.markPaid")}`, variant: "primary", ariaLabel: ctx.i18n.pair(t("bills.markPaid"), b.name), onClick: async () => { if (await openPayForm(ctx, { kind: "bill", item: b })) await reload(); } }),
         h("a", { class: "btn", href: `#/bills/${encodeURIComponent(b.id)}`, text: t("common.details") })));
   }
 
@@ -6439,7 +7332,7 @@ async function mountDetail(ctx, root, id) {
     const info1 = h("section", { class: "card", "aria-labelledby": "bill-info-h" }, h("h3", { id: "bill-info-h", text: t("bills.details") }), kv([
       [t("bills.amount"), b.amount > 0 ? fmtMoney(ctx, b.amount) : ""], [t("bills.equivalent"), equivalentText(ctx, b)],
       [t("bills.frequency"), frequencyLabel(ctx, b)], [t("bills.dueDay"), dueRule(ctx, b)],
-      [t("bills.nextDue"), info.dueDate ? `${fmtDate(ctx, info.dueDate)} · ${dueText(ctx, info.dueDate, data.today)}` : ""],
+      [t("bills.nextDue"), info.dueDate ? ctx.i18n.list([fmtDate(ctx, info.dueDate), dueText(ctx, info.dueDate, data.today)]) : ""],
       [t("bills.autopay"), b.autopay ? t("common.yes") : t("common.no")], [t("bills.provider"), b.provider], [t("bills.accountNumber"), b.accountNumber],
       [t("bills.website"), link], [t("bills.notes"), b.notes], [t("bills.totalPaid"), paidTotal > 0 ? fmtMoney(ctx, paidTotal) : ""],
     ]));
@@ -6452,7 +7345,7 @@ async function mountDetail(ctx, root, id) {
               { key: "date", label: t("payment.date"), nowrap: true, render: (p) => fmtDate(ctx, p.date) },
               { key: "amount", label: t("payment.amount"), align: "num", render: (p) => (p.amount > 0 ? fmtMoney(ctx, p.amount) : "") },
               { key: "method", label: t("payment.method"), narrowHide: true, render: (p) => methodBadge(ctx, p.method) },
-              { key: "act", label: t("common.actions"), actions: true, render: (p) => button({ label: t("common.delete"), ariaLabel: `${t("payment.delete")}: ${fmtDate(ctx, p.date)}`, onClick: () => removePayment(p) }) },
+              { key: "act", label: t("common.actions"), actions: true, render: (p) => button({ label: t("common.delete"), ariaLabel: ctx.i18n.pair(t("payment.delete"), fmtDate(ctx, p.date)), onClick: () => removePayment(p) }) },
             ],
             rows: pays.slice(0, 100),
           })
@@ -6476,7 +7369,7 @@ const { paymentsFor } = __m["modules/billtrack/logic/bills.js"];
 const { subscriptionStatus } = __m["modules/billtrack/logic/status.js"];
 const { monthlyBurn, yearlyAmount } = __m["modules/billtrack/logic/calc.js"];
 const { cancelSubscription, liveSubscriptions, nextBilling, resumeSubscription, trialDaysLeft } = __m["modules/billtrack/logic/subscriptions.js"];
-const { SUBSCRIPTION_TEMPLATES } = __m["modules/billtrack/logic/templates.js"];
+const { SUBSCRIPTION_TEMPLATES, templateName } = __m["modules/billtrack/logic/templates.js"];
 const { categoryIcon, categoryName, categoryOptions, checkField, deletePayment, deleteSubscription, dueText, equivalentText, errText, fmtDate, fmtMoney, frequencyLabel, intValue, kv, linkButton, loadAll, methodBadge, moneyValue, openForm, openPayForm, readInt, readMoney, saveSubscription, selectField, shareUrl, statusBadge, trialBadge, trialText, smsUrl } = __m["modules/billtrack/views/common.js"];
 
 
@@ -6548,7 +7441,7 @@ async function openSubscriptionForm(ctx, sub = null, prefill = {}) {
 
 function templatePrefill(ctx, tpl, today = todayIso()) {
   return {
-    name: tpl.name, category: tpl.category, frequency: tpl.frequency, provider: tpl.name, cancelUrl: tpl.cancelUrl, startDate: today,
+    name: templateName(tpl, ctx.i18n.lang), category: tpl.category, frequency: tpl.frequency, provider: templateName(tpl, ctx.i18n.lang), cancelUrl: tpl.cancelUrl, startDate: today,
     amount: ctx.settings.currency === "USD" ? tpl.defaultAmount : 0,
   };
 }
@@ -6576,29 +7469,29 @@ async function mountList(ctx, root) {
       h("p", { class: "muted", text: t("subscriptions.quickAddHint") }),
       h("div", { class: "chip-row" }, SUBSCRIPTION_TEMPLATES.map((tpl) => h("button", {
         type: "button", class: "chip", "data-template": tpl.id, on: { click: () => add(templatePrefill(ctx, tpl, data.today)) },
-      }, h("span", { "aria-hidden": "true", text: categoryIcon(tpl.category) }), h("span", { text: tpl.name })))));
+      }, h("span", { "aria-hidden": "true", text: categoryIcon(tpl.category) }), h("span", { text: templateName(tpl, ctx.i18n.lang) })))));
   }
 
   function card(s) {
     const status = subscriptionStatus(s, statusCtx(data));
     const next = nextBilling(s, data.today);
     const left = trialDaysLeft(s, data.today);
-    const line = status === "cancelled" ? `${t("subscriptions.cancelled")}: ${fmtDate(ctx, s.cancelledAt)}`
+    const line = status === "cancelled" ? ctx.i18n.pair(t("subscriptions.cancelled"), fmtDate(ctx, s.cancelledAt))
       : status === "paused" ? t("bills.paused")
-      : s.isTrial && left !== null ? `${t("subscriptions.trialEnds")}: ${fmtDate(ctx, s.trialEndDate)} · ${dueText(ctx, s.trialEndDate, data.today)}`
-      : next ? `${t("subscriptions.nextBilling")}: ${fmtDate(ctx, next)} · ${dueText(ctx, next, data.today)}` : "";
+      : s.isTrial && left !== null ? ctx.i18n.pair(t("subscriptions.trialEnds"), ctx.i18n.list([fmtDate(ctx, s.trialEndDate), dueText(ctx, s.trialEndDate, data.today)]))
+      : next ? ctx.i18n.pair(t("subscriptions.nextBilling"), ctx.i18n.list([fmtDate(ctx, next), dueText(ctx, next, data.today)])) : "";
     const live = status !== "cancelled" && status !== "paused";
     return h("article", { class: "card item-card", "data-status": status },
       h("div", { class: "item-top" },
         h("span", { class: "row-icon", "aria-hidden": "true", text: categoryIcon(s.category) }),
         h("div", { class: "row-main" },
           h("a", { class: "item-name", href: `#/subscriptions/${encodeURIComponent(s.id)}`, text: s.name }),
-          h("span", { class: "muted", text: [categoryName(ctx, s.category), s.provider !== s.name ? s.provider : ""].filter(Boolean).join(" · ") })),
+          h("span", { class: "muted", text: ctx.i18n.list([categoryName(ctx, s.category), s.provider !== s.name ? s.provider : ""]) })),
         h("div", { class: "item-amount" }, h("strong", { text: s.amount > 0 ? fmtMoney(ctx, s.amount) : "–" }), h("span", { class: "muted", text: frequencyLabel(ctx, s) }))),
       h("div", { class: "item-badges" }, statusBadge(ctx, status), s.isTrial ? trialBadge(ctx) : null, h("span", { class: "muted", text: equivalentText(ctx, s) })),
       line ? h("p", { class: "due-text", "data-status": status, text: line }) : null,
       h("div", { class: "card-actions row" },
-        live ? button({ label: `✓ ${t("subscriptions.markPaid")}`, variant: "primary", ariaLabel: `${t("subscriptions.markPaid")}: ${s.name}`, onClick: async () => { if (await openPayForm(ctx, { kind: "subscription", item: s })) await reload(); } }) : null,
+        live ? button({ label: `✓ ${t("subscriptions.markPaid")}`, variant: "primary", ariaLabel: ctx.i18n.pair(t("subscriptions.markPaid"), s.name), onClick: async () => { if (await openPayForm(ctx, { kind: "subscription", item: s })) await reload(); } }) : null,
         h("a", { class: "btn", href: `#/subscriptions/${encodeURIComponent(s.id)}`, text: t("common.details") })));
   }
 
@@ -6695,7 +7588,7 @@ async function mountDetail(ctx, root, id) {
     const link = (url) => (url ? h("a", { href: url, target: "_blank", rel: "noopener noreferrer", text: url }) : "");
     const info = h("section", { class: "card", "aria-labelledby": "sub-info-h" }, h("h3", { id: "sub-info-h", text: t("subscriptions.details") }), kv([
       [t("subscriptions.amount"), s.amount > 0 ? fmtMoney(ctx, s.amount) : ""], [t("bills.equivalent"), equivalentText(ctx, s)], [t("subscriptions.frequency"), frequencyLabel(ctx, s)],
-      [t("subscriptions.startDate"), fmtDate(ctx, s.startDate)], [t("subscriptions.nextBilling"), next ? `${fmtDate(ctx, next)} · ${dueText(ctx, next, data.today)}` : ""],
+      [t("subscriptions.startDate"), fmtDate(ctx, s.startDate)], [t("subscriptions.nextBilling"), next ? ctx.i18n.list([fmtDate(ctx, next), dueText(ctx, next, data.today)]) : ""],
       [t("subscriptions.trialEndDate"), s.isTrial ? fmtDate(ctx, s.trialEndDate) : ""], [t("subscriptions.cancelled"), cancelled ? fmtDate(ctx, s.cancelledAt) : ""],
       [t("subscriptions.lastUsed"), fmtDate(ctx, s.lastUsedAt)], [t("subscriptions.provider"), s.provider], [t("subscriptions.cancelUrl"), link(s.cancelUrl)],
       [t("subscriptions.website"), link(s.website)], [t("subscriptions.notes"), s.notes], [t("bills.totalPaid"), paidTotal > 0 ? fmtMoney(ctx, paidTotal) : ""],
@@ -6709,7 +7602,7 @@ async function mountDetail(ctx, root, id) {
               { key: "date", label: t("payment.date"), nowrap: true, render: (p) => fmtDate(ctx, p.date) },
               { key: "amount", label: t("payment.amount"), align: "num", render: (p) => (p.amount > 0 ? fmtMoney(ctx, p.amount) : "") },
               { key: "method", label: t("payment.method"), narrowHide: true, render: (p) => methodBadge(ctx, p.method) },
-              { key: "act", label: t("common.actions"), actions: true, render: (p) => button({ label: t("common.delete"), ariaLabel: `${t("payment.delete")}: ${fmtDate(ctx, p.date)}`, onClick: () => removePayment(p) }) },
+              { key: "act", label: t("common.actions"), actions: true, render: (p) => button({ label: t("common.delete"), ariaLabel: ctx.i18n.pair(t("payment.delete"), fmtDate(ctx, p.date)), onClick: () => removePayment(p) }) },
             ],
             rows: pays.slice(0, 100),
           })
@@ -6757,7 +7650,7 @@ async function mountDashboard(ctx, root) {
     return h("section", { class: "card burn-card", id: "dash-burn", "aria-labelledby": "dash-burn-h" },
       h("h3", { id: "dash-burn-h", class: "burn-label", text: t("dashboard.monthlyBurn") }),
       h("p", { class: "burn-amount", id: "dash-burn-amount", text: fmtMoney(ctx, monthlyBurn(data.bills, data.subs)) }),
-      h("p", { class: "burn-sub", id: "dash-burn-year", text: `${t("dashboard.yearlyProjection")}: ${fmtMoney(ctx, yearlyBurn(data.bills, data.subs))}` }),
+      h("p", { class: "burn-sub", id: "dash-burn-year", text: ctx.i18n.pair(t("dashboard.yearlyProjection"), fmtMoney(ctx, yearlyBurn(data.bills, data.subs))) }),
       h("p", { class: "muted", text: t("dashboard.burnCounts", { bills: data.bills.filter((b) => b.active !== false).length, subs: live }) }));
   }
 
@@ -6774,8 +7667,8 @@ async function mountDashboard(ctx, root) {
         s.amount > 0 ? h("span", { class: "row-amount", text: t("dashboard.thenCharge", { amount: fmtMoney(ctx, s.amount) }) }) : null,
         h("div", { class: "row-actions" },
           s.cancelUrl ? linkButton({ href: s.cancelUrl, label: t("subscriptions.cancelLink"), icon: "↗", external: true }) : null,
-          linkButton({ href: shareUrl(trialText(ctx, s, dueText(ctx, s.trialEndDate, data.today), data.today)), icon: "💬", cls: "btn-wa btn-icon", ariaLabel: `${t("common.shareWhatsApp")}: ${s.name}`, external: true }),
-          linkButton({ href: smsUrl(trialText(ctx, s, dueText(ctx, s.trialEndDate, data.today), data.today)), icon: "✉️", cls: "btn-sms btn-icon", ariaLabel: `${t("common.shareSms")}: ${s.name}` }))))));
+          linkButton({ href: shareUrl(trialText(ctx, s, dueText(ctx, s.trialEndDate, data.today), data.today)), icon: "💬", cls: "btn-wa btn-icon", ariaLabel: ctx.i18n.pair(t("common.shareWhatsApp"), s.name), external: true }),
+          linkButton({ href: smsUrl(trialText(ctx, s, dueText(ctx, s.trialEndDate, data.today), data.today)), icon: "✉️", cls: "btn-sms btn-icon", ariaLabel: ctx.i18n.pair(t("common.shareSms"), s.name) }))))));
   }
 
   function upcoming() {
@@ -6788,13 +7681,13 @@ async function mountDashboard(ctx, root) {
             h("span", { class: "row-icon", "aria-hidden": "true", text: categoryIcon(r.item.category) }),
             h("div", { class: "row-main" },
               h("a", { class: "item-name", href: detailHref(r.kind, r.item), text: r.item.name }),
-              h("span", { class: "muted", text: `${fmtDate(ctx, r.date)} · ${dueText(ctx, r.date, data.today)}` })),
+              h("span", { class: "muted", text: ctx.i18n.list([fmtDate(ctx, r.date), dueText(ctx, r.date, data.today)]) })),
             status === "active" ? null : statusBadge(ctx, status),
             h("span", { class: "row-amount", text: r.amount > 0 ? fmtMoney(ctx, r.amount) : "" }),
             h("div", { class: "row-actions" },
-              button({ label: `✓ ${t("bills.markPaid")}`, ariaLabel: `${t("bills.markPaid")}: ${r.item.name}`, onClick: async () => { if (await openPayForm(ctx, { kind: r.kind, item: r.item })) await reload(); } }),
-              linkButton({ href: shareUrl(reminderText(ctx, r.item, dueText(ctx, r.date, data.today))), icon: "💬", cls: "btn-wa btn-icon", ariaLabel: `${t("common.shareWhatsApp")}: ${r.item.name}`, external: true }),
-              linkButton({ href: smsUrl(reminderText(ctx, r.item, dueText(ctx, r.date, data.today))), icon: "✉️", cls: "btn-sms btn-icon", ariaLabel: `${t("common.shareSms")}: ${r.item.name}` })));
+              button({ label: `✓ ${t("bills.markPaid")}`, ariaLabel: ctx.i18n.pair(t("bills.markPaid"), r.item.name), onClick: async () => { if (await openPayForm(ctx, { kind: r.kind, item: r.item })) await reload(); } }),
+              linkButton({ href: shareUrl(reminderText(ctx, r.item, dueText(ctx, r.date, data.today))), icon: "💬", cls: "btn-wa btn-icon", ariaLabel: ctx.i18n.pair(t("common.shareWhatsApp"), r.item.name), external: true }),
+              linkButton({ href: smsUrl(reminderText(ctx, r.item, dueText(ctx, r.date, data.today))), icon: "✉️", cls: "btn-sms btn-icon", ariaLabel: ctx.i18n.pair(t("common.shareSms"), r.item.name) })));
         }))
       : h("p", { class: "muted", text: tn("dashboard.noUpcoming", UPCOMING_DAYS) });
     return h("section", { class: "dash-section card", id: "dash-upcoming", "aria-labelledby": "dash-up-h" },
@@ -6917,11 +7810,11 @@ async function mountCalendar(ctx, root) {
             h("span", { class: "row-icon", "aria-hidden": "true", text: e.icon }),
             h("div", { class: "row-main" },
               e.item ? h("a", { class: "item-name", href: `#/${e.kind === "bill" ? "bills" : "subscriptions"}/${encodeURIComponent(e.item.id)}`, text: e.item.name }) : h("strong", { text: t("common.unknown") }),
-              h("span", { class: "muted", text: [t(e.kind === "bill" ? "calendar.bill" : "calendar.subscription"), e.item ? categoryName(ctx, e.item.category) : ""].filter(Boolean).join(" · ") })),
+              h("span", { class: "muted", text: ctx.i18n.list([t(e.kind === "bill" ? "calendar.bill" : "calendar.subscription"), e.item ? categoryName(ctx, e.item.category) : ""]) })),
             h("span", { class: "cal-chip", "data-state": e.state, text: t(`calendar.state.${e.state}`) }),
             h("span", { class: "row-amount", text: e.amount > 0 ? fmtMoney(ctx, e.amount) : "" }),
             e.item && (e.state === "upcoming" || e.state === "overdue")
-              ? h("div", { class: "row-actions" }, button({ label: `✓ ${t("bills.markPaid")}`, ariaLabel: `${t("bills.markPaid")}: ${e.item.name}`, onClick: async () => { if (await openPayForm(ctx, { kind: e.kind, item: e.item })) await reload(); } }))
+              ? h("div", { class: "row-actions" }, button({ label: `✓ ${t("bills.markPaid")}`, ariaLabel: ctx.i18n.pair(t("bills.markPaid"), e.item.name), onClick: async () => { if (await openPayForm(ctx, { kind: e.kind, item: e.item })) await reload(); } }))
               : null)))
         : h("p", { class: "muted", text: t("calendar.noPayments") }));
   }
@@ -6975,14 +7868,14 @@ function buildPaymentSummary(ctx, data) {
   const { L } = d;
   return h("div", { class: "rc-doc" },
     h("h2", { text: `${d.title} ${d.year}` }),
-    h("p", { text: `${L("print.monthly", "Monthly total")}: ${d.monthly} · ${L("print.yearly", "Yearly total")}: ${d.yearly}` }),
+    h("p", { text: ctx.i18n.list([ctx.i18n.pair(L("print.monthly", "Monthly total"), d.monthly), ctx.i18n.pair(L("print.yearly", "Yearly total"), d.yearly)]) }),
     h("table", { class: "rc-table" },
       h("thead", {}, h("tr", {}, h("th", { text: L("print.col.category", "Category") }), h("th", { text: L("print.col.count", "Items") }), h("th", { text: L("print.col.monthly", "Per month") }))),
       h("tbody", {}, d.categories.map((r) => h("tr", {}, h("td", { text: r.name }), h("td", { text: r.count }), h("td", { text: r.money }))))),
     h("table", { class: "rc-table" },
       h("thead", {}, h("tr", {}, h("th", { text: L("print.col.month", "Month") }), h("th", { text: L("print.col.paid", "Paid") }))),
       h("tbody", {}, d.months.map((m) => h("tr", {}, h("td", { text: m.name }), h("td", { text: m.money }))))),
-    h("p", { class: "rc-total-line", text: `${L("print.total", "Total")}: ${d.total}` }));
+    h("p", { class: "rc-total-line", text: ctx.i18n.pair(L("print.total", "Total"), d.total) }));
 }
 
 function paymentSummaryDoc(ctx, data) {
@@ -6992,6 +7885,7 @@ function paymentSummaryDoc(ctx, data) {
     id: `payment-summary-${d.year}`,
     title: `${d.title} ${d.year}`,
     period: "",
+    punct: ctx.i18n.punct,
     sections: [
       { kind: "kv", rows: [[L("print.monthly", "Monthly total"), d.monthly], [L("print.yearly", "Yearly total"), d.yearly]] },
       { kind: "table", columns: [
@@ -7049,16 +7943,16 @@ async function mountReports(ctx, root) {
     const delta = cmp.change === null ? t("reports.noPrevious") : `${cmp.change > 0 ? "+" : ""}${formatPercent(cmp.change)} ${t("reports.vsLastMonth")}`;
     const stat = (id, label, value, note) => h("div", { class: "stat", id }, h("span", { class: "stat-label", text: label }), h("span", { class: "stat-value", text: value }), note ? h("span", { class: "muted", text: note }) : null);
     return h("div", { class: "stat-grid" },
-      stat("rep-burn", t("dashboard.monthlyBurn"), fmtMoney(ctx, monthlyBurn(data.bills, data.subs)), `${t("dashboard.yearlyProjection")}: ${fmtMoney(ctx, yearlyBurn(data.bills, data.subs))}`),
-      stat("rep-paid-month", t("reports.paidThisMonth"), fmtMoney(ctx, cmp.now), `${fmtMoney(ctx, cmp.before)} ${t("reports.lastMonth")} · ${delta}`),
+      stat("rep-burn", t("dashboard.monthlyBurn"), fmtMoney(ctx, monthlyBurn(data.bills, data.subs)), ctx.i18n.pair(t("dashboard.yearlyProjection"), fmtMoney(ctx, yearlyBurn(data.bills, data.subs)))),
+      stat("rep-paid-month", t("reports.paidThisMonth"), fmtMoney(ctx, cmp.now), ctx.i18n.list([`${fmtMoney(ctx, cmp.before)} ${t("reports.lastMonth")}`, delta])),
       stat("rep-yearly", `${t("reports.yearlyTotal")} ${year}`, fmtMoney(ctx, paidYear), t("reports.paidInYear")));
   }
 
   function costs(values) {
     const items = values.map((v, i) => ({ label: formatDate(toIso(year, i + 1, 1), { month: "short" }), value: v }));
-    return h("section", { class: "card", id: "rep-monthly", "aria-labelledby": "rep-monthly-h" }, h("h3", { id: "rep-monthly-h", text: `${t("reports.monthlyCosts")} · ${year}` }),
+    return h("section", { class: "card", id: "rep-monthly", "aria-labelledby": "rep-monthly-h" }, h("h3", { id: "rep-monthly-h", text: ctx.i18n.list([t("reports.monthlyCosts"), year]) }),
       values.some((v) => v > 0)
-        ? barChart({ items, ariaLabel: t("reports.monthlyCosts"), formatValue: (v) => fmtMoney(ctx, v), formatLabel: compact })
+        ? barChart({ items, ariaLabel: t("reports.monthlyCosts"), formatValue: (v) => fmtMoney(ctx, v), formatLabel: compact, pair: ctx.i18n.pair })
         : h("p", { class: "muted", text: t("reports.noData") }));
   }
 
@@ -7075,7 +7969,7 @@ async function mountReports(ctx, root) {
     const out = h("p", { class: "savings-result", id: "rep-savings-result", "aria-live": "polite" });
     const paintResult = () => {
       const r = savingsIfCancelled(data.subs, [...picked]);
-      out.replaceChildren(h("strong", { text: `${t("reports.potentialSavings")}: ` }), `${fmtMoney(ctx, r.monthlyMinor)}${t("common.perMonth")} → ${fmtMoney(ctx, r.yearlyMinor)}${t("common.perYear")}`);
+      out.replaceChildren(h("strong", { text: `${ctx.i18n.pair(t("reports.potentialSavings"), "")}` }), `${fmtMoney(ctx, r.monthlyMinor)}${t("common.perMonth")} → ${fmtMoney(ctx, r.yearlyMinor)}${t("common.perYear")}`);
     };
     paintResult();
     const list = subs.length
@@ -7131,6 +8025,8 @@ const { renderSettings } = __m["core/settings-screen.js"];
 const { needsFileDelivery, printDocument } = __m["core/print.js"];
 const { deliverPdf, docToPdf } = __m["core/canvas-doc.js"];
 const { initPwa } = __m["core/pwa.js"];
+const { checkForUpdate } = __m["core/update.js"];
+const { renderHelp } = __m["core/help-screen.js"];
 const { errorKey } = __m["core/safe.js"];
 const { createSync } = __m["core/sync.js"];
 const { keyOf, parseRoute } = __m["core/route.js"];
@@ -7215,6 +8111,7 @@ async function main() {
           ctx.notify(ctx.i18n.t("print.error"), "error");
         }
       },
+      checkUpdate: () => checkUpdate(),
       onExternalChange: (fn) => { reload = fn; },
       adoptSettings: async (next) => {
         build(saveSettings(ls, settingsKey, next));
@@ -7259,6 +8156,51 @@ async function main() {
   langSel.onchange = () => ctx.updateSettings(applyLanguage(ctx.settings, langSel.value));
   const nav = document.getElementById("main-nav");
 
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const glyph = (paths) => {
+    const svg = document.createElementNS(SVGNS, "svg");
+    for (const [k, v] of [["viewBox", "0 0 24 24"], ["width", "22"], ["height", "22"], ["fill", "none"], ["stroke", "currentColor"], ["stroke-width", "2"], ["stroke-linecap", "round"], ["stroke-linejoin", "round"], ["aria-hidden", "true"]]) svg.setAttribute(k, v);
+    for (const d of paths) { const p = document.createElementNS(SVGNS, "path"); p.setAttribute("d", d); svg.append(p); }
+    return svg;
+  };
+  const topUpdate = document.getElementById("top-update");
+  const topHelp = document.getElementById("top-help");
+  topUpdate.replaceChildren(glyph(["M20 12a8 8 0 1 1-2.6-5.9", "M20 4v5h-5"]));
+  topHelp.replaceChildren(glyph(["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M9.6 9.4a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1.9-1.1 1.7", "M12 17h.01"]));
+  topUpdate.addEventListener("click", () => ctx.checkUpdate());
+  const paintTopButtons = () => {
+    const { t } = ctx.i18n;
+    for (const [el, key] of [[topUpdate, "upd.check"], [topHelp, "help.title"]]) { el.setAttribute("aria-label", t(key)); el.setAttribute("title", t(key)); }
+    if (route.name === "help") topHelp.setAttribute("aria-current", "page"); else topHelp.removeAttribute("aria-current");
+  };
+
+  let checking = false;
+  const checkUpdate = async () => {
+    if (checking) return;
+    checking = true;
+    topUpdate.setAttribute("aria-busy", "true"); topUpdate.classList.add("spin");
+    const { t } = ctx.i18n;
+    try {
+      const r = await checkForUpdate({ currentVersion: config.version, versionUrl: config.updateUrl, app: config.updateApp });
+      if (r.kind === "sw-available" || r.kind === "available") {
+        const bar = document.getElementById("pwa-bar");
+        const say = (text, ...actions) => bar.replaceChildren(h("div", { class: "banner row", role: "status", id: "update-banner" }, h("span", { id: "update-msg", text }), ...actions));
+        const later = button({ id: "update-later", label: t("pwa.dismiss"), onClick: () => bar.replaceChildren() });
+        if (r.kind === "sw-available") say(t("upd.swReady"), button({ id: "update-now", label: t("upd.now"), variant: "primary", onClick: () => r.apply() }), later);
+        else say(t("upd.fileAvailable", { v: r.version }), later);
+      } else {
+        const key = r.kind === "latest" ? "upd.latest" : r.kind === "offline" ? "upd.offline" : "upd.error";
+        ctx.notify(t(key, { v: config.version }), "info");
+      }
+    } catch (e) {
+      console.error(e);
+      ctx.notify(t("upd.error"), "info");
+    } finally {
+      checking = false;
+      topUpdate.removeAttribute("aria-busy"); topUpdate.classList.remove("spin");
+    }
+  };
+
   const paintChrome = () => {
     const { t, lang } = ctx.i18n;
     document.title = `${t("app.title")} · ${t("app.subtitle")}`;
@@ -7268,6 +8210,7 @@ async function main() {
     langSel.value = lang;
     langSel.setAttribute("aria-label", t("settings.language"));
     nav.setAttribute("aria-label", t("nav.menu"));
+    paintTopButtons();
     nav.replaceChildren(...NAV.map((s) => h("a", { class: "nav-link", id: `nav-${s.id}`, href: `#/${s.id}`, "aria-current": route.name === s.id ? "page" : "false" },
       h("span", { class: "nav-icon", "aria-hidden": "true", text: s.icon }), h("span", { class: "nav-text", text: t(s.labelKey) }))));
     const vol = document.getElementById("volatile-note");
@@ -7306,9 +8249,9 @@ async function main() {
     }
     paintChrome();
     try {
-      if (to.name === "settings") {
+      if (to.name === "settings" || to.name === "help") {
         const stage = h("div");
-        await renderSettings(stage, ctx);
+        if (to.name === "help") renderHelp(stage, ctx); else await renderSettings(stage, ctx);
         if (mine !== shown) return;
         panel.replaceChildren(...stage.childNodes);
       } else {

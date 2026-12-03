@@ -162,7 +162,7 @@ export function buildCashView(ctx, { data, range }) {
         ? h("ul", { class: "bars", id: "cash-categories" }, ...cats.map((r) => h("li", { class: "bar-row" },
             h("span", { class: "bar-label", text: catLabel(ctx, r.category) }),
             bar(r.share * 100),
-            h("span", { class: "bar-value", text: `${fmt(r.totalMinor)} · ${formatPercent(Math.round(r.share * 1000) / 10)}` }))))
+            h("span", { class: "bar-value", text: ctx.i18n.list([fmt(r.totalMinor), formatPercent(Math.round(r.share * 1000) / 10)]) }))))
         : h("p", { class: "muted", text: t("exp.empty") })),
   ].filter(Boolean);
 }

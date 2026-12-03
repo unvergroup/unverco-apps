@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src https://unvergroup.github.io/unverco-apps/claimtag/version.json; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#1f4e79">
   <meta name="color-scheme" content="light dark">
   <title>Claimtag</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="icons/favicon-16.png" type="image/png" sizes="16x16">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="app.css">
   <link rel="stylesheet" href="modules/repairs/repairs.css">
@@ -19,10 +20,12 @@
   <a class="skip-link" href="#panel">Skip to content</a>
   <header class="app-header no-print">
     <div class="header-row">
-      <h1 id="app-title"><img class="brand-icon" src="icons/icon.svg" alt="" width="34" height="34"><span id="app-title-text">Claimtag</span></h1>
+      <h1 id="app-title"><img class="brand-icon" src="icons/app-icon-96.png" alt="" width="34" height="34"><span id="app-title-text">Claimtag</span></h1>
       <div class="header-actions">
         <div id="top-actions" class="top-actions"></div>
         <select id="lang-select" class="btn btn-secondary lang-select" aria-label="Language"></select>
+        <button type="button" id="help-btn" class="btn btn-secondary icon-btn" aria-label="Help" title="Help"><svg class="hi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
+        <button type="button" id="update-btn" class="btn btn-secondary icon-btn" aria-label="Check for updates" title="Check for updates"><svg class="hi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button>
         <button type="button" id="settings-btn" class="btn btn-secondary">Settings</button>
       </div>
     </div>

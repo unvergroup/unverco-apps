@@ -19,7 +19,8 @@ import { mountMonth } from "./modules/habits/views/month.js";
 import { mountYear } from "./modules/habits/views/year.js";
 import { mountHabits } from "./modules/habits/views/habits.js";
 import { mountMore } from "./modules/habits/views/more.js";
-import { backupStatus } from "./modules/habits/views/common.js";
+import { backupStatus, setTopbarExtra } from "./modules/habits/views/common.js";
+import { checkForUpdate } from "./core/update.js";
 
 const NAV = [
   { id: "today", icon: "today", key: "nav.today", mount: mountToday },
@@ -109,16 +110,55 @@ async function main() {
     onExternalChange: (fn) => { reload = fn; },
     async setSettings(next) {
       const focusId = document.activeElement?.id;
+      const before = i18n;
       settings = { ...settings, ...next };
       try { ls?.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* depo kapali: yalniz bu oturum */ }
       await loadMessages(settings.lang);
       i18n = createI18n({ lang: settings.lang });
+      if (i18n.lang !== before.lang) { try { await repo.relocalize(before.t, i18n.t); } catch (e) { console.error(e); } } // hazir alışkanlıklar yeni dilde görünsün
       applyTheme();
       await show(route);
       if (focusId) document.getElementById(focusId)?.focus();
     },
     paintChrome: () => paintChrome(),
     langOptions: () => LANGS.map((l) => ({ value: l, label: LANG_NAMES[l] })),
+  };
+
+  // ---- guncelleme denetimi (kural 20): sag ustte HER ekranda (Welcome dahil) ----
+  ctx.updateButton = () => h("button", { type: "button", class: "btn btn--icon", id: "top-update", "aria-label": i18n.t("upd.check"), title: i18n.t("upd.check"), on: { click: () => ctx.checkUpdate() } }, icon("refresh", { size: 20 }));
+  setTopbarExtra(() => ctx.updateButton());
+  let checking = false;
+  ctx.checkUpdate = async () => {
+    if (checking) return;
+    checking = true;
+    const t = (k, p) => i18n.t(k, p);
+    const b = document.getElementById("top-update");
+    if (b) { b.setAttribute("aria-busy", "true"); b.classList.add("spin"); }
+    try {
+      const r = await checkForUpdate({ currentVersion: config.version, versionUrl: config.updateUrl, app: config.updateApp });
+      document.getElementById("update-dlg")?.remove();
+      if (r.kind === "sw-available" || r.kind === "available") {
+        const tid = "update-dlg-title";
+        const dlg = h("dialog", { class: "dialog", id: "update-dlg", "aria-labelledby": tid },
+          h("h2", { id: tid, text: t("upd.available") }),
+          h("p", { id: "update-msg", text: r.kind === "available" ? t("upd.fileAvailable", { v: r.version }) : t("upd.swReady") }),
+          h("div", { class: "dialog-actions" },
+            h("button", { type: "button", class: "btn", id: "update-later", text: t("common.close"), on: { click: () => dlg.close() } }),
+            r.kind === "sw-available" ? h("button", { type: "button", class: "btn btn--gold", id: "update-now", text: t("upd.now"), on: { click: () => { dlg.close(); r.apply(); } } }) : null));
+        dlg.addEventListener("close", () => dlg.remove());
+        document.body.append(dlg);
+        dlg.showModal();
+      } else {
+        ctx.notify(t(r.kind === "latest" ? "upd.latest" : r.kind === "offline" ? "upd.offline" : "upd.error", { v: config.version }), "info", { ms: 6000 });
+      }
+    } catch (e) {
+      console.error(e);
+      ctx.notify(t("upd.error"), "info");
+    } finally {
+      checking = false;
+      const b2 = document.getElementById("top-update");
+      if (b2) b2.removeAttribute("aria-busy");
+    }
   };
 
   // ---- kabuk ----

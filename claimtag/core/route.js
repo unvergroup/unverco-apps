@@ -4,7 +4,7 @@ export function parseRoute(hash, screenIds, fallback) {
   let name = parts[0] ?? "";
   if (name === "job") name = "pickup";
   const param = parts[1] ? decodeURIComponent(parts[1]) : undefined;
-  if (name === "settings") return { name, param: undefined };
+  if (name === "settings" || name === "help") return { name, param: undefined };
   if (!screenIds.includes(name)) return { name: fallback, param: undefined };
   return { name, param: name === "pickup" ? param : undefined };
 }

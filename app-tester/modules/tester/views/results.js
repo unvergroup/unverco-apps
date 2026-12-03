@@ -3,6 +3,7 @@ import { h, button, setChildren } from "../../../core/ui.js";
 import { requestPrint } from "../../../core/print.js";
 import { copyText } from "../logic/clipboard.js";
 import { effectiveVerdict, failureEnvironments, filterFailures, sortFailures, VERDICT_KEY } from "../logic/verdict.js";
+import { envShort, localData } from "../logic/loc.js";
 import { buildPrintReport } from "./print-report.js";
 import { counts, honestyNote, metaList, openImportDialog, verdictBadge } from "./common.js";
 
@@ -24,7 +25,7 @@ function failureCard(ctx, f) {
     h("h3", { class: "failure-check", text: f.check || f.id }),
     h("p", { class: "failure-msg", text: f.message }),
     h("dl", { class: "meta" },
-      ...fieldRow("failure.env", f.environment), ...fieldRow("failure.profile", f.profile),
+      ...fieldRow("failure.env", envShort(f.environment)), ...fieldRow("failure.profile", f.profile),
       ...(f.screenshot ? [h("dt", { text: t("failure.screenshot") }), h("dd", {}, h("code", { class: "path", text: f.screenshot }), h("small", { class: "muted", text: ` ${t("failure.screenshotHint")}` }))] : [])),
     f.repro ? h("div", {}, h("h4", { text: t("failure.repro") }), h("pre", { class: "repro", text: f.repro })) : null,
     h("div", { class: "fix" },
@@ -35,7 +36,8 @@ function failureCard(ctx, f) {
 
 export async function mountResults(ctx, root, id) {
   const { t, i18n } = ctx;
-  const entry = id ? ctx.history.get(id) : ctx.history.latest();
+  const stored = id ? ctx.history.get(id) : ctx.history.latest();
+  const entry = stored ? { ...stored, data: localData(ctx, stored) } : null;
   if (!entry) {
     setChildren(root, h("h1", { text: t("results.title") }), h("section", { class: "card empty-hero" }, h("p", { id: "results-none", text: t("results.none") }), button({ id: "results-import", label: t("results.noneAction"), variant: "primary", glyph: "upload", onClick: () => openImportDialog(ctx) })), honestyNote(t));
     return;
@@ -70,7 +72,7 @@ export async function mountResults(ctx, root, id) {
       metaList(ctx, entry)),
     h("h2", { id: "failures-h", text: i18n.tn("results.failures", all.length) }),
     all.length ? h("div", { class: "filters", role: "group", "aria-label": t("results.filters") },
-      sel("filter-env", t("filter.env"), filters.environment, [{ value: "all", label: t("filter.all") }, ...envs.map((e) => ({ value: e, label: e }))], (v) => { filters.environment = v; paintList(); }),
+      sel("filter-env", t("filter.env"), filters.environment, [{ value: "all", label: t("filter.all") }, ...envs.map((e) => ({ value: e, label: envShort(e) }))], (v) => { filters.environment = v; paintList(); }),
       sel("filter-priority", t("filter.priority"), filters.priority, [{ value: "all", label: t("filter.all") }, ...["P0", "P1", "P2"].map((p) => ({ value: p, label: t(`priority.${p}`) }))], (v) => { filters.priority = v; paintList(); })) : null,
     all.length ? info : null,
     list,

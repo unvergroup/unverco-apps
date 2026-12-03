@@ -67,6 +67,7 @@ export async function mountWelcome(ctx, root) {
     : null;
   paint();
   root.replaceChildren(h("div", { class: "welcome" },
+    h("div", { class: "topbar-upd" }, ctx.updateButton()),
     h("div", { class: "w-hero" },
       h("div", { class: "w-lang" }, icon("globe", { size: 18 }), h("label", { class: "select" }, lang, icon("down", { size: 16 }))),
       ctx.appIcon("w-icon", t("app.name")),

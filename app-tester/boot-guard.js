@@ -1,6 +1,6 @@
 /* Eski tarayici korumasi. ES5, klasik betik (modul degil): uygulamadan ONCE yuklenir, ayristirmasi hicbir modern ozelligine bagli degildir.
    1) Eksik tarayici ozelliklerini kucuk yedeklerle doldurur (structuredClone, replaceChildren, <dialog>).
-   2) Uygulama acilmazsa (modul yuklenemedi, baslangicta hata, zaman asimi) bos ekran yerine 5 dilde sade bir uyari gosterir.
+   2) Uygulama acilmazsa (modul yuklenemedi, baslangicta hata, zaman asimi) bos ekran yerine 6 dilde (+ pt) sade bir uyari gosterir.
    Uygulama acilinca app.js __unvercoBoot.ready() cagirir; uyari kalkar. CSP script-src 'self' ile uyumlu: satir ici betik yok, stil CSSOM ile. */
 (function (w, d) {
   "use strict";
@@ -53,8 +53,10 @@
     en: ["The app could not start", "This browser may be too old. Please update Chrome or Safari, then reload this page."],
     es: ["La aplicación no pudo iniciarse", "Es posible que este navegador sea demasiado antiguo. Actualiza Chrome o Safari y vuelve a cargar esta página."],
     fr: ["L’application n’a pas pu démarrer", "Ce navigateur est peut-être trop ancien. Mettez à jour Chrome ou Safari, puis rechargez cette page."],
-    de: ["Die App konnte nicht gestartet werden", "Dieser Browser ist möglicherweise zu alt. Bitte aktualisieren Sie Chrome oder Safari und laden Sie die Seite neu."],
-    pt: ["O aplicativo não pôde iniciar", "Este navegador pode ser muito antigo. Atualize o Chrome ou o Safari e recarregue esta página."]
+    de: ["Die App konnte nicht gestartet werden", "Dieser Browser ist möglicherweise zu alt. Bitte aktualisiere Chrome oder Safari und lade die Seite neu."],
+    pt: ["O aplicativo não pôde iniciar", "Este navegador pode ser muito antigo. Atualize o Chrome ou o Safari e recarregue esta página."],
+    zh: ["应用无法启动", "此浏览器可能太旧。请更新 Chrome 或 Safari，然后重新加载此页面。"],
+    tr: ["Uygulama başlatılamadı", "Bu tarayıcı çok eski olabilir. Chrome’u ya da Safari’yi güncelle, sonra bu sayfayı yeniden yükle."]
   };
   var done = false, box = null;
 

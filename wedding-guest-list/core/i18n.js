@@ -4,6 +4,7 @@
 import es from "../locales/es.js";
 import fr from "../locales/fr.js";
 import de from "../locales/de.js";
+import zh from "../locales/zh.js";
 import tr from "../locales/tr.js";
 
 export const CURRENCIES = ["USD", "EUR", "GBP", "CAD", "AUD", "TRY", "JPY"];
@@ -13,6 +14,7 @@ export const LOCALES = [
   { id: "de-DE", label: "Deutsch" },
   { id: "fr-FR", label: "Français" },
   { id: "es-ES", label: "Español" },
+  { id: "zh-CN", label: "简体中文" },
   { id: "tr-TR", label: "Türkçe" },
 ];
 
@@ -72,12 +74,33 @@ export const MESSAGES = {
     "backup.error.too_many": "This backup has too many records (over 5,000 in one list), so it was not restored. Nothing was changed.",
     "backup.error.demo_limit": "This backup holds more guests or tables than the demo allows, so it was not restored. Nothing was changed.",
     "backup.error.unknown": "The backup could not be restored.",
+    "list.dot": " · ",
+    "list.dotShort": "· ",
+    "list.comma": ", ",
+    "list.clause": ", ",
+    "list.sentence": " ",
+    "list.stop": ". ",
+    "punct.paren": "{name} ({detail})",
+    "upd.check": "Check for updates",
+    "upd.available": "Update available",
+    "upd.now": "Update now",
+    "upd.later": "Later",
+    "upd.swReady": "A new version is ready to install. Your data stays on this device.",
+    "upd.latest": "You have the latest version ({v}).",
+    "upd.offline": "Offline. Try again when you are connected.",
+    "upd.error": "The update check did not work. Try again later.",
+    "upd.fileAvailable": "Version {v} is available. Download the new file again from your Etsy Purchases page and replace this one. Your data stays in this browser.",
+    "phone.title": "Open on your phone",
+    "phone.scan": "Point your phone camera at this code to open the app.",
+    "phone.type": "Or type this short address in the browser:",
+    "phone.note": "Then add the app to your home screen. Each device keeps its own list; use a backup to move yours.",
+    "phone.alt": "QR code with the web address of the app",
   },
 };
 
-// Full dictionaries (shell + guests module) for the other four interface languages. English stays the base: a key missing in a
+// Full dictionaries (shell + guests module) for the other five interface languages (de, fr, es, zh, tr). English stays the base: a key missing in a
 // translation falls back to English, never to the raw key. en-US and en-GB both use English text.
-export const TRANSLATIONS = Object.freeze({ es, fr, de, tr });
+export const TRANSLATIONS = Object.freeze({ es, fr, de, zh, tr });
 export const langOf = (locale) => String(locale || "en").slice(0, 2).toLowerCase();
 
 export function createI18n({ locale = "en-US", currency = "USD", extra = {} } = {}) {
@@ -120,5 +143,5 @@ export function createI18n({ locale = "en-US", currency = "USD", extra = {} } = 
     return new Intl.DateTimeFormat(locale, opts).format(d);
   };
 
-  return { locale, currency, t, formatNumber, formatCurrency, formatDate };
+  return { locale, lang: langOf(locale), currency, t, formatNumber, formatCurrency, formatDate };
 }

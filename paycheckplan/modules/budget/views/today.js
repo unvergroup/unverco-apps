@@ -58,7 +58,7 @@ export async function mountToday(ctx, root, { state, result: res, today }) {
   ctx.setActions(h("a", { class: "btn ghost hide-sm", href: "#/print/plan", id: "today-print", "aria-label": t("today.printPlan") }, icon("printer"), h("span", { text: t("today.printPlan") })));
   const hour = new Date().getHours();
   const greet = t(hour < 12 ? "today.morning" : hour < 18 ? "today.afternoon" : "today.evening");
-  root.append(hello(greet, `${formatDate(today, { weekday: "long", month: "long", day: "numeric" })} · ${t("today.period", { from: md(ctx, res.periodStart), to: md(ctx, addDays(res.nextPay, -1)) })}`, t("home.desc")));
+  root.append(hello(greet, `${formatDate(today, { weekday: "long", month: "long", day: "numeric" })}${t("list.sep")}${t("today.period", { from: md(ctx, res.periodStart), to: md(ctx, addDays(res.nextPay, -1)) })}`, t("home.desc")));
 
   const left = h("div");
   const right = h("div");
@@ -148,7 +148,7 @@ export async function mountToday(ctx, root, { state, result: res, today }) {
       const tags = [];
       if (o.bill.kind === "debtMin") tags.push(h("span", { class: "tag gold", text: t("bills.minimum") }));
       if (res.reason.key === "reserve" && res.reason.params.bill === o.bill.name && res.reason.params.due === o.due) tags.push(h("span", { class: "tag coral", text: t("today.setAsideTag", { amount: money(ctx, res.reserveMinor) }) }));
-      const sub = o.idx === 0 ? `${formatDate(o.due, { weekday: "short" })} · ${o.due < today ? t("bills.overdue") : t("today.held")}` : t("bills.fromPay", { date: md(ctx, fromDate(o)) });
+      const sub = o.idx === 0 ? `${formatDate(o.due, { weekday: "short" })}${t("list.sep")}${o.due < today ? t("bills.overdue") : t("today.held")}` : t("bills.fromPay", { date: md(ctx, fromDate(o)) });
       return h("li", { class: "item bill" }, dateChip(ctx, o.due),
         h("span", { class: "tx" }, h("span", { class: "l1" }, h("b", { text: o.bill.name }), h("span", { class: "amt num", text: money(ctx, o.amountMinor) })), tags.length ? h("span", { class: "meta" }, ...tags) : h("small", { text: sub })),
         h("button", { type: "button", class: "paid", id: `paid-${o.bill.id}-${o.due}`, "aria-pressed": "false", "aria-label": t("bills.markPaidNamed", { name: o.bill.name }), on: { click: async () => {
@@ -184,7 +184,7 @@ export async function mountToday(ctx, root, { state, result: res, today }) {
       const time = x.createdAt ? new Intl.DateTimeFormat(`${ctx.i18n.locale}-u-nu-latn`, { hour: "numeric", minute: "2-digit" }).format(new Date(x.createdAt)) : "";
       return h("li", { class: "item" },
         h("span", { class: "chipico" }, icon(envIcon(state, x.envelopeId))),
-        h("span", { class: "tx" }, h("button", { type: "button", class: "linklike", id: `tx-${x.id}`, "aria-label": t("tx.editNamed", { name: x.note || envName(ctx, env) }), on: { click: () => openTxEdit(ctx, state, x) } }, h("b", { text: x.note || envName(ctx, env) })), h("small", { text: [envName(ctx, env), time].filter(Boolean).join(" · ") })),
+        h("span", { class: "tx" }, h("button", { type: "button", class: "linklike", id: `tx-${x.id}`, "aria-label": t("tx.editNamed", { name: x.note || envName(ctx, env) }), on: { click: () => openTxEdit(ctx, state, x) } }, h("b", { text: x.note || envName(ctx, env) })), h("small", { text: [envName(ctx, env), time].filter(Boolean).join(t("list.sep")) })),
         h("span", { class: "amt num", text: money(ctx, x.amountMinor) }));
     })) : h("p", { class: "listempty", text: t("today.nothingSpent") })),
     disclaimerNote(ctx));

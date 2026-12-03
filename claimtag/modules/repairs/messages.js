@@ -1,4 +1,4 @@
-// Moduluin kendi metinleri (bes dil: en es fr de tr): locales/ dosyalarinda bulunmayan, K0 arayuzunun gerektirdigi kisa etiketler (locales/ dosyalarina dokunulmaz;
+// Moduluin kendi metinleri (6 dil: en de fr es zh tr): locales/ dosyalarinda bulunmayan, K0 arayuzunun gerektirdigi kisa etiketler (locales/ dosyalarina dokunulmaz;
 // core/i18n.js addMessages bunlari yalniz EKSIK anahtar olarak ekler). Duz metin; HTML yok; sifre isteyen cumle yok.
 export default {
   en: {
@@ -90,5 +90,23 @@ export default {
     "pwa.install": "Diese App auf dem Gerät installieren",
     "pwa.installIos": "Zum Installieren: Teilen tippen, dann Zum Home-Bildschirm.",
     "print.phoneHint": "In der iPhone-App vom Home-Bildschirm: Auf Drucken tippen, dann im Teilen-Fenster Drucken wählen.",
+  },
+  zh: {
+    "repairs.x.saved": "已保存。",
+    "repairs.x.up": "上移",
+    "repairs.x.down": "下移",
+    "repairs.x.method": "方式",
+    "repairs.x.amount": "金额",
+    "repairs.x.kind": "类型",
+    "repairs.x.tooLong": "内容太长。",
+    "repairs.x.menu": "主菜单",
+    "repairs.x.search": "搜索",
+    "repairs.set.paper.thermal80": "热敏小票（80 mm）",
+    "pwa.updateAvailable": "新版本已准备好。",
+    "pwa.refresh": "刷新",
+    "pwa.dismiss": "暂不",
+    "pwa.install": "把这个应用安装到你的设备上",
+    "pwa.installIos": "安装方法：点按“分享”，再点按“添加到主屏幕”。",
+    "print.phoneHint": "在 iPhone 主屏幕应用中：点按“打印”，然后在“分享”窗口中选择“打印”。",
   },
 };

@@ -261,7 +261,7 @@ async function mountDetail(ctx, root, id) {
 
     const petCards = pets.map((p) => { const vb = vaccineBadge(ctx, p); return h("button", { type: "button", class: "pet-card", "data-pet": p.id, "aria-label": `${p.name}, ${t(`species.${p.species}`)}${p.breed ? `, ${p.breed}` : ""}${vb ? `, ${vb.textContent.trim()}` : ""}`, on: { click: () => openPetDetail(ctx, p.id, reload) } },
       petAvatar(p, { size: "md" }),
-      h("span", { class: "pet-info" }, h("strong", { text: p.name }), h("span", { class: "muted", text: [p.breed || t(`species.${p.species}`), ageText(ctx, p.birthDate)].filter(Boolean).join(" · ") }), vb)); });
+      h("span", { class: "pet-info" }, h("strong", { text: p.name }), h("span", { class: "muted", text: ctx.i18n.list([p.breed || t(`species.${p.species}`), ageText(ctx, p.birthDate)]) }), vb)); });
 
     page.replaceChildren(
       h("div", { class: "detail-top" },

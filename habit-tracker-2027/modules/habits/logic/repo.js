@@ -1,6 +1,6 @@
 // Veri islemleri (depo uzerinde) + bellekte geri al yigini (son 20 islem; kalici degil).
 // Her dokunus aninda depoya yazilir. (habitId, date) basina tek kayit; value 0 ve rest false olan kayit silinir.
-import { ENTRIES, HABITS, LIMITS, PREFS, PREFS_ID, clampValue, defaultPrefs, sanitizePrefs, validateHabit } from "./schema.js";
+import { ENTRIES, HABITS, LIMITS, PREFS, PREFS_ID, clampValue, defaultPrefs, relocalizePlan, sanitizePrefs, validateHabit } from "./schema.js";
 import { targetOf } from "./calc.js";
 
 export const UNDO_MAX = 20;
@@ -68,6 +68,18 @@ export function createRepo(store, { weekStartDefault = 1 } = {}) {
       const rec = await store.update(HABITS, id, v.value);
       if (record && prev) push({ type: "edit", id, prev: clone(prev) });
       return rec;
+    },
+
+    /** Dil degisimi: hazir sablondan gelen aliskanliklarin adi / birimi yeni dile cevrilir (kullanicinin yeniden adlandirdiklarina dokunulmaz). Doner: degisen sayisi. */
+    async relocalize(tOld, tNew) {
+      const n = await store.transact(HABITS, (list) => {
+        const plan = relocalizePlan(list, tOld, tNew);
+        const t = new Date().toISOString();
+        for (const c of plan) { const i = list.findIndex((h) => h.id === c.id); list[i] = { ...list[i], name: c.name, unit: c.unit, updatedAt: t }; }
+        return { list, result: plan.length };
+      });
+      if (n) stack.length = 0; // eski dildeki adlari geri getirecek adimlar kalmasin
+      return n;
     },
 
     /** Sirada bir yukari (-1) / asagi (+1); yalniz arsivde olmayanlar arasinda. */

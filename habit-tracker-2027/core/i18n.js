@@ -1,9 +1,9 @@
-// Bes dil (en kaynak, es, fr, de, pt). Metinler locales/<kod>.js; tarih, ay ve gun adlari Intl ile secili dile gore.
-// Tek dosya paketinde (scripts/tek-dosya.py) 5 dil gomulur ve asagidaki TEK import() satiri gomulu tablodan okunur:
+// Alti zorunlu dil (en ana dil, de, fr, es, zh, tr; kural 28) + pt. Metinler locales/<kod>.js; tarih, ay ve gun adlari Intl ile secili dile gore.
+// Tek dosya paketinde (scripts/tek-dosya.py) 7 dil gomulur ve asagidaki TEK import() satiri gomulu tablodan okunur:
 // o satirin bicimini (`await import(`../locales/${l}.js`)`) degistirme.
-export const LANGS = ["en", "es", "fr", "de", "pt"];
-export const LANG_NAMES = { en: "English", es: "Español", fr: "Français", de: "Deutsch", pt: "Português" };
-const LOCALE = { en: "en-US", es: "es-ES", fr: "fr-FR", de: "de-DE", pt: "pt-BR" };
+export const LANGS = ["en", "de", "fr", "es", "zh", "tr", "pt"];
+export const LANG_NAMES = { en: "English", de: "Deutsch", fr: "Français", es: "Español", zh: "中文（简体）", tr: "Türkçe", pt: "Português" };
+export const LOCALE = { en: "en-US", de: "de-DE", fr: "fr-FR", es: "es-ES", zh: "zh-CN", tr: "tr-TR", pt: "pt-BR" };
 
 export function matchLang(navLang) {
   const p = String(navLang ?? "").toLowerCase().split(/[-_]/)[0];

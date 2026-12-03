@@ -2,6 +2,7 @@
 import { h, button, setChildren } from "../../../core/ui.js";
 import { downloadText } from "../../../core/files.js";
 import { honestyNote } from "./common.js";
+import { phoneCard, showsPhone } from "./help.js";
 
 const localDay = () => { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`; };
 
@@ -16,6 +17,11 @@ export async function mountSettings(ctx, root) {
     h("section", { class: "card stack" },
       sel("set-lang", t("settings.language"), ctx.settings.lang, ctx.langOptions(), (v) => ctx.setSettings({ lang: v })),
       sel("set-theme", t("settings.theme"), ctx.settings.theme, ["dark", "light", "system"].map((x) => ({ value: x, label: t(`theme.${x}`) })), (v) => ctx.setSettings({ theme: v }))),
+    h("section", { class: "card stack", id: "set-help" },
+      h("h2", { text: t("settings.help") }),
+      h("p", { text: t("settings.helpText") }),
+      h("div", { class: "row" }, button({ id: "open-help", label: t("help.open"), variant: "secondary", glyph: "help", onClick: () => ctx.navigate("help") }))),
+    showsPhone(ctx) ? h("section", { class: "card stack", id: "set-phone" }, h("h2", { text: t("phone.title") }), phoneCard(ctx, "qr")) : null,
     h("section", { class: "card stack", "aria-labelledby": "data-h" },
       h("h2", { id: "data-h", text: t("settings.data") }),
       h("p", { id: "privacy-text", text: t("settings.privacy") }),
@@ -29,7 +35,7 @@ export async function mountSettings(ctx, root) {
         } }))),
     h("section", { class: "card stack", "aria-labelledby": "about-h" },
       h("h2", { id: "about-h", text: t("about.title") }),
-      h("p", {}, h("b", { text: `UNVERCO ${t("app.name")}` }), " · ", h("span", { id: "about-version", text: t("about.version", { version: ctx.config.version }) })),
+      h("p", {}, h("b", { text: `UNVERCO ${t("app.name")}` }), t("list.sep"), h("span", { id: "about-version", text: t("about.version", { version: ctx.config.version }) })),
       h("p", { text: t("about.license") }),
       h("p", { id: "about-trademarks", text: t("about.trademarks") }),
       h("p", { text: t("about.third") }),

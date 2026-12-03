@@ -1,4 +1,4 @@
-// Pet Business Tracker Ingilizce metinleri (kaynak dil). Diger dil dosyalari (es, fr, de, tr) AYNI anahtar kumesini tasir; eksik anahtar Ingilizceye duser.
+// Pet Business Tracker Ingilizce metinleri (kaynak dil). Diger dil dosyalari (de, fr, es, zh, tr) AYNI anahtar kumesini tasir; eksik anahtar Ingilizceye duser.
 // Kategoriler: app, nav, common, today, cal, client, pet, appt, income, service, status, species, temperament, gender, payment, form, btn, msg,
 // print, settings, backup, business, error, storage, pwa ve cekirdek ekranlarin (ayarlar, yazdirma) "unvercopbt.*" anahtarlari.
 // Kural: {ad} yer tutuculari ceviride AYNEN kalir; ".one" anahtarlari tekil bicimdir (tn).
@@ -404,7 +404,7 @@ export default {
 
   // ===== backup =====
   "backup.done": "Backup downloaded.",
-  "backup.never": "You have not backed up your data yet. Download a backup so you never lose your records.",
+  "backup.never": "You have not backed up your data yet. Download a backup to keep a copy of your records.",
   "backup.reminder": "Your last backup was on {when}. Time for a new one.",
   "backup.later": "Later",
   "backup.restoreTitle": "Restore this backup?",
@@ -610,4 +610,45 @@ export default {
   "pl.btn.reminders": "Print reminders",
   "pl.btn.expenses": "Print expenses",
   "pl.btn.cash": "Print cash summary",
+
+  // ===== 1.4.0: noktalama, guncelleme, yardim, telefonda ac (kural 20, 32) =====
+  "punct.colon": ": ",
+  "list.sep": " · ",
+  "upd.check": "Check for updates",
+  "upd.now": "Update now",
+  "upd.swReady": "A new version is ready to install. Your data stays on this device.",
+  "upd.latest": "You have the latest version ({v}).",
+  "upd.offline": "Offline. Try again when you are connected.",
+  "upd.error": "The update check did not work. Try again later.",
+  "upd.fileAvailable": "Version {v} is available. Download the new file again from your Etsy Purchases page and replace this one. Your data stays in this browser.",
+  "set.updatesHint": "Check for updates reads a small version number only. No data is sent.",
+  "set.help": "Help",
+  "set.helpText": "How Pet Business Tracker works, what you get, where your data is and what it does not do.",
+  "phone.title": "Open on your phone",
+  "phone.scan": "Point your phone camera at this code to open the app.",
+  "phone.type": "Or type this short address in the browser:",
+  "phone.note": "Then add the app to your home screen. Each device keeps its own data; use a backup to move your clients and appointments.",
+  "phone.alt": "QR code with the web address of the app",
+  "help.title": "Help",
+  "help.open": "How it works",
+  "help.intro": "Short answers about what Pet Business Tracker does, what you get, where your data is and what it does not do.",
+  "help.how.q": "How does it work?",
+  "help.how.s1": "Add a client, then their pets. A name is enough; you can add species, breed, a photo, allergies and the next vaccination date later.",
+  "help.how.s2": "Book an appointment: choose the client and pet, the date, time and service, and a price. A repeat option books regular visits for you.",
+  "help.how.s3": "Today and Calendar show your day and your month. Open an appointment to confirm it, start it, complete it, cancel it or mark it as a no-show.",
+  "help.how.s4": "When the work is done, mark it as paid and choose how you were paid. Income counts completed appointments, shows what is still awaiting payment, and sits next to Expenses and Cash.",
+  "help.how.s5": "Reminders lists upcoming appointments. Tap WhatsApp, SMS or Email to open a ready message in your own app, send it yourself, then tap Mark as sent.",
+  "help.how.s6": "Print receipts, client cards, schedules and reports, or download income and expenses as CSV. Make a backup from time to time.",
+  "help.get.q": "What do I get?",
+  "help.get.a": "One app file (pet-business-tracker.html) and two PDF guides: Start Here and the User guide. The app has five screens (Today, Calendar, Clients, Reminders, Income with Expenses and Cash) and Settings. It comes in six languages: English, German, French, Spanish, Chinese and Turkish. You pay once; there is no subscription.",
+  "help.not.q": "What does it not do?",
+  "help.not.a": "It does not send messages or notifications by itself: the WhatsApp, SMS and Email buttons only open your own app with a ready message that you send yourself. It does not take card payments, connect to your bank, or issue tax invoices. There is no account, no cloud sync and no automatic backup: each device keeps its own data. It is not veterinary or medical software, and it gives no tax or legal advice.",
+  "help.need.q": "What do I need?",
+  "help.need.a": "A computer or phone with a current web browser (Chrome, Edge, Safari or Firefox). On a computer, unzip the download and open pet-business-tracker.html. On a phone, scan the QR code or type the short address, then add the app to your home screen; the first open needs internet, after that it works offline. A printer is optional.",
+  "help.data.q": "Where is my data?",
+  "help.data.a": "Everything stays on this device, in this browser: clients, pets, photos, appointments, income and expenses. There is no account, no server, no tracking and no automatic upload. If you clear your browser data, it is gone, so use “{backup}” in Settings now and then. “{restore}” brings a backup back, on this or another device.",
+  "help.phone.q": "How do I open it on my phone?",
+  "help.phone.a": "Scan the QR code with your phone camera, or type the short address in the browser, then add the app to your home screen. Your records do not move by themselves: make a backup on one device and restore it on the other.",
+  "help.updates.q": "How do I get a new version?",
+  "help.updates.a": "Tap “{check}” at the top right. In the installed app it loads the new version when one is ready. In the downloaded file it tells you when a newer version exists: download it again from your Etsy Purchases page and replace the old file. Your data stays in your browser. The check reads a small version number only; no data is sent.",
 };

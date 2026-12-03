@@ -15,14 +15,14 @@ function header(ctx, title, job) {
     h("div", { class: "rc-top" },
       h("div", {}, h("p", { class: "rc-title", text: title }), h("p", { class: "rc-ticket", text: job.number })),
       h("div", { class: "rc-right" },
-        h("p", { class: "rc-date", text: `${t("repairs.doc.received")}: ${formatDate(job.receivedDate)}` }),
-        job.handedOverDate ? h("p", { class: "rc-date", text: `${t("repairs.doc.pickedUp")}: ${formatDate(job.handedOverDate)}` }) : null)),
+        h("p", { class: "rc-date", text: `${t("repairs.doc.received")}${t("punct.colon")}${formatDate(job.receivedDate)}` }),
+        job.handedOverDate ? h("p", { class: "rc-date", text: `${t("repairs.doc.pickedUp")}${t("punct.colon")}${formatDate(job.handedOverDate)}` }) : null)),
   ];
 }
 
 function customerSec(ctx, { customer, device }) {
   const { t } = ctx.i18n;
-  return sec("", kv([[t("repairs.checkin.customer"), customer?.name], [t("repairs.checkin.phone"), customer?.phone], [t("repairs.checkin.device"), device ? `${deviceTitle(ctx, device)}${device.serial ? ` · ${device.serial}` : ""}` : ""]]));
+  return sec("", kv([[t("repairs.checkin.customer"), customer?.name], [t("repairs.checkin.phone"), customer?.phone], [t("repairs.checkin.device"), device ? `${deviceTitle(ctx, device)}${device.serial ? `${t("list.dot")}${device.serial}` : ""}` : ""]]));
 }
 
 function totalsTable(ctx, job, { showPaid = true } = {}) {

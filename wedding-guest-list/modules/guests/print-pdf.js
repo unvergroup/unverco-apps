@@ -36,6 +36,16 @@ const base = (top, lh, size) => top + lh / 2 + 0.36 * size;
 const textOp = (x, y, text, f, { color = INK, align = "left" } = {}) => ({ t: "text", x, y, text, size: f.size, weight: f.weight, style: f.style, spacing: f.spacing ?? 0, color, align });
 const lineOp = (x1, y1, x2, y2, w, color = INK, dash = null) => ({ t: "line", x1, y1, x2, y2, w, color, dash });
 
+// Chinese text has no spaces, so a "word" is cut between letters. A closing mark (，。、；：？！）」』》”’) never starts a line and an opening mark
+// (（「『《“‘) never ends one (kinsoku): the cut moves one letter earlier until neither happens. Latin text is not touched.
+const NO_START = "，。、；：？！）」』》”’";
+const NO_END = "（「『《“‘";
+export function kinsoku(chars, n) {
+  let k = n;
+  while (k > 1 && (NO_START.includes(chars[k]) || NO_END.includes(chars[k - 1]))) k -= 1;
+  return k;
+}
+
 /** Wraps text into lines of at most maxW pt. A word that is wider than a line is split by letters (overflow-wrap: anywhere). */
 export function wrapText(text, f, maxW, measure) {
   const out = [];
@@ -50,6 +60,7 @@ export function wrapText(text, f, maxW, measure) {
       while (rest.length > 1 && measure(rest.join(""), f) > maxW) {
         let n = rest.length - 1;
         while (n > 1 && measure(rest.slice(0, n).join(""), f) > maxW) n -= 1;
+        n = kinsoku(rest, n);
         out.push(rest.slice(0, n).join(""));
         rest = rest.slice(n);
       }
@@ -327,7 +338,7 @@ export function layoutCaterer(o, measure) {
     y += after;
   };
   para(t("guests.print.caterer.title"), font(18, 700), 18 * 1.25, 1 * PT);
-  const meta = [str(o.couple), signDate(o.date), str(o.printed)].filter(Boolean).join(" · ");
+  const meta = [str(o.couple), signDate(o.date), str(o.printed)].filter(Boolean).join(t("list.dot"));
   if (meta) para(meta, fBody, lhBody, 4 * PT);
   para(t("guests.print.caterer.attending", { n: sheet.attending, a: sheet.total.adults, c: sheet.total.children }), font(13, 700), 13 * 1.35, 3 * PT);
   if (meals.length) {

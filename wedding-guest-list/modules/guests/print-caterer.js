@@ -47,7 +47,7 @@ export function buildCaterer(opts) {
   if (couple) metaParts.push(h("bdi", { text: couple }));
   if (signDate(date)) metaParts.push(signDate(date));
   if (printed) metaParts.push(printed);
-  const meta = h("p", { class: "doc-meta" }, metaParts.flatMap((p, i) => (i ? [" · ", p] : [p])));
+  const meta = h("p", { class: "doc-meta" }, metaParts.flatMap((p, i) => (i ? [t("list.dot"), p] : [p])));
 
   const legend = meals.length
     ? h("div", { class: "legend" },

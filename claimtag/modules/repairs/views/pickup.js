@@ -107,7 +107,7 @@ export async function mountPickup(ctx, root, param) {
     const days = isReady(job.status) ? daysReady(job.readyDate, new Date()) ?? 0 : 0;
     const suggested = isReady(job.status) ? (remindersSince(contactDates(job), job.readyDate).length > 0 ? suggestedReminder(days) : "ready") : job.status === "awaiting_approval" ? "approval" : job.status === "awaiting_part" ? "part" : job.status === "received" || job.status === "diagnosing" ? "received" : isClosed(job.status) ? "review" : "ready";
     if (!d0.tpl) d0.tpl = suggested;
-    const tplSel = select({ id: "msg-tpl", label: t("repairs.set.templates"), value: d0.tpl, options: TPL_KEYS.map((k) => ({ value: k, label: `${t(`repairs.msg.title.${k}`)}${k === suggested ? ` · ${t("repairs.msg.suggested")}` : ""}` })), onChange: (v) => { d0.tpl = v; st.focus = "msg-tpl"; paintPanel(); } });
+    const tplSel = select({ id: "msg-tpl", label: t("repairs.set.templates"), value: d0.tpl, options: TPL_KEYS.map((k) => ({ value: k, label: `${t(`repairs.msg.title.${k}`)}${k === suggested ? `${t("list.dot")}${t("repairs.msg.suggested")}` : ""}` })), onChange: (v) => { d0.tpl = v; st.focus = "msg-tpl"; paintPanel(); } });
     const tplText = ct.templates[d0.tpl] ?? t(`repairs.msg.${d0.tpl}`);
     const values = templateValues({
       customer: c, device: d, job, shop: shopName, settings: ct, totalMinor: calc.totalMinor, balanceMinor: calc.balanceMinor,
@@ -155,7 +155,7 @@ export async function mountPickup(ctx, root, param) {
     const date = field({ label: t("repairs.contact.date"), type: "date", value: todayIso() });
     date.input.max = todayIso();
     const rows = (job.contacts ?? []).slice().reverse().map((k) => h("li", { class: "log-row" },
-      h("span", { text: `${fmtDate(ctx, k.date)} · ${t(`repairs.contact.channel.${k.channel}`)}${k.template ? ` · ${t(`repairs.msg.title.${k.template}`)}` : ""}${k.note ? ` · ${k.note}` : ""}` }),
+      h("span", { text: `${fmtDate(ctx, k.date)}${t("list.dot")}${t(`repairs.contact.channel.${k.channel}`)}${k.template ? `${t("list.dot")}${t(`repairs.msg.title.${k.template}`)}` : ""}${k.note ? `${t("list.dot")}${k.note}` : ""}` }),
       button({ label: t("common.remove"), onClick: guard(async () => {
         const { confirmed } = await confirmDialog({ title: t("common.remove"), message: t("repairs.contact.deleteConfirm"), confirmLabel: t("common.remove"), cancelLabel: t("common.cancel"), danger: true });
         if (confirmed) await mutate(job.id, (cur) => ({ contacts: cur.contacts.filter((x) => x.id !== k.id) }));
@@ -177,7 +177,7 @@ export async function mountPickup(ctx, root, param) {
       h("td", { class: "num", "data-label": t("repairs.lines.qty"), text: ctx.i18n.formatNumber(l.qty, { maximumFractionDigits: 3 }) }),
       h("td", { class: "num", "data-label": t("repairs.lines.price"), text: money(ctx, l.unitMinor) }),
       h("td", { class: "num", "data-label": t("lineitems.lineTotal"), text: money(ctx, calcJob({ lines: [l] }).totalMinor) }),
-      closed ? null : h("td", { class: "actions-col" }, button({ label: t("common.remove"), ariaLabel: `${t("common.remove")}: ${l.name}`, onClick: guard(async () => {
+      closed ? null : h("td", { class: "actions-col" }, button({ label: t("common.remove"), ariaLabel: `${t("common.remove")}${t("punct.colon")}${l.name}`, onClick: guard(async () => {
         const { confirmed } = await confirmDialog({ title: t("common.remove"), message: l.name, confirmLabel: t("common.remove"), cancelLabel: t("common.cancel"), danger: true });
         if (confirmed) await mutate(job.id, (cur) => ({ lines: cur.lines.filter((x) => x.id !== l.id) }));
       }) }))));
@@ -190,7 +190,7 @@ export async function mountPickup(ctx, root, param) {
       h("dt", { text: t("repairs.totals.total") }), h("dd", { text: money(ctx, calc.totalMinor) }),
       h("dt", { text: t("repairs.totals.paid") }), h("dd", { text: money(ctx, calc.paidMinor) }));
     const balance = h("p", { class: `balance${calc.balanceMinor > 0 ? " due" : ""}`, id: "pk-balance", text: balanceText(ctx, calc) });
-    const profit = h("p", { class: "muted", id: "pk-profit", text: `${t("repairs.totals.profit")}: ${calc.profitMinor === null ? t("repairs.totals.profitMissing", { n: calc.partsWithoutCost }) : money(ctx, calc.profitMinor)}` });
+    const profit = h("p", { class: "muted", id: "pk-profit", text: `${t("repairs.totals.profit")}${t("punct.colon")}${calc.profitMinor === null ? t("repairs.totals.profitMissing", { n: calc.partsWithoutCost }) : money(ctx, calc.profitMinor)}` });
     return h("div", { class: "card stack", id: "pk-work" },
       h("h3", { text: t("repairs.job.tab.work") }), tbl, totals, balance, profit, closed ? null : addLineForm(job));
   }
@@ -245,8 +245,8 @@ export async function mountPickup(ctx, root, param) {
     date.input.max = todayIso();
     const method = select({ id: "pay-method", label: t("repairs.x.method"), value: "cash", options: PAYMENT_METHODS.map((m) => ({ value: m, label: t(`repairs.pay.method.${m}`) })) });
     const list = (job.payments ?? []).map((p) => h("li", { class: "log-row" },
-      h("span", { text: `${fmtDate(ctx, p.date)} · ${t(`repairs.pay.kind.${p.kind}`)} · ${t(`repairs.pay.method.${p.method}`)} · ${p.kind === "refund" ? "−" : ""}${money(ctx, p.amountMinor)}` }),
-      closed ? null : button({ label: t("common.remove"), ariaLabel: `${t("common.remove")}: ${money(ctx, p.amountMinor)}`, onClick: guard(async () => {
+      h("span", { text: `${fmtDate(ctx, p.date)}${t("list.dot")}${t(`repairs.pay.kind.${p.kind}`)}${t("list.dot")}${t(`repairs.pay.method.${p.method}`)}${t("list.dot")}${p.kind === "refund" ? "−" : ""}${money(ctx, p.amountMinor)}` }),
+      closed ? null : button({ label: t("common.remove"), ariaLabel: `${t("common.remove")}${t("punct.colon")}${money(ctx, p.amountMinor)}`, onClick: guard(async () => {
         const { confirmed } = await confirmDialog({ title: t("common.remove"), message: t("repairs.pay.deleteConfirm"), confirmLabel: t("common.remove"), cancelLabel: t("common.cancel"), danger: true });
         if (confirmed) await mutate(job.id, (cur) => ({ payments: cur.payments.filter((x) => x.id !== p.id) }));
       }) })));
@@ -280,8 +280,8 @@ export async function mountPickup(ctx, root, param) {
       const cur = closed ? it.after : d0.after[it.key] !== undefined ? d0.after[it.key] : it.after;
       const g = closed ? null : radioGroup({ legend: t(`repairs.test.${it.key}`), name: `pk-t-${it.key}`, value: cur, options: ["works", "fault", "untestable"].map((v) => ({ value: v, label: t(`repairs.tests.val.${v}`) })), onChange: (v) => { d0.after[it.key] = v; } });
       return h("div", { class: "test-compare" },
-        g ? g.element : h("p", { text: `${t(`repairs.test.${it.key}`)}: ${it.after ? t(`repairs.tests.val.${it.after}`) : t("repairs.tests.notRecorded")}` }),
-        h("p", { class: "muted", text: `${t("repairs.tests.before")}: ${it.before ? t(`repairs.tests.val.${it.before}`) : t("repairs.tests.notRecorded")}` }));
+        g ? g.element : h("p", { text: `${t(`repairs.test.${it.key}`)}${t("punct.colon")}${it.after ? t(`repairs.tests.val.${it.after}`) : t("repairs.tests.notRecorded")}` }),
+        h("p", { class: "muted", text: `${t("repairs.tests.before")}${t("punct.colon")}${it.before ? t(`repairs.tests.val.${it.before}`) : t("repairs.tests.notRecorded")}` }));
     });
     return h("div", { class: "card stack", id: "pk-tests" }, h("h3", { text: t("repairs.pickup.testsTitle") }), ...rows);
   }
@@ -362,12 +362,12 @@ export async function mountPickup(ctx, root, param) {
     const review = fillTemplate(ct.templates.review ?? t("repairs.msg.review"), rev);
     const rl = messageLinks(c?.phone ?? "", ct.countryCode, review.text);
     const reviewBtns = review.blocked.length || !rl.ok ? [button({ label: t("repairs.pickup.review"), disabled: true }), h("p", { class: "field-hint", text: review.blocked.length ? t("repairs.msg.noReviewLink") : t("repairs.msg.needCode") })]
-      : [h("a", { class: "btn btn-secondary", id: "pk-review-sms", href: rl.sms, text: `${t("repairs.pickup.review")} · ${t("repairs.msg.sms")}` }), h("a", { class: "btn btn-secondary", id: "pk-review-wa", href: rl.wa, target: "_blank", rel: "noopener noreferrer", text: `${t("repairs.pickup.review")} · ${t("repairs.msg.wa")}` })];
+      : [h("a", { class: "btn btn-secondary", id: "pk-review-sms", href: rl.sms, text: `${t("repairs.pickup.review")}${t("list.dot")}${t("repairs.msg.sms")}` }), h("a", { class: "btn btn-secondary", id: "pk-review-wa", href: rl.wa, target: "_blank", rel: "noopener noreferrer", text: `${t("repairs.pickup.review")}${t("list.dot")}${t("repairs.msg.wa")}` })];
     const nextId = readyJobs().find((j) => j.id !== job.id)?.id;
     const reopen = nextStatuses(job.status).find((s) => s !== job.status);
     return h("div", { class: "card stack", id: "pk-result", tabindex: "-1" },
       h("h3", { text: t(`repairs.status.${job.status}`) }),
-      job.handedOverDate ? h("p", { text: `${t("repairs.doc.pickedUp")}: ${fmtDate(ctx, job.handedOverDate)}` }) : null,
+      job.handedOverDate ? h("p", { text: `${t("repairs.doc.pickedUp")}${t("punct.colon")}${fmtDate(ctx, job.handedOverDate)}` }) : null,
       job.warrantyEnd ? h("p", { id: "pk-warranty", text: t("repairs.doc.warranty", { n: job.warrantyDays, date: formatDate(job.warrantyEnd) }) }) : null,
       h("div", { class: "row" },
         button({ id: "pk-print-slip", label: t("repairs.pickup.printSlip"), exportAction: true, onClick: guard(() => printSlip(ctx, data1)) }),
@@ -395,7 +395,7 @@ export async function mountPickup(ctx, root, param) {
     const head = h("div", { class: "card stack", id: "pk-summary" },
       h("div", { class: "row" }, button({ id: "pk-back", label: t("repairs.common.backToList"), icon: "back", onClick: () => ctx.navigate("pickup") })),
       h("div", { class: "job-head" }, h("h3", { class: "job-title", text: job.number }), statusChip(ctx, job.status)),
-      h("p", { class: "job-name", text: c ? `${c.name} · ${c.phone}` : t("repairs.placeholder.missingCustomer") }),
+      h("p", { class: "job-name", text: c ? `${c.name}${t("list.dot")}${c.phone}` : t("repairs.placeholder.missingCustomer") }),
       h("p", { class: "muted", text: d ? deviceLine(ctx, d) : t("repairs.placeholder.unknownDevice") }),
       h("p", { text: job.problem }),
       h("p", { class: "muted", text: t("repairs.common.daysInStatus", { n: Math.max(0, Math.round((Date.parse(todayIso()) - Date.parse(job.statusDate)) / 86400000)) }) }));

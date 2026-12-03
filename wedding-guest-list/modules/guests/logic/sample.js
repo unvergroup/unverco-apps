@@ -7,7 +7,11 @@ export const SAMPLE_PREFIX = "sample-";
 
 export const isSampleId = (id) => typeof id === "string" && id.startsWith(SAMPLE_PREFIX);
 
+// English defaults. The app passes the labels of the interface language (messages sample.meal.* / sample.party.*): meals and the two party names are
+// words, so they are translated; the guest names are invented international names and stay as they are.
 const MEALS = ["Beef", "Salmon", "Vegetarian", "Kids"];
+const FAMILY = "Brown Family";
+const FRIENDS = "College Friends";
 const TABLE_COUNT = 5;
 const TABLE_CAPACITY = 8;
 
@@ -55,13 +59,17 @@ const ROWS = [
   ["Tess", "Murphy", "Murphy", "pending", "", "adult", ""],
 ];
 
-// -> { guests, tables, meals } as fresh objects; each call returns its own copy.
-export function sampleData() {
-  const meals = MEALS.map((label, slot) => ({ id: `${SAMPLE_PREFIX}m${slot}`, label, slot }));
+const pick = (v, d) => (typeof v === "string" && v.trim() !== "" ? v : d);
+
+// labels: optional { meals: [4 names], family, friends } in the interface language. -> { guests, tables, meals } as fresh objects; each call returns its own copy.
+export function sampleData(labels = {}) {
+  const names = MEALS.map((d, i) => pick(Array.isArray(labels.meals) ? labels.meals[i] : undefined, d));
+  const family = pick(labels.family, FAMILY), friends = pick(labels.friends, FRIENDS);
+  const meals = names.map((label, slot) => ({ id: `${SAMPLE_PREFIX}m${slot}`, label, slot }));
   const tables = Array.from({ length: TABLE_COUNT }, (_, i) => ({ id: `${SAMPLE_PREFIX}t${i + 1}`, number: i + 1, capacity: TABLE_CAPACITY }));
   const guests = ROWS.map(([first, last, party, rsvp, meal, age, table], i) => ({
     id: `${SAMPLE_PREFIX}g${String(i + 1).padStart(2, "0")}`,
-    first, last, party, rsvp,
+    first, last, party: party === FAMILY ? family : party === FRIENDS ? friends : party, rsvp,
     mealId: meal ? `${SAMPLE_PREFIX}m${MEALS.indexOf(meal)}` : null,
     age,
     tableId: table ? `${SAMPLE_PREFIX}t${table}` : null,
@@ -85,9 +93,9 @@ const MAX_TABLE_NUMBER = 999;
 //     meals that do not fit are not added (`mealsSkipped`) and the sample guests that point at them get no meal (`guestsWithoutMeal`);
 //   - a sample table whose number is already used by another table gets the lowest unused number (`tablesRenumbered`);
 //     guests point at tables by id, so nobody moves.
-export function sampleLoadPlan(data) {
+export function sampleLoadPlan(data, labels) {
   const d = data && typeof data === "object" ? data : {};
-  const s = sampleData();
+  const s = sampleData(labels);
   const steps = [];
   const out = { mealsSkipped: 0, guestsWithoutMeal: 0, tablesRenumbered: 0 };
 

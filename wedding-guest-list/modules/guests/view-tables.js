@@ -75,7 +75,7 @@ export async function renderTables(root, env, params = {}) {
     const hint = h("p", { class: "field-hint", "aria-live": "polite" });
     const go = button({ label: t("guests.move.go"), variant: "primary", type: "submit" });
     const cancel = button({ label: t("common.cancel"), onClick: () => dlg.close("cancel") });
-    const nowText = `${homeTable ? t("guests.move.nowAt", { n: homeTable.number }) : t("guests.move.nowNone")}${g.party ? ` · ${g.party}` : ""}`;
+    const nowText = [homeTable ? t("guests.move.nowAt", { n: homeTable.number }) : t("guests.move.nowNone"), g.party].filter(Boolean).join(t("list.dot"));
 
     function update() {
       const p = movePlan({ guests: data.guests, tables: data.tables, guestId: g.id, tableId: sel.input.value || null, wholeParty: box ? box.checked : false });
@@ -245,7 +245,7 @@ export async function renderTables(root, env, params = {}) {
           const taken = new Set(tables.map((x) => x.number));
           const used = [];
           for (let i = st; i < st + n; i++) if (taken.has(i)) used.push(i);
-          if (used.length) firstErr = plural(t, "guests.tables.err.used", used.length, { list: ranges(used) });
+          if (used.length) firstErr = plural(t, "guests.tables.err.used", used.length, { list: ranges(used, t("list.comma")) });
         }
       }
       first.setError(firstErr);
@@ -308,7 +308,7 @@ export async function renderTables(root, env, params = {}) {
   // ---- drawing
   function chip(g, withMove) {
     const meal = g.rsvp === "yes" || g.mealId ? data.meals.find((m) => m.id === liveMealId(g, data.meals)) : null;
-    const sub = [g.party, g.rsvp === "yes" ? "" : rsvpLabel(t, g.rsvp)].filter(Boolean).join(" · ");
+    const sub = [g.party, g.rsvp === "yes" ? "" : rsvpLabel(t, g.rsvp)].filter(Boolean).join(t("list.dot"));
     const li = h("li", { class: "chip", "data-id": g.id },
       h("span", { class: "meal-slot", "aria-hidden": "true" }, meal ? h("span", { class: "meal-mark" }, mealSvg(meal.slot)) : null),
       h("span", { class: "chip-name" },
