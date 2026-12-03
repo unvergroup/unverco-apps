@@ -36,14 +36,14 @@ bash araclar/sirali.sh node araclar/kasif/kasif.mjs --dist urunler/autolog/dist-
 | `--cikti` | `./kasif-cikti` | Raporun yazıldığı tek klasör |
 | `--yapilandirma` | — | JSON ayar dosyası, örnek: `kasif.ornek.json` |
 
-Çıkış kodu: **0** bulgu yok · **1** bulgu var · **2** kullanım hatası · **3** araç hatası.
+Çıkış kodu: **0** bulgu yok (uyarı olabilir) · **1** bulgu var · **2** kullanım hatası · **3** araç hatası.
 
 Süre (2 çekirdekli makine, 2 paralel işçi): varsayılan ayarla 200 koşu ≈ 3 300–3 500 adım + ~200–300 küçültme koşusu, 5,5–6 dk (ölçüm 3 Aralık 2026: AutoLog 1.1.0 358 sn, AutoLog 1.1.1 329 sn, PayLog 1.1.0 ~370 sn).
 
 ### Çıktı
 
 - `<cikti>/bulgular.md` — Türkçe rapor: her bulgu için değişmez, ortam (dil, genişlik, tema), en kısa dizi adım adım, ölçüm (DOM kutuları, oranlar), ekran görüntüsü, tekrar komutu; sonda koşu/adım/süre ve değişmez başına sayaç tablosu.
-- `<cikti>/bulgular.json` — aynı bilgi, makine için; komut listesi, tohum ve fast-check yolu dahil.
+- `<cikti>/bulgular.json` — aynı bilgi, makine için; komut listesi, tohum ve fast-check yolu dahil. `ozet.uyari` ve `uyarilar[]`: ürün hatası olmayan, Kaşif'in o koşuda ölçemediği durumlar (bkz. "Açılış dili").
 - `<cikti>/ekran/bulgu-N.png` — hatanın anı; ölçülen öğe pembe çerçeveyle işaretli.
 
 ### Bulguyu yeniden üretmek
@@ -72,7 +72,13 @@ Hepsi uygulamadan bağımsızdır, hedefler o anki DOM'dan bulunur; bir pencere 
 | Rotayı değiştir | `location.hash` menü bağlantılarından toplanan başka bir rotaya |
 | Yenile | Önce/sonra veri karşılaştırmasıyla |
 | Genişlik değiştir | Ayardaki genişlikler arasında |
-| Dili değiştir | `#lang-select` ya da `en`+`tr` seçenekli `select` |
+| Dili değiştir | `#lang-select` ya da `en`+`tr` seçenekli `select` (seçenek değeri `de` ya da `de-DE` biçiminde olabilir) |
+
+### Açılış dili
+
+Her koşu bir hedef dille başlar (tarayıcı dili de o dile ayarlanır). Dil seçici ana ekranda varsa orada seçilir. Yoksa ve `<html lang>` hedef dil değilse Kaşif seçiciyi arar: önce adı ayar ekranına benzeyen menü rotaları (`#/settings` …) ve sekmeler ("Settings", "Einstellungen", "Ayarlar" …), sonra diğer menü rotaları. Bulursa hedef dili seçer ve uygulamayı **temiz bir sekmede yeniden açar** (kullanıcı dili önceden seçmiş gibi; depolama korunur, geçmiş temiz). Bu, komut sayılmaz; günlükte "Uygulamayı aç" satırına yazılır.
+
+Bir adımda `<html lang>` hâlâ hedef dille uyuşmuyorsa (seçici yok, dil kaydedilmiyor, sihirbaz tarayıcı dilini almıyor …) o adımda **dile bağlı denetimler atlanır** (çevrilmemiş düğme, İngilizcede Türkçe harf) ve hedef dil başına **tek bir `dil-ayarlanamadi` uyarısı** yazılır (kaç koşu / adımda görüldüğüyle). Uyarı bulgu değildir: küçültülmez, çıkış kodunu 1 yapmaz, raporda "Uyarılar" bölümünde ve `ozet.uyari` sayısında görünür. 1.0'da bu durum her İngilizce düğme için ayrı "çevrilmemiş düğme" yanlış alarmı üretiyordu (wedding-guest-list: 41 bulgunun 40'ı).
 
 Tarayıcı bağlamı mobil değildir (dokunmatik yok), `reducedMotion: reduce`, service worker kapalı. Kaydırma çubukları **gizlenmez** (Chromium'un `--hide-scrollbars` varsayılanı kaldırılır): Windows masaüstündeki gibi ~15 px yer kaplarlar. AutoLog 1.1.0'daki fr/1280 "Supprimer" kesilmesi ancak böyle görünür (gizli çubukla düğme kartın kenarına 3 px kala biter).
 
@@ -86,12 +92,20 @@ Tarayıcı bağlamı mobil değildir (dokunmatik yok), `reducedMotion: reduce`, 
 | 2 | `pageerror` ve `console.error` yok (engellenen dış isteğin ağ hatası hariç) | ileti |
 | 3 | Yatay taşma yok: `scrollWidth ≤ clientWidth + 1`; taşan en derin 3 öğe ölçülür | rota |
 | 4 | Her görünür `button`/`a.btn`/`input`/`select`: kırpan atalar ve ekranla kesişen görünür kısmı ≥ %90 (kesik); yatay kaydırmalı kabın içindeyse ilk görünümde ≥ %90 görünür (kaydırma arkasında); en yakın kabının (`section`, `article`, `dialog`, `.card`, `[class*=card]`, `.panel`, `.sheet`) sol/sağ sınırı içinde | rota + kırpan (ya da taşılan) kap |
-| 5 | Metinli düğme tek satır (satır sayısı metin kutularından ölçülür; `hyphens:auto` ise "hecelenmiş") ve yüksekliği ≤ 48 px | rota + tür |
-| 6 | Görünür metinde `NaN`, `undefined`, `null` (de hariç: Almanca sözcük), `Invalid Date`, `[object Object]` yok | rota + sözcük |
-| 7 | Dil `en` ise görünür metinde `ğüşıöçĞÜŞİÖÇ` yok (başka `lang` öznitelikli öğe ve kullanıcının yazdığı değerler hariç). `tr`/`zh` ise İngilizce sözcük listesiyle birebir eşleşen düğme yok; `de`/`fr`/`es` için daha dar bir liste | dil + metin |
+| 5 | Metinli düğme tek satır (satır sayısı metin kutularından ölçülür; `hyphens:auto` ise "hecelenmiş") ve yüksekliği ≤ 48 px. **Kapsam dışı (tasarım gereği çok satırlı):** innerText'inde harf/rakam içeren ≥ 2 satır olan (ad / tarih / tutar), dikey dizilmiş ≥ 2 blok alt öğesi olan (simge üstte etiket altta), alt öğeli ve yüksekliği ≥ 2 × (satır + dolgu + kenar) olup metni yüksekliğinin yarısından azını kaplayan (büyük kutucuk) ve bağlantı görünümlü (zemin yok, kenar yok, yatay dolgu ≤ 4 px) düğmeler. Tek metinli düğme ve simge + etiket yan yana duran düğme kuralda kalır | rota + tür |
+| 6 | Görünür metinde `NaN`, `undefined`, `Invalid Date`, `[object Object]` yok (her yerde). `null` yalnız kısa metinde (metin düğümü ≤ 120 karakter) ve lisans/kod bölümü (`pre`, `code`, `*licen*` sınıf/kimlik) dışında aranır; uzun düz yazıda ("null and void") ve `de`'de (Almanca sözcük) aranmaz | rota + sözcük |
+| 7 | Yalnız `<html lang>` hedef dille uyuşuyorsa (yoksa uyarı, bkz. "Açılış dili"). Dil `en` ise: Türkçeye özgü harf (`ı İ ş Ş ğ Ğ`) yok; `ü ö ç` yalnız aynı metinde Türkçeye özgü harf de varsa ya da metin uygulamanın `locales/` altındaki (en, zh dışı) bir çeviri değeriyle birebir / `{param}` kalıbıyla eşleşiyorsa sızıntıdır (başka dilde girilmiş kullanıcı / örnek verisi sayılmaz). Dillerin kendi adları ("Français", "Türkçe" …) ve kullanıcının yazdığı değerler, başka `lang` öznitelikli öğeler hariç. `tr`/`zh` ise İngilizce sözcük listesiyle birebir eşleşen düğme yok; `de`/`fr`/`es` için daha dar bir liste | dil + metin |
 | 8 | Yenileme sonrası her IndexedDB deposunun kayıt sayısı, `<html lang>` ve localStorage anahtarları korunur | tür |
 | 9 | Metin kontrastı ≥ 4.5:1 (WCAG AA; ≥ 24 px ya da ≥ 18.66 px kalın metinde 3:1). Her adımda en çok 40 öğe, adım adım dönen örneklem; zemin ata zincirinden harmanlanır, opaklık çarpılır | tema + öğe |
 | 10 | Uygulama dışarıya istek atmaz: 127.0.0.1 dışındaki her istek engellenir ve bulgu olur (`izinliDisAdresler` ile Şef'in yazılı kararıyla açılabilir) | sunucu |
+
+## Öz-test
+
+```
+bash araclar/sirali.sh node --test araclar/kasif/test/
+```
+
+`test/kasif.test.mjs` her kural için hem "yakalar" hem "yakalamaz" durumunu sabit HTML ile sınar (yaklaşık 10 sn): çok satırlı kart düğmeleri ↔ tek metinli 2 satır düğme; dil adları ↔ Türkçe metin; lisans/uzun yazıda `null` ↔ kısa öğede `null`, NaN; kullanıcı verisi ↔ çeviri dosyası değeri; dil seçicisi yalnız ayar sekmesinde / yalnız `#/settings` rotasında / hiç olmayan sabit uygulamalar (`test/sabit/`) ve komut satırından uyarı → çıkış kodu 0. Kaşif'te bir kural değişince önce öz-test güncellenir.
 
 ## Güvenlik
 
@@ -103,7 +117,9 @@ Tarayıcı bağlamı mobil değildir (dokunmatik yok), `reducedMotion: reduce`, 
 
 - Yalnız Chromium (headless shell). Firefox/WebKit ve gerçek telefon için Telefon Test Ajanı ve e2e testleri gerekir.
 - Kontrast, DOM ata zincirinden hesaplanır: konumlandırılmış (absolute) öğenin altındaki gerçek zemin, degrade ya da görsel zemin ölçülemez (degradeli öğe atlanır).
-- Satır sayısı ve kap sınırı ölçümü "kart" sınıf adlarına dayanır; kart gibi görünen ama bu sınıfları taşımayan kaplar için yalnız kırpılma ve yatay taşma denetlenir.
+- Dil seçicisi ne ana ekranda ne menüden ulaşılan bir ekranda olan (ör. yalnız bir pencerenin içinde) uygulamada dil ayarlanamaz: dile bağlı denetimler o dilde yapılmaz, raporda uyarı olarak görünür.
+- Çeviri değerleri yalnız `<dist>/locales/<dil>.js|json` dosyalarındaki `"anahtar": "değer"` satırlarından okunur (dosya çalıştırılmaz). Bu dosyalar yoksa İngilizce arayüzde `ü ö ç` yalnız Türkçeye özgü harfle birlikteyse bulgu olur (Almanca/Fransızca çeviri sızıntısı bu durumda kaçabilir).
+- Kap sınırı ölçümü "kart" sınıf adlarına dayanır; kart gibi görünen ama bu sınıfları taşımayan kaplar için yalnız kırpılma ve yatay taşma denetlenir.
 - Anlam hataları (ör. süresi geçmiş kayıt varken "her şey güncel" demek) genel değişmezle yakalanamaz; bunlar ürüne özgü testle ya da elle turla bulunur.
 - Küçültme bir bulgu için en çok 60 deneme / 60 sn sürer; ardından "atlandı" adımları çıkarılıp dizi yeniden oynatılır, hata yine çıkarsa kısa dizi raporlanır; uzun dizilerde sonuç "en kısa" değil "kısaltılmış" olabilir.
 - Bazı hatalar yalnız belirli veriyle çıkar (ör. dolu tablo + uzun metin); rastgele gezinti bunlara her zaman ulaşamaz. Varsayılan ayarla bulunamayan bilinen bir hata için koşu sayısı artırılabilir (süre sınırı içinde), tohum seçilemez.
