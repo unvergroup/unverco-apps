@@ -183,7 +183,7 @@ export function clientCardData({ client, pets } = {}) {
   };
 }
 
-export function buildClientCard({ client, pets, t }) {
+export function buildClientCard({ client, pets, t, sep = " \u00b7 " }) {
   const d = clientCardData({ client, pets });
   return h(
     "section",
@@ -192,7 +192,7 @@ export function buildClientCard({ client, pets, t }) {
     h("div", { class: "rc-sec" }, kv([[t("unvercopbt.print.name"), d.name], [t("unvercopbt.print.phone"), d.phone], [t("unvercopbt.print.email"), d.email], [t("unvercopbt.print.address"), d.address]])),
     d.pets.length
       ? h("div", { class: "rc-sec" }, h("h3", { text: t("unvercopbt.print.pets") }),
-          h("ul", { class: "rc-list" }, d.pets.map((p) => h("li", { text: [p.name, p.kind, p.notes].filter(Boolean).join(" - ") })))) : null,
+          h("ul", { class: "rc-list" }, d.pets.map((p) => h("li", { text: [p.name, p.kind, p.notes].filter(Boolean).join(sep) })))) : null,
     d.notes ? h("div", { class: "rc-sec" }, h("h3", { text: t("unvercopbt.print.notes") }), h("p", { class: "rc-text", text: d.notes })) : null
   );
 }

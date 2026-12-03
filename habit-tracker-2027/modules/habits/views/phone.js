@@ -1,0 +1,30 @@
+// Telefonda ac karti (kural 32 + QR): derleme aninda uretilen QR (modules/habits/qr-web.js, scripts/qr-uret.py) + kisa adres (config.shortUrl).
+// Calisma zamaninda QR kutuphanesi yok; SVG createElementNS ile kurulur.
+import { h } from "../../../core/ui.js";
+import { QR_WEB_MODULES, QR_WEB_PATH } from "../qr-web.js";
+
+const NS = "http://www.w3.org/2000/svg";
+
+/** Beyaz zeminli, siyah modullu QR (koyu temada da okunur). */
+export function qrSvg(label) {
+  const n = QR_WEB_MODULES;
+  const svg = document.createElementNS(NS, "svg");
+  for (const [k, v] of [["viewBox", `0 0 ${n} ${n}`], ["shape-rendering", "crispEdges"], ["role", "img"], ["aria-label", label], ["class", "qr"]]) svg.setAttribute(k, v);
+  const bg = document.createElementNS(NS, "rect");
+  bg.setAttribute("width", String(n)); bg.setAttribute("height", String(n)); bg.setAttribute("fill", "#ffffff");
+  const dots = document.createElementNS(NS, "path");
+  dots.setAttribute("fill", "#000000"); dots.setAttribute("d", QR_WEB_PATH);
+  svg.append(bg, dots);
+  return svg;
+}
+
+/** QR + tara cumlesi + kisa adres + not. idp: ayni ekranda iki kart olabilir (Ayarlar ve Yardim), kimlikler ayri. */
+export function phoneCard(ctx, idp = "qr") {
+  const { t } = ctx;
+  return h("div", { class: "qrcard", id: `${idp}-card` },
+    h("div", { class: "qrbox" }, qrSvg(t("phone.alt"))),
+    h("div", { class: "qrtext" },
+      h("p", { class: "qrscan", text: t("phone.scan") }),
+      h("p", { class: "muted small" }, `${t("phone.type")} `, h("span", { class: "qraddr", id: `${idp}-addr`, translate: "no", text: ctx.config.shortUrl })),
+      h("p", { class: "muted small", text: t("phone.note") })));
+}

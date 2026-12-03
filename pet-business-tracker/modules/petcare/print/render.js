@@ -17,23 +17,23 @@ function table(sec) {
   return h("table", { class: "rc-table pl-table" }, h("thead", {}, h("tr", {}, cols.map((c) => cell(c, c.label, "th")))), h("tbody", {}, body));
 }
 
-function rolls(sec) {
+function rolls(sec, punct) {
   const cols = sec.columns;
   const items = sec.rows.map((r) => {
-    const head = cols.filter((c) => c.primary).map((c) => r[c.key]).filter(Boolean).join(" · ");
+    const head = cols.filter((c) => c.primary).map((c) => r[c.key]).filter(Boolean).join(punct.sep);
     const amt = cols.find((c) => c.amount);
     const lines = cols.filter((c) => !c.primary && !c.amount && r[c.key]);
     return h("div", { class: "pl-item" },
       h("p", { class: "pl-head" }, h("span", { class: "pl-main", text: head || (amt ? "" : r[cols[0].key] ?? "") }), amt && r[amt.key] ? h("span", { class: "pl-amt", text: r[amt.key] }) : null),
-      lines.map((c) => h("p", { class: "pl-line", text: `${c.label}: ${r[c.key]}` })));
+      lines.map((c) => h("p", { class: "pl-line", text: `${c.label}${punct.colon}${r[c.key]}` })));
   });
-  if (sec.total) items.push(h("p", { class: "pl-total-line", text: [sec.total.label, sec.total.value].filter(Boolean).join(": ") }));
+  if (sec.total) items.push(h("p", { class: "pl-total-line", text: [sec.total.label, sec.total.value].filter(Boolean).join(punct.colon) }));
   return h("div", { class: "pl-list" }, items);
 }
 
-function section(sec, paper) {
+function section(sec, paper, punct) {
   const heading = sec.heading ? h("h3", { text: sec.heading }) : null;
-  if (sec.kind === "table") return h("div", { class: "rc-sec pl-sec" }, heading, paper === "thermal80" ? rolls(sec) : table(sec));
+  if (sec.kind === "table") return h("div", { class: "rc-sec pl-sec" }, heading, paper === "thermal80" ? rolls(sec, punct) : table(sec));
   if (sec.kind === "kv") {
     return h("div", { class: "rc-sec" }, heading, h("table", { class: "rc-totals pl-kv" }, h("tbody", {},
       sec.rows.map(([k, v, strong]) => h("tr", { class: strong ? "is-total" : undefined }, h("td", { text: k }), h("td", { class: "num", text: v }))))));
@@ -42,10 +42,11 @@ function section(sec, paper) {
 }
 
 export function renderDoc(doc, paper = "letter") {
+  const punct = { colon: ": ", sep: " \u00b7 ", ...doc.punct }; // noktalama dilin kendi anahtarindan gelir (doc.punct); yalniz model vermezse yedek
   return h("div", { class: `rc-doc pl-doc pl-${doc.id}` },
     h("section", { class: "rc-copy" },
       h("div", { class: "rc-top" }, h("h2", { class: "rc-title", text: doc.title })),
       h("p", { class: "rc-date", text: doc.period }),
-      doc.sections.map((s) => section(s, paper)),
+      doc.sections.map((s) => section(s, paper, punct)),
       doc.notes.map((n) => h("p", { class: "rc-note", text: n }))));
 }

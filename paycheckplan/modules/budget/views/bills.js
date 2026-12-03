@@ -67,7 +67,7 @@ export async function mountBills(ctx, root, { state, result: res, today }) {
   root.append(h("section", { class: "card glass", "aria-labelledby": "h-all" }, h("h2", { id: "h-all", text: t("bills.all") }),
     h("ul", { class: "list", id: "all-bills-list" }, [...state.bills].sort((a, b) => a.name.localeCompare(b.name)).map((b) => h("li", { class: "item" },
       h("span", { class: "chipico" }, icon(BILL_TYPE_ICONS[billTypeOf(b)])),
-      h("span", { class: "tx" }, h("button", { type: "button", class: "linklike", id: `bill-edit-${b.id}`, on: { click: () => openBillForm(ctx, b, today) } }, h("b", { text: b.name })), h("small", { text: `${t(`billType.${billTypeOf(b)}`)} · ${t(`repeat.${b.repeat}`, { n: b.everyN })} · ${t(b.payFrom === "earlier" ? "payFrom.earlier" : "payFrom.auto")}` })),
+      h("span", { class: "tx" }, h("button", { type: "button", class: "linklike", id: `bill-edit-${b.id}`, on: { click: () => openBillForm(ctx, b, today) } }, h("b", { text: b.name })), h("small", { text: [t(`billType.${billTypeOf(b)}`), t(`repeat.${b.repeat}`, { n: b.everyN }), t(b.payFrom === "earlier" ? "payFrom.earlier" : "payFrom.auto")].join(t("list.sep")) })),
       h("span", { class: "amt num", text: money(ctx, b.amountMinor) }))))));
   root.append(disclaimerNote(ctx));
 }

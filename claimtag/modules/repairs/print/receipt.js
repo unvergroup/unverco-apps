@@ -18,7 +18,7 @@ export const signBlock = (t) => h("div", { class: "rc-sign" }, h("div", { text: 
 // Test listesi: [{ key, label, value }] -> iki sutunlu liste. value: "works" | "fault" | "untestable" | null
 export function testsGrid(ctx, items, pick = (i) => i.before, cls = "rc-two") {
   const { t } = ctx.i18n;
-  return h("div", { class: cls }, items.map((i) => h("p", { class: "rc-row", text: `${t(`repairs.test.${i.key}`)}: ${pick(i) ? t(`repairs.tests.val.${pick(i)}`) : t("repairs.tests.notRecorded")}` })));
+  return h("div", { class: cls }, items.map((i) => h("p", { class: "rc-row", text: `${t(`repairs.test.${i.key}`)}${t("punct.colon")}${pick(i) ? t(`repairs.tests.val.${pick(i)}`) : t("repairs.tests.notRecorded")}` })));
 }
 
 const boxItem = (label) => h("span", { class: "rc-opt" }, h("span", { class: "rc-box" }), label);
@@ -38,7 +38,7 @@ function copy(ctx, { data, ct, shop, blank }) {
   const job = data?.job;
   const c = data?.customer;
   const d = data?.device;
-  const dateText = job ? `${t("repairs.doc.received")}: ${ctx.i18n.formatDate(job.receivedDate)}` : `${t("repairs.doc.date")}: ________`;
+  const dateText = job ? `${t("repairs.doc.received")}${t("punct.colon")}${ctx.i18n.formatDate(job.receivedDate)}` : `${t("repairs.doc.date")}: ________`;
   const ticket = job ? job.number : t("repairs.doc.ticketBlank");
   const copyName = shop ? t("repairs.doc.shopCopy") : t("repairs.doc.customerCopy");
   const out = h("div", { class: "rc-copy" }, ...copyHeader(ctx, copyName, ticket, dateText));
@@ -50,13 +50,13 @@ function copy(ctx, { data, ct, shop, blank }) {
     : h("dl", { class: "rc-kv" }, ...[["repairs.checkin.name"], ["repairs.checkin.phone"], ["repairs.checkin.email"], ["repairs.checkin.address"]].flatMap(([k]) => [h("dt", { text: t(k) }), h("dd", {}, blankLine())]))));
 
   // Device
-  const accNames = job ? [...(job.condition.accessories ?? []).map((a) => t(`repairs.acc.${a}`)), job.condition.accessoriesOther].filter(Boolean).join(", ") : "";
+  const accNames = job ? [...(job.condition.accessories ?? []).map((a) => t(`repairs.acc.${a}`)), job.condition.accessoriesOther].filter(Boolean).join(t("list.sep")) : "";
   out.append(sec(t("repairs.checkin.device"), job
     ? kv([[t("repairs.checkin.type"), t(`repairs.type.${d?.type ?? "other"}`)], [t("repairs.checkin.model"), d?.model], [t("repairs.checkin.serial"), d?.serial], [t("repairs.checkin.color"), d?.color], [t("repairs.cond.accessories"), accNames]])
     : h("div", { class: "stack-print" },
       h("p", {}, ...["phone", "tablet", "laptop", "desktop", "other"].map((k) => boxItem(t(`repairs.type.${k}`)))),
       h("dl", { class: "rc-kv" }, ...["repairs.checkin.model", "repairs.checkin.serial", "repairs.checkin.color"].flatMap((k) => [h("dt", { text: t(k) }), h("dd", {}, blankLine())])),
-      h("p", {}, t("repairs.cond.accessories"), ": ", ...ACCESSORIES.map((a) => boxItem(t(`repairs.acc.${a}`))), boxItem(t("repairs.doc.other"))))));
+      h("p", {}, t("repairs.cond.accessories"), t("punct.colon"), ...ACCESSORIES.map((a) => boxItem(t(`repairs.acc.${a}`))), boxItem(t("repairs.doc.other"))))));
 
   // Problem
   out.append(sec(t("repairs.doc.problem"), job ? h("p", { class: "rc-text", text: job.problem }) : h("div", {}, ...writeLines(4))));
@@ -68,12 +68,12 @@ function copy(ctx, { data, ct, shop, blank }) {
     rows.push([t("repairs.cond.liquid"), t(`repairs.yn.${cond.liquid}`)], [t("repairs.cond.powersOn"), t(`repairs.yn.${cond.powersOn}`)]);
     // Durum satirlari iki sutunda (dort sutunlu izgara); onceki hasar notu uzun olabilir: tam genislikte, ayri satir (etiket seridi 1. sayfada kalsin diye sikistirilir)
     const condKv = kv(rows); condKv.classList.add("rc-kv-2");
-    out.append(sec(t("repairs.cond.title"), condKv, cond.priorDamage ? h("p", { class: "rc-text rc-prior", text: `${t("repairs.cond.priorDamage")}: ${cond.priorDamage}` }) : null));
+    out.append(sec(t("repairs.cond.title"), condKv, cond.priorDamage ? h("p", { class: "rc-text rc-prior", text: `${t("repairs.cond.priorDamage")}${t("punct.colon")}${cond.priorDamage}` }) : null));
   } else {
     out.append(sec(t("repairs.cond.title"),
-      ...AREAS.map((a) => h("p", { class: "rc-row" }, `${t(`repairs.cond.${a}`)}: `, ...["ok", "scratches", "dents", "cracked"].map((k) => boxItem(t(`repairs.cond.val.${k}`))))),
-      h("p", { class: "rc-row" }, `${t("repairs.cond.liquid")}: `, boxItem(t("repairs.yn.yes")), boxItem(t("repairs.yn.no")), ` ${t("repairs.cond.powersOn")}: `, boxItem(t("repairs.yn.yes")), boxItem(t("repairs.yn.no"))),
-      h("p", { class: "rc-row", text: `${t("repairs.cond.priorDamage")}:` }), ...writeLines(3)));
+      ...AREAS.map((a) => h("p", { class: "rc-row" }, `${t(`repairs.cond.${a}`)}${t("punct.colon")}`, ...["ok", "scratches", "dents", "cracked"].map((k) => boxItem(t(`repairs.cond.val.${k}`))))),
+      h("p", { class: "rc-row" }, `${t("repairs.cond.liquid")}${t("punct.colon")}`, boxItem(t("repairs.yn.yes")), boxItem(t("repairs.yn.no")), ` ${t("repairs.cond.powersOn")}${t("punct.colon")}`, boxItem(t("repairs.yn.yes")), boxItem(t("repairs.yn.no"))),
+      h("p", { class: "rc-row", text: `${t("repairs.cond.priorDamage")}${t("punct.colon").trimEnd()}` }), ...writeLines(3)));
   }
 
   // Tests
@@ -83,14 +83,14 @@ function copy(ctx, { data, ct, shop, blank }) {
     if (items.length || job.tests.note) {
       const kids = [testsGrid(ctx, items, undefined, "rc-two rc-three")];
       if (items.some((i) => i.before === "untestable")) kids.push(h("p", { class: "rc-note", text: t("repairs.doc.untestableSentence") }));
-      if (job.tests.note) kids.push(h("p", { class: "rc-note", text: `${t("repairs.tests.note")}: ${job.tests.note}` }));
+      if (job.tests.note) kids.push(h("p", { class: "rc-note", text: `${t("repairs.tests.note")}${t("punct.colon")}${job.tests.note}` }));
       if (any && ct.printPasscodeLine) kids.push(h("p", { class: "rc-note", text: t("repairs.doc.passcodeLine") }));
       out.append(sec(t("repairs.tests.title"), ...kids));
     }
   } else {
     const keys = TEST_KEYS[blank === "computer" ? "laptop" : "phone"];
     out.append(sec(t("repairs.tests.title"),
-      h("div", { class: "rc-two" }, keys.map((k) => h("p", { class: "rc-row" }, `${t(`repairs.test.${k}`)}: `, boxItem(t("repairs.tests.val.works")), boxItem(t("repairs.tests.val.fault")), boxItem(t("repairs.tests.val.untestable"))))),
+      h("div", { class: "rc-two" }, keys.map((k) => h("p", { class: "rc-row" }, `${t(`repairs.test.${k}`)}${t("punct.colon")}`, boxItem(t("repairs.tests.val.works")), boxItem(t("repairs.tests.val.fault")), boxItem(t("repairs.tests.val.untestable"))))),
       h("p", { class: "rc-row", text: t("repairs.doc.other") }), h("p", { class: "rc-row", text: t("repairs.doc.other") }),
       h("p", { class: "rc-note", text: t("repairs.doc.blankPasscode") })));
   }
@@ -117,8 +117,8 @@ function copy(ctx, { data, ct, shop, blank }) {
     out.append(h("div", { class: "rc-strip" },
       h("p", { class: "rc-strip-cut", text: t("repairs.doc.stripCut") }),
       job
-        ? [h("p", { class: "rc-strip-ticket", text: job.number }), h("p", { class: "rc-strip-name", text: c?.name ?? "" }), h("p", { text: [lastFour(c) && `${t("repairs.checkin.phone")} ${lastFour(c)}`, d ? deviceTitle(ctx, d) : ""].filter(Boolean).join(" · ") }), h("p", { text: ctx.i18n.formatDate(job.receivedDate) })]
-        : [h("p", { class: "rc-strip-ticket", text: t("repairs.doc.ticketBlank") }), h("p", {}, t("repairs.checkin.name"), ": ", blankLine()), h("p", {}, t("repairs.checkin.model"), ": ", blankLine()), h("p", {}, t("repairs.doc.date"), ": ", blankLine())]));
+        ? [h("p", { class: "rc-strip-ticket", text: job.number }), h("p", { class: "rc-strip-name", text: c?.name ?? "" }), h("p", { text: [lastFour(c) && `${t("repairs.checkin.phone")} ${lastFour(c)}`, d ? deviceTitle(ctx, d) : ""].filter(Boolean).join(t("list.dot")) }), h("p", { text: ctx.i18n.formatDate(job.receivedDate) })]
+        : [h("p", { class: "rc-strip-ticket", text: t("repairs.doc.ticketBlank") }), h("p", {}, t("repairs.checkin.name"), t("punct.colon"), blankLine()), h("p", {}, t("repairs.checkin.model"), t("punct.colon"), blankLine()), h("p", {}, t("repairs.doc.date"), t("punct.colon"), blankLine())]));
   }
   return out;
 }

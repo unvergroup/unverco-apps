@@ -6,6 +6,7 @@ import { defaultYear, yearRange } from "../logic/calc.js";
 import { blankMonthsDoc, blankYearDoc } from "../print/docs.js";
 import { canvasMeasure } from "../../../core/canvas-doc.js";
 import { agoText, topbar } from "./common.js";
+import { phoneCard } from "./phone.js";
 import { backupNow, deleteAll, exportCsv, exportIcs, restoreNow } from "./data-actions.js";
 import { docLabels } from "./doc-labels.js";
 import { printMonth } from "./month.js";
@@ -56,7 +57,7 @@ export async function mountMore(ctx, root) {
 
     const sw = h("input", { type: "checkbox", role: "switch", id: "data-remind", class: "switch", checked: prefs.backupReminder, on: { change: async (e) => { await ctx.repo.savePrefs({ backupReminder: e.target.checked }); } } });
     const data = card("more-data", "shield", t("data.h"),
-      h("p", { class: "muted", id: "data-last", text: prefs.lastBackupAt ? t("data.last", { when: `${i18n.formatDate(new Date(prefs.lastBackupAt))} (${agoText(i18n, prefs.lastBackupAt, today)})` }) : t("data.never") }),
+      h("p", { class: "muted", id: "data-last", text: prefs.lastBackupAt ? t("data.last", { when: t("punct.paren", { name: i18n.formatDate(new Date(prefs.lastBackupAt)), detail: agoText(i18n, prefs.lastBackupAt, today) }) }) : t("data.never") }),
       h("div", { class: "btn-grid" },
         action("data-backup", "download", t("data.backup"), async () => { if (await backupNow(ctx)) await render(); }, "btn--gold"),
         action("data-restore", "upload", t("data.restore"), () => restoreNow(ctx)),
@@ -71,10 +72,15 @@ export async function mountMore(ctx, root) {
       h("div", { class: "opt-row" }, h("span", { class: "opt-label", text: t("set.weekStart") }),
         radios("set-week", [[1, i18n.weekdayLong[1]], [0, i18n.weekdayLong[0]]], prefs.weekStart, async (v) => { await ctx.repo.savePrefs({ weekStart: +v }); await render(); }, t("set.weekStart"))),
       h("div", { class: "opt-row" }, h("span", { class: "opt-label", text: t("set.language") }),
-        selectBox("set-lang", ctx.langOptions().map((o) => [o.value, o.label]), ctx.settings.lang, (v) => ctx.setSettings({ lang: v }), t("set.language"))));
+        selectBox("set-lang", ctx.langOptions().map((o) => [o.value, o.label]), ctx.settings.lang, (v) => ctx.setSettings({ lang: v }), t("set.language"))),
+      h("h3", { class: "sub-h", text: t("phone.title") }),
+      phoneCard(ctx, "set-qr"));
 
     const help = card("more-help", "help", t("help.h"),
-      ...["start", "streak", "print", "move", "ios"].map((k) => h("details", { class: "help-item", id: `help-${k}` }, h("summary", { text: t(`help.${k}`) }), h("p", { text: t(`help.${k}Text`) }))));
+      ...["start", "get", "not", "need", "data", "phone", "updates", "streak", "print", "move", "ios"].map((k) => h("details", { class: "help-item", id: `help-${k}` },
+        h("summary", { text: t(`help.${k}`, { check: t("upd.check") }) }),
+        h("p", { text: t(`help.${k}Text`, { backup: t("data.backup"), restore: t("data.restore") }) }),
+        k === "phone" ? phoneCard(ctx, "help-qr") : null)));
 
     const about = card("more-about", "info", t("about.h"),
       h("div", { class: "about-brand" }, ctx.logo("about-logo"), h("div", {}, h("b", { text: t("app.name") }), h("span", { class: "muted", id: "about-version", text: t("about.version", { v: ctx.config.version }) }))),

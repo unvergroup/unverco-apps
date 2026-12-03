@@ -1,11 +1,11 @@
-UNVERCO 2027 Habit Tracker
+UNVERCO 2027 Habit Tracker 1.1.0 — third-party licenses
 Copyright (c) 2026 UNVERCO. All rights reserved.
 This app is licensed for personal use by the buyer. Do not share, resell or redistribute the file.
 
 Third-party notices
 ===================
 
-Icons: Lucide (lucide-static 1.81.0), lucide.dev
+Icons: Lucide (lucide-static 1.81.0), lucide.dev (icons inside the app; the app icon itself is an original UNVERCO 3D render)
 Used under the ISC License below. Icons derived from the Feather project are also under the MIT License below.
 
 ISC License

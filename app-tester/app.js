@@ -3,6 +3,7 @@
 import config from "./config.js";
 import { LANGS, LANG_NAMES, createI18n, getMessages, loadMessages, matchLang } from "./core/i18n.js";
 import { initPwa } from "./core/pwa.js";
+import { checkForUpdate } from "./core/update.js";
 import { errorKey } from "./core/safe.js";
 import { parseRoute, keyOf } from "./core/route.js";
 import { clearToasts, confirmDialog, h, setChildren, toast } from "./core/ui.js";
@@ -15,6 +16,7 @@ import { mountSetup } from "./modules/tester/views/setup.js";
 import { mountResults } from "./modules/tester/views/results.js";
 import { mountHistory } from "./modules/tester/views/history.js";
 import { mountSettings } from "./modules/tester/views/settings.js";
+import { mountHelp } from "./modules/tester/views/help.js";
 
 const NAV = [
   { id: "home", icon: "today", key: "nav.home", mount: mountHome },
@@ -23,6 +25,8 @@ const NAV = [
   { id: "history", icon: "history", key: "nav.history", mount: mountHistory },
   { id: "settings", icon: "palette", key: "nav.settings", mount: mountSettings },
 ];
+// Yardim sekme cubugunda yer almaz (5 sekme 390 px'te sigar); sag ustteki dugmeden ve Ayarlar'dan acilir.
+const MOUNTS = { ...Object.fromEntries(NAV.map((s) => [s.id, s.mount])), help: mountHelp };
 const SETTINGS_KEY = `${config.storagePrefix}:settings`;
 
 function loadSettings(storage) {
@@ -38,6 +42,7 @@ async function main() {
   const storage = pickStorage(globalThis);
   const panel = document.getElementById("panel");
   const nav = document.getElementById("side-nav");
+  const topbar = document.getElementById("topbar");
   const tabbar = document.getElementById("tabbar");
   let settings = loadSettings(storage);
   try { await loadMessages(settings.lang); } catch (e) { console.error(e); settings = { ...settings, lang: "en" }; await loadMessages("en"); }
@@ -119,7 +124,7 @@ async function main() {
   function paintChrome() {
     const t = i18n.t;
     document.documentElement.lang = i18n.lang;
-    document.title = `${t("app.name")} · UNVERCO`;
+    document.title = `UNVERCO ${t("app.name")}`;
     document.querySelector(".skip-link").textContent = t("nav.skip");
     document.body.dataset.screen = route.name;
     const brand = h("div", { class: "brand" }, appIcon("brand-icon"), h("div", {}, h("b", { text: t("app.short") }), h("small", { text: "UNVERCO" })));
@@ -131,8 +136,51 @@ async function main() {
     const vol = document.getElementById("volatile-note");
     vol.hidden = !history.volatile;
     vol.textContent = t("storage.volatile");
+    paintTopbar();
     paintPwa();
   }
+
+  // Kalici standart (kural 20): HER ekranin sag ustunde "Check for updates" ve Yardim dugmesi; Ayarlar alt cubukta / kenar cubugunda her ekrandan bir dokunus.
+  function paintTopbar() {
+    const t = i18n.t;
+    const upd = h("button", { type: "button", class: "iconbtn", id: "top-update", "aria-label": t("upd.check"), title: t("upd.check"), on: { click: () => ctx.checkUpdate() } }, icon("refresh"));
+    const help = h("a", { class: "iconbtn", href: "#/help", id: "top-help", "aria-label": t("nav.help"), title: t("nav.help"), "aria-current": route.name === "help" ? "page" : null }, icon("help"));
+    setChildren(topbar, h("div", { class: "topbrand" }, appIcon("brand-icon"), h("b", { text: t("app.short") })), h("div", { class: "actions" }, help, upd));
+  }
+
+  let checking = false;
+  ctx.checkUpdate = async () => {
+    if (checking) return;
+    checking = true;
+    const b = document.getElementById("top-update");
+    if (b) { b.setAttribute("aria-busy", "true"); b.classList.add("spin"); }
+    const t = i18n.t;
+    try {
+      const r = await checkForUpdate({ currentVersion: config.version, versionUrl: config.updateUrl, app: config.updateApp });
+      document.getElementById("update-dlg")?.remove();
+      if (r.kind === "sw-available" || r.kind === "available") {
+        const dlg = h("dialog", { class: "dialog", id: "update-dlg", "aria-labelledby": "update-title" },
+          h("h2", { id: "update-title", text: t("upd.available") }),
+          h("p", { id: "update-msg", text: r.kind === "available" ? t("upd.fileAvailable", { v: r.version }) : t("upd.swReady") }),
+          h("div", { class: "dialog-actions" },
+            h("button", { type: "button", class: "btn btn-secondary", id: "update-later", text: t("common.close"), on: { click: () => dlg.close() } }),
+            r.kind === "sw-available" ? h("button", { type: "button", class: "btn btn-primary", id: "update-now", text: t("upd.now"), on: { click: () => { dlg.close(); r.apply(); } } }) : null));
+        dlg.addEventListener("close", () => dlg.remove());
+        document.body.append(dlg);
+        dlg.showModal();
+      } else {
+        const key = r.kind === "latest" ? "upd.latest" : r.kind === "offline" ? "upd.offline" : "upd.error";
+        ctx.notify(t(key, { v: config.version }), "info", { ms: 6000 });
+      }
+    } catch (e) {
+      console.error(e);
+      ctx.notify(t("upd.error"), "info");
+    } finally {
+      checking = false;
+      const b2 = document.getElementById("top-update");
+      if (b2) { b2.removeAttribute("aria-busy"); b2.classList.remove("spin"); }
+    }
+  };
 
   const pwaBar = document.getElementById("pwa-bar");
   let pwa = null;
@@ -153,7 +201,7 @@ async function main() {
     const root = h("div", { class: `screen screen-${to.name}` });
     setChildren(panel, root);
     try {
-      const mount = (NAV.find((s) => s.id === to.name) ?? NAV[0]).mount;
+      const mount = MOUNTS[to.name] ?? NAV[0].mount;
       const cleanup = await mount(ctx, root, to.param);
       if (mine !== shown) { if (typeof cleanup === "function") cleanup(); return; }
       if (typeof cleanup === "function") unmount = cleanup;

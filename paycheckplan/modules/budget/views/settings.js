@@ -11,6 +11,7 @@ import { restoreFromText } from "../logic/data.js";
 import { SAMPLE_KINDS } from "../logic/sample.js";
 import { ensureSeed, hasSample, loadSample, removeSample, savePlan, savePrefs } from "../logic/actions.js";
 import { disclaimerNote, hello, plainMoney, readMoney } from "./common.js";
+import { openHelp, phoneCard, showsPhone } from "./help.js";
 
 export async function backupNow(ctx) {
   try {
@@ -104,11 +105,15 @@ export async function mountSettings(ctx, root, { state }) {
         try { await ctx.change(async () => { await ctx.store.clearAll(); await ensureSeed(ctx.store, { lang: p.lang, locale: p.locale, currency: p.currency, theme: p.theme }); }, t("done.deletedAll")); ctx.navigate("setup"); } catch (e) { ctx.fail(e); }
       } }))));
 
+  // ---- Yardim ve telefonda ac (kural 32; QR + kisa adres) ----
+  grid.append(card("set-help", t("set.help"), h("p", { text: t("set.helpText") }), h("div", { class: "btnrow" }, btn({ label: t("help.open"), icon: "info", id: "open-help", onClick: () => openHelp(ctx) }))));
+  if (showsPhone(ctx)) grid.append(card("set-phone", t("phone.title"), phoneCard(ctx, "qr")));
+
   // ---- Gizlilik, uyari, hakkinda ----
   grid.append(card("set-privacy", t("set.privacy"), h("p", { text: t("set.privacyText") }), h("p", { text: t("disclaimer") })));
   grid.append(card("set-about", t("set.about"), h("div", { class: "about" },
     h("img", { src: ctx.logoSrc(), alt: "UNVERCO", id: "about-logo", class: "logo-lg" }),
-    h("p", { class: "about-name" }, h("b", { text: t("app.name") }), ` · ${t("app.subtitle")}`),
+    h("p", { class: "about-name" }, h("b", { text: t("app.name") }), `${t("list.sep")}${t("app.subtitle")}`),
     h("p", { id: "about-version", text: t("set.version", { v: ctx.config.version }) }),
     keyNotes(ctx, "about-notes"),
     h("p", { text: t("set.updateHow") }),

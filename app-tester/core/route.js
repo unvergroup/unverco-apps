@@ -1,5 +1,5 @@
 // Hash yonlendirme: #/home, #/setup, #/results[/<id>], #/history, #/settings. Bilinmeyen -> home.
-export const SCREENS = Object.freeze(["home", "setup", "results", "history", "settings"]);
+export const SCREENS = Object.freeze(["home", "setup", "results", "history", "settings", "help"]);
 
 export function parseRoute(hash, fallback = "home") {
   const parts = String(hash ?? "").replace(/^#\/?/, "").split("/");

@@ -2,6 +2,7 @@
 import { h } from "../../../core/ui.js";
 import { icon } from "../../../core/icons.js";
 import { disclaimerNote, hello } from "./common.js";
+import { openHelp } from "./help.js";
 
 const ITEMS = [
   { id: "budget", href: "#/budget", icon: "wallet", key: "nav.budget", sub: "more.budgetSub" },
@@ -18,6 +19,11 @@ export async function mountMore(ctx, root) {
       h("a", { class: "moreitem glass", href: it.href, id: `more-${it.id}` },
         h("span", { class: `chipico m-${it.id}` }, icon(it.icon)),
         h("span", { class: "tx" }, h("b", { text: t(it.key) }), h("small", { text: t(it.sub) })),
-        icon("down", { cls: "i chev" }))))),
+        icon("down", { cls: "i chev" })))),
+      // Yardim pencere acar (rota degil): dugme olarak
+      h("li", {}, h("button", { type: "button", class: "moreitem glass", id: "more-help", on: { click: () => openHelp(ctx) } },
+        h("span", { class: "chipico m-help" }, icon("info")),
+        h("span", { class: "tx" }, h("b", { text: t("help.title") }), h("small", { text: t("more.helpSub") })),
+        icon("down", { cls: "i chev" })))),
     disclaimerNote(ctx));
 }

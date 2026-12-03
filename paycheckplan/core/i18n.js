@@ -11,35 +11,38 @@ import { currencyDigits } from "./money.js";
 import { decimalFor } from "./number-input.js";
 import { FILE_NOTES, openedFromFile } from "./boot-file.js";
 
-// PaycheckPlan alti dil konusur: en, es, fr, de, pt, tr. Metinler locales/<kod>.js dosyalarindan yuklenir.
-export const LANGS = ["en", "es", "fr", "de", "pt", "tr"];
-export const LANG_NAMES = { en: "English", es: "Español", fr: "Français", de: "Deutsch", pt: "Português", tr: "Türkçe" };
+// PaycheckPlan 6 dilde (kural 28: en ana, de, fr, es, zh, tr) + pt (fazladan, kalir). Metinler locales/<kod>.js dosyalarindan yuklenir.
+export const LANGS = ["en", "de", "fr", "es", "zh", "tr", "pt"];
+export const LANG_NAMES = { en: "English", de: "Deutsch", fr: "Français", es: "Español", zh: "中文", tr: "Türkçe", pt: "Português" };
 export const RTL_LANGS = [];
 export const LANG_DEFAULTS = {
   en: { locale: "en-US", currency: "USD" },
-  es: { locale: "es-ES", currency: "EUR" },
-  fr: { locale: "fr-FR", currency: "EUR" },
   de: { locale: "de-DE", currency: "EUR" },
-  pt: { locale: "pt-BR", currency: "BRL" },
+  fr: { locale: "fr-FR", currency: "EUR" },
+  es: { locale: "es-ES", currency: "EUR" },
+  // zh: bicim zh-CN (Intl); varsayilan para birimi DEGISTIRILMEZ (USD kalir): Cince kullanicinin parasi Ayarlar'daki secimini izler (CNY listede).
+  zh: { locale: "zh-CN", currency: "USD" },
   tr: { locale: "tr-TR", currency: "TRY" },
+  pt: { locale: "pt-BR", currency: "BRL" },
 };
 // Yalniz 2 kusuratli para birimleri: para birimi ayari YALNIZ gorunumdur, kayitli kurus tutari cevrilmez ve olceklenmez.
-export const CURRENCIES = ["USD", "EUR", "GBP", "CAD", "AUD", "NZD", "CHF", "MXN", "BRL", "TRY"];
+export const CURRENCIES = ["USD", "EUR", "GBP", "CAD", "AUD", "NZD", "CHF", "MXN", "BRL", "TRY", "CNY"];
 // Bicim listesi (sayi / tarih bicimi; arayuz dilinden bagimsiz secilebilir)
 export const LOCALES = [
   { id: "en-US", label: "English (US)" },
   { id: "en-GB", label: "English (UK)" },
   { id: "en-CA", label: "English (Canada)" },
   { id: "en-AU", label: "English (Australia)" },
-  { id: "es-ES", label: "Español (España)" },
-  { id: "es-MX", label: "Español (México)" },
-  { id: "fr-FR", label: "Français (France)" },
-  { id: "fr-CA", label: "Français (Canada)" },
   { id: "de-DE", label: "Deutsch (Deutschland)" },
   { id: "de-CH", label: "Deutsch (Schweiz)" },
+  { id: "fr-FR", label: "Français (France)" },
+  { id: "fr-CA", label: "Français (Canada)" },
+  { id: "es-ES", label: "Español (España)" },
+  { id: "es-MX", label: "Español (México)" },
+  { id: "zh-CN", label: "中文（中国大陆）" },
+  { id: "tr-TR", label: "Türkçe (Türkiye)" },
   { id: "pt-BR", label: "Português (Brasil)" },
   { id: "pt-PT", label: "Português (Portugal)" },
-  { id: "tr-TR", label: "Türkçe (Türkiye)" },
 ];
 
 export const defaultLocaleFor = (lang) => (LANG_DEFAULTS[lang] ?? LANG_DEFAULTS.en).locale;

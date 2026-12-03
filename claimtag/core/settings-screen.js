@@ -9,6 +9,7 @@ import { guardWrite } from "./safe.js";
 import { button, confirmDialog, field, focusFirstInvalid, h, select } from "./ui.js";
 import { LIMITS } from "../modules/repairs/logic/schema.js";
 import { fillTemplate } from "../modules/repairs/logic/templates.js";
+import { phoneCard, showsPhone } from "../modules/repairs/views/help.js";
 
 const ERR_KEY = { termsLong: "repairs.err.termsLong", prefix: "repairs.err.prefix", countryCode: "repairs.err.countryCode", reviewLink: "repairs.err.reviewLink", phone: "repairs.err.phone", days: "repairs.err.days", reminderDays: "repairs.err.reminderDays" };
 
@@ -76,7 +77,7 @@ export async function renderSettings(container, ctx) {
 
   // ---- Pickup ----
   const warranty = field({ label: t("repairs.set.defaultWarranty"), value: ct.defaultWarrantyDays === null ? "" : String(ct.defaultWarrantyDays), inputmode: "numeric", autocomplete: "off", hint: t("repairs.common.commonValue") });
-  const remind = field({ label: t("repairs.set.reminderDays"), value: ct.reminderDays.join(", "), autocomplete: "off", hint: t("repairs.common.commonValue") });
+  const remind = field({ label: t("repairs.set.reminderDays"), value: ct.reminderDays.join(t("list.sep")), autocomplete: "off", hint: t("repairs.common.commonValue") });
   const pickup = section({
     id: "set-pickup", title: t("repairs.set.pickup"),
     intro: [h("p", { class: "muted", text: t("repairs.note.warranty") }), h("p", { class: "muted", text: t("repairs.note.unclaimed") })],
@@ -93,8 +94,8 @@ export async function renderSettings(container, ctx) {
   const paintOrder = () => {
     orderBox.replaceChildren(...order.map((c, i) => h("div", { class: "row", "data-rapid": "1" },
       h("span", { class: "grow", text: `${i + 1}. ${t(`repairs.channel.${c}`)}` }),
-      button({ label: "↑", ariaLabel: `${t("repairs.x.up")}: ${t(`repairs.channel.${c}`)}`, disabled: i === 0, onClick: () => { [order[i - 1], order[i]] = [order[i], order[i - 1]]; paintOrder(); } }),
-      button({ label: "↓", ariaLabel: `${t("repairs.x.down")}: ${t(`repairs.channel.${c}`)}`, disabled: i === order.length - 1, onClick: () => { [order[i + 1], order[i]] = [order[i], order[i + 1]]; paintOrder(); } }))));
+      button({ label: "↑", ariaLabel: `${t("repairs.x.up")}${t("punct.colon")}${t(`repairs.channel.${c}`)}`, disabled: i === 0, onClick: () => { [order[i - 1], order[i]] = [order[i], order[i - 1]]; paintOrder(); } }),
+      button({ label: "↓", ariaLabel: `${t("repairs.x.down")}${t("punct.colon")}${t(`repairs.channel.${c}`)}`, disabled: i === order.length - 1, onClick: () => { [order[i + 1], order[i]] = [order[i], order[i + 1]]; paintOrder(); } }))));
   };
   paintOrder();
   const country = field({ label: t("repairs.set.countryCode"), value: ct.countryCode, inputmode: "numeric", autocomplete: "off", maxlength: 3 });
@@ -198,10 +199,15 @@ export async function renderSettings(container, ctx) {
 
   container.replaceChildren(
     h("h2", { text: t("settings.title") }),
+    h("div", { class: "card stack", id: "set-help" },
+      h("h3", { text: t("help.title") }),
+      h("p", { class: "muted", text: t("help.settingsText") }),
+      h("div", { class: "row" }, button({ id: "open-help", label: t("help.open"), onClick: () => ctx.navigate("help") }))),
+    showsPhone(ctx) ? h("div", { class: "card stack", id: "set-phone" }, h("h3", { text: t("phone.title") }), phoneCard(ctx, "qr")) : null,
     shop, tickets, terms, pickup, messages, printing, format, data,
     h("div", { class: "card stack", id: "set-about" },
       h("p", { id: "settings-privacy", text: t("repairs.privacy.text") }),
-      h("p", { class: "muted", text: `${t("app.title")} · ${t("settings.version", { version: ctx.config.version })}` })),
+      h("p", { class: "muted", text: `${t("app.title")}${t("list.dot")}${t("settings.version", { version: ctx.config.version })}` })),
     h("div", { class: "card stack", id: "settings-licenses" },
       h("h3", { text: t("settings.licenses") }),
       h("p", { text: t("repairs.license.product") }),

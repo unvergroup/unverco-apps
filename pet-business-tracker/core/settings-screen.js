@@ -2,6 +2,7 @@
 // Her bolum kendi formudur: dogrular, hatayi alanin altina yazar, ctx.pet.save ile yazar. Kullanici verisi yalniz textContent.
 // ctx: { i18n, settings, config, store, pet, business, notify, fail, refresh, updateSettings }
 import { CURRENCIES, LANGS, LANG_NAMES, LOCALES } from "./i18n.js";
+import { phoneCard, showsPhone } from "./phone-card.js";
 import { LIMITS_BUSINESS, validatePhone } from "./business.js";
 import { LOGO_TYPES, encodeLogo, isLogoDataUrl } from "./logo.js";
 import { THEMES, applyLanguage, checkBackupDays, checkDuration, checkWorkDays, checkWorkHours, PAPERS, WEEK_DAYS, DURATION_MIN, DURATION_MAX, LIMITS } from "./settings.js";
@@ -215,9 +216,16 @@ export async function renderSettings(container, ctx) {
   container.replaceChildren(
     h("h2", { text: t("settings.title") }),
     shop, logoCard, appt, hours, printing, format, data,
+    showsPhone(ctx) ? h("div", { class: "card stack", id: "set-phone" }, h("h3", { text: t("phone.title") }), phoneCard(ctx, "qr")) : null,
+    h("div", { class: "card stack", id: "set-help" },
+      h("h3", { text: t("set.help") }),
+      h("p", { class: "muted", text: t("set.helpText") }),
+      h("div", { class: "row" }, h("a", { class: "btn", id: "open-help", href: "#/help", text: t("help.open") }))),
     h("div", { class: "card stack", id: "set-about" },
       h("p", { id: "settings-privacy", text: t("unvercopbt.privacy.text") }),
-      h("p", { class: "muted", text: `${t("app.title")} · ${t("settings.version", { version: ctx.config.version })}` })),
+      h("p", { class: "muted", id: "settings-version", text: ctx.i18n.list([t("app.title"), t("settings.version", { version: ctx.config.version })]) }),
+      h("p", { class: "muted", text: t("set.updatesHint") }),
+      h("div", { class: "row" }, button({ id: "settings-update", label: t("upd.check"), onClick: () => ctx.checkUpdate() }))),
     h("div", { class: "card stack", id: "settings-licenses" },
       h("h3", { text: t("settings.licenses") }),
       h("p", { id: "license-copyright", text: t("unvercopbt.license.copyright") }),

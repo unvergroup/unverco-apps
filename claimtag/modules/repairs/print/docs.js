@@ -7,6 +7,8 @@ import { calcJob } from "../logic/calc.js";
 import { lineNetMinor, lineTaxMinor } from "../../../core/line-items.js";
 import { deviceName } from "../logic/templates.js";
 
+// Belge noktalamasi dil sozlugunden gelir (tuval katmani metne sabit ayrac eklemez).
+const punct = (ctx) => ({ colon: ctx.i18n.t("punct.colon"), dot: ctx.i18n.t("list.dot") });
 const TYPES = ["phone", "tablet", "laptop", "desktop", "other"];
 export const lastFour = (customer) => {
   const d = String(customer?.phoneDigits || customer?.phone || "").replace(/\D/g, "");
@@ -23,7 +25,7 @@ function intakeCopy(ctx, { data, ct, shop, blank }) {
   const c = data?.customer;
   const d = data?.device;
   const s = [];
-  s.push({ kind: "top", title: t("repairs.doc.intake"), ticket: job ? job.number : t("repairs.doc.ticketBlank"), badge: shop ? t("repairs.doc.shopCopy") : t("repairs.doc.customerCopy"), date: job ? `${t("repairs.doc.received")}: ${formatDate(job.receivedDate)}` : `${t("repairs.doc.date")}: ________` });
+  s.push({ kind: "top", title: t("repairs.doc.intake"), ticket: job ? job.number : t("repairs.doc.ticketBlank"), badge: shop ? t("repairs.doc.shopCopy") : t("repairs.doc.customerCopy"), date: job ? `${t("repairs.doc.received")}${t("punct.colon")}${formatDate(job.receivedDate)}` : `${t("repairs.doc.date")}: ________` });
 
   // Musteri
   if (job) s.push({ kind: "kv", heading: t("repairs.checkin.customer"), rows: rows([[t("repairs.checkin.name"), c?.name], [t("repairs.checkin.phone"), c?.phone], [t("repairs.checkin.email"), c?.email], [t("repairs.checkin.address"), c?.address]]) });
@@ -31,7 +33,7 @@ function intakeCopy(ctx, { data, ct, shop, blank }) {
 
   // Cihaz
   if (job) {
-    const acc = [...(job.condition.accessories ?? []).map((a) => t(`repairs.acc.${a}`)), job.condition.accessoriesOther].filter(Boolean).join(", ");
+    const acc = [...(job.condition.accessories ?? []).map((a) => t(`repairs.acc.${a}`)), job.condition.accessoriesOther].filter(Boolean).join(t("list.sep"));
     s.push({ kind: "kv", heading: t("repairs.checkin.device"), rows: rows([[t("repairs.checkin.type"), t(`repairs.type.${d?.type ?? "other"}`)], [t("repairs.checkin.model"), d?.model], [t("repairs.checkin.serial"), d?.serial], [t("repairs.checkin.color"), d?.color], [t("repairs.cond.accessories"), acc]]) });
   } else {
     s.push({ kind: "checks", heading: t("repairs.checkin.device"), rows: [{ label: "", options: ["phone", "tablet", "laptop", "desktop", "other"].map((k) => t(`repairs.type.${k}`)) }] });
@@ -48,22 +50,22 @@ function intakeCopy(ctx, { data, ct, shop, blank }) {
     const r = AREAS.map((a) => [t(`repairs.cond.${a}`), t(`repairs.cond.val.${cond.areas[a]}`)]);
     r.push([t("repairs.cond.liquid"), t(`repairs.yn.${cond.liquid}`)], [t("repairs.cond.powersOn"), t(`repairs.yn.${cond.powersOn}`)]);
     s.push({ kind: "kv", heading: t("repairs.cond.title"), cols: 2, rows: r });
-    if (cond.priorDamage) s.push({ kind: "text", text: `${t("repairs.cond.priorDamage")}: ${cond.priorDamage}`, tight: true });
+    if (cond.priorDamage) s.push({ kind: "text", text: `${t("repairs.cond.priorDamage")}${t("punct.colon")}${cond.priorDamage}`, tight: true });
   } else {
     s.push({ kind: "checks", cols: 2, heading: t("repairs.cond.title"), rows: [
       ...AREAS.map((a) => ({ label: t(`repairs.cond.${a}`), options: ["ok", "scratches", "dents", "cracked"].map((k) => t(`repairs.cond.val.${k}`)) })),
       { label: t("repairs.cond.liquid"), options: [t("repairs.yn.yes"), t("repairs.yn.no")] },
       { label: t("repairs.cond.powersOn"), options: [t("repairs.yn.yes"), t("repairs.yn.no")] }] });
-    s.push({ kind: "text", text: `${t("repairs.cond.priorDamage")}:`, tight: true }, { kind: "writelines", n: 2 });
+    s.push({ kind: "text", text: `${t("repairs.cond.priorDamage")}${t("punct.colon").trimEnd()}`, tight: true }, { kind: "writelines", n: 2 });
   }
 
   // Testler
   if (job) {
     const items = job.tests.items ?? [];
     if (items.length || job.tests.note) {
-      s.push({ kind: "grid", heading: t("repairs.tests.title"), cols: 3, small: true, items: items.map((i) => `${t(`repairs.test.${i.key}`)}: ${i.before ? t(`repairs.tests.val.${i.before}`) : t("repairs.tests.notRecorded")}`) });
+      s.push({ kind: "grid", heading: t("repairs.tests.title"), cols: 3, small: true, items: items.map((i) => `${t(`repairs.test.${i.key}`)}${t("punct.colon")}${i.before ? t(`repairs.tests.val.${i.before}`) : t("repairs.tests.notRecorded")}`) });
       if (items.some((i) => i.before === "untestable")) s.push({ kind: "small", text: t("repairs.doc.untestableSentence") });
-      if (job.tests.note) s.push({ kind: "small", text: `${t("repairs.tests.note")}: ${job.tests.note}` });
+      if (job.tests.note) s.push({ kind: "small", text: `${t("repairs.tests.note")}${t("punct.colon")}${job.tests.note}` });
       if (items.some((i) => i.before) && ct.printPasscodeLine) s.push({ kind: "small", text: t("repairs.doc.passcodeLine") });
     }
   } else {
@@ -88,19 +90,19 @@ function intakeCopy(ctx, { data, ct, shop, blank }) {
 
   if (shop) {
     s.push(job
-      ? { kind: "strip", cut: t("repairs.doc.stripCut"), ticket: job.number, lines: [c?.name ?? "", [lastFour(c) && `${t("repairs.checkin.phone")} ${lastFour(c)}`, d ? deviceTitle(ctx, d) : ""].filter(Boolean).join(" · "), formatDate(job.receivedDate)] }
-      : { kind: "strip", cut: t("repairs.doc.stripCut"), ticket: t("repairs.doc.ticketBlank"), lines: [`${t("repairs.checkin.name")}: ________`, `${t("repairs.checkin.model")}: ________`, `${t("repairs.doc.date")}: ________`] });
+      ? { kind: "strip", cut: t("repairs.doc.stripCut"), ticket: job.number, lines: [c?.name ?? "", [lastFour(c) && `${t("repairs.checkin.phone")} ${lastFour(c)}`, d ? deviceTitle(ctx, d) : ""].filter(Boolean).join(t("list.dot")), formatDate(job.receivedDate)] }
+      : { kind: "strip", cut: t("repairs.doc.stripCut"), ticket: t("repairs.doc.ticketBlank"), lines: [`${t("repairs.checkin.name")}${t("punct.colon")}________`, `${t("repairs.checkin.model")}${t("punct.colon")}________`, `${t("repairs.doc.date")}${t("punct.colon")}________`] });
   }
   return s;
 }
 
 /** Dolu kabul formu: iki nusha (dukkan nushasi etiket seridiyle, musteri nushasi); her nusha yeni sayfada. */
 export function intakeDoc(ctx, data, ct) {
-  return { id: "intake", title: "", sections: [...intakeCopy(ctx, { data, ct, shop: true }), { kind: "pagebreak" }, ...intakeCopy(ctx, { data, ct, shop: false })], notes: [] };
+  return { id: "intake", ...punct(ctx), title: "", sections: [...intakeCopy(ctx, { data, ct, shop: true }), { kind: "pagebreak" }, ...intakeCopy(ctx, { data, ct, shop: false })], notes: [] };
 }
 /** Bos kabul formu (kind: "phone" | "computer"). */
 export function blankDoc(ctx, kind, ct) {
-  return { id: `blank-${kind}`, title: "", sections: [...intakeCopy(ctx, { data: null, ct, shop: true, blank: kind }), { kind: "pagebreak" }, ...intakeCopy(ctx, { data: null, ct, shop: false, blank: kind })], notes: [] };
+  return { id: `blank-${kind}`, ...punct(ctx), title: "", sections: [...intakeCopy(ctx, { data: null, ct, shop: true, blank: kind }), { kind: "pagebreak" }, ...intakeCopy(ctx, { data: null, ct, shop: false, blank: kind })], notes: [] };
 }
 
 const balanceText = (ctx, calc) => {
@@ -111,11 +113,11 @@ const balanceText = (ctx, calc) => {
 
 function docTop(ctx, title, job) {
   const { t, formatDate } = ctx.i18n;
-  return { kind: "top", title, ticket: job.number, dates: [`${t("repairs.doc.received")}: ${formatDate(job.receivedDate)}`, job.handedOverDate ? `${t("repairs.doc.pickedUp")}: ${formatDate(job.handedOverDate)}` : ""].filter(Boolean) };
+  return { kind: "top", title, ticket: job.number, dates: [`${t("repairs.doc.received")}${t("punct.colon")}${formatDate(job.receivedDate)}`, job.handedOverDate ? `${t("repairs.doc.pickedUp")}${t("punct.colon")}${formatDate(job.handedOverDate)}` : ""].filter(Boolean) };
 }
 const customerKv = (ctx, { customer, device }) => {
   const { t } = ctx.i18n;
-  return { kind: "kv", rows: rows([[t("repairs.checkin.customer"), customer?.name], [t("repairs.checkin.phone"), customer?.phone], [t("repairs.checkin.device"), device ? `${deviceTitle(ctx, device)}${device.serial ? ` · ${device.serial}` : ""}` : ""]]) };
+  return { kind: "kv", rows: rows([[t("repairs.checkin.customer"), customer?.name], [t("repairs.checkin.phone"), customer?.phone], [t("repairs.checkin.device"), device ? `${deviceTitle(ctx, device)}${device.serial ? `${t("list.dot")}${device.serial}` : ""}` : ""]]) };
 };
 
 /** Teslim fisi (tek nusha). */
@@ -137,7 +139,7 @@ export function slipDoc(ctx, data, ct) {
   if (warranty) s.push({ kind: "text", text: t("repairs.doc.warranty", { n: job.warrantyDays, date: formatDate(job.warrantyEnd) }) });
   if (ct.termsWarranty) s.push({ kind: "terms", heading: t("repairs.doc.terms"), text: ct.termsWarranty });
   s.push({ kind: "sign", labels: [t("repairs.doc.sigCustomer"), t("repairs.doc.date")] });
-  return { id: "slip", title: "", sections: s, notes: [] };
+  return { id: "slip", ...punct(ctx), title: "", sections: s, notes: [] };
 }
 
 /** Hesap dokumu (invoice-stili; resmi fatura degildir notuyla). */
@@ -153,7 +155,7 @@ export function invoiceDoc(ctx, data, ct) {
   if (calc.taxMinor) kvr.push([t("repairs.totals.tax"), formatCurrency(calc.taxMinor)]);
   kvr.push([t("repairs.totals.total"), formatCurrency(calc.totalMinor), true]);
   if (calc.paidMinor) kvr.push([t("repairs.totals.paid"), formatCurrency(calc.paidMinor)]);
-  return { id: "invoice", title: "", notes: [], sections: [
+  return { id: "invoice", ...punct(ctx), title: "", notes: [], sections: [
     docTop(ctx, t("repairs.doc.invoice"), job), customerKv(ctx, data),
     { kind: "table", columns: [{ key: "name", label: t("repairs.lines.name"), primary: true }, { key: "qty", label: t("repairs.lines.qty"), num: true }, { key: "unit", label: t("lineitems.unitPrice"), num: true }, { key: "tax", label: t("repairs.lines.tax"), num: true }, { key: "total", label: t("lineitems.lineTotal"), num: true, amount: true }], rows: trows },
     { kind: "kv", rows: kvr },

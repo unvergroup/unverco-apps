@@ -342,3 +342,24 @@ input[type="date"], input[type="time"], input[type="month"], input[type="week"],
   -webkit-appearance: none; appearance: none;
   min-block-size: var(--tap, 44px);
 }
+
+/* Ust cubuk simge dugmeleri (Yardim, Guncelle) */
+.app-header .btn.icon-btn { padding-inline: 0; inline-size: var(--tap); justify-content: center; }
+.hi { display: block; flex: none; }
+#update-btn[aria-busy="true"] .hi { animation: hi-spin 1s linear infinite; }
+@keyframes hi-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #update-btn[aria-busy="true"] .hi { animation: none; } }
+
+/* Yardim ekrani: soru-cevap ve telefonda ac karti */
+.qa { border: 1px solid var(--border); border-radius: var(--r-m, 10px); background: var(--surface); margin-block: var(--space-2); }
+.qa > summary { cursor: pointer; padding: var(--space-3) var(--space-4); min-block-size: var(--tap); font-weight: 650; overflow-wrap: anywhere; }
+.qa-a { padding: 0 var(--space-4) var(--space-3); color: var(--muted); overflow-wrap: anywhere; }
+.qa-a p + p, .qa-a p + .qrcard { margin-block-start: var(--space-2); }
+.steps { margin: 0; padding-inline-start: 1.25rem; display: grid; gap: var(--space-2); }
+.qrcard { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+.qrbox { flex: none; inline-size: 168px; block-size: 168px; padding: 6px; background: #ffffff; border-radius: 12px; }
+.qrbox svg { display: block; inline-size: 100%; block-size: 100%; }
+.qrtext { flex: 1 1 12rem; min-inline-size: 0; }
+.qrtext p + p { margin-block-start: var(--space-2); }
+.qrscan { font-weight: 700; }
+.qraddr { font-weight: 700; color: var(--text); user-select: all; -webkit-user-select: all; overflow-wrap: anywhere; }

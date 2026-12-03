@@ -24,9 +24,9 @@ export function channelButtons(ctx, ctxData, { text } = {}) {
   const { client } = ctxData;
   const links = reminderLinks(ctx, { ...ctxData, text });
   const who = client?.name ?? "";
-  const wa = links.wa ? linkButton({ href: links.wa, label: t("msg.whatsapp"), glyph: "chat", cls: "btn-wa", ariaLabel: `${t("msg.whatsapp")}: ${who}`, external: true }) : null;
-  const sms = links.sms ? linkButton({ href: links.sms, label: t("msg.sms"), glyph: "sms", ariaLabel: `${t("msg.sms")}: ${who}` }) : null;
-  const mail = links.mail ? linkButton({ href: links.mail, label: t("rem.email"), glyph: "mail", ariaLabel: `${t("rem.email")}: ${who}` }) : null;
+  const wa = links.wa ? linkButton({ href: links.wa, label: t("msg.whatsapp"), glyph: "chat", cls: "btn-wa", ariaLabel: ctx.i18n.pair(t("msg.whatsapp"), who), external: true }) : null;
+  const sms = links.sms ? linkButton({ href: links.sms, label: t("msg.sms"), glyph: "sms", ariaLabel: ctx.i18n.pair(t("msg.sms"), who) }) : null;
+  const mail = links.mail ? linkButton({ href: links.mail, label: t("rem.email"), glyph: "mail", ariaLabel: ctx.i18n.pair(t("rem.email"), who) }) : null;
   const update = (next) => {
     const l = reminderLinks(ctx, { ...ctxData, text: next });
     if (wa) wa.href = l.wa;
@@ -66,8 +66,8 @@ export async function openReminderSheet(ctx, id, onChange) {
     const sent = isReminderSent(a);
     body.replaceChildren(
       h("p", { class: "rem-who" }, petAvatar(pet, { size: "md" }),
-        h("span", {}, h("strong", { text: `${pet?.name ?? t("common.unknown")} · ${client?.name ?? t("common.unknown")}` }), h("br"),
-          h("span", { class: "muted", text: `${formatDate(a.date, { dateStyle: "full" })} · ${fmtTime(ctx, a.time)} · ${serviceName(ctx, a.service)}` }))),
+        h("span", {}, h("strong", { text: ctx.i18n.list([pet?.name ?? t("common.unknown"), client?.name ?? t("common.unknown")]) }), h("br"),
+          h("span", { class: "muted", text: ctx.i18n.list([formatDate(a.date, { dateStyle: "full" }), fmtTime(ctx, a.time), serviceName(ctx, a.service)]) }))),
       h("div", { class: "row" }, sentBadge(ctx, a), sent ? h("span", { class: "muted", text: t("rem.sentAt", { when: formatDate(a.reminderSentAt, { dateStyle: "medium", timeStyle: "short" }) }) }) : null),
       box.element,
       ch.nodes.length ? h("div", { class: "row rem-channels" }, ...ch.nodes) : h("p", { class: "banner banner-warn", role: "status", text: t("rem.noContact") }),

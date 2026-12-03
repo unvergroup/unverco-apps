@@ -8,9 +8,9 @@ import { renderDoc } from "./render.js";
 
 // Belge etiket yardimcilari (i18n + bilinmeyen anahtar icin guvenli geri donus).
 export function labels(ctx) {
-  const { t, tn, formatDate, formatCurrency, formatNumber, formatPercent } = ctx.i18n;
+  const { t, tn, formatDate, formatCurrency, formatNumber, formatPercent, pair, list, punct } = ctx.i18n;
   return {
-    t, tn, formatDate, formatCurrency, formatNumber, formatPercent,
+    t, tn, formatDate, formatCurrency, formatNumber, formatPercent, pair, list, punct,
     time: (hhmm) => fmtTime(ctx, hhmm),
     service: (k) => (SERVICES.includes(k) ? t(`service.${k}`) : String(k ?? "")),
     category: (k) => t(`exp.cat.${EXPENSE_CATEGORIES.includes(k) ? k : "other"}`),
@@ -18,7 +18,10 @@ export function labels(ctx) {
   };
 }
 
-const go = (ctx, doc) => requestPrint(ctx, { title: doc.title, build: (paper) => renderDoc(doc, paper), doc });
+const go = (ctx, raw) => {
+  const doc = { ...raw, punct: ctx.i18n.punct };
+  return requestPrint(ctx, { title: doc.title, build: (paper) => renderDoc(doc, paper), doc });
+};
 
 export const printToday = (ctx, { data, today = todayIso() }) => go(ctx, buildTodayDoc(labels(ctx), { data, today }));
 export const printCalendar = (ctx, { data, sel, mode }) => go(ctx, buildCalendarDoc(labels(ctx), { data, sel, mode }));

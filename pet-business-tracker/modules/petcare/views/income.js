@@ -93,7 +93,7 @@ export async function mountIncome(ctx, root) {
       ? h("ul", { class: "bars", "aria-label": t("income.byService") }, ...services.map((r) => h("li", { class: "bar-row" },
           h("span", { class: "bar-label", text: serviceName(ctx, r.service) }),
           bar(r.share * 100),
-          h("span", { class: "bar-value", text: `${fmt(r.revenueMinor)} · ${formatPercent(Math.round(r.share * 1000) / 10)}` }))))
+          h("span", { class: "bar-value", text: ctx.i18n.list([fmt(r.revenueMinor), formatPercent(Math.round(r.share * 1000) / 10)]) }))))
       : h("p", { class: "muted", text: t("income.noServiceData") });
 
     const txns = inRange.filter((a) => a.status === "completed").sort((a, b) => (a.date + a.time < b.date + b.time ? 1 : -1)).slice(0, RECENT);

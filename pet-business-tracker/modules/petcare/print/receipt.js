@@ -27,7 +27,7 @@ const paymentStatus = (ctx, a) => {
 export function buildReceipt(ctx, data) {
   const { t, formatDate, formatCurrency } = ctx.i18n;
   const body = buildAppointmentReceipt({ ...receiptInput(ctx, data), t, formatDate, formatCurrency });
-  return h("div", { class: "rc-doc" }, body, h("p", { class: "rc-total-line", text: `${t("appt.payment")}: ${paymentStatus(ctx, data.appointment)}` }));
+  return h("div", { class: "rc-doc" }, body, h("p", { class: "rc-total-line", text: ctx.i18n.pair(t("appt.payment"), paymentStatus(ctx, data.appointment)) }));
 }
 
 // Ayni fisin saf belge MODELI (print/docs.js bicimi): iPhone ana ekran uygulamasinda PDF bundan uretilir. Bos alan satiri yazilmaz.

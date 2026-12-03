@@ -7,7 +7,10 @@
 import { base64ToBytes, buildPdf } from "./pdf.js";
 
 export const DPI = 200;
-const FAMILY = "-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif";
+// Cince icin sistem CJK yazi tipleri yedek olarak sonda (iOS PingFang SC, Windows Microsoft YaHei, Android / Linux Noto Sans CJK SC).
+const FAMILY = "-apple-system, 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif";
+// Noktalama TEK yerde: belge modeli kendi dilinin isaretlerini doc.punct ile getirir (zh "：", fr " : "); yalniz model vermezse bu yedek kullanilir.
+const FALLBACK_PUNCT = Object.freeze({ colon: ": ", sep: " \u00b7 " });
 const PAPERS = Object.freeze({
   letter: { w: 1700, h: 2200, m: 130 },
   a4: { w: 1654, h: 2339, m: 130 },
@@ -22,28 +25,74 @@ const BAND = "#eeeeee";
 const font = (size, bold = false) => `${bold ? "700" : "400"} ${size}px ${FAMILY}`;
 const str = (v) => (v === null || v === undefined ? "" : String(v));
 
-/** Metni en cok maxW genisliginde satirlara boler. Sigmayan tek sozcuk harf harf bolunur. "\n" korunur. */
+// Han / kana / tam genislikli isaretler: bosluk olmadan HER karakterden sonra satir kirilabilir.
+const CJK = /[\u2E80-\u303F\u3040-\u30FF\u3400-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF\u{20000}-\u{2FA1F}]/u;
+// kapanis isaretleri satir basina dusmez, acilis isaretleri satir sonuna dusmez (kinsoku)
+const CJK_CLOSE = /^[，。、；：？！）」』》】〕”’…]$/, CJK_OPEN = /^[（「『《【〔“‘]$/;
+
+/** Bir paragrafi kirilabilir parcalara (atom) boler: her Han karakteri ayri, ardisik Latin / rakam dizisi tek parca; bosluktan sonra gelen parcaya spaceBefore isareti konur. */
+const NOBREAK = /[\u00a0\u2007\u202f]/;
+// U+2060 (sozcuk birlestirici; logic/plural.js glueNum "2⁠个问题"): iki yanindaki parcalar tek parca olur, isaretin kendisi cizilmez.
+const WJ = "\u2060";
+function atomsOf(para) {
+  const out = [];
+  let space = false, run = "", join = false;
+  const flush = () => { if (run) { out.push({ text: run, space }); space = false; run = ""; } };
+  for (const ch of para) {
+    if (ch === WJ) { join = true; continue; }
+    if (join) { // onceki parcaya yapistir (Han karakteri de olsa ayri parca olmaz)
+      join = false;
+      if (!run && out.length) { const last = out.pop(); run = last.text; space = last.space; }
+      if (!/\s/.test(ch) || NOBREAK.test(ch)) { run += ch; continue; }
+    }
+    if (/\s/.test(ch) && !NOBREAK.test(ch)) { flush(); space = true; } // bolunmez bosluk (fr U+202F " :", « ») sozcugun parcasi kalir
+    else if (CJK.test(ch)) { flush(); out.push({ text: ch, space }); space = false; }
+    else run += ch;
+  }
+  flush();
+  return out;
+}
+
+/** Metni maxW'ye sigan satirlara boler. Latin sozcuk bolunmez (sigmayan sozcuk harf harf); Han metni karakter bazli kirilir, kapanis isareti satir basina / acilis isareti satir sonuna dusmez; "\n" yeni satir. */
 export function wrapText(text, fnt, maxW, measure) {
   const out = [];
-  for (const para of str(text).split("\n")) {
-    let line = "";
-    for (const word of para.split(/\s+/).filter(Boolean)) {
-      const tryLine = line ? `${line} ${word}` : word;
-      if (measure(tryLine, fnt) <= maxW) { line = tryLine; continue; }
-      if (line) out.push(line);
-      line = "";
-      let rest = word;
-      while (measure(rest, fnt) > maxW && rest.length > 1) {
-        let n = rest.length - 1;
-        while (n > 1 && measure(rest.slice(0, n), fnt) > maxW) n -= 1;
-        out.push(rest.slice(0, n));
-        rest = rest.slice(n);
+  for (const para of String(text ?? "").split("\n")) {
+    const lines = []; // her satir: atom dizisi
+    let cur = [];
+    const str = (atoms) => atoms.map((a, i) => (i && a.space ? " " : "") + a.text).join("");
+    for (const atom of atomsOf(para)) {
+      const tryL = str([...cur, atom]);
+      if (!cur.length || measure(tryL, fnt) <= maxW) { cur.push(atom); }
+      else { lines.push(cur); cur = [{ ...atom, space: false }]; }
+      // tek parca satira sigmiyorsa (cok uzun Latin dizi): karakter karakter bol
+      while (cur.length === 1 && measure(cur[0].text, fnt) > maxW && Array.from(cur[0].text).length > 1) {
+        const cs = Array.from(cur[0].text);
+        let k = cs.length - 1;
+        while (k > 1 && measure(cs.slice(0, k).join(""), fnt) > maxW) k -= 1;
+        lines.push([{ text: cs.slice(0, k).join(""), space: false }]);
+        cur = [{ text: cs.slice(k).join(""), space: false }];
       }
-      line = rest;
     }
-    out.push(line);
+    lines.push(cur);
+    // kinsoku: satir basindaki kapanis isaretini, onceki satirin son parcasiyla birlikte asagi indir; satir sonundaki acilis isaretini asagi indir
+    for (let pass = 0; pass < 6; pass += 1) {
+      let moved = false;
+      for (let i = 1; i < lines.length; i += 1) {
+        while (lines[i].length && lines[i - 1].length > 1 && CJK_CLOSE.test(lines[i][0].text)) { lines[i].unshift({ ...lines[i - 1].pop(), space: false }); moved = true; }
+        while (lines[i - 1].length > 1 && lines[i].length && CJK_OPEN.test(lines[i - 1].at(-1).text)) { lines[i].unshift({ ...lines[i - 1].pop(), space: false }); moved = true; }
+      }
+      if (!moved) break;
+    }
+    // Cince yetim: paragrafin son satiri tek Han karakteri olmaz (PDF uyari kutusu "…添加时 / 间"); onceki satirdan bir parca iner,
+    // inen parca kapanis isaretiyse (kinsoku) bir parca daha.
+    const last = lines.length - 1;
+    if (last > 0 && lines[last].length === 1 && Array.from(lines[last][0].text).length === 1 && CJK.test(lines[last][0].text) && lines[last - 1].length > 2) {
+      do lines[last].unshift({ ...lines[last - 1].pop(), space: false }); while (lines[last - 1].length > 1 && CJK_CLOSE.test(lines[last][0].text));
+    }
+    for (const l of lines) out.push(str(l));
   }
-  return out.length ? out : [""];
+  while (out.length > 1 && out[out.length - 1] === "") out.pop();
+  return out;
 }
 
 /**
@@ -52,6 +101,7 @@ export function wrapText(text, fnt, maxW, measure) {
  * op: { t:"text", x, y, text, font, color, align } | { t:"line", x1, y1, x2, y2, color, w } | { t:"rect", x, y, w, h, color } | { t:"image", x, y, w, h }
  */
 export function layoutDoc({ doc, header = {}, mark = "", paper = "letter" }, measure) {
+  const punct = { ...FALLBACK_PUNCT, ...(doc && doc.punct) };
   const P = PAPERS[paper] ?? PAPERS.letter;
   const roll = P.h === 0;
   const S = roll
@@ -211,7 +261,7 @@ export function layoutDoc({ doc, header = {}, mark = "", paper = "letter" }, mea
     const fh = font(S.body, true);
     const lh = Math.round(S.body * S.lh);
     for (const r of sec.rows) {
-      const head = cols.filter((c) => c.primary).map((c) => str(r[c.key])).filter(Boolean).join(" · ") || (amt ? "" : str(r[cols[0].key]));
+      const head = cols.filter((c) => c.primary).map((c) => str(r[c.key])).filter(Boolean).join(punct.sep) || (amt ? "" : str(r[cols[0].key]));
       const a = amt ? str(r[amt.key]) : "";
       const aW = a ? measure(a, fh) + S.pad * 2 : 0;
       const hl = wrapText(head, fh, cw - aW, measure);
@@ -219,12 +269,12 @@ export function layoutDoc({ doc, header = {}, mark = "", paper = "letter" }, mea
       hl.forEach((ln, j) => text(left, y + S.body + j * lh, ln, fh));
       if (a) text(right, y + S.body, a, fh, { align: "right" });
       y += hl.length * lh;
-      for (const c of cols.filter((c) => !c.primary && !c.amount && r[c.key])) para(`${c.label}: ${str(r[c.key])}`, S.small, { color: MUTED });
+      for (const c of cols.filter((c) => !c.primary && !c.amount && r[c.key])) para(`${c.label}${punct.colon}${str(r[c.key])}`, S.small, { color: MUTED });
       y += S.pad;
       rule(y, RULE, 1);
       y += S.pad;
     }
-    if (sec.total) para([sec.total.label, sec.total.value].filter(Boolean).join(": "), S.body, { bold: true, align: "right", gapAfter: S.pad });
+    if (sec.total) para([sec.total.label, sec.total.value].filter(Boolean).join(punct.colon), S.body, { bold: true, align: "right", gapAfter: S.pad });
   };
 
   for (const sec of Array.isArray(doc?.sections) ? doc.sections : []) {

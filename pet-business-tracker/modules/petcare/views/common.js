@@ -157,10 +157,10 @@ export function messageButtons(ctx, client, text, { compact = false } = {}) {
   if (!num) return [];
   const wa = linkButton({
     href: waUrl(num, text), label: compact ? "" : t("msg.whatsapp"), glyph: "chat", cls: `btn-wa${compact ? " btn-icon" : ""}`,
-    ariaLabel: `${t("msg.whatsapp")}: ${client?.name ?? ""}`, external: true,
+    ariaLabel: ctx.i18n.pair(t("msg.whatsapp"), client?.name ?? ""), external: true,
     onClick: () => ctx.notify(t("msg.reminderSent"), "success"),
   });
-  const sms = linkButton({ href: smsUrl(num, text), label: compact ? "" : t("msg.sms"), glyph: "sms", cls: compact ? "btn-icon" : "", ariaLabel: `${t("msg.sms")}: ${client?.name ?? ""}` });
+  const sms = linkButton({ href: smsUrl(num, text), label: compact ? "" : t("msg.sms"), glyph: "sms", cls: compact ? "btn-icon" : "", ariaLabel: ctx.i18n.pair(t("msg.sms"), client?.name ?? "") });
   return [wa, sms];
 }
 
@@ -175,7 +175,7 @@ const icsFold = (line) => {
 const utcStamp = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
 
 // RFC 5545 takvim metni (yerel / "yuzen" saat). labels: { client, pet, service } (dile gore etiketler).
-export function buildIcs({ appt, client, pet, serviceLabel, labels, now = new Date() }) {
+export function buildIcs({ appt, client, pet, serviceLabel, labels, colon = ": ", now = new Date() }) {
   const dur = Number.isInteger(appt.duration) && appt.duration > 0 ? appt.duration : DEFAULT_DURATION;
   const lines = [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//UNVERCO//Pet Business Tracker//EN", "CALSCALE:GREGORIAN",
@@ -185,7 +185,7 @@ export function buildIcs({ appt, client, pet, serviceLabel, labels, now = new Da
     `DTSTART:${appt.date.replaceAll("-", "")}T${appt.time.replace(":", "")}00`,
     `DURATION:PT${dur}M`,
     `SUMMARY:${icsEscape(`${serviceLabel} - ${pet?.name ?? ""}`)}`,
-    `DESCRIPTION:${icsEscape(`${labels.client}: ${client?.name ?? ""}\n${labels.pet}: ${pet?.name ?? ""}\n${labels.service}: ${serviceLabel}`)}`,
+    `DESCRIPTION:${icsEscape(`${labels.client}${colon}${client?.name ?? ""}\n${labels.pet}${colon}${pet?.name ?? ""}\n${labels.service}${colon}${serviceLabel}`)}`,
     "END:VEVENT", "END:VCALENDAR",
   ];
   return `${lines.map(icsFold).join("\r\n")}\r\n`;
@@ -193,7 +193,7 @@ export function buildIcs({ appt, client, pet, serviceLabel, labels, now = new Da
 
 export function downloadIcs(ctx, appt, client, pet) {
   const { t } = ctx.i18n;
-  const text = buildIcs({ appt, client, pet, serviceLabel: serviceName(ctx, appt.service), labels: { client: t("msg.ics.client"), pet: t("msg.ics.pet"), service: t("msg.ics.service") } });
+  const text = buildIcs({ appt, client, pet, serviceLabel: serviceName(ctx, appt.service), labels: { client: t("msg.ics.client"), pet: t("msg.ics.pet"), service: t("msg.ics.service") }, colon: ctx.i18n.punct.colon });
   downloadText(`appointment-${appt.date}-${appt.time.replace(":", "")}.ics`, text, "text/calendar");
 }
 
@@ -264,7 +264,7 @@ export function appointmentCard(ctx, a, data, { onOpen, onRemind, showDate = fal
   const { t, formatDate } = ctx.i18n;
   const pet = data.pById.get(a.petId);
   const client = data.cById.get(a.clientId);
-  const when = `${showDate ? `${formatDate(a.date, { weekday: "short", day: "numeric", month: "short" })} · ` : ""}${fmtTime(ctx, a.time)}${a.endTime ? ` – ${fmtTime(ctx, a.endTime)}` : ""}`;
+  const when = `${showDate ? `${formatDate(a.date, { weekday: "short", day: "numeric", month: "short" })}${ctx.i18n.punct.sep}` : ""}${fmtTime(ctx, a.time)}${a.endTime ? ` – ${fmtTime(ctx, a.endTime)}` : ""}`;
   const vax = isActive(a.status) ? vaccineBadge(ctx, pet) : null;
   const summary = `${when}, ${pet?.name ?? ""}, ${serviceName(ctx, a.service)}, ${client?.name ?? ""}, ${t(`status.${a.status}`)}${vax ? `, ${vax.textContent.trim()}` : ""}`;
   const main = h("button", { type: "button", class: "appt-main", "aria-label": summary, on: { click: () => onOpen(a) } },
@@ -277,7 +277,7 @@ export function appointmentCard(ctx, a, data, { onOpen, onRemind, showDate = fal
   const waBtns = wa && client && isActive(a.status) ? messageButtons(ctx, client, messageFor(ctx, "reminderDate", { appt: a, client, pet, businessName: data.businessName }), { compact: true }).slice(0, 1) : [];
   const canRemind = typeof onRemind === "function" && client && REMINDER_STATUSES.includes(a.status) && a.date >= todayIso();
   const remindBtn = canRemind
-    ? h("button", { type: "button", class: `btn btn-icon btn-remind${isReminderSent(a) ? " is-sent" : ""}`, "data-remind": a.id, "aria-label": `${t("rem.remind")}: ${client.name}${isReminderSent(a) ? ` (${t("rem.status.sent")})` : ""}`, on: { click: () => onRemind(a) } },
+    ? h("button", { type: "button", class: `btn btn-icon btn-remind${isReminderSent(a) ? " is-sent" : ""}`, "data-remind": a.id, "aria-label": `${ctx.i18n.pair(t("rem.remind"), client.name)}${isReminderSent(a) ? ` (${t("rem.status.sent")})` : ""}`, on: { click: () => onRemind(a) } },
         iconSvg(isReminderSent(a) ? "sent" : "bell", { size: 20 }))
     : null;
   return h("article", { class: "appt-card", "data-status": a.status, "data-appt": a.id }, main, waBtns.length || remindBtn ? h("div", { class: "appt-actions" }, ...waBtns, remindBtn) : null);

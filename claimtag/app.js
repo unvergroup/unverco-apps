@@ -8,6 +8,8 @@ import { setMoneyCurrency } from "./core/money.js";
 import { CT_COLLECTION, applyLanguage, createCtSettings, loadSettings, sanitizeSettings, saveSettings } from "./core/settings.js";
 import { backupNow, rescaleStoreForCurrency, restoreNow } from "./core/data-actions.js";
 import { renderSettings } from "./core/settings-screen.js";
+import { renderHelp } from "./modules/repairs/views/help.js";
+import { checkForUpdate } from "./core/update.js";
 import { createBusinessProfile } from "./core/business.js";
 import * as money from "./core/money.js";
 import { isStandaloneApp, printDocument, printHeaderData } from "./core/print.js";
@@ -136,6 +138,35 @@ async function main() {
   for (const l of LANGS) langSel.append(h("option", { value: l, lang: l, text: LANG_NAMES[l] })); // her dil kendi adiyla
   langSel.onchange = () => ctx.updateSettings(applyLanguage(ctx.settings, langSel.value)); // para birimi DEGISMEZ
   const nav = document.getElementById("main-nav");
+  document.getElementById("help-btn").onclick = () => ctx.navigate("help");
+  // Guncelle (kural 20): barindirilan surumde servis calisani, indirilen tek dosyada version.json (core/update.js). Veri asla silinmez.
+  let checking = false;
+  document.getElementById("update-btn").onclick = async () => {
+    if (checking) return;
+    checking = true;
+    const btn = document.getElementById("update-btn");
+    btn.setAttribute("aria-busy", "true");
+    const { t } = ctx.i18n;
+    try {
+      const r = await checkForUpdate({ currentVersion: config.version, versionUrl: config.updateUrl, app: config.updateApp });
+      if (r.kind === "sw-available" || r.kind === "available") {
+        const { confirmed } = await confirmDialog({
+          title: t("upd.available"),
+          message: r.kind === "available" ? t("upd.fileAvailable", { v: r.version }) : t("upd.swReady"),
+          confirmLabel: r.kind === "available" ? t("common.close") : t("upd.now"), cancelLabel: t("common.close"), infoOnly: r.kind === "available",
+        });
+        if (confirmed && r.kind === "sw-available") r.apply();
+      } else {
+        ctx.notify(t(r.kind === "latest" ? "upd.latest" : r.kind === "offline" ? "upd.offline" : "upd.error", { v: config.version }), "info");
+      }
+    } catch (e) {
+      console.error(e);
+      ctx.notify(ctx.i18n.t("upd.error"), "info");
+    } finally {
+      checking = false;
+      btn.removeAttribute("aria-busy");
+    }
+  };
 
   const paintChrome = () => {
     const { t, lang } = ctx.i18n;
@@ -148,6 +179,12 @@ async function main() {
     sb.textContent = t("repairs.nav.settings");
     sb.setAttribute("aria-current", route.name === "settings" ? "page" : "false");
     sb.onclick = () => ctx.navigate("settings");
+    for (const [id, key] of [["help-btn", "help.title"], ["update-btn", "upd.check"]]) {
+      const b = document.getElementById(id);
+      b.setAttribute("aria-label", t(key));
+      b.title = t(key);
+    }
+    document.getElementById("help-btn").setAttribute("aria-current", route.name === "help" ? "page" : "false");
     nav.setAttribute("aria-label", t("repairs.x.menu"));
     nav.replaceChildren(...repairs.screens.map((s) => h("a", { class: "nav-link", id: `nav-${s.id}`, href: `#/${s.id}`, "aria-current": route.name === s.id ? "page" : "false", text: t(s.labelKey) })));
     document.getElementById("top-actions").replaceChildren(...repairs.topActions.map((a) => button({ id: `top-${a.id}`, label: t(a.labelKey), exportAction: true, onClick: () => a.run(ctx) })));
@@ -188,7 +225,11 @@ async function main() {
     }
     paintChrome();
     try {
-      if (to.name === "settings") {
+      if (to.name === "help") {
+        const stage = h("div");
+        renderHelp(stage, ctx);
+        panel.replaceChildren(...stage.childNodes);
+      } else if (to.name === "settings") {
         const stage = h("div");
         await renderSettings(stage, ctx);
         if (mine !== shown) return;

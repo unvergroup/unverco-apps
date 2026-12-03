@@ -220,3 +220,41 @@ details summary { min-height: var(--hit); display: flex; align-items: center; cu
 #print-root { display: none; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 @media (forced-colors: active) { .verdict, .btn, .count { border: 2px solid CanvasText; } }
+
+/* ---- Ust cubuk (kural 20): sag ustte Yardim ve Guncelle; her ekranda, her genislikte ---- */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: calc(var(--s-2) + var(--sat)) max(var(--s-4), var(--sar)) 0 max(var(--s-4), var(--sal)); max-width: 1000px; margin: 0 auto; }
+.topbrand { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
+.topbrand .brand-icon { width: 32px; height: 32px; border-radius: 9px; }
+.topbrand b { font-size: 15px; overflow-wrap: anywhere; }
+.topbar .actions { display: flex; gap: var(--s-2); margin-left: auto; }
+.iconbtn { display: inline-flex; align-items: center; justify-content: center; width: var(--hit); height: var(--hit); border-radius: var(--r-md); border: 1px solid var(--edge); background: var(--card-2); color: var(--text); cursor: pointer; text-decoration: none; padding: 0; }
+.iconbtn:hover { border-color: var(--blue-hi); }
+.iconbtn[aria-current="page"] { color: var(--accent-text); border-color: var(--accent-text); }
+.iconbtn.spin svg { animation: spin .9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .iconbtn.spin svg { animation: none; } }
+@media (min-width: 900px) { .topbrand { visibility: hidden; } .topbar { padding-right: var(--s-8); padding-left: var(--s-8); } }
+
+/* ---- Yardim ve telefonda ac karti ---- */
+.qa { padding: 0; }
+.qa summary { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: var(--hit); padding: var(--s-3) var(--s-4); cursor: pointer; font-weight: 700; list-style: none; }
+.qa summary::-webkit-details-marker { display: none; }
+.qa summary span { min-width: 0; overflow-wrap: anywhere; }
+.qa .qa-chev { flex: none; transition: transform .15s; }
+.qa[open] .qa-chev { transform: rotate(180deg); }
+.qa-a { padding: 0 var(--s-4) var(--s-3); color: var(--text-2); overflow-wrap: anywhere; }
+.qa-a p + .qrcard { margin-top: var(--s-2); }
+.help-steps { margin: 0; padding-left: 1.3em; }
+.help-steps li { margin: 0 0 var(--s-2); }
+.qrcard { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4); }
+.qrbox { flex: none; width: 168px; height: 168px; padding: 6px; background: #ffffff; border-radius: 12px; }
+.qrbox svg { display: block; width: 100%; height: 100%; }
+.qrtext { flex: 1 1 200px; min-width: 0; }
+.qrtext p + p { margin-top: 6px; }
+.qrscan { font-weight: 700; }
+.qraddr { font-weight: 700; color: var(--text); user-select: all; -webkit-user-select: all; overflow-wrap: anywhere; }
+.small { font-size: 13px; }
+
+/* ---- Cince / Japonca guvenli yazi tipi yedegi (dis dosya yok: sistem yazi tipleri) ---- */
+:lang(zh) { --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", "WenQuanYi Micro Hei", "Segoe UI", Roboto, system-ui, sans-serif; }
+:lang(zh) body { word-break: normal; line-break: strict; }

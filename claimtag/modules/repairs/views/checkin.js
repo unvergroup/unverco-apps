@@ -54,7 +54,7 @@ export async function mountCheckin(ctx, root) {
   // ---------- eslesen musteriler ----------
   const matchBox = h("ul", { class: "matches", id: "ci-matches", role: "listbox", "aria-label": t("repairs.checkin.matches"), hidden: true });
   const paintMatches = () => {
-    matchBox.replaceChildren(...st.matches.map((c) => h("li", { role: "option" }, h("button", { type: "button", class: "match", text: `${c.name} · ${c.phone}`, on: { click: () => selectCustomer(c, true), keydown: matchKeys } }))));
+    matchBox.replaceChildren(...st.matches.map((c) => h("li", { role: "option" }, h("button", { type: "button", class: "match", text: `${c.name}${t("list.dot")}${c.phone}`, on: { click: () => selectCustomer(c, true), keydown: matchKeys } }))));
     matchBox.hidden = st.matches.length === 0 || Boolean(st.customerId);
   };
   const matchKeys = (e) => {
@@ -118,7 +118,7 @@ export async function mountCheckin(ctx, root) {
     if (same) kids.push(button({ label: t("repairs.checkin.useDevice"), onClick: () => { chooseDevice(hit.id); paintDevices(); problem.input.focus(); } }));
     else {
       kids.push(h("p", { class: "muted", text: t("repairs.checkin.otherOwner", { name: owner?.name ?? "" }) }));
-      kids.push(button({ label: t("repairs.checkin.moveDevice"), onClick: () => { st.deviceId = hit.id; st.moveDevice = true; fillDevice(hit); lockDevice(true); serialBox.replaceChildren(h("p", { class: "banner banner-info", text: `${t("repairs.checkin.moveDevice")}: ${deviceLine(ctx, hit)}` })); } }));
+      kids.push(button({ label: t("repairs.checkin.moveDevice"), onClick: () => { st.deviceId = hit.id; st.moveDevice = true; fillDevice(hit); lockDevice(true); serialBox.replaceChildren(h("p", { class: "banner banner-info", text: `${t("repairs.checkin.moveDevice")}${t("punct.colon")}${deviceLine(ctx, hit)}` })); } }));
     }
     kids.push(button({ label: t("repairs.checkin.addAsNew"), onClick: () => serialBox.replaceChildren() }));
     serialBox.replaceChildren(...kids.map((k) => (k.tagName === "BUTTON" ? h("div", { class: "row" }, k) : k)));

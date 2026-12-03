@@ -15,6 +15,8 @@ import { isLogoDataUrl } from "./core/logo.js";
 import { needsFileDelivery, printDocument, printHeaderData } from "./core/print.js";
 import { deliverPdf, docToPdf } from "./core/canvas-doc.js";
 import { initPwa } from "./core/pwa.js";
+import { checkForUpdate } from "./core/update.js";
+import { renderHelp } from "./core/help-screen.js";
 import { errorKey } from "./core/safe.js";
 import { createSync } from "./core/sync.js";
 import { keyOf, parseRoute } from "./core/route.js";
@@ -96,8 +98,9 @@ async function main() {
       // Yazdir: { title, node, paper } -> isletme basligi (musteri logosu dahil) eklenir, yazdirma penceresi acilir.
       // UNVERCO markasi yalniz Ayarlar'daki anahtar ACIKSA ve yalniz altbilgide TEK SATIR METIN olarak gider (varsayilan KAPALI).
       // iPhone ana ekran uygulamasinda (window.print() orada calismaz) ayni belge PDF olarak uretilir ve paylasim sayfasina verilir.
-      print: async ({ title, node, business, paper, doc }) => {
+      print: async ({ title, node, business, paper, doc: rawDoc }) => {
         try {
+          const doc = rawDoc && !rawDoc.punct ? { ...rawDoc, punct: ctx.i18n.punct } : rawDoc; // noktalama dilin kendi anahtarindan (hata 51)
           const mark = (await ctx.pet.get()).brandMark === true ? ctx.i18n.t("print.brandMark") : "";
           const biz = business ?? (await ctx.business.get());
           if (doc && needsFileDelivery(window)) {
@@ -111,6 +114,7 @@ async function main() {
           ctx.notify(ctx.i18n.t("print.error"), "error");
         }
       },
+      checkUpdate: () => checkUpdate(),
       onExternalChange: (fn) => { reload = fn; },
       // Ayari veriyi olceklemeden uygular (veri zaten o para biriminde: yedek geri yukleme, baska sekmedeki degisim).
       adoptSettings: async (next) => {
@@ -158,15 +162,63 @@ async function main() {
   langSel.onchange = () => ctx.updateSettings(applyLanguage(ctx.settings, langSel.value)); // para birimi DEGISMEZ
   const nav = document.getElementById("main-nav");
 
+  // Sag ustte HER ekranda (ilk acilis ve hata ekrani dahil) iki dugme: guncelleme denetimi ve Yardim (kural 19, 20). Simgeler SVG, kodla cizilir.
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const glyph = (paths) => {
+    const svg = document.createElementNS(SVGNS, "svg");
+    for (const [k, v] of [["viewBox", "0 0 24 24"], ["width", "22"], ["height", "22"], ["fill", "none"], ["stroke", "currentColor"], ["stroke-width", "2"], ["stroke-linecap", "round"], ["stroke-linejoin", "round"], ["aria-hidden", "true"]]) svg.setAttribute(k, v);
+    for (const d of paths) { const p = document.createElementNS(SVGNS, "path"); p.setAttribute("d", d); svg.append(p); }
+    return svg;
+  };
+  const topUpdate = document.getElementById("top-update");
+  const topHelp = document.getElementById("top-help");
+  topUpdate.replaceChildren(glyph(["M20 12a8 8 0 1 1-2.6-5.9", "M20 4v5h-5"]));
+  topHelp.replaceChildren(glyph(["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M9.6 9.4a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1.9-1.1 1.7", "M12 17h.01"]));
+  topUpdate.addEventListener("click", () => ctx.checkUpdate());
+  const paintTopButtons = () => {
+    const { t } = ctx.i18n;
+    for (const [el, key] of [[topUpdate, "upd.check"], [topHelp, "help.title"]]) { el.setAttribute("aria-label", t(key)); el.setAttribute("title", t(key)); }
+    if (route.name === "help") topHelp.setAttribute("aria-current", "page"); else topHelp.removeAttribute("aria-current");
+  };
+
+  // Guncelleme denetimi (core/update.js): barindirilan PWA'da servis calisani, indirilen tek dosyada version.json. Veri asla silinmez.
+  let checking = false;
+  const checkUpdate = async () => {
+    if (checking) return;
+    checking = true;
+    topUpdate.setAttribute("aria-busy", "true"); topUpdate.classList.add("spin");
+    const { t } = ctx.i18n;
+    try {
+      const r = await checkForUpdate({ currentVersion: config.version, versionUrl: config.updateUrl, app: config.updateApp });
+      if (r.kind === "sw-available" || r.kind === "available") {
+        const bar = document.getElementById("pwa-bar");
+        const say = (text, ...actions) => bar.replaceChildren(h("div", { class: "banner row", role: "status", id: "update-banner" }, h("span", { id: "update-msg", text }), ...actions));
+        const later = button({ id: "update-later", label: t("pwa.dismiss"), onClick: () => bar.replaceChildren() });
+        if (r.kind === "sw-available") say(t("upd.swReady"), button({ id: "update-now", label: t("upd.now"), variant: "primary", onClick: () => r.apply() }), later);
+        else say(t("upd.fileAvailable", { v: r.version }), later);
+      } else {
+        const key = r.kind === "latest" ? "upd.latest" : r.kind === "offline" ? "upd.offline" : "upd.error";
+        ctx.notify(t(key, { v: config.version }), "info");
+      }
+    } catch (e) {
+      console.error(e);
+      ctx.notify(t("upd.error"), "info");
+    } finally {
+      checking = false;
+      topUpdate.removeAttribute("aria-busy"); topUpdate.classList.remove("spin");
+    }
+  };
+
   const paintChrome = () => {
     const { t, lang } = ctx.i18n;
-    document.title = `${t("app.title")} · ${t("app.subtitle")}`;
+    document.title = ctx.i18n.list([t("app.title"), t("app.subtitle")]);
     document.getElementById("app-title-text").textContent = t("app.title");
     document.getElementById("app-subtitle").textContent = t("app.subtitle");
     document.querySelector(".skip-link").textContent = t("nav.skip");
     langSel.value = lang;
     langSel.setAttribute("aria-label", t("settings.language"));
     nav.setAttribute("aria-label", t("nav.menu"));
+    paintTopButtons();
     nav.replaceChildren(...NAV.map((s) => h("a", { class: "nav-link", id: `nav-${s.id}`, href: `#/${s.id}`, "aria-current": route.name === s.id ? "page" : "false" },
       h("span", { class: "nav-icon" }, iconSvg(s.icon, { size: 24 })), h("span", { class: "nav-text", text: navLabel(t, s) }))));
     const vol = document.getElementById("volatile-note");
@@ -229,9 +281,9 @@ async function main() {
     }
     paintChrome();
     try {
-      if (to.name === "settings") {
+      if (to.name === "settings" || to.name === "help") {
         const stage = h("div");
-        await renderSettings(stage, ctx);
+        if (to.name === "help") renderHelp(stage, ctx); else await renderSettings(stage, ctx);
         if (mine !== shown) return;
         panel.replaceChildren(...stage.childNodes);
       } else {

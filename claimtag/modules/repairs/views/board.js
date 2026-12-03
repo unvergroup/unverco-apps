@@ -67,7 +67,7 @@ export async function mountBoard(ctx, root) {
     if (ready) {
       const n = daysReady(job.readyDate, new Date()) ?? 0;
       const reminders = remindersSince(contactDates(job), job.readyDate).length;
-      kids.push(h("p", { class: "job-ready", text: `${n === 0 ? t("repairs.board.readyToday") : tn("repairs.board.readyDays", n)} · ${t("repairs.board.reminders", { n: reminders })}` }));
+      kids.push(h("p", { class: "job-ready", text: `${n === 0 ? t("repairs.board.readyToday") : tn("repairs.board.readyDays", n)}${t("list.dot")}${t("repairs.board.reminders", { n: reminders })}` }));
     }
     if (u.flag) kids.push(h("p", {}, h("span", { class: "badge badge-warn", text: t("repairs.board.longWait", { n: u.flag.day }) })));
     const moveSel = select({

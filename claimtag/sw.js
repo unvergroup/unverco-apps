@@ -1,7 +1,7 @@
 // Cevrimdisi onbellek. Surum numarasi config.js ile ayni olmali.
 // Strateji: once onbellek; yoksa ag; yalniz ayni kaynak (origin) GET istekleri. Uygulama hicbir yere veri gondermez.
 const PRODUCT = "claimtag";
-const VERSION = "1.0.3";
+const VERSION = "1.1.0";
 const CACHE = PRODUCT + "-v" + VERSION;
 const PRECACHE = [
   "./",
@@ -35,8 +35,10 @@ const PRECACHE = [
   "core/store.js",
   "core/sync.js",
   "core/ui.js",
+  "core/update.js",
   "modules/repairs/index.js",
   "modules/repairs/messages.js",
+  "modules/repairs/qr-web.js",
   "modules/repairs/repairs.css",
   "modules/repairs/logic/aging.js",
   "modules/repairs/logic/calc.js",
@@ -53,17 +55,21 @@ const PRECACHE = [
   "modules/repairs/views/checkin.js",
   "modules/repairs/views/common.js",
   "modules/repairs/views/find.js",
+  "modules/repairs/views/help.js",
   "modules/repairs/views/pickup.js",
   "locales/de.js",
   "locales/en.js",
   "locales/es.js",
+  "locales/zh.js",
   "locales/fr.js",
   "locales/tr.js",
   "icons/apple-touch-icon.png",
   "icons/icon-192.png",
   "icons/icon-512.png",
-  "icons/icon.svg",
-  "icons/maskable.svg",
+  "icons/icon-512-maskable.png",
+  "icons/app-icon-96.png",
+  "icons/favicon-16.png",
+  "icons/favicon-32.png",
 ];
 
 self.addEventListener("install", (event) => {

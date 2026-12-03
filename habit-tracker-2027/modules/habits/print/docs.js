@@ -6,7 +6,7 @@ import { daysInMonth, isoOf, weekday } from "../logic/dates.js";
 
 export const PAPERS = Object.freeze({ letter: { w: 1700, h: 2200 }, a4: { w: 1654, h: 2339 } });
 const M = 120;
-const FAMILY = "-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif";
+const FAMILY = "-apple-system, 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif"; // CJK yedegi: Cince tuval / PDF (kural 28)
 export const font = (size, bold = false) => `${bold ? "700" : "400"} ${size}px ${FAMILY}`;
 const INK = "#14163A", MUTED = "#555A88", RULE = "#C9CBDD", FAINT = "#ECEDF5";
 export const LEVEL_FILL = ["#FFFFFF", "#7B5CE0", "#8A5BFF", "#1FA8DB", "#14A877"];

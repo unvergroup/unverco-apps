@@ -123,7 +123,7 @@ export function checkDays(raw, { min = 0, max = CT_LIMITS.warrantyDays } = {}) {
 }
 // "3, 7, 14, 30" -> [3, 7, 14, 30] (en cok 4, 1-365, artan, tekrarsiz)
 export function checkReminderDays(raw) {
-  const parts = String(raw ?? "").split(/[\s,;]+/).filter(Boolean);
+  const parts = String(raw ?? "").split(/[\s,;，、；]+/).filter(Boolean);
   const nums = parts.map((p) => (/^[0-9]+$/.test(p) ? Number(p) : NaN));
   const ok = nums.length <= 4 && nums.every((n) => n >= 1 && n <= 365) && nums.every((n, i) => i === 0 || n > nums[i - 1]);
   return ok ? { ok: true, value: nums } : { ok: false, error: "reminderDays" };

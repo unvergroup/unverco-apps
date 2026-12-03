@@ -15,10 +15,16 @@ export function tile(habit, cls = "") {
   return h("div", { class: `tile hc-${habit.color}${cls ? " " + cls : ""}`, "aria-hidden": "true" }, icon(habit.icon, { size: 22 }));
 }
 
-export function topbar(eyebrow, title, ...actions) {
+// Sag ustte HER ekranda ayni dugme (guncelleme denetimi, kural 20): kabuk (app.js) bir uretici verir; topbar eylemlerin sonuna ekler.
+let topbarExtra = null;
+export const setTopbarExtra = (fn) => { topbarExtra = fn; };
+
+export function topbar(eyebrow, title, ...own) {
+  const actions = own.filter(Boolean);
   return h("header", { class: "topbar" },
     h("div", { class: "topbar-text" }, h("div", { class: "eyebrow" }, ...[].concat(eyebrow)), h("h1", { id: "screen-title" }, ...[].concat(title))),
-    actions.length ? h("div", { class: "topbar-actions" }, ...actions) : null);
+    actions.length ? h("div", { class: "topbar-actions" }, ...actions) : null,
+    topbarExtra ? h("div", { class: "topbar-upd" }, topbarExtra()) : null);
 }
 
 export const sectionH = (title, right = null, id = null) => h("div", { class: "section-h" }, h("h2", { id, text: title }), right !== null ? h("span", { text: right }) : null);
@@ -51,7 +57,7 @@ export function scheduleText(i18n, habit) {
   const s = habit.schedule ?? {};
   if (s.type === "days") {
     const order = [1, 2, 3, 4, 5, 6, 0];
-    return order.filter((d) => s.days.includes(d)).map((d) => i18n.weekdayShort[d]).join(", ");
+    return order.filter((d) => s.days.includes(d)).map((d) => i18n.weekdayShort[d]).join(i18n.t("list.sep"));
   }
   if (s.type === "weekly") return i18n.tn("sched.weekly", s.times);
   if (s.type === "monthly") return i18n.tn("sched.monthly", s.times);
