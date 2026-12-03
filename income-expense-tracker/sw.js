@@ -1,8 +1,8 @@
 // Income & Expense Tracker cevrimdisi onbellek. Surum numarasi config.js ile ayni olmali.
 // Strateji: once onbellek; yoksa ag; yalniz ayni kaynak (origin) GET istekleri. Uygulama hicbir yere veri gondermez.
-// Onbellege tum JS / CSS dosyalari, 5 dil dosyasi, manifest VE simge dosyalari girer (asagidaki PRECACHE listesi).
+// Onbellege tum JS / CSS dosyalari, tum dil dosyalari, manifest VE simge dosyalari girer (asagidaki PRECACHE listesi).
 const PRODUCT = "unvercoiet";
-const VERSION = "1.0.5";
+const VERSION = "1.1.0";
 const CACHE = PRODUCT + "-v" + VERSION;
 const PRECACHE = [
   "./",
@@ -12,6 +12,7 @@ const PRECACHE = [
   "config.js",
   "manifest.webmanifest",
   "apple-touch-icon-180.png",
+  "favicon-16.png",
   "favicon-32.png",
   "icon-192.png",
   "icon-512-maskable.png",
@@ -42,8 +43,11 @@ const PRECACHE = [
   "core/store.js",
   "core/sync.js",
   "core/ui.js",
+  "core/update.js",
+  "modules/ledger/qr-web.js",
   "modules/ledger/logic/calc.js",
   "modules/ledger/logic/csv.js",
+  "modules/ledger/logic/localize.js",
   "modules/ledger/logic/migrations.js",
   "modules/ledger/logic/mileage.js",
   "modules/ledger/logic/sample.js",
@@ -53,6 +57,7 @@ const PRECACHE = [
   "modules/ledger/views/common.js",
   "modules/ledger/views/dashboard.js",
   "modules/ledger/views/entries.js",
+  "modules/ledger/views/help.js",
   "modules/ledger/views/import.js",
   "modules/ledger/views/manage.js",
   "modules/ledger/views/mileage.js",
@@ -63,6 +68,8 @@ const PRECACHE = [
   "locales/es.js",
   "locales/fr.js",
   "locales/pt.js",
+  "locales/tr.js",
+  "locales/zh.js",
 ];
 
 self.addEventListener("install", (event) => {
@@ -95,7 +102,9 @@ self.addEventListener("message", (event) => {
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
-  if (new URL(req.url).origin !== self.location.origin) return;
+  const u = new URL(req.url);
+  if (u.origin !== self.location.origin) return;
+  if (u.pathname.endsWith("/version.json")) return; // guncelleme denetimi her zaman agdan okur; onbellege ASLA girmez
   event.respondWith(
     caches.match(req, { ignoreSearch: req.mode === "navigate" }).then((hit) => {
       if (hit) return hit;

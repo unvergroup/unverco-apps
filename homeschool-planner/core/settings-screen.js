@@ -16,6 +16,7 @@ import { DATA_COLLECTIONS, RECORD_LIMITS } from "../modules/homeschool/logic/sch
 import { buildSample } from "../modules/homeschool/logic/sample.js";
 import { attendanceCsv, hoursCsv } from "../modules/homeschool/logic/csv.js";
 import { labels } from "../modules/homeschool/print/screens.js";
+import { phoneCard } from "../modules/homeschool/views/help.js";
 
 const ERR_KEY = { minutes: "hs.err.minutes", range: "hs.err.range", date: "hs.err.date", yearOrder: "hs.err.yearOrder", yearLong: "hs.err.yearLong", workDays: "hs.err.workDays", days: "hs.err.backupDays" };
 
@@ -190,7 +191,7 @@ export async function renderSettings(container, ctx) {
     const all = {};
     for (const c of DATA_COLLECTIONS) all[c] = await ctx.store.list(c);
     const L0 = labels(ctx);
-    const L = { yes: t("hs.csv.yes"), no: t("hs.csv.no"), activity: t("hs.act.title"), date: t("hs.doc.date"), student: t("hs.kid.name"), subject: t("hs.subj.name"), core: t("hs.subj.core"), minutes: t("hs.log.minutes"), note: t("hs.log.note"), status: t("hs.doc.kind"), counted: t("hs.csv.counted"), kind: L0.kind };
+    const L = { yes: t("hs.csv.yes"), no: t("hs.csv.no"), activity: t("hs.act.title"), colon: t("punct.colon"), date: t("hs.doc.date"), student: t("hs.kid.name"), subject: t("hs.subj.name"), core: t("hs.subj.core"), minutes: t("hs.log.minutes"), note: t("hs.log.note"), status: t("hs.doc.kind"), counted: t("hs.csv.counted"), kind: L0.kind };
     const p = await ctx.prefs.get();
     const text = kind === "hours" ? hoursCsv(all, p, L) : attendanceCsv(all, p, L);
     downloadText(`${ctx.config.fileSlug}-${kind}-${todayIso()}.csv`, "\ufeff" + text, "text/csv");
@@ -237,9 +238,12 @@ export async function renderSettings(container, ctx) {
   container.replaceChildren(
     h("h2", { text: t("settings.title") }),
     year, shop, logoCard, printing, format, data,
+    ...(ctx.config.shortUrl ? [h("section", { class: "card stack", id: "set-phone" }, h("h3", { text: t("phone.title") }), phoneCard(ctx, "qr"))] : []),
+    h("div", { class: "card stack", id: "set-help" }, h("h3", { text: t("help.title") }), h("p", { class: "muted", text: t("help.open") }),
+      h("p", {}, h("a", { class: "btn", id: "set-help-link", href: "#/help" }, iconSvg("help", { size: 18 }), h("span", { text: t("help.title") })))),
     h("div", { class: "card stack", id: "set-about" },
       h("p", { id: "settings-privacy", text: t("hs.privacy.text") }),
-      h("p", { class: "muted", text: `${t("app.title")} ${t("app.subtitle")} · ${t("settings.version", { version: ctx.config.version })}` })),
+      h("p", { class: "muted", text: `${t("app.title")} ${t("app.subtitle")}${t("list.sep")}${t("settings.version", { version: ctx.config.version })}` })),
     h("div", { class: "card stack", id: "settings-licenses" },
       h("h3", { text: t("settings.licenses") }),
       h("p", { id: "license-copyright", text: t("hs.license.copyright") }),

@@ -75,13 +75,13 @@ export async function mountRecords(ctx, root, param) {
         progressBar({ id: `prog-core-${s.id}`, label: t("hs.prog.core"), value: target(p.coreMinutes, p.targetCoreMinutes, (m) => dur(ctx, m)), pct: p.corePct }),
         h("p", { class: "muted pace-line", id: `prog-pace-${s.id}` }, iconSvg("target", { size: 16 }), h("span", { text: p.targetMinutes > 0 ? (p.perWeekMin === 0 ? t("hs.prog.reached") : p.perWeekMin === null ? t("hs.prog.noDaysLeft") : t("hs.prog.pace", { time: dur(ctx, p.perWeekMin), days: formatNumber(p.remainingDays) })) : t("hs.prog.noTarget") })),
         h("details", { class: "subject-hours" }, h("summary", { text: t("hs.prog.bySubject") }),
-          h("ul", { class: "mini-list" }, ...tot.rows.map((r) => h("li", {}, h("span", { text: r.subject.name }), h("span", { class: "muted", text: `${tn("hs.doc.lessonsCount", r.lessons)} · ${dur(ctx, r.minutes)}` }))),
+          h("ul", { class: "mini-list" }, ...tot.rows.map((r) => h("li", {}, h("span", { text: r.subject.name }), h("span", { class: "muted", text: `${tn("hs.doc.lessonsCount", r.lessons)}${t("list.sep")}${dur(ctx, r.minutes)}` }))),
             tot.activities.count ? h("li", {}, h("span", { text: t("hs.act.title") }), h("span", { class: "muted", text: dur(ctx, tot.activities.minutes) })) : null)));
     });
     const kidsSel = (all) => (all ? data.students : data.students.filter((s) => s.id === sel));
     fill(body, 
       legalNote(ctx, "rec-legal"),
-      h("p", { class: "muted year-line", id: "rec-year" }, iconSvg("calendar-days", { size: 16 }), h("span", { text: `${prefs.yearName}: ${formatDate(prefs.yearStart, { dateStyle: "medium" })} – ${formatDate(prefs.yearEnd, { dateStyle: "medium" })}` })),
+      h("p", { class: "muted year-line", id: "rec-year" }, iconSvg("calendar-days", { size: 16 }), h("span", { text: `${prefs.yearName}${t("punct.colon")}${formatDate(prefs.yearStart, { dateStyle: "medium" })} – ${formatDate(prefs.yearEnd, { dateStyle: "medium" })}` })),
       prefs.targetDays || prefs.targetHours ? null : h("p", { class: "banner banner-info", id: "rec-set-target" }, h("span", { text: t("hs.prog.setTarget") }), " ", h("a", { href: "#/settings", text: t("hs.prog.setTargetLink") })),
       h("div", { class: "kid-grid prog-grid" }, ...cards),
       h("div", { class: "card stack", id: "rec-print" },
@@ -128,7 +128,7 @@ export async function mountRecords(ctx, root, param) {
       const st = dayStatus(data, kid.id, iso, prefs);
       const inside = inYear(iso, prefs);
       if (inside && counts(st)) monthCount++;
-      const label = `${formatDate(iso, { dateStyle: "full" })}: ${st ? t(`hs.att.${st}`) : t("hs.att.none")}`;
+      const label = `${formatDate(iso, { dateStyle: "full" })}${t("punct.colon")}${st ? t(`hs.att.${st}`) : t("hs.att.none")}`;
       cells.push(h("button", { type: "button", class: `cal-cell att-${st || "none"}${iso === today ? " cal-today" : ""}${inside ? "" : " is-outside"}`, "data-date": iso, "aria-label": label, title: label, on: { click: cycle(kid, iso) } },
         h("span", { class: "cal-day", text: formatNumber(d) }), st ? h("span", { class: "att-mark", "aria-hidden": "true", text: t(`hs.att.short.${st}`) }) : null));
     }
@@ -146,7 +146,7 @@ export async function mountRecords(ctx, root, param) {
       h("div", { class: `att-cal kid-c${colorIndex(kid.color)}`, id: "att-cal", role: "group", "aria-label": t("hs.att.calendar", { name: kid.name }) }, ...weekdays, ...cells),
       h("ul", { class: "att-legend", "aria-label": t("hs.att.legend") }, ...["auto", ...ATT_KINDS].map((k) => h("li", {}, h("span", { class: `att-swatch att-${k}`, "aria-hidden": "true", text: t(`hs.att.short.${k}`) }), h("span", { text: t(`hs.att.${k}`) })))),
       h("p", { class: "count-pill att-counts", id: "att-counts", role: "status" },
-        ...t("hs.att.counts", { month: formatNumber(monthCount), year: formatNumber(yearCount) }).split(" · ").map((part) => h("span", { text: part }))));
+        ...[t("hs.att.countMonth", { n: formatNumber(monthCount) }), t("hs.att.countYear", { n: formatNumber(yearCount) })].map((part) => h("span", { text: part }))));
   }
 
   function paintGrades() {
@@ -162,10 +162,10 @@ export async function mountRecords(ctx, root, param) {
         : h("a", { class: "btn", href: `#/kids/${encodeURIComponent(kid.id)}`, text: t("hs.subj.add") })),
       subs.length ? h("ul", { class: "mini-list", id: "grd-avg" }, ...subs.map((s) => {
         const sum = gradeSummary(data, s.id);
-        return h("li", {}, h("span", { text: s.name }), h("span", { class: "muted", text: [sum.average === null ? "" : t("hs.grade.avgLine", { avg: formatNumber(sum.average) }), s.finalGrade ? t("hs.grade.finalLine", { g: s.finalGrade }) : "", tn("hs.grade.count", sum.count)].filter(Boolean).join(" · ") }));
+        return h("li", {}, h("span", { text: s.name }), h("span", { class: "muted", text: [sum.average === null ? "" : t("hs.grade.avgLine", { avg: formatNumber(sum.average) }), s.finalGrade ? t("hs.grade.finalLine", { g: s.finalGrade }) : "", tn("hs.grade.count", sum.count)].filter(Boolean).join(t("list.sep")) }));
       })) : null,
       gs.length ? h("ul", { class: "item-list", id: "grd-list" }, ...gs.map((g) => h("li", {}, h("button", { type: "button", class: "item-row", "data-grade": g.id, on: { click: async () => { if (await openGradeForm(ctx, data, { student: kid, grade: g })) await reload(); } } },
-        h("span", { class: "item-main" }, h("strong", { text: names.get(g.subjectId) ?? t("hs.subj.deleted") }), h("span", { class: "muted", text: [formatDate(g.date), g.title].filter(Boolean).join(" · ") })),
+        h("span", { class: "item-main" }, h("strong", { text: names.get(g.subjectId) ?? t("hs.subj.deleted") }), h("span", { class: "muted", text: [formatDate(g.date), g.title].filter(Boolean).join(t("list.sep")) })),
         h("span", { class: "badge", text: g.type === "percent" ? `${formatNumber(g.percent)}%` : g.letter })))))
         : emptyBox({ icon: "chart", title: t("hs.grade.emptyTitle"), text: t("hs.grade.emptyText") }));
   }

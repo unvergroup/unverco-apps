@@ -349,7 +349,7 @@ html { scroll-padding-bottom: var(--toast-space, 0px); } /* bildirim varken odak
 .page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-2); margin-block: var(--space-2) var(--space-4); }
 .page-head h2 { margin: 0; }
 .page-date { margin: 0; color: var(--muted); }
-.count-pill { margin: 0; padding: .25rem .75rem; border-radius: 999px; background: var(--primary-tint); color: var(--primary); font-weight: 700; }
+.count-pill { margin: 0; padding: .25rem .75rem; border-radius: 999px; background: var(--primary-tint); color: var(--badge-text); font-weight: 700; }
 .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .chip { min-block-size: var(--tap); padding: 0 var(--space-4); border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-weight: 600; cursor: pointer; }
 .chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--primary-text); }
@@ -870,3 +870,23 @@ input[type="date"], input[type="time"], input[type="month"], input[type="week"],
   -webkit-appearance: none; appearance: none;
   min-block-size: var(--tap, 44px);
 }
+
+/* ======================= 1.1.0: sag ust dugmeler (Yardim, Check for updates), Yardim ekrani, telefon karti, Cince yazi tipi ======================= */
+/* Cince (zh-Hans): sistem CJK yazi tipleri (dis yazi tipi / CDN yok). Telefonda PingFang SC / Noto Sans CJK, Windows'ta Microsoft YaHei. */
+:root:lang(zh) { --font-ui: system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", "WenQuanYi Micro Hei", sans-serif; }
+.header-actions { flex-wrap: wrap; max-inline-size: 100%; align-items: center; justify-content: flex-end; }
+.app-header .top-icon { inline-size: var(--tap); min-inline-size: var(--tap); padding: 0; display: inline-flex; align-items: center; justify-content: center; border-color: var(--border); text-decoration: none; color: var(--text); }
+.app-header .top-icon[aria-current="page"] { background-color: var(--primary-tint); border-color: var(--primary-tint-border); }
+.top-icon.spin svg { animation: bakery-spin .9s linear infinite; }
+@keyframes bakery-spin { to { transform: rotate(360deg); } }
+.app-header .lang-select { min-inline-size: 0; flex: 1 1 auto; }
+@media (max-width: 559px) { .app-header .lang-select { max-inline-size: 8.5rem; } .header-actions { gap: 4px; } }
+
+.help-list { margin: 0; padding-inline-start: 1.25rem; display: grid; gap: var(--space-2); }
+.help-card h3 { margin: 0; }
+.qrcard { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+.qrbox { flex: none; inline-size: 168px; block-size: 168px; padding: 6px; background: #ffffff; border-radius: 12px; max-inline-size: 100%; }
+.qrbox svg { display: block; inline-size: 100%; block-size: 100%; }
+.qrtext { flex: 1 1 200px; min-inline-size: 0; } .qrtext p + p { margin-block-start: 6px; } .qrscan { font-weight: 700; }
+.qraddr { font-weight: 700; color: var(--heading); user-select: all; -webkit-user-select: all; overflow-wrap: anywhere; }
+.small { font-size: var(--fs-s); }

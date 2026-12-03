@@ -3,6 +3,16 @@ import { button, focusFirstInvalid, h, nextId, select } from "../../../core/ui.j
 import { guardWrite } from "../../../core/safe.js";
 import { OTHER_KEY, categoryLabel, presetCategoryRecords } from "../logic/schema.js";
 import { ofBusiness } from "../logic/calc.js";
+import { createNamer } from "../logic/localize.js";
+import { loadAllMessages } from "../../../core/i18n.js";
+
+const namers = new Map(); // dil -> namer (tum sozlukler bir kez yuklenir)
+/** Secili dilin hazir icerik adlandiricisi (ctx.i18n.lang). */
+export async function namerFor(ctx) {
+  const lang = ctx.i18n.lang;
+  if (!namers.has(lang)) namers.set(lang, createNamer(await loadAllMessages(), lang));
+  return namers.get(lang);
+}
 
 /** replaceChildren null / false degerleri "null" metni olarak basar; bu yardimci onlari atar. */
 export const fill = (el, ...kids) => el.replaceChildren(...kids.flat().filter((k) => k !== null && k !== undefined && k !== false));
@@ -29,11 +39,13 @@ export async function loadData(ctx) {
     ctx.store.list("entries"), ctx.store.list("trips"), ctx.store.list("categories"), ctx.business.list(), ctx.ledger.get(),
   ]);
   const catById = new Map(categories.map((c) => [c.id, c]));
+  const nm = await namerFor(ctx); // kayitli hazir icerik secili dilde gosterilir
+  const loc = ofBusiness(entries, business.id).map((e) => nm.entry(e));
   return {
-    business, businesses, ledger, categories, catById,
-    allEntries: entries,
-    entries: ofBusiness(entries, business.id),
-    trips: ofBusiness(trips, business.id),
+    business: nm.business(business), businesses: businesses.map((b) => nm.business(b)), ledger, categories, catById,
+    allEntries: entries.map((e) => nm.entry(e)),
+    entries: loc,
+    trips: ofBusiness(trips, business.id).map((t) => nm.trip(t)),
     catName: (id) => categoryLabel(catById.get(id), ctx.i18n.t),
   };
 }

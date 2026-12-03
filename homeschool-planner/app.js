@@ -15,6 +15,8 @@ import { isLogoDataUrl } from "./core/logo.js";
 import { needsFileDelivery, printDocument, printHeaderData } from "./core/print.js";
 import { deliverPdf, docToPdf } from "./core/canvas-doc.js";
 import { initPwa } from "./core/pwa.js";
+import { checkForUpdate } from "./core/update.js";
+import { renderHelp } from "./modules/homeschool/views/help.js";
 import { errorKey } from "./core/safe.js";
 import { createSync } from "./core/sync.js";
 import { keyOf, parseRoute } from "./core/route.js";
@@ -153,7 +155,7 @@ async function main() {
         if (focusId) document.getElementById(focusId)?.focus();
       },
     };
-    document.documentElement.lang = settings.lang;
+    document.documentElement.lang = settings.lang === "zh" ? "zh-Hans" : settings.lang; // Cince: basitlestirilmis yazi (dogru glif seti)
     document.documentElement.dir = i18n.dir;
     document.documentElement.dataset.theme = settings.theme;
   };
@@ -170,9 +172,42 @@ async function main() {
   try { globalThis.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => paintChrome()); } catch { /* eski tarayici: cihaz temasi degisince dugme bir sonraki cizimde guncellenir */ }
   themeBtn.onclick = () => ctx.updateSettings({ ...ctx.settings, theme: effectiveTheme() === "dark" ? "light" : "dark" });
 
+  // Sag ustte HER ekranda guncelle dugmesi (kural 20). Barindirilan surum: servis calisani guncellemesi; indirilen tek dosya: version.json karsilastirmasi. Veri asla silinmez.
+  const updBtn = document.getElementById("update-btn");
+  let checking = false;
+  const checkUpdate = async () => {
+    if (checking) return;
+    checking = true;
+    updBtn.setAttribute("aria-busy", "true");
+    updBtn.classList.add("spin");
+    const { t } = ctx.i18n;
+    try {
+      const r = await checkForUpdate({ currentVersion: config.version, versionUrl: config.updateUrl, app: config.updateApp });
+      if (r.kind === "sw-available") {
+        const { confirmed } = await confirmDialog({ title: t("upd.available"), message: t("upd.swReady"), confirmLabel: t("upd.now"), cancelLabel: t("common.close"), danger: false });
+        if (confirmed) r.apply();
+      } else if (r.kind === "available") {
+        ctx.notify(t("upd.fileAvailable", { v: r.version }), "info", { ms: 15000 });
+      } else {
+        ctx.notify(t(r.kind === "latest" ? "upd.latest" : r.kind === "offline" ? "upd.offline" : "upd.error", { v: config.version }), "info", { ms: 6000 });
+      }
+    } catch (e) {
+      console.error(e);
+      ctx.notify(t("upd.error"), "info");
+    } finally {
+      checking = false;
+      updBtn.removeAttribute("aria-busy");
+      updBtn.classList.remove("spin");
+    }
+  };
+  updBtn.onclick = () => checkUpdate();
+
   const paintChrome = () => {
     const { t, lang } = ctx.i18n;
-    document.title = `${t("app.title")} · ${t("app.subtitle")}`;
+    updBtn.replaceChildren(iconSvg("refresh", { size: 20 }), h("span", { class: "update-text", text: t("upd.check") }));
+    updBtn.setAttribute("aria-label", t("upd.check"));
+    updBtn.title = t("upd.check");
+    document.title = `${t("app.title")} ${t("app.subtitle")}`;
     document.getElementById("app-title-text").textContent = t("app.title");
     document.getElementById("app-subtitle").textContent = t("app.subtitle");
     document.querySelector(".skip-link").textContent = t("nav.skip");
@@ -184,7 +219,7 @@ async function main() {
       h("span", { class: "nav-text nav-text-short", text: navLabel(t, s) }), h("span", { class: "nav-text nav-text-long", text: t(s.labelKey) }))));
     const toDark = effectiveTheme() !== "dark"; // dugme gidilecek temayi gosterir (acikken Dark / koyuyken Light)
     const target = t(toDark ? "settings.theme.dark" : "settings.theme.light");
-    const themeLabel = `${t("settings.theme")}: ${target}`;
+    const themeLabel = `${t("settings.theme")}${t("punct.colon")}${target}`;
     themeBtn.replaceChildren(iconSvg(toDark ? "moon" : "sun", { size: 20 }), h("span", { class: "theme-text", text: target }));
     themeBtn.setAttribute("aria-label", themeLabel);
     themeBtn.title = themeLabel;
@@ -252,6 +287,10 @@ async function main() {
         const stage = h("div");
         await renderSettings(stage, ctx);
         if (mine !== shown) return;
+        panel.replaceChildren(...stage.childNodes);
+      } else if (to.name === "help") {
+        const stage = h("div");
+        renderHelp(stage, ctx);
         panel.replaceChildren(...stage.childNodes);
       } else {
         const root = h("div", { class: "module-root" });

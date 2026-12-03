@@ -49,7 +49,7 @@ export async function mountToday(ctx, root, param) {
     const extra = log ? [button({ id: "log-delete", label: t("hs.log.undo"), variant: "danger", onClick: async () => { await ctx.store.remove("logs", log.id); document.querySelector("dialog[open]")?.close(); await reload(); } })] : [];
     const ok = await openForm(ctx, {
       title: log ? t("hs.log.edit") : t("hs.log.extra"), extraActions: extra,
-      groups: [{ legend: `${student.name} · ${formatDate(day, { dateStyle: "medium" })}`, nodes: [subSel.element, minutes.element, note.element] }],
+      groups: [{ legend: `${student.name}${t("list.sep")}${formatDate(day, { dateStyle: "medium" })}`, nodes: [subSel.element, minutes.element, note.element] }],
       onSave: async () => {
         const m = parseIntText(minutes.input.value, 0, MINUTES.logMax);
         minutes.setError(m.ok ? "" : errText(ctx, m.error, m));

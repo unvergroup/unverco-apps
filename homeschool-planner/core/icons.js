@@ -41,6 +41,8 @@ const LUCIDE = Object.freeze({
   "target": [["circle", {"cx": "12", "cy": "12", "r": "10"}], ["circle", {"cx": "12", "cy": "12", "r": "6"}], ["circle", {"cx": "12", "cy": "12", "r": "2"}]],
   "users-round": [["path", {"d": "M18 21a8 8 0 0 0-16 0"}], ["circle", {"cx": "10", "cy": "8", "r": "5"}], ["path", {"d": "M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"}]],
   "download": [["path", {"d": "M12 15V3"}], ["path", {"d": "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"}], ["path", {"d": "m7 10 5 5 5-5"}]],
+  "refresh-cw": [["path", {"d": "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"}], ["path", {"d": "M21 3v5h-5"}], ["path", {"d": "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"}], ["path", {"d": "M8 16H3v5"}]],
+  "circle-help": [["circle", {"cx": "12", "cy": "12", "r": "10"}], ["path", {"d": "M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"}], ["path", {"d": "M12 17h.01"}]],
   "trash-2": [["path", {"d": "M10 11v6"}], ["path", {"d": "M14 11v6"}], ["path", {"d": "M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"}], ["path", {"d": "M3 6h18"}], ["path", {"d": "M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"}]],
 });
 
@@ -48,7 +50,7 @@ const LUCIDE = Object.freeze({
 const ALIAS = Object.freeze({
   today: "calendar-check", grid: "layout-grid", chart: "chart-column", book: "book-open", kids: "users", edit: "pencil", print: "printer",
   up: "chevron-up", down: "chevron-down", close: "x", alert: "triangle-alert", trash: "trash-2", loop: "repeat", prev: "chevron-left", next: "chevron-right",
-  back: "chevron-left", chevron: "chevron-right", calendar: "calendar-days", shield: "shield-check", sent: "circle-check",
+  back: "chevron-left", refresh: "refresh-cw", help: "circle-help", chevron: "chevron-right", calendar: "calendar-days", shield: "shield-check", sent: "circle-check",
 });
 
 const specOf = (name) => LUCIDE[ALIAS[name] ?? name];

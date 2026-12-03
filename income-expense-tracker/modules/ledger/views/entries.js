@@ -170,7 +170,7 @@ export async function mountEntries(ctx, root) {
       h("button", { type: "button", class: "entry-btn", "data-entry": e.id, "data-type": e.type, on: { click: async () => { if (await openEntryForm(ctx, { entry: e })) await draw(); } } },
         h("span", { class: "entry-main" },
           h("span", { class: "entry-cat", text: data.catName(e.categoryId) }),
-          h("span", { class: "entry-sub", text: [formatDate(e.date), e.party, e.scope === "personal" ? t("scope.personal") : ""].filter(Boolean).join(" · ") })),
+          h("span", { class: "entry-sub", text: [formatDate(e.date), e.party, e.scope === "personal" ? t("scope.personal") : ""].filter(Boolean).join(t("punct.sep")) })),
         e.receipt ? h("span", { class: "entry-receipt", title: t("entry.receipt") }, icon("camera", { size: 16 })) : null,
         h("span", { class: `entry-amt is-${e.type}`, text: fmt(e.type === "expense" ? -e.amount : e.amount) })));
 

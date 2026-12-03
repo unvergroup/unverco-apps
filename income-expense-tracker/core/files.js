@@ -19,7 +19,8 @@ export function downloadText(filename, text, mime = "application/json") {
 
 // Kullaniciya dosya sectirir; { name, text } ya da vazgecilirse null doner.
 // maxBytes verilirse ve dosya ondan buyukse DOSYA OKUNMAZ: { name, size, tooLarge: true, text: "" } doner (bellek korumasi).
-export function pickTextFile(accept = ".json,application/json", maxBytes = Infinity) {
+// decode: (ArrayBuffer) -> metin (banka dosyalari UTF-8 olmayabilir); verilmezse tarayicinin UTF-8 okumasi.
+export function pickTextFile(accept = ".json,application/json", maxBytes = Infinity, decode = null) {
   return new Promise((resolve) => {
     const input = document.createElement("input");
     input.type = "file";
@@ -27,7 +28,7 @@ export function pickTextFile(accept = ".json,application/json", maxBytes = Infin
     input.addEventListener("change", async () => {
       const f = input.files && input.files[0];
       if (f && f.size > maxBytes) { resolve({ name: f.name, size: f.size, tooLarge: true, text: "" }); return; }
-      resolve(f ? { name: f.name, text: await f.text() } : null);
+      resolve(f ? { name: f.name, text: decode ? decode(await f.arrayBuffer()) : await f.text() } : null);
     });
     input.addEventListener("cancel", () => resolve(null));
     input.click();

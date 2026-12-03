@@ -99,7 +99,7 @@ export async function mountLibrary(ctx, root) {
       list.length
         ? h("ul", { class: "item-list", id: "book-list" }, ...list.map((b) => h("li", {},
           h("button", { type: "button", class: "item-row", "data-book": b.id, on: { click: async () => { if (await openBookForm(ctx, data, { book: b })) await reload(); } } },
-            h("span", { class: "item-main" }, h("strong", { text: b.title }), h("span", { class: "muted", text: [b.author, b.studentId ? N.get(b.studentId)?.name : t("hs.book.family")].filter(Boolean).join(" · ") })),
+            h("span", { class: "item-main" }, h("strong", { text: b.title }), h("span", { class: "muted", text: [b.author, b.studentId ? N.get(b.studentId)?.name : t("hs.book.family")].filter(Boolean).join(t("list.sep")) })),
             h("span", { class: `badge book-${b.status}` }, h("span", { text: t(`hs.book.st.${b.status}`) }), b.status === "done" && b.finishedOn ? h("span", { text: formatDate(b.finishedOn, { dateStyle: "short" }) }) : null)))))
         : emptyBox({ icon: "book", title: t("hs.book.emptyTitle"), text: t("hs.book.emptyText") }));
   }
@@ -114,7 +114,7 @@ export async function mountLibrary(ctx, root) {
       list.length
         ? h("ul", { class: "item-list", id: "act-list" }, ...list.map((a) => h("li", {},
           h("button", { type: "button", class: "item-row", "data-act": a.id, on: { click: async () => { if (await openActivityForm(ctx, data, { activity: a })) await reload(); } } },
-            h("span", { class: "item-main" }, h("strong", { text: a.title }), h("span", { class: "muted", text: [formatDate(a.date), a.place, a.studentIds.map((id) => N.get(id)?.name).filter(Boolean).join(", ")].filter(Boolean).join(" · ") })),
+            h("span", { class: "item-main" }, h("strong", { text: a.title }), h("span", { class: "muted", text: [formatDate(a.date), a.place, a.studentIds.map((id) => N.get(id)?.name).filter(Boolean).join(t("punct.comma"))].filter(Boolean).join(t("list.sep")) })),
             h("span", { class: "badge", text: dur(ctx, a.minutes) })))))
         : emptyBox({ icon: "kids", title: t("hs.act.emptyTitle"), text: t("hs.act.emptyText") }));
   }

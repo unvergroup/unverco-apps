@@ -9,8 +9,9 @@ import { booksFor, dayStatus, gradeSummary, inYear, logsOn, progress, schoolDays
 const list = (v) => (Array.isArray(v) ? v : []);
 const stamp = (L, now) => L.t("hs.doc.generated", { date: L.formatDate(now, { dateStyle: "long" }) });
 const legalNotes = (L, now, extra = []) => [...extra, L.t("hs.legal"), stamp(L, now)];
-const yearText = (L, prefs) => `${prefs.yearName}: ${L.formatDate(prefs.yearStart, { dateStyle: "long" })} – ${L.formatDate(prefs.yearEnd, { dateStyle: "long" })}`;
-const emptyDoc = (L, { id, title, period, now }) => ({ id, title, period, sections: [{ kind: "empty", text: L.t("hs.doc.empty") }], notes: legalNotes(L, now), empty: true });
+const yearText = (L, prefs) => `${prefs.yearName}${L.t("punct.colon")}${L.formatDate(prefs.yearStart, { dateStyle: "long" })} – ${L.formatDate(prefs.yearEnd, { dateStyle: "long" })}`;
+const punct = (L) => ({ colon: L.t("punct.colon"), sep: L.t("list.sep") }); // kod sabit noktalama eklemez: render.js ve canvas-doc.js buradan okur
+const emptyDoc = (L, { id, title, period, now }) => ({ id, title, period, punct: punct(L), sections: [{ kind: "empty", text: L.t("hs.doc.empty") }], notes: legalNotes(L, now), empty: true });
 const targetText = (L, done, target, fmt) => (target > 0 ? L.t("hs.doc.ofTarget", { done: fmt(done), target: fmt(target) }) : fmt(done));
 
 // ---- 1. Haftalik plan ----
@@ -23,17 +24,17 @@ export function buildWeekDoc(L, { data, prefs, students, monday, now = new Date(
       .filter((d) => d.school || d.weekly.length)
       .map((d) => ({
         day: L.formatDate(d.date, { weekday: "short", month: "short", day: "numeric" }),
-        lessons: d.weekly.map((x) => x.name).join(", ") || "—",
+        lessons: d.weekly.map((x) => x.name).join(L.t("punct.comma")) || "—",
         loop: d.loop.map((x) => x.name).join(" → ") || "—",
         done: "☐",
       }));
     return {
-      kind: "table", heading: [s.name, s.grade].filter(Boolean).join(" · "),
+      kind: "table", heading: [s.name, s.grade].filter(Boolean).join(L.t("list.sep")),
       columns: [{ key: "day", label: L.t("hs.doc.day") }, { key: "lessons", label: L.t("hs.plan.weekly") }, { key: "loop", label: L.t("hs.plan.loop") }, { key: "done", label: L.t("hs.doc.check"), num: true }],
       rows: rows.length ? rows : [{ day: "—", lessons: L.t("hs.plan.noSchoolDays"), loop: "", done: "" }],
     };
   });
-  return { id: "week", title, period, sections, notes: legalNotes(L, now, [L.t("hs.doc.week.note")]), empty: false };
+  return { id: "week", punct: punct(L), title, period, sections, notes: legalNotes(L, now, [L.t("hs.doc.week.note")]), empty: false };
 }
 
 // ---- 2. Yoklama ve saat kaydi (yil) ----
@@ -46,7 +47,7 @@ export function buildAttendanceDoc(L, { data, prefs, students, now = new Date() 
   for (const s of students) {
     const days = schoolDaysFor(data, s.id, prefs);
     const p = progress(data, s.id, prefs, now.toISOString().slice(0, 10));
-    sections.push({ kind: "kv", heading: [s.name, s.grade].filter(Boolean).join(" · "), rows: [
+    sections.push({ kind: "kv", heading: [s.name, s.grade].filter(Boolean).join(L.t("list.sep")), rows: [
       [L.t("hs.prog.days"), targetText(L, p.days, p.targetDays, (n) => L.formatNumber(n)), true],
       [L.t("hs.prog.hours"), targetText(L, p.minutes, p.targetMinutes, L.dur)],
       [L.t("hs.prog.core"), targetText(L, p.coreMinutes, p.targetCoreMinutes, L.dur)],
@@ -59,7 +60,7 @@ export function buildAttendanceDoc(L, { data, prefs, students, now = new Date() 
       return {
         date: L.formatDate(d, { dateStyle: "medium" }),
         kind: L.kind(st === "auto" ? "school" : st),
-        what: [...logs.map((l) => subj.get(l.subjectId)?.name ?? "?"), ...acts.map((a) => a.title)].join(", ") || "—",
+        what: [...logs.map((l) => subj.get(l.subjectId)?.name ?? "?"), ...acts.map((a) => a.title)].join(L.t("punct.comma")) || "—",
         time: L.dur(min),
       };
     });
@@ -70,7 +71,7 @@ export function buildAttendanceDoc(L, { data, prefs, students, now = new Date() 
       total: { label: L.tn("hs.doc.daysCount", days.length), value: L.dur(p.minutes) },
     });
   }
-  return { id: "attendance", title, period, sections, notes: legalNotes(L, now), empty: false };
+  return { id: "attendance", punct: punct(L), title, period, sections, notes: legalNotes(L, now), empty: false };
 }
 
 // ---- 3. Ders ozeti ----
@@ -97,13 +98,13 @@ export function buildSubjectsDoc(L, { data, prefs, students, now = new Date() })
     const rows = subjectRows(L, data, prefs, s);
     const p = progress(data, s.id, prefs, now.toISOString().slice(0, 10));
     return {
-      kind: "table", heading: [s.name, s.grade].filter(Boolean).join(" · "),
+      kind: "table", heading: [s.name, s.grade].filter(Boolean).join(L.t("list.sep")),
       columns: [{ key: "subject", label: L.t("hs.subj.name") }, { key: "core", label: L.t("hs.subj.core") }, { key: "lessons", label: L.t("hs.doc.lessons"), num: true }, { key: "hours", label: L.t("hs.doc.time"), num: true }, { key: "avg", label: L.t("hs.grade.avg"), num: true }, { key: "final", label: L.t("hs.subj.final") }, { key: "resource", label: L.t("hs.subj.resource") }],
       rows: rows.length ? rows : [{ subject: L.t("hs.subj.none"), core: "", lessons: "", hours: "", avg: "", final: "", resource: "" }],
       total: { label: L.t("hs.doc.total"), value: L.dur(p.minutes) },
     };
   });
-  return { id: "subjects", title, period, sections, notes: legalNotes(L, now), empty: false };
+  return { id: "subjects", punct: punct(L), title, period, sections, notes: legalNotes(L, now), empty: false };
 }
 
 // ---- 4. Okuma listesi ----
@@ -111,12 +112,12 @@ export function buildReadingDoc(L, { data, students, studentId = "", now = new D
   const title = L.t("hs.doc.read.title");
   const who = studentId ? students.find((s) => s.id === studentId)?.name ?? "" : L.t("hs.allKids");
   const books = booksFor(data, studentId).slice().sort((a, b) => (a.status === b.status ? String(a.title).localeCompare(String(b.title)) : ["done", "reading", "toread"].indexOf(a.status) - ["done", "reading", "toread"].indexOf(b.status)));
-  if (!books.length) return emptyDoc(L, { id: "reading", title, period: who, now });
+  if (!books.length) return emptyDoc(L, { id: "reading", punct: punct(L), title, period: who, now });
   const names = new Map(list(students).map((s) => [s.id, s.name]));
   const rows = books.map((b) => ({ title: b.title, author: b.author || "", reader: b.studentId ? names.get(b.studentId) ?? "" : L.t("hs.book.family"), status: L.status(b.status), finished: b.finishedOn ? L.formatDate(b.finishedOn) : "" }));
   const done = books.filter((b) => b.status === "done").length;
   return {
-    id: "reading", title, period: who,
+    id: "reading", punct: punct(L), title, period: who,
     sections: [{ kind: "table", columns: [{ key: "title", label: L.t("hs.book.title") }, { key: "author", label: L.t("hs.book.author") }, { key: "reader", label: L.t("hs.book.reader") }, { key: "status", label: L.t("hs.book.status") }, { key: "finished", label: L.t("hs.book.finished") }], rows, total: { label: L.tn("hs.book.doneCount", done), value: "" } }],
     notes: [stamp(L, now)], empty: false,
   };
@@ -145,7 +146,7 @@ export function buildPortfolioDoc(L, { data, prefs, student, school = "", now = 
   if (books.length) sections.push({ kind: "table", heading: L.t("hs.doc.read.title"), columns: [{ key: "title", label: L.t("hs.book.title") }, { key: "author", label: L.t("hs.book.author") }, { key: "finished", label: L.t("hs.book.finished") }], rows: books.map((b) => ({ title: b.title, author: b.author || "", finished: b.finishedOn ? L.formatDate(b.finishedOn) : "" })) });
   if (acts.length) sections.push({ kind: "table", heading: L.t("hs.act.title"), columns: [{ key: "date", label: L.t("hs.doc.date") }, { key: "title", label: L.t("hs.act.name") }, { key: "place", label: L.t("hs.act.place") }, { key: "time", label: L.t("hs.doc.time"), num: true }], rows: acts.map((a) => ({ date: L.formatDate(a.date), title: a.title, place: a.place || "", time: L.dur(a.minutes) })) });
   sections.push({ kind: "note", heading: L.t("hs.doc.port.samples"), text: L.t("hs.doc.port.samplesText") });
-  return { id: "portfolio", title, period: `${student.name} · ${prefs.yearName}`, sections, notes: legalNotes(L, now), empty: false };
+  return { id: "portfolio", punct: punct(L), title, period: `${student.name}${L.t("list.sep")}${prefs.yearName}`, sections, notes: legalNotes(L, now), empty: false };
 }
 
 // ---- 6. Kayit ozeti (transkript benzeri; resmi DEGIL) ----
@@ -156,7 +157,7 @@ export function buildRecordDoc(L, { data, prefs, students, school = "", now = ne
   const sections = [];
   for (const s of students) {
     const p = progress(data, s.id, prefs, now.toISOString().slice(0, 10));
-    sections.push({ kind: "kv", heading: [s.name, s.grade].filter(Boolean).join(" · "), rows: [
+    sections.push({ kind: "kv", heading: [s.name, s.grade].filter(Boolean).join(L.t("list.sep")), rows: [
       [L.t("hs.doc.port.school"), school || "—"], [L.t("hs.prog.days"), L.formatNumber(p.days)], [L.t("hs.prog.hours"), L.dur(p.minutes)], [L.t("hs.prog.core"), L.dur(p.coreMinutes)],
     ] });
     const rows = subjectsOf(data, s.id).map((x) => {
@@ -166,5 +167,5 @@ export function buildRecordDoc(L, { data, prefs, students, school = "", now = ne
     });
     sections.push({ kind: "table", columns: [{ key: "subject", label: L.t("hs.subj.name") }, { key: "core", label: L.t("hs.subj.core") }, { key: "hours", label: L.t("hs.doc.time"), num: true }, { key: "grade", label: L.t("hs.doc.record.grade"), num: true }], rows: rows.length ? rows : [{ subject: L.t("hs.subj.none"), core: "", hours: "", grade: "" }] });
   }
-  return { id: "record", title, period, sections, notes: legalNotes(L, now, [L.t("hs.doc.record.note")]), empty: false };
+  return { id: "record", punct: punct(L), title, period, sections, notes: legalNotes(L, now, [L.t("hs.doc.record.note")]), empty: false };
 }

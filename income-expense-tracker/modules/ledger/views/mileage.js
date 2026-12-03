@@ -102,7 +102,7 @@ export async function mountMileage(ctx, root) {
         h("div", {}, h("dt", { text: t("trip.amount") }), h("dd", { id: "mileage-amount", text: s.amountMinor === null ? t("trip.noRateShort") : fmt(s.amountMinor) }))),
       rows.length ? h("ul", { class: "entry-list", id: "trip-list", "aria-label": t("report.trips") }, ...rows.map((tr) => h("li", { class: "entry-item" },
         h("button", { type: "button", class: "entry-btn", "data-trip": tr.id, on: { click: async () => { if (await openTripForm(ctx, { trip: tr, unit })) await draw(); } } },
-          h("span", { class: "entry-main" }, h("span", { class: "entry-cat", text: tr.purpose }), h("span", { class: "entry-sub", text: [formatDate(tr.date), tr.note].filter(Boolean).join(" · ") })),
+          h("span", { class: "entry-main" }, h("span", { class: "entry-cat", text: tr.purpose }), h("span", { class: "entry-sub", text: [formatDate(tr.date), tr.note].filter(Boolean).join(t("punct.sep")) })),
           h("span", { class: "entry-amt", text: `${formatNumber(tr.miles10 / 10, { maximumFractionDigits: 1 })} ${u}` })))))
         : emptyState({ title: t("mileage.empty"), text: t("mileage.emptyHint") }),
       rateForm,

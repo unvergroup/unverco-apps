@@ -10,7 +10,8 @@ import { localizeNumber, parseMoneyText, parseNumberText } from "./number-input.
 import { backupNow, deleteAllNow, restoreNow, usage, SIZE_WARN_BYTES } from "./data-actions.js";
 import { currencyDigits } from "./money.js";
 import { guardWrite } from "./safe.js";
-import { button, confirmDialog, field, focusFirstInvalid, h, nextId, select } from "./ui.js";
+import { phoneCard, showsPhone } from "./phone-card.js";
+import { button, confirmDialog, field, focusFirstInvalid, h, nextId, put, select } from "./ui.js";
 
 const ERR_KEY = { pct: "bk.err.pct", money: "bk.err.money", days: "bk.err.days", phone: "bk.err.phone" };
 
@@ -221,13 +222,19 @@ export async function renderSettings(container, ctx) {
       button({ id: "btn-delete-all", label: t("settings.deleteAll"), variant: "danger", onClick: () => deleteAllNow(ctx) })),
   );
 
-  container.replaceChildren(
+  put(container,
     h("h2", { text: t("settings.title") }),
     pricing, shop, logoCard, printing, format, data,
+    // Telefonda ac: kisa adres + QR (kural 32; her cihaz kendi verisini tutar). Demo derlemesinde gosterilmez.
+    showsPhone(ctx) ? h("div", { class: "card stack", id: "set-phone" }, h("h3", { text: t("phone.title") }), phoneCard(ctx, "qr")) : null,
+    h("div", { class: "card stack", id: "set-help" },
+      h("h3", { text: t("help.title") }),
+      h("p", { class: "muted", text: t("help.settingsText") }),
+      h("div", { class: "row" }, h("a", { class: "btn btn-secondary", id: "open-help", href: "#/help", text: t("help.open") }))),
     h("div", { class: "card stack", id: "set-about" },
       h("p", { id: "settings-privacy", text: t("bk.privacy.text") }),
       h("p", { id: "settings-scope", class: "muted", text: t("bk.scope.text") }),
-      h("p", { class: "muted", text: `${t("app.title")} · ${t("settings.version", { version: ctx.config.version })}` })),
+      h("p", { class: "muted", text: ctx.i18n.join([t("app.title"), t("settings.version", { version: ctx.config.version })]) })),
     h("div", { class: "card stack", id: "settings-licenses" },
       h("h3", { text: t("settings.licenses") }),
       h("p", { id: "license-copyright", text: t("bk.license.copyright") }),

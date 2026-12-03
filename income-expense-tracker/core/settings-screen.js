@@ -6,6 +6,7 @@ import { backupNow, deleteAllNow, restoreNow, usage, SIZE_WARN_BYTES } from "./d
 import { currencyDigits } from "./money.js";
 import { guardWrite } from "./safe.js";
 import { button, confirmDialog, field, focusFirstInvalid, h, select } from "./ui.js";
+import { phoneCard, showsPhone } from "../modules/ledger/views/help.js";
 import { buildBusinessCard, buildCategoryCard } from "../modules/ledger/views/manage.js";
 import { parseRate, rateText } from "../modules/ledger/logic/mileage.js";
 import { RECEIPTS_BUDGET_CHARS, RECORD_LIMITS } from "../modules/ledger/logic/schema.js";
@@ -101,10 +102,15 @@ export async function renderSettings(container, ctx) {
   container.replaceChildren(
     h("h2", { text: t("settings.title") }),
     businesses, categories, mileage, printing, format, data,
+    h("div", { class: "card stack", id: "set-help" },
+      h("h3", { text: t("set.help") }),
+      h("p", { class: "muted", text: t("set.helpText") }),
+      h("div", { class: "row" }, button({ id: "open-help", label: t("help.open"), onClick: () => ctx.navigate("help") }))),
+    ...(showsPhone(ctx) ? [h("div", { class: "card stack", id: "set-phone" }, h("h3", { text: t("phone.title") }), phoneCard(ctx, "qr"))] : []),
     h("div", { class: "card stack", id: "set-about" },
       h("p", { id: "settings-privacy", text: t("settings.privacy") }),
       h("p", { id: "settings-disclaimer", text: t("disclaimer.tax") }),
-      h("p", { class: "muted", text: `${t("app.title")} ${t("app.subtitle")} · ${t("settings.version", { version: ctx.config.version })}` })),
+      h("p", { class: "muted", text: [`${t("app.title")} ${t("app.subtitle")}`, t("settings.version", { version: ctx.config.version })].join(t("punct.sep")) })),
     h("div", { class: "card stack", id: "settings-licenses" },
       h("h3", { text: t("settings.licenses") }),
       h("p", { id: "license-copyright", text: t("license.copyright") }),

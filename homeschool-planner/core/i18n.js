@@ -3,7 +3,7 @@
 //
 // Metinler: her dil TEK dosyadir (locales/<kod>.js, `export default { anahtar: "metin" }`); cekirdek, dort modul,
 // ornek veri ve belge metinleri hep orada. Yalniz secili dil ve yedek olarak Ingilizce yuklenir (dinamik import()).
-// Tek dosya paketinde (scripts/tek-dosya.py) 5 dilin tamami pakete gomulur ve asagidaki TEK import() satiri gomulu tablodan okunur:
+// Tek dosya paketinde (scripts/tek-dosya.py) 7 dilin tamami pakete gomulur ve asagidaki TEK import() satiri gomulu tablodan okunur:
 // o satirin bicimini (`await import(`../locales/${l}.js`)`) degistirme; paketleyici yalniz bu bicimi taniyor.
 // Eksik anahtar Ingilizceye duser; gelistirme sirasinda (localhost) konsola dil basina TEK uyari yazilir.
 
@@ -11,15 +11,17 @@ import { currencyDigits } from "./money.js";
 import { decimalFor } from "./number-input.js";
 import { FILE_NOTES, openedFromFile } from "./boot-file.js";
 
-// Homeschool Planner bes dil konusur: en, es, fr, de, pt. Metinler locales/<kod>.js dosyalarindan yuklenir.
-export const LANGS = ["en", "es", "fr", "de", "pt"];
-export const LANG_NAMES = { en: "English", es: "Español", fr: "Français", de: "Deutsch", pt: "Português" };
+// Homeschool Planner 6 zorunlu dilde (kural 28: en ana dil, de, fr, es, zh basitlestirilmis Mandarin, tr) + ek dil pt konusur. Metinler locales/<kod>.js dosyalarindan yuklenir.
+export const LANGS = ["en", "de", "fr", "es", "zh", "tr", "pt"];
+export const LANG_NAMES = { en: "English", de: "Deutsch", fr: "Français", es: "Español", zh: "中文", tr: "Türkçe", pt: "Português" };
 export const RTL_LANGS = [];
 export const LANG_DEFAULTS = {
   en: { locale: "en-US", currency: "USD" },
-  es: { locale: "es-ES", currency: "EUR" },
-  fr: { locale: "fr-FR", currency: "EUR" },
   de: { locale: "de-DE", currency: "EUR" },
+  fr: { locale: "fr-FR", currency: "EUR" },
+  es: { locale: "es-ES", currency: "EUR" },
+  zh: { locale: "zh-CN", currency: "CNY" },
+  tr: { locale: "tr-TR", currency: "TRY" },
   pt: { locale: "pt-BR", currency: "BRL" },
 };
 export const CURRENCIES = ["USD", "EUR", "GBP", "CAD", "AUD", "CHF", "MXN", "TRY", "JPY", "CNY", "INR", "BRL"];
@@ -35,6 +37,8 @@ export const LOCALES = [
   { id: "fr-CA", label: "Français (Canada)" },
   { id: "de-DE", label: "Deutsch (Deutschland)" },
   { id: "de-CH", label: "Deutsch (Schweiz)" },
+  { id: "zh-CN", label: "中文 (中国)" },
+  { id: "tr-TR", label: "Türkçe (Türkiye)" },
   { id: "pt-BR", label: "Português (Brasil)" },
   { id: "pt-PT", label: "Português (Portugal)" },
 ];

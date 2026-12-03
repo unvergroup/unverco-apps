@@ -46,8 +46,8 @@ export function parseCsv(text, delimiter = detectDelimiter(text)) {
 
 /** Tarih hucresi -> "YYYY-MM-DD" ya da "" (okunamadi). format: "ymd" | "mdy" | "dmy". Iki haneli yil 20xx sayilir. */
 export function parseDateCell(raw, format = "mdy") {
-  const s = String(raw ?? "").trim();
-  let m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/.exec(s);
+  const s = String(raw ?? "").normalize("NFKC").trim(); // NFKC: tam genislik rakam / ayrac (２０２６／１２／３１) ASCII olur
+  let m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/.exec(s) ?? /^(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日?/.exec(s) ?? /^(\d{4})(\d{2})(\d{2})(?!\d)/.exec(s);
   let y, mo, d;
   if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
   else {
@@ -67,7 +67,7 @@ export function parseDateCell(raw, format = "mdy") {
  * ("12.5.5") NaN. "(12.50)" ve "12.50-" eksidir. Para simgeleri ve bosluklar atilir. Belirsiz / hatali tutar sessizce yorumlanmaz: NaN.
  */
 export function parseAmountCell(raw, { decimal = ".", digits = 2 } = {}) {
-  let s = String(raw ?? "").trim();
+  let s = String(raw ?? "").normalize("NFKC").replace(/[\u2212\u2012\u2013\uFE63]/g, "-").trim(); // tam genislik rakam / ayrac ve Unicode eksi isareti
   if (!s) return NaN;
   let neg = false;
   if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1).trim(); }
@@ -119,18 +119,36 @@ export function detectDecimal(values) {
 /** Baslik satirindan sutun tahmini: { date, description, amount, debit, credit } (indeks ya da -1). Kelime sinirli eslesme:
  *  "Metadata" tarih, "Account name" aciklama sayilmaz; "name" yalniz baslik tam olarak "name" / "payee name" / "merchant name" ise. */
 export function guessColumns(header) {
-  const norm = header.map((h) => String(h ?? "").trim().toLowerCase());
-  const find = (re) => norm.findIndex((h) => re.test(h));
+  const cells = header.map((h) => String(h ?? "").normalize("NFC").trim());
+  // Kucuk harfe cevirme dile gore degisir (tr: I -> ı, İ -> i): iki bicim de denenir.
+  const lowers = cells.map((c) => [c.toLowerCase(), c.toLocaleLowerCase("tr")]);
+  const find = (re) => lowers.findIndex((l) => l.some((h) => re.test(h)));
   const debit = find(/\b(debit|debits|withdrawal|withdrawals|money out|paid out|outflow|charges?)\b/);
   const credit = find(/\b(credit|credits|deposit|deposits|money in|paid in|inflow)\b/);
   let description = find(/\b(description|descr|memo|payee|details|narrative|concepto|libell[eé]|beschreibung|verwendungszweck|descri[cç][aã]o|merchant)\b/);
   if (description < 0) description = find(/^(name|payee name|merchant name)$/);
-  return {
+  const out = {
     date: find(/\b(date|posted|posting date|transaction date|fecha|datum|data)\b/),
     description,
     amount: find(/\b(amount|importe|montant|betrag|valor|value)\b/),
     debit, credit,
   };
+  // Turkce (Tarih, Aciklama, Tutar, Borc, Alacak) ve Cince (日期, 摘要, 金额, 支出, 收入) basliklari: \b ASCII olmayan harfle calismaz, bu yuzden "icerir" kurali.
+  const tr = { date: /^(i̇şlem tarihi|işlem tarihi|tarih|valör)/, description: /(açıklama|aciklama|işlem adı|detay)/, amount: /^(tutar|miktar|işlem tutarı)/, debit: /(borç|borc|çıkan|çikan)/, credit: /(alacak|giren)/ };
+  const zh = { date: /(日期|时间)/, description: /(摘要|说明|附言|用途|备注|对方户名|交易详情)/, amount: /(金额|发生额)/, debit: /(支出|借方|付款|转出)/, credit: /(收入|贷方|存入|转入|收款)/ };
+  for (const k of Object.keys(out)) if (out[k] < 0) { const i = find(tr[k]); out[k] = i >= 0 ? i : find(zh[k]); }
+  return out;
+}
+
+/** Banka dosyasinin baytlarini metne cevirir. UTF-8 (BOM'lu / BOM'suz) ve UTF-16 once; olmazsa arayuz diline gore yerel kodlama:
+ *  zh -> GB18030 (GBK'nin ust kumesi; Cin bankalari), tr -> Windows-1254 (Turk bankalari), digerleri -> Windows-1252 (Bati Avrupa). */
+export function decodeCsvBytes(buf, lang = "en") {
+  const u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+  if (u8[0] === 0xff && u8[1] === 0xfe) return new TextDecoder("utf-16le").decode(u8.subarray(2));
+  if (u8[0] === 0xfe && u8[1] === 0xff) return new TextDecoder("utf-16be").decode(u8.subarray(2));
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(u8); } catch { /* UTF-8 degil: yerel kodlama */ }
+  const label = lang === "zh" ? "gb18030" : lang === "tr" ? "windows-1254" : "windows-1252";
+  try { return new TextDecoder(label).decode(u8); } catch { return new TextDecoder("utf-8").decode(u8); }
 }
 
 /**

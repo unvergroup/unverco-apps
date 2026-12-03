@@ -52,7 +52,7 @@ export async function openIngredientForm(ctx, ing = null) {
 export async function deleteIngredient(ctx, ing) {
   const { t } = ctx.i18n;
   const used = recipesUsing(await ctx.store.list("recipes"), ing.id);
-  if (used.length) { ctx.notify(t("ing.inUse", { n: used.length, list: used.slice(0, 3).map((r) => r.name).join(", ") }), "warn"); return false; }
+  if (used.length) { ctx.notify(t("ing.inUse", { n: used.length, list: ctx.i18n.comma(used.slice(0, 3).map((r) => r.name)) }), "warn"); return false; }
   if (!(await ctx.confirm({ title: t("ing.deleteTitle"), message: t("ing.deleteText", { name: ing.name }) }))) return false;
   await ctx.store.remove("ingredients", ing.id);
   ctx.notify(t("common.deleted"), "success");
@@ -82,7 +82,7 @@ export async function mountIngredients(ctx, root) {
       caption: t("nav.ingredients"),
       columns: [
         { key: "name", label: t("ing.name"), render: (i) => h("button", { type: "button", class: "link-btn", "data-ing": i.id, text: i.name, on: { click: async () => { if (await openIngredientForm(ctx, i)) await reload(); } } }) },
-        { key: "pkg", label: t("ing.package"), render: (i) => `${qtyText(ctx, i.pkgQty, i.pkgUnit)} · ${ctx.money.format(i.pkgPriceMinor)}` },
+        { key: "pkg", label: t("ing.package"), render: (i) => ctx.i18n.join([qtyText(ctx, i.pkgQty, i.pkgUnit), ctx.money.format(i.pkgPriceMinor)]) },
         { key: "unit", label: t("ing.perUnit"), align: "num", render: (i) => perUnitText(ctx, i) },
         { key: "density", label: t("ing.densityShort"), narrowHide: !list.some((i) => i.gramsPerCup), render: (i) => (i.gramsPerCup ? t("ing.densityValue", { g: ctx.i18n.formatNumber(i.gramsPerCup, { maximumFractionDigits: 1 }) }) : dimOf(i.pkgUnit) === "count" ? "" : "—") },
         { key: "used", label: t("ing.usedIn"), align: "num", render: (i) => String(uses(i.id)) },

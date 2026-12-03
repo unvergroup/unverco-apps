@@ -7,7 +7,8 @@
 import { base64ToBytes, buildPdf } from "./pdf.js";
 
 export const DPI = 200;
-const FAMILY = "-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif";
+// CJK yedegi (kural 28): Helvetica/Arial Cince karakter icermez; tuval yazi tipi bunlara dusunce sistem CJK yazi tipini kullanir.
+const FAMILY = "-apple-system, 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', 'WenQuanYi Micro Hei', sans-serif";
 const PAPERS = Object.freeze({
   letter: { w: 1700, h: 2200, m: 130 },
   a4: { w: 1654, h: 2339, m: 130 },
@@ -27,7 +28,7 @@ export function wrapText(text, fnt, maxW, measure) {
   const out = [];
   for (const para of str(text).split("\n")) {
     let line = "";
-    for (const word of para.split(/\s+/).filter(Boolean)) {
+    for (const word of para.split(/[ \t\r\f\v]+/).filter(Boolean)) { // yalniz bosluk / sekme: NBSP (U+00A0) ve dar NBSP (U+202F) satir kirma noktasi DEGIL (fr ": " oncesi, para birimi)
       const tryLine = line ? `${line} ${word}` : word;
       if (measure(tryLine, fnt) <= maxW) { line = tryLine; continue; }
       if (line) out.push(line);
@@ -226,13 +227,14 @@ export function layoutDoc({ doc, header = {}, mark = "", paper = "letter" }, mea
     }
   };
 
+  const punct = { colon: doc?.punct?.colon ?? " ", sep: doc?.punct?.sep ?? " " }; // dilin ayraclari (modules/ledger/print/docs.js buildReport); kod noktalama eklemez
   const tableRoll = (sec) => {
     const cols = sec.columns;
     const amt = cols.find((c) => c.amount);
     const fh = font(S.body, true);
     const lh = Math.round(S.body * S.lh);
     for (const r of sec.rows) {
-      const head = cols.filter((c) => c.primary).map((c) => str(r[c.key])).filter(Boolean).join(" · ") || (amt ? "" : str(r[cols[0].key]));
+      const head = cols.filter((c) => c.primary).map((c) => str(r[c.key])).filter(Boolean).join(punct.sep) || (amt ? "" : str(r[cols[0].key]));
       const a = amt ? str(r[amt.key]) : "";
       const aW = a ? measure(a, fh) + S.pad * 2 : 0;
       const hl = wrapText(head, fh, cw - aW, measure);
@@ -240,12 +242,12 @@ export function layoutDoc({ doc, header = {}, mark = "", paper = "letter" }, mea
       hl.forEach((ln, j) => text(left, y + S.body + j * lh, ln, fh));
       if (a) text(right, y + S.body, a, fh, { align: "right" });
       y += hl.length * lh;
-      for (const c of cols.filter((c) => !c.primary && !c.amount && r[c.key])) para(`${c.label}: ${str(r[c.key])}`, S.small, { color: MUTED });
+      for (const c of cols.filter((c) => !c.primary && !c.amount && r[c.key])) para(`${c.label}${punct.colon}${str(r[c.key])}`, S.small, { color: MUTED });
       y += S.pad;
       rule(y, RULE, 1);
       y += S.pad;
     }
-    if (sec.total) para([sec.total.label, sec.total.value].filter(Boolean).join(": "), S.body, { bold: true, align: "right", gapAfter: S.pad });
+    if (sec.total) para([sec.total.label, sec.total.value].filter(Boolean).join(punct.colon), S.body, { bold: true, align: "right", gapAfter: S.pad });
   };
 
   // Kucuk tablo (<= 24 satir) bolunmez: baslik + tablo + toplam bu sayfaya sigmiyor ama tek sayfaya sigiyorsa yeni sayfadan baslar

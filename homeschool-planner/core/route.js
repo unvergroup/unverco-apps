@@ -1,4 +1,4 @@
-// Adres cozumu. Homeschool Planner ekranlari: today, plan, records, library, kids, settings.
+// Adres cozumu. Homeschool Planner ekranlari: today, plan, records, library, kids, settings, help.
 // "#/today/2026-11-23" -> Bugun ekrani o gunde (gecmis gune kayit); "#/kids/<id>" -> o cocuk secili; bilinmeyen -> varsayilan ekran.
 export const SCREENS = Object.freeze(["today", "plan", "records", "library", "kids", "settings"]);
 const WITH_PARAM = new Set(["today", "kids", "plan", "records"]);
@@ -12,7 +12,7 @@ export function parseRoute(hash, screenIds = SCREENS, fallback = "today") {
   } catch {
     param = undefined; // bozuk % dizisi uygulamayi dusurmesin
   }
-  if (name === "settings") return { name, param: undefined };
+  if (name === "settings" || name === "help") return { name, param: undefined };
   if (!screenIds.includes(name)) return { name: fallback, param: undefined };
   return { name, param: WITH_PARAM.has(name) ? param : undefined };
 }

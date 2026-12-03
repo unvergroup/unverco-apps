@@ -146,7 +146,7 @@ export async function mountKids(ctx, root, param) {
     // Ders satiri: ad (+ kaynak / maliyet), gunler (haftalik) ya da Loop isareti, olagan sure, Temel etiketi, duzenle simgesi. Tum satir tiklanir (duzenleme penceresi).
     const row = (s) => h("li", {}, h("button", { type: "button", class: "item-row sub-row", "data-subject": s.id, on: { click: async () => { if (await openSubjectForm(ctx, data, prefs, { student: kid, subject: s })) await reload(); } } },
       h("span", { class: "item-main" }, h("strong", { text: s.name }),
-        [s.resource, s.costMinor !== null ? formatCurrency(s.costMinor) : ""].filter(Boolean).length ? h("span", { class: "sub-res", text: [s.resource, s.costMinor !== null ? formatCurrency(s.costMinor) : ""].filter(Boolean).join(" · ") }) : null),
+        [s.resource, s.costMinor !== null ? formatCurrency(s.costMinor) : ""].filter(Boolean).length ? h("span", { class: "sub-res", text: [s.resource, s.costMinor !== null ? formatCurrency(s.costMinor) : ""].filter(Boolean).join(t("list.sep")) }) : null),
       s.mode === "weekly"
         ? h("span", { class: "sub-days" }, ...WEEK_DAYS.map((d) => h("span", { class: s.days.includes(d) ? "on" : "", "aria-hidden": s.days.includes(d) ? undefined : "true", text: t(`hs.day.${d}`) })))
         : h("span", { class: "loop-order" }, iconSvg("repeat", { size: 16 }), h("span", { text: t("hs.plan.loopTag") })),

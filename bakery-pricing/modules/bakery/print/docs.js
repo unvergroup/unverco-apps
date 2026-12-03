@@ -8,7 +8,9 @@ import { displayOptions, readableQty } from "../logic/units.js";
 const qty = (L, n) => L.formatNumber(n, { maximumFractionDigits: 3 });
 /** Birimli miktar: g / ml tam sayi, digerleri en cok 2 ondalik (gorunum; ic hesap hassas). */
 const amt = (L, n0, u0) => { const { n, unit: u } = readableQty(n0, u0); return `${L.formatNumber(n, displayOptions(n, u))} ${L.unit(u)}`; };
-const when = (L, o) => [L.formatDate(o.date, { dateStyle: "full" }), o.time ? L.time(o.time) : ""].filter(Boolean).join(" · ");
+const when = (L, o) => L.join([L.formatDate(o.date, { dateStyle: "full" }), o.time ? L.time(o.time) : ""]);
+/** Belge noktalamasi dilden gelir (punct.colon / list.sep): render.js ve core/canvas-doc.js sabit ": " / " · " yazmaz. */
+const fmt = (L) => ({ colon: L.t("punct.colon"), sep: L.t("list.sep") });
 
 /** Siparis belgesi. kind: "confirmation" (siparis onayi) | "quote" (teklif) | "invoice" (kaporali fatura). today: YYYY-MM-DD. */
 export function orderDoc(L, order, kind, { prefs, today }) {
@@ -45,7 +47,7 @@ export function orderDoc(L, order, kind, { prefs, today }) {
   if (kind === "quote") notes.push(t("doc.quote.note", { until: L.formatDate(addDays(today, prefs.quoteValidDays), { dateStyle: "long" }) }));
   if (kind === "invoice" && order.status === "paid") notes.push(t("doc.invoice.paidNote"));
   if (prefs.docNote) notes.push(prefs.docNote);
-  return { id: `${kind}-${order.serial || "order"}`, title, period, sections, notes };
+  return { id: `${kind}-${order.serial || "order"}`, title, period, sections, notes, fmt: fmt(L) };
 }
 
 /** Tarif maliyet karti. */
@@ -83,7 +85,7 @@ export function recipeCardDoc(L, recipe, c, prefs) {
   if (c.sale.status === "loss") notes.push(t("cost.warn.loss"));
   else if (c.sale.status === "below") notes.push(t("cost.warn.below"));
   notes.push(t("doc.recipe.note"));
-  return { id: "recipe-card", title: t("doc.recipe.title", { name: recipe.name }), period: t("doc.recipe.period", { yield: `${qty(L, recipe.yieldQty)} ${recipe.yieldUnit || t("recipe.unitsDefault")}` }), sections, notes };
+  return { id: "recipe-card", title: t("doc.recipe.title", { name: recipe.name }), period: t("doc.recipe.period", { yield: `${qty(L, recipe.yieldQty)} ${recipe.yieldUnit || t("recipe.unitsDefault")}` }), sections, notes, fmt: fmt(L) };
 }
 
 /** Haftalik uretim + alisveris listesi. plan: logic/plan.js weekPlan. */
@@ -96,7 +98,7 @@ export function weekDoc(L, plan) {
     sections.push({
       kind: "table", heading: t("plan.orders"),
       columns: [{ key: "date", label: t("doc.col.date"), primary: true, nowrap: true }, { key: "time", label: t("doc.col.time"), primary: true, nowrap: true }, { key: "who", label: t("order.customer"), primary: true, nowrap: true }, { key: "items", label: t("doc.items") }, { key: "status", label: t("order.status"), nowrap: true }],
-      rows: plan.orders.map((o) => ({ date: L.formatDate(o.date, { weekday: "short", month: "short", day: "numeric" }), time: o.time ? L.time(o.time) : "", who: o.customerName, items: o.items.map((it) => `${qty(L, it.qty)} × ${it.name}`).join(", "), status: t(`status.${o.status}`) })),
+      rows: plan.orders.map((o) => ({ date: L.formatDate(o.date, { weekday: "short", month: "short", day: "numeric" }), time: o.time ? L.time(o.time) : "", who: o.customerName, items: L.comma(o.items.map((it) => `${qty(L, it.qty)} × ${it.name}`)), status: t(`status.${o.status}`) })),
     });
     sections.push({
       kind: "table", heading: t("plan.production"),
@@ -116,7 +118,7 @@ export function weekDoc(L, plan) {
   if (plan.shopping.missing.length) notes.push(t("plan.missingNote", { n: plan.shopping.missing.length }));
   if (plan.shopping.unknownItems) notes.push(t("plan.unknownNote", { n: plan.shopping.unknownItems }));
   notes.push(t("plan.onHandNote"));
-  return { id: "weekly-plan", title: t("doc.week.title"), period, sections, notes };
+  return { id: "weekly-plan", title: t("doc.week.title"), period, sections, notes, fmt: fmt(L) };
 }
 
 /** Aylik satis ozeti. s: logic/sales.js monthSummary. label: "November 2026". */
@@ -150,5 +152,5 @@ export function monthDoc(L, s, label) {
   } : { kind: "empty", text: t("sales.empty") });
   const notes = [t("sales.ruleNote")];
   if (s.paid.unknownCost) notes.push(t("sales.unknownCostNote", { n: s.paid.unknownCost }));
-  return { id: "monthly-sales", title: t("doc.month.title"), period: label, sections, notes };
+  return { id: "monthly-sales", title: t("doc.month.title"), period: label, sections, notes, fmt: fmt(L) };
 }

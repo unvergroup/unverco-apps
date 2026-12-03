@@ -142,10 +142,10 @@ export async function openOrderDetail(ctx, id, onChange) {
   if (tt.discountMinor) money.push(row(t("order.discount"), f(-tt.discountMinor)));
   money.push(row(t("doc.total"), f(tt.totalMinor), true, "det-total"), row(o.status === "paid" ? t("doc.paid") : t("doc.depositReceived"), f(tt.paidMinor), false, "det-paid"), row(t("doc.balance"), f(tt.balanceMinor), true, "det-balance"));
   money.push(row(t("order.estCost"), cost.unknown ? `${f(cost.costMinor)} *` : f(cost.costMinor), false, "det-cost"), row(t("order.estProfit"), f(tt.totalMinor - cost.costMinor), false, "det-profit"));
-  const m = openModal(ctx, { title: `${o.serial} · ${o.customerName}`, className: "detail-dialog", children: [
+  const m = openModal(ctx, { title: ctx.i18n.join([o.serial, o.customerName]), className: "detail-dialog", children: [
     h("div", { class: "stack" },
-      h("p", { class: "row" }, statusChip(ctx, o.status), h("span", { class: "muted", id: "det-when", text: [formatDate(o.date, { dateStyle: "full" }), o.time ? L.time(o.time) : ""].filter(Boolean).join(" · ") })),
-      o.phone || o.email ? h("p", { class: "muted", text: [o.phone, o.email].filter(Boolean).join(" · ") }) : null,
+      h("p", { class: "row" }, statusChip(ctx, o.status), h("span", { class: "muted", id: "det-when", text: ctx.i18n.join([formatDate(o.date, { dateStyle: "full" }), o.time ? L.time(o.time) : ""]) })),
+      o.phone || o.email ? h("p", { class: "muted", text: ctx.i18n.join([o.phone, o.email]) }) : null,
       h("ul", { class: "rec-ing-list", id: "det-items" }, o.items.map((it) => h("li", {}, h("span", { text: `${ctx.i18n.formatNumber(it.qty, { maximumFractionDigits: 3 })} × ${it.name} @ ${f(it.unitPriceMinor)}` }), h("span", { class: "num", text: f(lineTotal(it)) })))),
       h("table", { class: "rc-totals" }, h("tbody", {}, money)),
       cost.unknown ? h("p", { class: "field-hint", text: t("order.costUnknown") }) : null,
@@ -172,8 +172,8 @@ export function orderCard(ctx, o, { late = false, onOpen }) {
   const L = labels(ctx);
   return h("button", { type: "button", class: `item-card ord-card${late ? " is-late" : ""}`, "data-order": o.id, on: { click: () => onOpen(o) } },
     h("span", { class: "item-top" }, h("strong", { class: "item-title", text: o.customerName }), statusChip(ctx, o.status), late ? h("span", { class: "badge badge-danger", text: t("order.late") }) : null),
-    h("span", { class: "muted", text: `${o.serial} · ${[formatDate(o.date, { weekday: "short", month: "short", day: "numeric" }), o.time ? L.time(o.time) : ""].filter(Boolean).join(" ")}` }),
-    h("span", { class: "item-sub", text: o.items.map((it) => `${ctx.i18n.formatNumber(it.qty, { maximumFractionDigits: 3 })} × ${it.name}`).join(", ") }),
+    h("span", { class: "muted", text: ctx.i18n.join([o.serial, [formatDate(o.date, { weekday: "short", month: "short", day: "numeric" }), o.time ? L.time(o.time) : ""].filter(Boolean).join(" ")]) }),
+    h("span", { class: "item-sub", text: ctx.i18n.comma(o.items.map((it) => `${ctx.i18n.formatNumber(it.qty, { maximumFractionDigits: 3 })} × ${it.name}`)) }),
     h("span", { class: "item-stats" },
       h("span", {}, h("span", { class: "stat-k", text: t("doc.total") }), h("span", { class: "stat-v", text: ctx.money.format(tt.totalMinor) })),
       h("span", {}, h("span", { class: "stat-k", text: t("doc.depositReceived") }), h("span", { class: "stat-v", text: ctx.money.format(tt.paidMinor) })),
