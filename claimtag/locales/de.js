@@ -393,7 +393,7 @@ export default {
   "repairs.pickup.balanceConfirm": "Offener Betrag: {amount}. Trotzdem übergeben?",
   "repairs.pickup.printSlip": "Abholbeleg drucken",
   "repairs.pickup.printInvoice": "Rechnung drucken",
-  "repairs.pickup.review": "Nachricht mit Bewertungsbitte",
+  "repairs.pickup.review": "Bewertungsbitte-Nachricht",
   "repairs.pickup.next": "Nächste Abholung",
   "repairs.set.shop": "Werkstatt",
   "repairs.set.tickets": "Aufträge",

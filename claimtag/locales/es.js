@@ -429,7 +429,7 @@ export default {
   "repairs.set.passcodeLineNote": "Desactívalo si tu taller alguna vez pide códigos de acceso. Una línea impresa que no sea cierta puede usarse en tu contra.",
   "repairs.set.backupEvery": "Recordarme la copia de seguridad cada (días)",
   "repairs.set.usage": "Órdenes de reparación: {jobs} / {maxJobs} · Tamaño de la copia: {mb} MB / {maxMb} MB",
-  "repairs.set.resetDefaults": "Valores predeterminados: {language}",
+  "repairs.set.resetDefaults": "Valores por defecto: {language}",
   "repairs.set.resetDefaultsConfirm": "El tamaño de papel, los días de garantía, los días de aviso y el orden de mensajes vuelven a los valores predeterminados del idioma: {language}. Tus condiciones, plantillas y datos del taller no cambian.",
   "repairs.backup.reminder": "Última copia: {when}. Borrar los datos del navegador elimina tus registros.",
   "repairs.backup.never": "Aún sin copia de seguridad. Borrar los datos del navegador elimina tus registros.",
