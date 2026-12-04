@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aZ4NddELVQQ+Vsp4R+HTFlAssD0rMLcUeYbEnUmbLZg='; style-src 'sha256-dDEwjPQpQGwSGVWR6P97Q8+GIwKvt28I29qvNbGhzFs='; font-src data:; img-src 'self' data: blob:; connect-src https://unvergroup.github.io/unverco-apps/workbench/version.json; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-C5+8z/c6fRuxo31Zz8350NFLSwC7JRHVtj6Kx+Lw81Y='; style-src 'sha256-qSkTZGnCxH1VkCPSe39r5FwkGJ79gtQreFztYt812Y4='; font-src data:; img-src 'self' data: blob:; connect-src https://unvergroup.github.io/unverco-apps/workbench/version.json; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
   <meta name="robots" content="noindex, nofollow">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -266,6 +266,8 @@ p > .badge { white-space: normal; overflow-wrap: break-word; }
 .data-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .data-table th, .data-table .nowrap, .row > .nowrap { white-space: nowrap; overflow-wrap: normal; }
 .data-table td > .btn { min-block-size: 38px; padding-block: var(--space-1); }
+.data-table th, .data-table td { overflow-wrap: break-word; }
+.data-table td .btn { white-space: nowrap; hyphens: manual; overflow-wrap: normal; }
 .data-table tfoot th, .data-table tfoot td { background: var(--surface-2); font-weight: 650; border-block-start: 1px solid var(--border); }
 .deals-table td.deal-brand { min-inline-size: 8rem; overflow-wrap: break-word; }
 .deals-table td .btn { white-space: nowrap; hyphens: manual; overflow-wrap: normal; }
@@ -285,6 +287,24 @@ p > .badge { white-space: normal; overflow-wrap: break-word; }
   .deals-table .deal-actions { flex-direction: row; flex-wrap: wrap; }
   .deals-table td.deal-brand { min-inline-size: 0; }
 }
+.table-wrap.is-stacked .data-table thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+.table-wrap.is-stacked .data-table, .table-wrap.is-stacked .data-table tbody, .table-wrap.is-stacked .data-table tfoot, .table-wrap.is-stacked .data-table tr, .table-wrap.is-stacked .data-table td { display: block; inline-size: 100%; }
+.table-wrap.is-stacked .data-table tr { border-block-end: 1px solid var(--border); padding: var(--space-2) 0; }
+.table-wrap.is-stacked .data-table tbody tr:last-child { border-block-end: 0; }
+.table-wrap.is-stacked .data-table tbody tr:hover > * { background: none; }
+.table-wrap.is-stacked .data-table td { display: flex; flex-direction: column; align-items: stretch; gap: 0; border: 0; padding: var(--space-1) var(--space-4); text-align: start; }
+.table-wrap.is-stacked .data-table td::before { content: attr(data-label); font-weight: 600; color: var(--muted); font-size: var(--fs-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.table-wrap.is-stacked .data-table td.actions-col::before { content: none; }
+.table-wrap.is-stacked .data-table td.num { text-align: start; }
+.table-wrap.is-stacked .data-table td.nowrap, .table-wrap.is-stacked .data-table th, .table-wrap.is-stacked .data-table th.nowrap { white-space: normal; }
+.table-wrap.is-stacked .data-table thead { display: block; }
+.table-wrap.is-stacked .data-table thead tr { display: block; padding: 0; }
+.table-wrap.is-stacked .data-table thead th { display: block; padding: 0; border: 0; }
+.table-wrap.is-stacked .data-table tfoot th { display: block; padding: var(--space-1) var(--space-4); }
+.table-wrap.is-stacked .data-table tfoot td:empty { display: none; }
+.table-wrap.is-stacked .data-table td.cell-empty { display: none; }
+.table-wrap.is-stacked .data-table td.actions-col::before { content: none; }
+.table-wrap.is-stacked .data-table td .row, .table-wrap.is-stacked .data-table .deal-actions { flex-direction: row; flex-wrap: wrap; }
 .empty { text-align: center; padding: var(--space-6) var(--space-5); background: var(--surface); border: 1.5px dashed var(--border-strong); border-radius: var(--r-l); }
 .empty::before {
   content: ""; display: block; inline-size: 3rem; block-size: 3rem; margin: 0 auto var(--space-3); border-radius: 12px;
@@ -495,7 +515,7 @@ td.week-cell { vertical-align: top; }
 .week-grid .data-table th[scope="row"] { white-space: normal; overflow-wrap: anywhere; min-inline-size: 7rem; max-inline-size: 11rem; background: var(--surface-2); font-size: .875rem; line-height: 1.35; }
 .week-grid .data-table tbody tr:hover > * { background: none; }
 .week-grid .data-table tbody tr:hover > th[scope="row"] { background: var(--surface-2); }
-@media (max-width: 560px) {
+@media (max-width: 899px) {
   div.week-cell .btn { inline-size: auto; flex: 1 1 auto; }
 }
 @media (max-width: 560px) {
@@ -11501,7 +11521,7 @@ function table({ caption, columns, rows, footer }) {
       })
     )
   );
-  return h(
+  return fitTable(h(
     "div",
     { class: "table-wrap" },
     h(
@@ -11512,7 +11532,17 @@ function table({ caption, columns, rows, footer }) {
       h("tbody", {}, body),
       footer ? h("tfoot", {}, footer) : null
     )
-  );
+  ));
+}
+
+function fitTable(wrap) {
+  const fit = () => {
+    wrap.classList.remove("is-stacked");
+    if (wrap.clientWidth > 0 && wrap.scrollWidth > wrap.clientWidth + 1) wrap.classList.add("is-stacked");
+  };
+  if (typeof ResizeObserver === "function") new ResizeObserver(fit).observe(wrap);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  return wrap;
 }
 const cellClass = (c) => [c.align === "num" ? "num" : "", c.narrowHide ? "narrow-hide" : "", c.actions ? "actions-col" : "", c.nowrap ? "nowrap" : ""].filter(Boolean).join(" ");
 
@@ -11630,7 +11660,7 @@ function toast(message, { kind = "info", ms, closeLabel = "Close" } = {}) {
   return el;
 }
 
-return { isSafeUrl, h, nextId, trackDialog, closeAllDialogs, button, createTabs, focusFirstInvalid, revealFirstError, statValue, field, select, table, emptyState, confirmDialog, clearToasts, toast };
+return { isSafeUrl, h, nextId, trackDialog, closeAllDialogs, button, createTabs, focusFirstInvalid, revealFirstError, statValue, field, select, table, fitTable, emptyState, confirmDialog, clearToasts, toast };
 })();
 __m["core/home.js"] = (function () {
 const { todayIso } = __m["core/dates.js"];
@@ -14384,6 +14414,15 @@ const __default = {
       };
       ed = createLineItemsEditor({ ctx, items: existing?.items ?? [], showTax: true, showSums: false, onChange: paintLive });
       for (const el of [discKind.input, discVal.input, deposit.input]) { el.addEventListener("input", paintLive); el.addEventListener("change", paintLive); }
+      const recheckDiscDeposit = () => {
+        if (discVal.input.getAttribute("aria-invalid") === "true") {
+          const blank = discVal.input.value.trim() === "";
+          if (blank || parseDiscount(discKind.input.value, discVal.input.value, opts)) discVal.setError("");
+          else discVal.setError(t(discKind.input.value === "amount" && amountTooLarge(discVal.input.value, opts) ? "lineitems.tooLarge" : "quotes.form.discountInvalid"));
+        }
+        if (deposit.input.getAttribute("aria-invalid") === "true" && !Number.isNaN(parseDepositPercent(deposit.input.value, opts))) deposit.setError("");
+      };
+      for (const el of [discKind.input, discVal.input, deposit.input]) { el.addEventListener("input", recheckDiscDeposit); el.addEventListener("change", recheckDiscDeposit); }
       paintLive();
 
       const saveBtn = button({ label: t("quotes.form.save"), variant: "primary", type: "submit" });
@@ -14723,7 +14762,7 @@ const { todayIso } = __m["core/dates.js"];
 const { formatMinorPlain, negatedAmount } = __m["core/money.js"];
 const { numberField } = __m["core/number-field.js"];
 const { localizeNumber } = __m["core/number-input.js"];
-const { button, createTabs, emptyState, field, focusFirstInvalid, h, select, statValue } = __m["core/ui.js"];
+const { button, createTabs, emptyState, field, fitTable, focusFirstInvalid, h, select, statValue } = __m["core/ui.js"];
 const { DEFAULT_SURCHARGES, STATUSES, calcDeal, cpmSpread, dealsToCsv, dueDate, filterDeals, isOverdue, paidDateFor, parseCount, parseFee, parsePercent, pipeline, rateCpms } = __m["modules/ratecard/logic.js"];
 const { buildPrintHeader } = __m["core/print.js"];
 const { buildPrintDocument, printBusiness } = __m["modules/ratecard/print.js"];
@@ -14834,11 +14873,11 @@ const __default = {
       }, `rate-save:${editing?.id ?? "new"}`);
       const rows = cpms.map(({ rate, cpmMinor }) =>
         h("tr", {},
-          h("td", { text: rate.name }),
-          h("td", { text: platforms.find((x) => x.id === rate.platformId)?.name ?? "" }),
-          h("td", { class: "num", text: formatCurrency(rate.feeMinor) }),
-          h("td", { class: "num", text: cpmMinor === null ? t("ratecard.rates.cpmNone") : t("ratecard.rates.cpmValue", { amount: formatCurrency(cpmMinor) }) }),
-          h("td", {}, h("div", { class: "row" },
+          h("td", { "data-label": t("ratecard.rates.name"), text: rate.name }),
+          h("td", { "data-label": t("ratecard.rates.platform"), text: platforms.find((x) => x.id === rate.platformId)?.name ?? "" }),
+          h("td", { class: "num", "data-label": t("ratecard.rates.fee"), text: formatCurrency(rate.feeMinor) }),
+          h("td", { class: "num", "data-label": t("ratecard.rates.cpm"), text: cpmMinor === null ? t("ratecard.rates.cpmNone") : t("ratecard.rates.cpmValue", { amount: formatCurrency(cpmMinor) }) }),
+          h("td", { class: "actions-col" }, h("div", { class: "row" },
             button({ label: t("common.edit"), onClick: () => { st.rateEditId = rate.id; redraw(); } }),
             button({ label: t("common.delete"), variant: "danger", onClick: guard(async () => {
               if (!(await ctx.confirm({ title: t("ratecard.rates.deleteTitle"), message: t("ratecard.rates.deleteText"), confirmLabel: t("common.delete"), danger: true }))) return;
@@ -14846,10 +14885,10 @@ const __default = {
               await redraw();
             }, `rate-delete:${rate.id}`) })))));
       const table = data.rates.length
-        ? h("div", { class: "table-wrap" }, h("table", { class: "data-table" },
+        ? fitTable(h("div", { class: "table-wrap" }, h("table", { class: "data-table rates-table" },
             h("caption", { text: t("ratecard.rates.title") }),
             h("thead", {}, h("tr", {}, ...["name", "platform", "fee", "cpm"].map((k) => h("th", { scope: "col", class: k === "fee" || k === "cpm" ? "num" : "", text: t(`ratecard.rates.${k}`) })), h("th", { scope: "col", text: t("ratecard.deals.actions") }))),
-            h("tbody", {}, rows)))
+            h("tbody", {}, rows))))
         : emptyState({ title: t("ratecard.rates.empty"), text: t("ratecard.rates.emptyText") });
 
       const sur = surcharges(data.profile);
@@ -15023,10 +15062,10 @@ const __default = {
               await redraw();
             }, `deal-delete:${d.id}`) }))));
       });
-      const table = h("div", { class: "table-wrap" }, h("table", { class: "data-table deals-table" },
+      const table = fitTable(h("div", { class: "table-wrap" }, h("table", { class: "data-table deals-table" },
         h("caption", { text: t("ratecard.deals.title") }),
         h("thead", {}, h("tr", {}, ...["number", "brand", "total", "delivery", "due", "status", "actions"].map((k) => h("th", { scope: "col", class: k === "total" ? "num" : "", text: t(`ratecard.deals.${k}`) })))),
-        h("tbody", {}, rows)));
+        h("tbody", {}, rows))));
       const csv = () => downloadText(t("ratecard.deals.csvName"), dealsToCsv(shown, ["ratecard.deals.number", "ratecard.doc.date", "ratecard.deals.brand", "ratecard.form.contact", "ratecard.deals.status", "ratecard.calc.base", "ratecard.sur.title", "quotes.totals.discount", "ratecard.deals.total", "ratecard.deals.delivery", "ratecard.deals.due", "ratecard.col.paymentDays", "ratecard.col.paidDate", "ratecard.form.notes"].map((k) => t(k)), csvOpts), "text/csv");
       return h("div", { class: "stack" }, stats,
         h("div", { class: "toolbar" }, button({ label: t("ratecard.deals.new"), variant: "primary", onClick: () => { st.view = "form"; st.editId = null; redraw(); } }),
@@ -15180,7 +15219,7 @@ const STAFF = "shifts_staff";
 const ENTRIES = "shifts_entries";
 const TEMPLATES = "shifts_templates";
 const SETTINGS = "shifts_settings";
-const NARROW = "(max-width: 560px)";
+const NARROW = "(max-width: 899px)";
 
 const __default = {
   id: "shifts",
