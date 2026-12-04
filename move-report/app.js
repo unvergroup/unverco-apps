@@ -11,10 +11,10 @@ import { initPwa } from "./core/pwa.js";
 import { checkForUpdate } from "./core/update.js";
 import { todayIso } from "./core/dates.js";
 import { downloadText, pickTextFile } from "./core/files.js";
-import { h, toast, confirmDialog, btn, openDialog } from "./core/ui.js";
+import { h, toast, confirmDialog, btn, openDialog, closeAllDialogs, clearToasts, clearStaleToasts } from "./core/ui.js";
 import { icon } from "./core/icons.js";
 import { requestPrint } from "./core/print.js";
-import { clearAll, initialLang, loadSample, loadState, paperFor, removeSample, savePrefs } from "./modules/report/logic/actions.js";
+import { clearAll, sweepOrphanPhotos, initialLang, loadSample, loadState, paperFor, removeSample, savePrefs } from "./modules/report/logic/actions.js";
 import { pdfFileName } from "./modules/report/logic/filename.js";
 import { photoIdsOf } from "./modules/report/logic/model.js";
 import { UNIT_SYSTEMS } from "./modules/report/logic/constants.js";
@@ -85,7 +85,7 @@ async function main() {
       ctx.notify(ctx.i18n.t(k) !== k ? ctx.i18n.t(k) : ctx.i18n.t("err.generic"), "error");
     },
     confirm: ({ title, message, confirmLabel, danger = true }) => confirmDialog({ title, message, confirmLabel: confirmLabel ?? ctx.i18n.t("common.delete"), cancelLabel: ctx.i18n.t("common.cancel"), danger, closeLabel: ctx.i18n.t("common.close") }),
-    setPrefs: async (patch) => { await savePrefs(store, patch); await show(route, { keepFocus: true }); },
+    setPrefs: async (patch) => { await savePrefs(store, patch); if (patch.lang) { clearToasts(); closeAllDialogs(); } await show(route, { keepFocus: true }); },
     setLang: async (lang) => { if (LANGS.includes(lang)) await ctx.setPrefs({ lang }); },
     track: (url) => { urls.push(url); return url; },
     demoLimit: (kind) => config.mode === "demo" && (kind === "property" ? ctx.state.properties : ctx.state.reports).filter((x) => !x.sample).length >= 1,
@@ -130,10 +130,14 @@ async function main() {
   ctx.loadSample = () => busy(ctx.i18n.t("sample.loading"), async () => {
     try {
       const did = await loadSample(store, photos, { render: (spec) => renderSamplePhoto(spec, { stamp: false, t: ctx.i18n.t }), signature: (who) => drawSignature(who), t: ctx.i18n.t, units: ctx.units, names: ctx.names });
-      if (did) ctx.notify(ctx.i18n.t("sample.loaded"));
       const st = await loadState(store);
       const rep = st.reports.find((r) => r.sample && r.type === "move-out");
-      ctx.navigate(rep ? `report/${rep.id}` : "home");
+      const to = rep ? `report/${rep.id}` : "home";
+      // Bildirim, rota degisiminin kendi hashchange'inden SONRA konur (o, eski bildirimleri temizler); sonraki rota degisiminde yasina bakmadan kapanir.
+      const moved = location.hash !== `#/${to}` ? new Promise((res) => window.addEventListener("hashchange", () => setTimeout(res, 0), { once: true })) : null;
+      ctx.navigate(to);
+      if (moved) await Promise.race([moved, new Promise((res) => setTimeout(res, 1000))]);
+      if (did) ctx.notify(ctx.i18n.t("sample.loaded"), "info", { timeout: 3500, routeScoped: true }); // yeni ekranda kisa sure (onceki ekrandan kalan bildirim kartlari ortmesin)
     } catch (e) { ctx.fail(e); }
   });
   ctx.removeSample = async () => {
@@ -321,6 +325,7 @@ async function main() {
 
   window.addEventListener("hashchange", async () => {
     const next = parseRoute(location.hash);
+    closeAllDialogs(); clearStaleToasts();
     await show(next);
     document.getElementById("main").focus({ preventScroll: true });
     window.scrollTo(0, 0);
@@ -330,6 +335,8 @@ async function main() {
   try { globalThis.matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { if (ctx.prefs && ctx.prefs.theme === "system") show(route, { keepFocus: true }); }); } catch { /* eski tarayici */ }
   window.addEventListener("pagehide", () => { /* son yazmalar kuyruktadir; sayfa kapanirken tarayici islemi bitirir */ });
 
+  // Yalniz kalici IndexedDB deposunda ve yalniz ornek veri yetimleri (kullanici fotografi asla): gecici/yedek depoda calismaz.
+  if (!adapter.volatile && adapter.kind === "indexedDB") { try { await sweepOrphanPhotos(store, photos); } catch (e) { console.error(e); } }
   await show(route);
   if (globalThis.__unvercoBoot) globalThis.__unvercoBoot.ready();
   if (adapter.volatile) ctx.notify(ctx.i18n.t("storage.volatile"), "error", { timeout: 0 });
