@@ -18,7 +18,7 @@ export function printHeaderData(business) {
   };
 }
 
-// Baslik: MUSTERININ LOGOSU (ustte, belirgin) + isletme adi (h1) + iletisim satirlari; vurgu rengi --accent ozelligiyle (CSSOM; CSP'ye uygun).
+// Baslik: MUSTERININ LOGOSU (ustte, belirgin) + isletme adi (h1) + iletisim satirlari; vurgu rengi SVG cizgisinin fill ozelligiyle (CSP'ye uygun; satir ici stil yok).
 // Logo yoksa hicbir yer tutucu / bos cerceve konmaz. src dogrudan ozellik atamasiyla verilir (h() data: adresi reddeder).
 export function buildPrintHeader(business) {
   const { name, lines, accent, logo } = printHeaderData(business);
@@ -40,7 +40,20 @@ export function buildPrintHeader(business) {
       lines.length ? h("div", { class: "doc-contact" }, lines.map((l) => h("p", { text: l }))) : null
     )
   );
-  head.style.setProperty("--accent", accent);
+  // Vurgu cizgisi: SVG sunum ozelligi (fill) ile. Satir ici stil (style / CSSOM) WebKit'te CSP style-src 'self' altinda reddedilir.
+  const NS = "http://www.w3.org/2000/svg";
+  const rule = document.createElementNS(NS, "svg");
+  rule.setAttribute("class", "doc-rule");
+  rule.setAttribute("viewBox", "0 0 100 1");
+  rule.setAttribute("preserveAspectRatio", "none");
+  rule.setAttribute("aria-hidden", "true");
+  rule.setAttribute("focusable", "false");
+  const bar = document.createElementNS(NS, "rect");
+  bar.setAttribute("width", "100");
+  bar.setAttribute("height", "1");
+  bar.setAttribute("fill", accent);
+  rule.append(bar);
+  head.append(rule);
   return head;
 }
 
@@ -66,6 +79,9 @@ export function wrapPageFrame(content, mark = "") {
 let cleanupPrev = null;
 
 export const PAPER_IDS = Object.freeze(["letter", "a4"]);
+
+/** Bekleyen yazdirma belgesini (afterprint gelmediyse) hemen temizler: dil degisince eski dildeki belge ekranda / DOM'da kalmasin. */
+export function discardPrint() { if (cleanupPrev) cleanupPrev(); }
 
 export function printDocument({ title, node, business, paper = "letter", mark = "", win = globalThis.window, doc = globalThis.document } = {}) {
   if (cleanupPrev) cleanupPrev();

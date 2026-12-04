@@ -88,7 +88,7 @@ export async function mountRecords(ctx, root, param) {
         h("h3", { text: t("hs.rec.printTitle") }),
         h("p", { class: "muted", text: t("hs.rec.printHint") }),
         h("div", { class: "row" },
-          button({ id: "rec-print-att", label: t("hs.doc.att.title"), glyph: "file-text", exportAction: true, onClick: () => printAttendance(ctx, { data, prefs, students: kidsSel(true) }) }),
+          button({ id: "rec-print-att", label: t("hs.rec.attBtn"), glyph: "file-text", exportAction: true, onClick: () => printAttendance(ctx, { data, prefs, students: kidsSel(true) }) }),
           button({ id: "rec-print-subj", label: t("hs.doc.subj.title"), glyph: "file-text", exportAction: true, onClick: () => printSubjects(ctx, { data, prefs, students: kidsSel(true) }) }),
           button({ id: "rec-print-record", label: t("hs.doc.record.title"), glyph: "file-text", exportAction: true, onClick: () => printRecord(ctx, { data, prefs, students: kidsSel(true), school }) })),
         h("div", { class: "row" },

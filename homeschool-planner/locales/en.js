@@ -235,6 +235,7 @@ export default {
   "hs.rec.printTitle": "Print or save as PDF",
   "hs.rec.printHint": "For all kids. On iPhone (Home Screen app) a PDF opens in the share sheet.",
   "hs.rec.printPortfolio": "Print portfolio",
+  "hs.rec.attBtn": "Attendance & hours",
   "hs.prog.days": "School days",
   "hs.prog.hours": "Total hours",
   "hs.prog.core": "Core hours",

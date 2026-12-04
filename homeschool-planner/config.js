@@ -5,8 +5,8 @@ export default Object.freeze({
   demoLimits: Object.freeze({}),
   storagePrefix: "unvercohsp",
   fileSlug: "homeschool-planner", // indirilen dosya adlarinda kullanilir (CSV, yedek, PDF); appId ic kimliktir
-  version: "1.2.0",
-  released: "2026-12-03", // surumun yayin tarihi (dist-web/version.json "date"; ayni girdi -> ayni bayt)
+  version: "1.2.1",
+  released: "2026-12-04", // surumun yayin tarihi (dist-web/version.json "date"; ayni girdi -> ayni bayt)
   schemaVersion: 1,
   preview: false,
   updateApp: "homeschool", // version.json "app" alani
