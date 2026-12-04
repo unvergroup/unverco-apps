@@ -1,7 +1,7 @@
 // Homeschool Planner ortak gorunum yardimcilari: veri yukleme, pencere / form kabugu, cocuk rengi, secim kutulari, hata metni.
 // Kullanici verisi YALNIZ metin olarak yazilir (core/ui.js h()). Renk yalniz STUDENT_COLORS listesinden (CSS degiskeni, style yok).
 import { guardWrite } from "../../../core/safe.js";
-import { button, focusFirstInvalid, h, nextId, select } from "../../../core/ui.js";
+import { button, focusFirstInvalid, h, isSuspended, nextId, select, trackDialog } from "../../../core/ui.js";
 import { icon as iconSvg } from "../../../core/icons.js";
 import { DATA_COLLECTIONS, STUDENT_COLORS } from "../logic/schema.js";
 import { studentsSorted } from "../logic/calc.js";
@@ -45,7 +45,8 @@ export function openModal(ctx, { title, children, className = "" }) {
       h("h2", { id: titleId, text: title }),
       h("button", { type: "button", class: "btn btn-ghost btn-icon sheet-close", "aria-label": ctx.i18n.t("common.close"), on: { click: () => dlg.close() } }, iconSvg("x", { size: 20, sw: 2 }))),
     ...children);
-  const done = new Promise((resolve) => dlg.addEventListener("close", () => { dlg.remove(); resolve(); }));
+  trackDialog(dlg);
+  const done = new Promise((resolve) => dlg.addEventListener("close", () => { if (isSuspended(dlg)) return; dlg.remove(); resolve(); }));
   document.body.append(dlg);
   dlg.showModal();
   return { dlg, close: () => dlg.close(), done };
@@ -124,8 +125,8 @@ export function errText(ctx, code, o = {}) {
 export function progressBar({ label, value, pct, id }) {
   let bar = null;
   if (pct !== null) {
-    const fill = h("span", { class: "pbar-fill" });
-    fill.style.setProperty("--w", `${Math.max(0, Math.min(100, pct))}%`); // CSSOM (CSP style-src 'self' altinda izinli)
+    // Genislik sinifi: data-w (0-100, app.css'te .pbar-fill[data-w="N"]). style ozelligi / CSSOM YOK: WebKit CSP style-src 'self' altinda ikisini de reddeder.
+    const fill = h("span", { class: "pbar-fill", "data-w": String(Math.round(Math.max(0, Math.min(100, pct)))) });
     bar = h("div", { class: "pbar", role: "progressbar", "aria-label": label, "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(Math.round(pct)) }, fill);
   }
   return h("div", { class: "pbar-row", id }, h("div", { class: "pbar-label" }, h("span", { text: label }), h("strong", { text: value })), bar);

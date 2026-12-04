@@ -12,7 +12,7 @@ import { backupNow, rescaleStoreForCurrency, restoreNow } from "./core/data-acti
 import { renderSettings } from "./core/settings-screen.js";
 import { createBusinessProfile } from "./core/business.js";
 import { isLogoDataUrl } from "./core/logo.js";
-import { needsFileDelivery, printDocument, printHeaderData } from "./core/print.js";
+import { discardPrint, needsFileDelivery, printDocument, printHeaderData } from "./core/print.js";
 import { deliverPdf, docToPdf } from "./core/canvas-doc.js";
 import { initPwa } from "./core/pwa.js";
 import { checkForUpdate } from "./core/update.js";
@@ -20,7 +20,7 @@ import { renderHelp } from "./modules/homeschool/views/help.js";
 import { errorKey } from "./core/safe.js";
 import { createSync } from "./core/sync.js";
 import { keyOf, parseRoute } from "./core/route.js";
-import { button, clearToasts, confirmDialog, h, toast } from "./core/ui.js";
+import { button, clearToasts, closeAllDialogs, confirmDialog, h, suspendOpenDialogs, toast } from "./core/ui.js";
 import { mountToday } from "./modules/homeschool/views/today.js";
 import { mountPlan } from "./modules/homeschool/views/plan.js";
 import { mountRecords } from "./modules/homeschool/views/records.js";
@@ -68,6 +68,7 @@ async function main() {
 
   const build = (settings) => {
     const old = ctx;
+    if (old && old.settings.lang !== settings.lang) { clearToasts(); discardPrint(); closeAllDialogs(); } // acik pencere eski dilde kalmaz; eski dildeki bildirim (ve kapatma dugmesi etiketi) yeni dilde kalmaz
     const i18n = createI18n({ lang: settings.lang, locale: settings.locale, currency: settings.currency });
     setMoneyCurrency(settings.currency); // en kucuk para birimi birimi (USD 2, JPY 0)
     ctx = {
@@ -98,7 +99,10 @@ async function main() {
       },
       // Onay penceresi: { title, message, confirmLabel?, danger? } -> Promise<boolean>
       confirm: async ({ title, message, confirmLabel, danger = true }) => {
-        const { confirmed } = await confirmDialog({ title, message, confirmLabel: confirmLabel ?? ctx.i18n.t("common.delete"), cancelLabel: ctx.i18n.t("common.cancel"), danger });
+        // Altta form penceresi aciksa onay sorulurken gecici kapanir (ayni anda tek pencere); Iptal'de yeniden acilir, onayda ya da ekran degisince kalici kapanir.
+        const under = suspendOpenDialogs();
+        const { confirmed, aborted } = await confirmDialog({ title, message, confirmLabel: confirmLabel ?? ctx.i18n.t("common.delete"), cancelLabel: ctx.i18n.t("common.cancel"), danger });
+        if (confirmed || aborted) under.dispose(); else under.resume();
         return confirmed;
       },
       // Yazdir: { title, node, paper } -> isletme basligi (musteri logosu dahil) eklenir, yazdirma penceresi acilir.
@@ -274,6 +278,7 @@ async function main() {
 
   const show = async (to) => {
     const mine = ++shown;
+    if (keyOf(to) !== keyOf(route)) closeAllDialogs(); // baska ekrana gecerken acik pencereler iptal sayilip kapanir
     route = to;
     reload = null;
     panel.dataset.screen = to.name;
