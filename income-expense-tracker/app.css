@@ -420,7 +420,7 @@ h3 { letter-spacing: -.012em; }
 .screen-head h2 { margin: 0; font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2rem); }
 .biz-chip { margin: 0; padding: 2px var(--space-3); border: 1px solid var(--border); border-radius: 999px; font-weight: 600; max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .action-row { margin-block-end: var(--space-4); }
-.action-row .btn { flex: 1 1 10rem; }
+.action-row .btn { flex: 1 1 auto; } /* icerigi kadar; sigmayan dugme alt satira iner, metin 2 satira kirilmaz */
 .year-row { margin-block-end: var(--space-3); }
 .year-row > .field { flex: 0 1 12rem; }
 .is-income { color: var(--income); }
@@ -686,3 +686,40 @@ input[type="date"], input[type="time"], input[type="month"], input[type="week"],
 .qrtext { flex: 1 1 12rem; min-inline-size: 0; overflow-wrap: anywhere; }
 .qrscan { font-weight: 650; margin-block-end: var(--space-2); }
 .qraddr { font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
+
+/* 1.1.1: yazdirma belgesi (#print-root) ekranda HIC gorunmez; yalniz yazdirirken print.css gosterir. window.print() hemen donerse / afterprint gelmezse belge sayfanin altinda kalip yatay tasma yaratiyordu (360 px). */
+#print-root { display: none; }
+
+/* ===== 1.1.1 duzelt turu: 360 px duzenleri ===== */
+/* Toplam seridi: dar ekranda tek sutun (tutarlar ust uste binmez, etiket solda tutar sagda) */
+@media (max-width: 479px) {
+  .sum-strip { grid-template-columns: 1fr; gap: var(--space-2); }
+  .sum-strip > div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
+  .sum-strip dt { min-inline-size: 0; overflow-wrap: anywhere; }
+  .sum-strip dd { text-align: end; flex: none; font-size: 1.0625rem; }
+}
+/* Suzgecler: dar ekranda tek sutun (secim degeri ve uzun etiket kesilmez, hizalar bozulmaz) */
+@media (max-width: 479px) {
+  .filters { grid-template-columns: 1fr; }
+}
+/* CSV iceri aktarma tutar kipi: dar ekranda secenekler alt alta, tam genislik */
+@media (max-width: 639px) {
+  .segmented[data-name="import-mode"] .seg-row { flex-direction: column; }
+  .segmented[data-name="import-mode"] .seg + .seg { border-inline-start: 0; border-block-start: 1px solid var(--border-strong); }
+}
+/* Yardim: kapali/acik soru isareti (CSS cizimi ok) */
+.qa > summary { gap: var(--space-3); }
+.qa > summary::-webkit-details-marker { display: none; }
+.qa > summary::after { content: ""; flex: none; margin-inline-start: auto; inline-size: .55rem; block-size: .55rem; border-inline-end: 2px solid currentColor; border-block-end: 2px solid currentColor; transform: rotate(45deg); transition: transform .15s; color: var(--muted); }
+.qa[open] > summary::after { transform: rotate(-135deg); }
+@media (prefers-reduced-motion: reduce) { .qa > summary::after { transition: none; } }
+/* Kategori adi ve aciklama satirlari kesilmez, sarar */
+.entry-cat, .entry-sub { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+/* 1.1.1 YENI-1: Pano cubuk etiketleri kelime ortasindan bolunmez. Dar ekranda etiket tam satir alir (deger cubugun yanina iner); gerekirse yalniz tireli bolme (html lang dogru). */
+.bar-label { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: normal; word-break: normal; hyphens: auto; }
+@media (max-width: 560px) {
+  .bar-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .bar-row .bar-label { grid-column: 1 / -1; grid-row: 1; }
+  .bar-row .bar { grid-column: 1; grid-row: 2; }
+  .bar-row .bar-value { grid-column: 2; grid-row: 2; }
+}
