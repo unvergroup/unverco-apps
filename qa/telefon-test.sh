@@ -6,7 +6,7 @@
 #   kosu kazanir; kuyrukta kalan kardes(ler) iptal edilir (ayrica is icindeki qa/ios/yaris.py ayni kurali uygular).
 #   Hicbiri QA_QUEUE_LIMIT icinde makine alamazsa "iOS atlandı: macOS kuyruğu" (urun hatasi degil).
 #   app_ref  (istege bagli) uygulama klasorlerini bu commit/etiketten al (bos = main'in guncel hali)
-# QA_IOS_APPS: iOS simulatorunde yalniz bu uygulamalar (virgullu kimlik; bos=hepsi). Yayin oncesinde urunun kendisi.
+# QA_IOS_APPS: iOS, web ve Windows'ta yalniz bu uygulamalar (virgullu kimlik; bos=hepsi). Yayin oncesinde urunun kendisi.
 # Ortam degiskenleri: QA_REF (dal, vars. main) QA_ONLY ("web,android,ios,windows" alt kumesi) QA_TIMEOUT (sn, vars. 4200)
 #   QA_QUEUE_LIMIT (macOS/runner kuyruk siniri sn, vars. 2700) QA_MACOS (virgullu etiket listesi, vars. macos-15-intel,macos-15) QA_REPO
 # Cikis kodu: 0 hepsi gecti | 1 urun hatasi (KALDI) | 2 altyapi ya da zaman asimi. Gerekli: gh (giris yapmis), jq, python3.
@@ -26,7 +26,8 @@ for t in gh jq python3; do command -v $t >/dev/null || { echo "Eksik arac: $t" >
 dispatch() {  # $1=anahtar $2=etiket(ios icin)
   local k=$1 lbl=${2:-} args=(-f "ref=$REF" -f "inputs[istek]=$ID" -f "inputs[app_ref]=$APP_REF")
   [ "$k" = ios ] && args+=(-f "inputs[macos_runner]=$lbl")
-  [ "$k" = ios ] && [ -n "${QA_IOS_APPS:-}" ] && args+=(-f "inputs[apps]=$QA_IOS_APPS")
+  # Yayin testinde aday disindaki canli uygulamalar tekrar sinanmaz (iOS, web, Windows): 30 dk -> birkac dk. Tum uygulamalar haftalik toplu kosuda sinanir.
+  case "$k" in ios|web|windows) [ -n "${QA_IOS_APPS:-}" ] && args+=(-f "inputs[apps]=$QA_IOS_APPS");; esac
   gh api -X POST "repos/$REPO/actions/workflows/${FILE[$k]}/dispatches" "${args[@]}" >/dev/null 2>"$D/err"
 }
 for k in ${ONLY//,/ }; do
