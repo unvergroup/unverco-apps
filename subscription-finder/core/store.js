@@ -426,11 +426,13 @@ export function createStore({
           list: (n) => own(n).slice(),
           get: (n, id) => own(n).find((r) => r.id === id),
           count: (n) => own(n).length,
-          add: (n, fields, { check } = {}) => {
+          // id (istege bagli): kimligi bilinen kayit (SF karari: id = abonelik anahtari). Verilmezse idGen(); ayni kimlik varsa hata.
+          add: (n, fields, { check, id } = {}) => {
             const l = own(n);
             if (check) check(l.length);
+            if (id !== undefined && l.some((r) => r.id === id)) throw new StoreError("duplicate_id", "A record with this id already exists.");
             const t = now();
-            const rec = writeClean({ ...fields, id: idGen(), createdAt: t, updatedAt: t });
+            const rec = writeClean({ ...fields, id: id ?? idGen(), createdAt: t, updatedAt: t });
             l.push(rec); dirty.add(n);
             return { ...rec };
           },

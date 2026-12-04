@@ -47,7 +47,7 @@ function listOf(i18n, names, type) {
 }
 
 /** Yardim penceresi. Ilk soru acik gelir; her soru <details> (klavye ve ekran okuyucu ile acilir). */
-export function openHelp(ctx) {
+export function openHelp(ctx, section = "") {
   const { t } = ctx.i18n;
   document.getElementById("help-dlg")?.remove();
   const d = openDialog({ title: t("help.title"), id: "help-dlg", sheet: true, closeLabel: t("common.close") });
@@ -71,6 +71,15 @@ export function openHelp(ctx) {
     qa("backup", false, h("p", { text: t("help.backup.a", { backup: t("set.backup"), restore: t("set.restore") }) })),
     showsPhone(ctx) ? qa("phone", false, h("p", { text: t("help.phone.a") }), phoneCard(ctx, "help-qr")) : null,
     qa("updates", false, h("p", { text: t("help.updates.a", { check: t("upd.check") }) })));
+  if (!isDemo(ctx)) {
+    // Refund Ready bolumu: "Baslik\nGovde" metinleri; neyi YAPMADIGI listesi aynen.
+    const part = (k) => { const [head, ...rest] = t(`help.rr.${k}`).split("\n"); return [h("h4", { text: head }), h("p", { text: rest.join("\n") })]; };
+    const rr = h("section", { class: "rr-help", id: "help-rr", "data-rr-section": "1" }, h("h3", { text: t("help.rr.title") }),
+      ["how", "get", "need", "data", "calendar", "codes", "legal", "unmatched"].flatMap(part),
+      h("h4", { text: t("help.rr.isNot.title") }), h("ul", { id: "help-rr-isnot" }, [1, 2, 3, 4, 5, 6, 7].map((i) => h("li", { text: t(`help.rr.isNot.${i}`) }))));
+    d.body.append(rr);
+    if (section === "rr") queueMicrotask(() => rr.scrollIntoView({ block: "start" }));
+  }
   d.foot.append(btn({ label: t("common.close"), cls: "primary", id: "help-done", onClick: () => d.close() }));
   return d;
 }

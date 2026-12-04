@@ -1,7 +1,9 @@
 // Veri islemleri (DOM yok): durum yukleme + tespit, karar, ice aktarma, elle ekleme, ornek veri, yedek geri yukleme.
 import { addDays, diffDays } from "../../core/dates.js";
-import { parseBackup } from "../../core/backup.js";
+import { parseBackup, BackupError, b64ToBytes } from "../../core/backup.js";
 import { newRecordId } from "../../core/store.js";
+import { sha256Hex } from "../../core/sha256.js";
+import { verifyChain } from "../refund/chain.js";
 import { stripInvisible } from "../../core/sanitize.js";
 import { detectSubscriptions, summarize, monthlyOf, yearlyOf, rollForward, upcoming } from "./engine.js";
 import { dedupeRows, importCsv } from "./csv.js";
@@ -143,13 +145,34 @@ export async function removeSampleData(store) {
   await savePrefs(store, { sampleLoaded: false });
 }
 
-/** Yedekten geri yukleme: dogrulama basarisizsa mevcut veri degismez. */
-export async function restoreFromText(store, text, appId, now = new Date()) {
+/** Yedekten geri yukleme: ONCE HEPSI dogrulanir (sagsama toplami, her zincir, her dosyanin SHA-256'si, atif butunlugu); sonra dosyalar, sonra kayitlar yazilir.
+ *  Dogrulama basarisizsa mevcut veri ve dosya deposu degismez. */
+export async function restoreFromText(store, text, appId, now = new Date(), { proofStore } = {}) {
   const parsed = parseBackup(text, { appId, schemaVersion: store.schemaVersion });
   const data = sanitizeBackupData(parsed.data);
-  data.prefs = [{ ...(data.prefs[0] ?? DEFAULT_PREFS), id: "prefs", lastBackupAt: now.toISOString() }];
+  for (const k of Object.keys(data)) if (!(k in parsed.data)) delete data[k]; // yedekte olmayan koleksiyon eklenmez (sayilar yedekle birebir)
+  if (data.prefs && data.prefs[0]) data.prefs = [{ ...data.prefs[0], id: "prefs", lastBackupAt: now.toISOString() }];
+  const decoded = await verifyRrBackup(data, parsed.files);
+  if (proofStore) for (const [sha, f] of decoded) await proofStore.putVerified(sha, f.bytes, f.mime);
   await store.importAll(data, { schemaVersion: parsed.schemaVersion });
   return Object.values(data).reduce((n, l) => n + l.length, 0);
+}
+
+async function verifyRrBackup(data, files) {
+  const chain = data.rrChain ?? [];
+  const byCase = new Map();
+  for (const r of chain) byCase.set(r.caseId, [...(byCase.get(r.caseId) ?? []), r]);
+  for (const list of byCase.values()) if (!(await verifyChain(list.sort((a, b) => a.seq - b.seq))).ok) throw new BackupError("chain", "A proof file in this backup does not match its fingerprints.");
+  const decoded = new Map();
+  for (const [sha, f] of Object.entries(files ?? {})) {
+    if (!/^[0-9a-f]{64}$/.test(sha) || !f || typeof f.b64 !== "string" || typeof f.mime !== "string") throw new BackupError("files", "A proof file in this backup is damaged.");
+    let bytes;
+    try { bytes = b64ToBytes(f.b64); } catch { throw new BackupError("files", "A proof file in this backup is damaged."); }
+    if ((await sha256Hex(bytes)) !== sha) throw new BackupError("files", "A proof file in this backup is damaged.");
+    decoded.set(sha, { bytes, mime: f.mime });
+  }
+  for (const r of chain) if (r.storedSha256 && !decoded.has(r.storedSha256)) throw new BackupError("files", "A proof file in this backup is missing.");
+  return decoded;
 }
 
 export const daysUntil = (today, iso) => (iso ? diffDays(today, iso) : null);

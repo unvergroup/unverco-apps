@@ -102,10 +102,10 @@ export function openDialog({ title, id, sheet = false, closeLabel = "Close", onC
   return { dialog, body, foot, close, done };
 }
 
-export async function confirmDialog({ title, message, confirmLabel, cancelLabel, danger = true, closeLabel }) {
-  const d = openDialog({ title, id: "confirm-dlg", closeLabel });
-  d.body.append(h("p", { text: message }));
-  const ok = btn({ label: confirmLabel, cls: danger ? "danger" : "primary", id: "confirm-ok", onClick: () => d.close(true) });
+export async function confirmDialog({ title, message, confirmLabel, cancelLabel, danger = true, closeLabel, id = "confirm-dlg", extra = null }) {
+  const d = openDialog({ title, id, closeLabel });
+  d.body.append(h("p", { text: message }), extra);
+  const ok = btn({ label: confirmLabel, cls: danger ? "danger" : "primary", id: "confirm-ok", attrs: { "data-confirm": "1" }, onClick: () => d.close(true) });
   d.foot.append(btn({ label: cancelLabel, id: "confirm-cancel", onClick: () => d.close(false) }), ok);
   ok.focus();
   return (await d.done) === true;

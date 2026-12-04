@@ -2,15 +2,18 @@
 import { h, btn, field } from "../../../core/ui.js";
 import { icon } from "../../../core/icons.js";
 import { CURRENCIES, DATE_ORDERS, LANGS, LANG_NAMES, LOCALES, PAPERS_LIST, dateOrderFor, paperFor } from "../../../core/i18n.js";
-import { backupFileName, exportBackupText, parseBackup } from "../../../core/backup.js";
+import { backupFileName, backupSizeBytes, exportBackupText, parseBackup } from "../../../core/backup.js";
 import { downloadText, pickTextFile } from "../../../core/files.js";
-import { ensureSeed, loadSample, removeSampleData, restoreFromText, savePrefs } from "../data.js";
+import { ensureSeed, restoreFromText, savePrefs } from "../data.js";
 import { disclaimerNote, hello, isDemo } from "./common.js";
 import { phoneCard, showsPhone } from "./help.js";
+import { ios7Band } from "../../refund/views/band.js";
+import { loadRr, saveRrPrefs } from "../../refund/data.js";
+import { formatSize } from "../../refund/dispute-paint.js";
 
 export async function backupNow(ctx) {
   try {
-    const text = await exportBackupText(ctx.store, { appId: ctx.config.appId });
+    const text = await exportBackupText(ctx.store, { appId: ctx.config.appId, proofStore: ctx.proofStore ?? undefined });
     if (!downloadText(backupFileName(ctx.config.fileSlug, new Date()), text)) return false;
     await savePrefs(ctx.store, { lastBackupAt: new Date().toISOString() });
     ctx.notify(ctx.i18n.t("backup.done"));
@@ -20,12 +23,12 @@ export async function backupNow(ctx) {
 
 async function restore(ctx) {
   const { t } = ctx.i18n;
-  const file = await pickTextFile(".json,application/json", 10 * 1024 * 1024);
+  const file = await pickTextFile(".json,application/json", 64 * 1024 * 1024);
   if (!file) return;
   if (file.tooLarge) { ctx.notify(t("err.too_large"), "error"); return; }
   try { parseBackup(file.text, { appId: ctx.config.appId, schemaVersion: ctx.store.schemaVersion }); } catch (e) { ctx.fail(e); return; }
   if (!(await ctx.confirm({ title: t("set.restoreTitle"), message: t("set.restoreMsg"), confirmLabel: t("set.restore") }))) return;
-  try { await ctx.change(() => restoreFromText(ctx.store, file.text, ctx.config.appId), t("set.restored")); ctx.navigate("found"); } catch (e) { ctx.fail(e); }
+  try { await ctx.change(() => restoreFromText(ctx.store, file.text, ctx.config.appId, new Date(), { proofStore: ctx.proofStore ?? undefined }), t("set.restored")); ctx.navigate("found"); } catch (e) { ctx.fail(e); }
 }
 
 export function backupButtons(ctx) {
@@ -78,15 +81,29 @@ export async function mountSettings(ctx, root, { state }) {
 
   const every = field({ label: t("set.remind"), id: "set-remind", value: String(p.backupEveryDays), options: [0, 3, 7, 14, 30].map((n) => ({ value: String(n), label: n ? t("set.remindDays", { n }) : t("set.remindOff") })) });
   every.input.addEventListener("change", () => ctx.setPrefs({ backupEveryDays: Number(every.input.value) }));
-  grid.append(card("set-data", t("set.data"), h("p", { text: t("set.dataHint") }), backupButtons(ctx), every.el,
+  const sizeNote = h("p", { class: "field-hint", id: "set-backup-size" });
+  backupSizeBytes(ctx.store, { appId: ctx.config.appId, proofStore: ctx.proofStore ?? undefined }).then((n) => { sizeNote.textContent = t("rr.dispute.size", { size: formatSize(n) }); }).catch(() => {});
+  grid.append(card("set-data", t("set.data"), h("p", { text: t("set.dataHint") }), backupButtons(ctx), sizeNote, isDemo(ctx) ? null : ios7Band(ctx), every.el,
     h("div", { class: "btnrow" },
-      btn({ label: t("set.loadSample"), icon: "sparkle", id: "set-sample", onClick: async () => { try { await ctx.change(() => loadSample(ctx.store, ctx.today()), t("start.sampleLoaded")); ctx.navigate("found"); } catch (e) { ctx.fail(e); } } }),
-      p.sampleLoaded ? btn({ label: t("set.removeSample"), icon: "trash", id: "set-sample-remove", onClick: async () => { try { await ctx.change(() => removeSampleData(ctx.store), t("set.sampleRemoved")); ctx.refresh(); } catch (e) { ctx.fail(e); } } }) : null,
+      btn({ label: t("set.loadSample"), icon: "sparkle", id: "set-sample", onClick: async () => { try { await ctx.change(() => ctx.loadSample(), t("start.sampleLoaded")); ctx.navigate("found"); } catch (e) { ctx.fail(e); } } }),
+      p.sampleLoaded ? btn({ label: t("set.removeSample"), icon: "trash", id: "set-sample-remove", onClick: async () => { try { await ctx.change(() => ctx.removeSample(), t("set.sampleRemoved")); ctx.refresh(); } catch (e) { ctx.fail(e); } } }) : null,
       btn({ label: t("set.deleteAll"), cls: "danger", icon: "trash", id: "set-delete-all", onClick: async () => {
         if (!(await ctx.confirm({ title: t("set.deleteAllTitle"), message: t("set.deleteAllMsg"), confirmLabel: t("set.deleteAll") }))) return;
-        try { await ctx.change(async () => { await ctx.store.clearAll(); await ensureSeed(ctx.store, { lang: p.lang, theme: p.theme, currency: p.currency, locale: p.locale, dateOrder: p.dateOrder, privacy: p.privacy, paper: p.paper }); }, t("done.deletedAll")); ctx.navigate("found"); } catch (e) { ctx.fail(e); }
+        try { await ctx.change(async () => { await ctx.store.clearAll(); if (ctx.proofStore) await ctx.proofStore.destroy(); await ensureSeed(ctx.store, { lang: p.lang, theme: p.theme, currency: p.currency, locale: p.locale, dateOrder: p.dateOrder, privacy: p.privacy, paper: p.paper }); }, t("done.deletedAll")); ctx.navigate("found"); } catch (e) { ctx.fail(e); }
       } }))));
 
+  if (!isDemo(ctx)) {
+    const rr = await loadRr(ctx.store, ctx.today());
+    const grace = field({ label: t("rr.settings.grace"), id: "rr-set-grace", value: String(rr.prefs.checkGraceDays), options: [1, 2, 3, 4, 5, 6, 7].map((n) => ({ value: String(n), label: String(n) })), hint: t("rr.settings.graceHint") });
+    grace.input.addEventListener("change", async () => { try { await saveRrPrefs(ctx.store, { checkGraceDays: Number(grace.input.value) }); ctx.refresh(); } catch (e) { ctx.fail(e); } });
+    const signer = field({ label: t("rr.settings.signer"), id: "rr-set-signer", value: rr.prefs.signerName ?? "", attrs: { maxlength: 80, autocomplete: "name" } });
+    signer.input.addEventListener("change", async () => { try { await saveRrPrefs(ctx.store, { signerName: signer.input.value }); } catch (e) { ctx.fail(e); } });
+    const storage = h("p", { id: "rr-set-storage", class: "field-hint" });
+    const persist = h("p", { id: "rr-set-persist", class: "field-hint", text: t("rr.settings.persistOff") });
+    if (ctx.proofStore) ctx.proofStore.usage().then((u) => { storage.textContent = t("rr.settings.storage", { size: formatSize(u.bytes) }); }).catch(() => {});
+    globalThis.navigator?.storage?.persisted?.().then((on) => { persist.textContent = t(on ? "rr.settings.persistOn" : "rr.settings.persistOff"); }).catch(() => {});
+    grid.append(card("set-refund", t("rr.settings.title"), grace.el, signer.el, storage, persist));
+  }
   grid.append(card("set-privacy", t("set.privacy"), h("p", { text: t("set.privacyText") }), h("p", { text: t("disclaimer") })));
   grid.append(card("set-about", t("set.about"), h("div", { class: "about" },
     h("img", { src: ctx.logoSrc(), alt: "UNVERCO", id: "about-logo", class: "logo-lg" }),

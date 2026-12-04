@@ -11,7 +11,7 @@ import { todayIso } from "./core/dates.js";
 import { h, toast, clearToasts, closeAllDialogs, confirmDialog, btn, openDialog } from "./core/ui.js";
 import { icon } from "./core/icons.js";
 import { requestPrint } from "./core/print.js";
-import { ensureSeed, loadState, savePrefs, markNotSubscription, unhide } from "./modules/finder/data.js";
+import { ensureSeed, loadState, loadSample, removeSampleData, savePrefs, markNotSubscription, unhide } from "./modules/finder/data.js";
 import { mountFound } from "./modules/finder/views/found.js";
 import { mountImport } from "./modules/finder/views/import.js";
 import { mountUpcoming } from "./modules/finder/views/upcoming.js";
@@ -19,27 +19,42 @@ import { mountReport } from "./modules/finder/views/report.js";
 import { mountSettings } from "./modules/finder/views/settings.js";
 import { openManual } from "./modules/finder/views/dialogs.js";
 import { openHelp } from "./modules/finder/views/help.js";
+import { isDemo } from "./modules/finder/views/common.js";
+import { mountProof } from "./modules/refund/views/proof.js";
+import { mountCase } from "./modules/refund/views/case.js";
+import { mountRecord } from "./modules/refund/views/record.js";
+import { mountDispute } from "./modules/refund/views/dispute.js";
+import { migrateToV2 } from "./modules/refund/migrate.js";
+import { createProofStore, createIdbBackend, filesSupported } from "./modules/refund/proof-store.js";
+import { imageTools } from "./modules/refund/image-tools.js";
+import { loadRrSample, removeRrSample } from "./modules/refund/sample.js";
 
 // Masaustu yan menu: Found, Upcoming, Add statement, Report, Settings (+ Add subscription). Telefon alt menu: Found · Upcoming · (+) · Import · Report.
 const NAV = [
   { id: "found", icon: "search", key: "nav.found" },
   { id: "upcoming", icon: "calendar", key: "nav.upcoming" },
   { id: "import", icon: "upload", key: "nav.import" },
+  { id: "proof", icon: "shield", key: "nav.proof" },
   { id: "report", icon: "printer", key: "nav.report" },
   { id: "settings", icon: "settings", key: "nav.settings" },
 ];
-const SCREENS = { found: mountFound, upcoming: mountUpcoming, import: mountImport, report: mountReport, settings: mountSettings };
+const SCREENS = { found: mountFound, upcoming: mountUpcoming, import: mountImport, proof: mountProof, case: mountCase, record: mountRecord, dispute: mountDispute, report: mountReport, settings: mountSettings };
+const RR_ROUTES = ["proof", "case", "record", "dispute"];
+// Demo derlemesinde Refund Ready rotalari yoktur: Found'a duser (isDemo tek kaynak: views/common.js).
+const navFor = (ctx) => (isDemo(ctx) ? NAV.filter((n) => n.id !== "proof") : NAV);
 
-function parseRoute(hash) {
-  const [name, param] = String(hash || "").replace(/^#\/?/, "").split("/");
-  return SCREENS[name] ? { name, param: param || "" } : { name: "found", param: "" };
+function parseRoute(hash, ctx) {
+  const [name, ...rest] = String(hash || "").replace(/^#\/?/, "").split("/");
+  if (isDemo(ctx) && RR_ROUTES.includes(name)) return { name: "found", param: "" };
+  return SCREENS[name] ? { name, param: rest.join("/") } : { name: "found", param: "" };
 }
 
 async function main() {
   const adapter = await createDefaultAdapter(globalThis, config.storagePrefix);
+  const gate = { config };
   const sync = createSync({ name: config.storagePrefix });
   const locks = globalThis.navigator && globalThis.navigator.locks ? globalThis.navigator.locks : null;
-  const store = createStore({ adapter, prefix: config.storagePrefix, schemaVersion: config.schemaVersion, locks, sync });
+  const store = createStore({ adapter, prefix: config.storagePrefix, schemaVersion: config.schemaVersion, migrations: { 2: migrateToV2 }, locks, sync });
   await store.init();
   // Ilk acilis: cihaz dili (navigator.languages sirasiyla) ve onun bicim / para birimi DISKE yazilir (hata 49: yenilemede dil kaybolmasin).
   // Kayitli tercih varsa ensureSeed hicbir seye dokunmaz.
@@ -47,22 +62,24 @@ async function main() {
   document.documentElement.lang = lang0; // ilk boyamada dogru dil (kayitli tercih yuklenince show() gunceller)
   await ensureSeed(store, { lang: lang0, locale: LANG_DEFAULTS[lang0].locale, currency: LANG_DEFAULTS[lang0].currency });
 
+  // Kanit dosyalari ayri IndexedDB'de (<onek>-files); depo kalici degilse ya da IndexedDB yoksa dosya kanit kapali, metin kaniti calisir.
+  const proofStore = !isDemo(gate) && filesSupported(adapter) ? createProofStore({ backend: createIdbBackend(globalThis.indexedDB, `${config.storagePrefix}-files`), imageTools }) : null;
   const screen = document.getElementById("screen");
   const topbar = document.getElementById("topbar");
   const sidebar = document.getElementById("sidebar");
   const bottomnav = document.getElementById("bottomnav");
   const banners = document.getElementById("banners");
-  let route = parseRoute(location.hash);
+  let route = parseRoute(location.hash, gate);
   let keepUndo = false; // islemin kendi yonlendirmesi (Delete all -> found, geri yukle -> found) Undo bildirimini korur
   let shown = 0;
 
   const ctx = {
-    config, store, sync,
+    config, store, sync, adapter, proofStore,
     // Orijinal UNVERCO logosu (ABD'ye donuk urun: ® isaretsiz takim). Koyu tema: altin; acik tema ve beyaz kagit: mavi.
-    logoSrc: (on = document.documentElement.dataset.theme) => document.getElementById(on === "light" || on === "paper" ? "logo-blue" : "logo-gold").src,
+    logoSrc: (on = document.documentElement.dataset.theme) => document.getElementById(on === "paper" ? "logo-blue" : "logo-gold").src,
     appIconSrc: () => document.getElementById("appicon-src").src,
     today: () => todayIso(new Date()),
-    navigate: (to) => { if (location.hash === `#/${to}`) show(parseRoute(location.hash)); else { keepUndo = true; location.hash = `#/${to}`; } },
+    navigate: (to) => { if (location.hash === `#/${to}`) show(parseRoute(location.hash, gate)); else { keepUndo = true; location.hash = `#/${to}`; } },
     refresh: () => show(route, { keepFocus: true }),
     notify: (msg, kind = "info", opts = {}) => toast(msg, { kind, closeLabel: ctx.i18n.t("common.close"), ...opts }),
     fail: (e) => {
@@ -70,7 +87,7 @@ async function main() {
       if (ctx.i18n.t(k) === k) console.error(e); // beklenmeyen hata: yalniz yerel konsol; hicbir yere gonderilmez
       ctx.notify(ctx.i18n.t(k) !== k ? ctx.i18n.t(k) : ctx.i18n.t("err.generic"), "error");
     },
-    confirm: ({ title, message, confirmLabel, danger = true }) => confirmDialog({ title, message, confirmLabel: confirmLabel ?? ctx.i18n.t("common.delete"), cancelLabel: ctx.i18n.t("common.cancel"), danger, closeLabel: ctx.i18n.t("common.close") }),
+    confirm: ({ title, message, confirmLabel, danger = true, id, extra }) => confirmDialog({ id, extra, title, message, confirmLabel: confirmLabel ?? ctx.i18n.t("common.delete"), cancelLabel: ctx.i18n.t("common.cancel"), danger, closeLabel: ctx.i18n.t("common.close") }),
     setPrefs: async (patch) => {
       await savePrefs(store, patch);
       await show(route, { keepFocus: true });
@@ -78,8 +95,12 @@ async function main() {
     // Dil degisimi: bicim yeni dile uyar; para birimi, kagit, tarih sirasi secimi korunur (core/i18n.js langPatch).
     setLang: (lang) => ctx.setPrefs(langPatch(ctx.prefs, lang)),
     quickAdd: () => openManual(ctx),
+    // Ornek veri: SF ornegi + (tam surumde) Refund Ready ornek dosyalari birlikte; kaldirinca ikisi birlikte gider.
+    loadSample: async () => { await loadSample(store, ctx.today()); if (ctx.proofStore) await loadRrSample(store, ctx.today(), { proofStore: ctx.proofStore }); },
+    removeSample: async () => { await removeSampleData(store); if (ctx.proofStore) await removeRrSample(store, { proofStore: ctx.proofStore }); },
     // Yardim (kural 32): baslangic, sonuc ve Ayarlar ekranlarindan acilir.
     openHelp: () => openHelp(ctx),
+    openHelpAt: (section) => openHelp(ctx, section),
     // "Not a subscription": kalici kural (ayni satici bir daha onerilmez). Geri alinabilir.
     markNot: async (key, name) => { try { await ctx.change(() => markNotSubscription(store, key, name), ctx.i18n.t("detail.hiddenDone", { name })); ctx.refresh(); } catch (e) { ctx.fail(e); } },
     unhide: async (key, name) => { try { await ctx.change(() => unhide(store, key), ctx.i18n.t("hidden.restored", { name })); ctx.refresh(); } catch (e) { ctx.fail(e); } },
@@ -127,13 +148,14 @@ async function main() {
     document.title = `${t("app.name")}`;
     document.querySelector(".skip-link").textContent = t("nav.skip");
     // Alt gezinme KISA etiket kullanir; erisilebilir ad her zaman tam addir.
-    const link = (n, extra = {}) => h("a", { href: `#/${n.id}`, id: `${extra.prefix || "nav"}-${n.id}`, "aria-current": route.name === n.id ? "page" : undefined, "aria-label": extra.prefix ? t(n.key) : undefined }, icon(n.icon), h("span", { text: extra.prefix ? t(`nav.short.${n.id}`) : t(n.key) }));
+    const link = (n, extra = {}) => h("a", { href: `#/${n.id}`, id: `${extra.prefix || "nav"}-${n.id}`, "aria-current": (RR_ROUTES.includes(route.name) ? "proof" : route.name) === n.id ? "page" : undefined, "aria-label": extra.prefix ? t(n.key) : undefined }, icon(n.icon), h("span", { text: extra.prefix ? t(`nav.short.${n.id}`) : t(n.key) }));
     const foot = st.hasData ? h("div", { class: "foot" }, h("b", { text: ctx.i18n.tn("side.count", st.summary.count) }), t("side.year", { amount: ctx.i18n.formatCurrency(st.summary.yearlyMinor) })) : null;
     sidebar.setAttribute("aria-label", t("nav.main"));
-    sidebar.replaceChildren(brand("side"), h("nav", { "aria-label": t("nav.main") }, NAV.map((n) => link(n))),
+    sidebar.replaceChildren(brand("side"), h("nav", { "aria-label": t("nav.main") }, navFor(ctx).map((n) => link(n))),
       btn({ label: t("manual.title"), ariaLabel: t("manual.title"), cls: "primary add", icon: "plus", id: "side-add", onClick: () => ctx.quickAdd() }), ...(foot ? [foot] : []));
     bottomnav.setAttribute("aria-label", t("nav.main"));
-    const bn = [NAV[0], NAV[1], null, NAV[2], NAV[3]];
+    const byId = (id) => NAV.find((n) => n.id === id);
+    const bn = [byId("found"), byId("upcoming"), null, byId(isDemo(ctx) ? "import" : "proof"), byId("report")];
     bottomnav.replaceChildren(...bn.map((n) => (n ? link(n, { prefix: "bn" }) : h("button", { type: "button", class: "fab", id: "fab-add", "aria-label": t("manual.title"), on: { click: () => ctx.quickAdd() } }, icon("plus")))));
   };
 
@@ -178,7 +200,7 @@ async function main() {
 
   const show = async (to, { keepFocus = false } = {}) => {
     const mine = ++shown;
-    if (to.name !== route.name || to.param !== route.param) closeAllDialogs(); // baska ekrana gecerken acik pencereler kapanir (kural 33)
+    if (to.name !== route.name || to.param !== route.param) { closeAllDialogs(); screen.replaceChildren(); } // baska ekrana gecerken acik pencereler kapanir (kural 33); eski ekran yeni ekrana karisip kalmaz
     route = to;
     const today = ctx.today();
     const st = await loadState(store, today);
@@ -209,7 +231,7 @@ async function main() {
   ctx.show = show;
 
   window.addEventListener("hashchange", async () => {
-    const next = parseRoute(location.hash);
+    const next = parseRoute(location.hash, gate);
     // Kullanici ekran degistirince Undo bildirimi kapanir (yeni ekranda Today sayisini ortmesin; cihaz turu C4).
     if (!keepUndo) document.querySelectorAll("#undo-last").forEach((b) => b.closest(".toast")?.remove());
     keepUndo = false;
@@ -221,6 +243,11 @@ async function main() {
   sync.subscribe(() => { if (!document.querySelector("dialog[open]")) show(route, { keepFocus: true }); });
   try { globalThis.matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { if (ctx.prefs && ctx.prefs.theme === "system") show(route, { keepFocus: true }); }); } catch { /* eski tarayici */ }
 
+  // Kontrol gunu: uygulama acikken gun degisirse (ya da sekme yeniden gorunurse) ekran yenilenir; pencere aciksa dokunulmaz.
+  let lastDay = ctx.today();
+  const dayCheck = () => { const d = ctx.today(); if (d !== lastDay) { lastDay = d; if (!document.querySelector("dialog[open]")) show(route, { keepFocus: true }); } };
+  document.addEventListener("visibilitychange", dayCheck);
+  globalThis.addEventListener("focus", dayCheck);
   await show(route);
   if (globalThis.__unvercoBoot) globalThis.__unvercoBoot.ready();
   if (adapter.volatile) ctx.notify(ctx.i18n.t("storage.volatile"), "error");

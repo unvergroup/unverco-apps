@@ -16,12 +16,13 @@ export class BackupError extends Error {
   constructor(code, message) {
     super(message);
     this.name = "BackupError";
-    this.code = code; // invalid_file | wrong_app | newer_schema | checksum | too_large | too_many | demo_limit
+    this.code = code; // invalid_file | wrong_app | newer_schema | checksum | too_large | too_many | demo_limit | chain | files
   }
 }
 
 // Geri yuklemede sinirlar (hizmet reddini onler): dosya boyutu ve koleksiyon basina kayit.
-export const MAX_BACKUP_BYTES = 10 * 1024 * 1024;
+// 64 MB: 40 MB kanit dosyasi x 4/3 (base64) + kayitlar (Refund Ready, spec §7.6).
+export const MAX_BACKUP_BYTES = 64 * 1024 * 1024;
 // Ust sinir tek kaynaktan (RECORD_LIMITS): uygulamanin alabildigi her yedek geri yuklenebilir (alma / geri yukleme simetrik).
 export const MAX_RECORDS_PER_COLLECTION = Math.max(...Object.values(RECORD_LIMITS));
 
@@ -79,11 +80,30 @@ export function createBackup({ appId = APP_ID, schemaVersion, data, currency, la
   };
 }
 
+// Kanit dosyalari (Refund Ready): ust duzey `files` alani { "<storedSha256>": { mime, b64 } }. backupChecksum'in DISINDADIR; her dosyanin butunlugu
+// kendi SHA-256'siyla dogrulanir (verifyBackupFiles). bayt <-> base64 (parca parca: buyuk dosyada yigin tasmaz).
+export function bytesToB64(bytes) { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s); }
+export function b64ToBytes(b64) { const bin = atob(b64); const out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
+const asNow = (now) => (typeof now === "string" ? () => now : now);
+
 // currency / lang: yedegi alan cihazin ayarlari. Tutarlar o para birimindedir; yedekle birlikte tasinir.
-export async function exportBackupText(store, { appId = APP_ID, now, currency, lang } = {}) {
+// proofStore verilirse kayitlarin atif yaptigi kanit dosyalari `files` alanina eklenir.
+export async function exportBackupText(store, { appId = APP_ID, now, currency, lang, proofStore } = {}) {
   const data = await store.exportAll();
-  return JSON.stringify(createBackup({ appId, schemaVersion: store.schemaVersion, data, currency, lang, now }));
+  const backup = createBackup({ appId, schemaVersion: store.schemaVersion, data, currency, lang, now: asNow(now) });
+  if (proofStore) {
+    const files = {};
+    for (const r of data.rrChain ?? []) {
+      if (!r.storedSha256 || files[r.storedSha256]) continue;
+      const f = await proofStore.get(r.storedSha256);
+      if (f) files[r.storedSha256] = { mime: f.mime, b64: bytesToB64(f.bytes) };
+    }
+    if (Object.keys(files).length) backup.files = files;
+  }
+  return JSON.stringify(backup);
 }
+/** Yedegin indirmeden ONCE gosterilecek boyutu (bayt; dosyalar dahil). */
+export async function backupSizeBytes(store, opts = {}) { return new TextEncoder().encode(await exportBackupText(store, opts)).length; }
 
 // Dosya adi: "unverco-subscription-finder-backup-2026-11-27.json" (uygulama kimligi appId'den).
 export function backupFileName(appId = APP_ID, date = new Date(), suffix = "backup") {
@@ -94,7 +114,7 @@ export function backupFileName(appId = APP_ID, date = new Date(), suffix = "back
 export function parseBackup(text, { appId, schemaVersion }) {
   // Boyut once: metin uzunlugu bayttan kucuk olamaz; sinira yakinsa gercek bayt sayilir (dosya zaten okunmadan da elenir: files.js).
   if (typeof text === "string" && (text.length > MAX_BACKUP_BYTES || (text.length * 3 > MAX_BACKUP_BYTES && new TextEncoder().encode(text).length > MAX_BACKUP_BYTES))) {
-    throw new BackupError("too_large", "This backup file is too large (over 10 MB).");
+    throw new BackupError("too_large", "This backup file is too large (over 64 MB).");
   }
   let obj;
   try {
@@ -147,7 +167,7 @@ export function parseBackup(text, { appId, schemaVersion }) {
   } catch {
     throw new BackupError("invalid_file", "This file is not a valid backup. A collection name or a record is not valid.");
   }
-  return { data: obj.data, schemaVersion: obj.schemaVersion, exportedAt: obj.exportedAt, currency: obj.currency ?? null, lang: obj.lang ?? null };
+  return { data: obj.data, schemaVersion: obj.schemaVersion, exportedAt: obj.exportedAt, currency: obj.currency ?? null, lang: obj.lang ?? null, files: obj.files && typeof obj.files === "object" && !Array.isArray(obj.files) ? obj.files : {} };
 }
 
 // Dosyayi dogrular ve HICBIR sey yazmadan hazirlar: bilinen koleksiyonlar + modul semalari (prepare), demo siniri (limitFor).
