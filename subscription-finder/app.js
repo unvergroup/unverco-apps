@@ -8,7 +8,7 @@ import { createSync } from "./core/sync.js";
 import { initPwa } from "./core/pwa.js";
 import { checkForUpdate } from "./core/update.js";
 import { todayIso } from "./core/dates.js";
-import { h, toast, confirmDialog, btn, openDialog } from "./core/ui.js";
+import { h, toast, clearToasts, closeAllDialogs, confirmDialog, btn, openDialog } from "./core/ui.js";
 import { icon } from "./core/icons.js";
 import { requestPrint } from "./core/print.js";
 import { ensureSeed, loadState, savePrefs, markNotSubscription, unhide } from "./modules/finder/data.js";
@@ -131,7 +131,7 @@ async function main() {
     const foot = st.hasData ? h("div", { class: "foot" }, h("b", { text: ctx.i18n.tn("side.count", st.summary.count) }), t("side.year", { amount: ctx.i18n.formatCurrency(st.summary.yearlyMinor) })) : null;
     sidebar.setAttribute("aria-label", t("nav.main"));
     sidebar.replaceChildren(brand("side"), h("nav", { "aria-label": t("nav.main") }, NAV.map((n) => link(n))),
-      btn({ label: t("manual.title"), cls: "primary add", icon: "plus", id: "side-add", onClick: () => ctx.quickAdd() }), ...(foot ? [foot] : []));
+      btn({ label: t("manual.title"), ariaLabel: t("manual.title"), cls: "primary add", icon: "plus", id: "side-add", onClick: () => ctx.quickAdd() }), ...(foot ? [foot] : []));
     bottomnav.setAttribute("aria-label", t("nav.main"));
     const bn = [NAV[0], NAV[1], null, NAV[2], NAV[3]];
     bottomnav.replaceChildren(...bn.map((n) => (n ? link(n, { prefix: "bn" }) : h("button", { type: "button", class: "fab", id: "fab-add", "aria-label": t("manual.title"), on: { click: () => ctx.quickAdd() } }, icon("plus")))));
@@ -178,12 +178,14 @@ async function main() {
 
   const show = async (to, { keepFocus = false } = {}) => {
     const mine = ++shown;
+    if (to.name !== route.name || to.param !== route.param) closeAllDialogs(); // baska ekrana gecerken acik pencereler kapanir (kural 33)
     route = to;
     const today = ctx.today();
     const st = await loadState(store, today);
     if (mine !== shown) return;
     const p = st.prefs;
     await loadMessages(p.lang);
+    if (ctx.i18n && ctx.i18n.lang !== p.lang) { clearToasts(); closeAllDialogs(); } // eski dilde yazilmis bildirim / pencere kalmaz
     ctx.prefs = { ...p, paper: paperFor(p), dateOrder: dateOrderFor(p) }; // bos ("") kagit / tarih sirasi = dilin varsayilani
     ctx.i18n = createI18n({ lang: p.lang, locale: p.locale, currency: p.currency });
     setMoneyCurrency(p.currency);

@@ -166,6 +166,8 @@ export default {
   "hidden.restored": "{name} will be suggested again.",
 
   "detail.sum": "{amount} {freq} · {month} a month · {year} a year",
+  "detail.sumMonthly": "{amount} {freq} · {year} a year",
+  "detail.sumYearly": "{amount} {freq} · {month} a month",
   "detail.priceUp": "The price went up from {from} to {to}.",
   "detail.trial": "The first charge was a trial or a very small amount. Full price started after that.",
   "detail.duplicate": "A second charge on {date} looks like a duplicate in the same period.",

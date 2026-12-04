@@ -164,6 +164,8 @@ export default {
   "hidden.restored": "{name} sera de nouveau proposé.",
 
   "detail.sum": "{amount} {freq} · {month} par mois · {year} par an",
+  "detail.sumMonthly": "{amount} {freq} · {year} par an",
+  "detail.sumYearly": "{amount} {freq} · {month} par mois",
   "detail.priceUp": "Le prix est passé de {from} à {to}.",
   "detail.trial": "Le premier prélèvement était un essai ou un très petit montant. Le plein tarif a commencé ensuite.",
   "detail.duplicate": "Un second prélèvement le {date} ressemble à un doublon sur la même période.",
@@ -243,7 +245,7 @@ export default {
   "report.more": "+ {n} de plus (voir l'export CSV)",
   "report.empty": "Aucun abonnement pour l'instant.",
   "report.previewAlt": "Aperçu du rapport d'une page",
-  "report.print": "Imprimer / Enregistrer en PDF",
+  "report.print": "Imprimer / Exporter en PDF",
   "report.phoneHint": "Sur un téléphone, cela enregistre un PDF que vous pouvez imprimer ou partager.",
   "report.csv": "Télécharger le CSV",
   "report.csvDone": "CSV enregistré dans vos téléchargements.",
