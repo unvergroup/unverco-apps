@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ioGBmBeCQQsKwyq0HZCGbAd710QTkH61HZEkFN221C0='; style-src 'sha256-vLrhuFXs8kAnf3VvwvmaoIVTW8iBWdESBXcRbiwURAE='; font-src data:; img-src 'self' data: blob:; connect-src https://unvergroup.github.io/unverco-apps/paylog/version.json; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qFqLzmhEg351aFhTyx7ZwJdNDVNHaUIRc8vJgMFGcsg='; style-src 'sha256-TTlSWVs3NkUB/jVZVee2OMS8FSAlpYnmskN/IjJBiKU='; font-src data:; img-src 'self' data: blob:; connect-src https://unvergroup.github.io/unverco-apps/paylog/version.json; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1a5c3a">
   <meta name="color-scheme" content="light dark">
@@ -155,7 +155,7 @@ body:has(.home-hero) { --content: 72rem; }
   border-radius: var(--r-m); border: 1px solid var(--border); background: var(--surface); color: var(--text);
   font: inherit; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer;
   box-shadow: 0 1px 0 rgba(60, 45, 20, .05); transition: background-color .12s, border-color .12s, box-shadow .12s, transform .06s;
-  max-inline-size: 100%; overflow-wrap: break-word; hyphens: auto;
+  max-inline-size: 100%; overflow-wrap: break-word; hyphens: none;
 }
 .btn:hover:not(:disabled) { border-color: var(--border-strong); background-color: var(--surface-2); }
 .btn:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
@@ -199,7 +199,7 @@ p > .badge { white-space: normal; overflow-wrap: break-word; }
 .stat { position: relative; display: flex; flex-direction: column; gap: var(--space-1); min-inline-size: 0; padding: var(--space-3) var(--space-4); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-l); box-shadow: var(--shadow-1); overflow: hidden; }
 .stat::before { content: ""; position: absolute; inset-block-start: 0; inset-inline: 0; block-size: 3px; background: var(--tool, var(--primary)); opacity: .85; }
 .stat-label { color: var(--muted); font-size: .8125rem; font-weight: 600; line-height: 1.3; }
-.stat-value { font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; font-variant-numeric: tabular-nums lining-nums; overflow-wrap: anywhere; }
+.stat-value { font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; overflow-wrap: normal; }
 .stat-grid > .stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
 @media (min-width: 640px) {
   .stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); }
@@ -213,6 +213,8 @@ p > .badge { white-space: normal; overflow-wrap: break-word; }
 .data-table th, .data-table td { padding: var(--space-3) var(--space-4); border-block-end: 1px solid var(--border); text-align: start; vertical-align: middle; }
 .data-table tbody tr:hover > * { background: color-mix(in srgb, var(--surface-2) 55%, transparent); }
 .data-table tbody tr:last-child > * { border-block-end: 0; }
+.data-table .btn, .data-table .actions-col { white-space: nowrap; hyphens: none; overflow-wrap: normal; }
+@media (min-width: 561px) { .data-table .actions-col { inline-size: 1%; } }
 .data-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .data-table th, .data-table .nowrap, .row > .nowrap { white-space: nowrap; overflow-wrap: normal; }
 .data-table td > .btn { min-block-size: 38px; padding-block: var(--space-1); }
@@ -272,7 +274,7 @@ html { scroll-padding-bottom: var(--toast-space, 0px); }
   --st-ok: #22c55e; --st-warn: #eab308; --st-bad: #ef4444; --st-none: #9ca3af; --st-trial: #f97316;
   --bad-bg: #fee2e2; --bad-text: #991b1b;
   --trial-bg: #ffedd5; --trial-text: #9a3412;
-  --wa: #17703c; --nav-h: 3.75rem; --sidebar-w: 15.5rem;
+  --wa: #17703c; --wa-text: #fff; --nav-h: 3.75rem; --sidebar-w: 15.5rem;
   --sidebar-bg: #1a5c3a; --sidebar-text: #e6f2ea;
   --bar: #1a5c3a;
 }
@@ -280,14 +282,14 @@ html { scroll-padding-bottom: var(--toast-space, 0px); }
   --accent: #d6b95f; --accent-text: #241a00; --accent-tint: #3b3315;
   --bad-bg: #4a1f1c; --bad-text: #ffb3ab;
   --trial-bg: #4a2a10; --trial-text: #fdba74;
-  --wa: #5fdb92; --sidebar-bg: #0f2d1d; --bar: #7fd09a;
+  --wa: #5fdb92; --wa-text: #06210f; --sidebar-bg: #0f2d1d; --bar: #7fd09a;
 }
 @media (prefers-color-scheme: dark) {
   :root[data-theme="system"] {
     --accent: #d6b95f; --accent-text: #241a00; --accent-tint: #3b3315;
     --bad-bg: #4a1f1c; --bad-text: #ffb3ab;
     --trial-bg: #4a2a10; --trial-text: #fdba74;
-    --wa: #5fdb92; --sidebar-bg: #0f2d1d; --bar: #7fd09a;
+    --wa: #5fdb92; --wa-text: #06210f; --sidebar-bg: #0f2d1d; --bar: #7fd09a;
   }
 }
 .sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -304,6 +306,9 @@ html { scroll-padding-bottom: var(--toast-space, 0px); }
 #notice-bar:empty, #backup-bar:empty, #pwa-bar:empty { display: none; }
 #notice-bar, #pwa-bar, #backup-bar { max-inline-size: var(--content); margin-inline: auto; padding-inline: var(--space-4); }
 #backup-bar .banner, #pwa-bar .banner { margin-inline: 0; }
+.banner-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin-inline-start: auto; }
+@media (min-width: 561px) { .banner-actions { flex-wrap: nowrap; flex: none; } }
+#backup-bar .banner > span, #pwa-bar .banner > span { flex: 1 1 14rem; min-inline-size: 0; }
 .app-main { padding-block-end: calc(var(--nav-h) + 2.5rem); }
 .main-nav { display: flex; gap: var(--space-1); }
 .nav-link { flex: 1 1 0; min-inline-size: 0; min-block-size: var(--tap); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: var(--space-1); color: var(--muted); text-decoration: none; font-size: var(--fs-xs); font-weight: 600; border-radius: var(--r-m); }
@@ -352,8 +357,7 @@ html { scroll-padding-bottom: var(--toast-space, 0px); }
 .page-head h2::before { content: ""; flex: none; inline-size: .375rem; block-size: 1.1em; border-radius: 3px; background: var(--accent); }
 .link-btn { display: inline-flex; align-items: center; background: none; border: 0; padding: var(--space-1) 0; color: var(--primary); font-weight: 650; text-align: start; cursor: pointer; text-decoration: underline; min-block-size: 2.25rem; }
 .btn-icon { min-inline-size: var(--tap); padding-inline: var(--space-2); }
-.btn-wa { background: var(--wa); border-color: var(--wa); color: #fff; }
-:root[data-theme="dark"] .btn-wa { color: #06210f; }
+.btn-wa { background: var(--wa); border-color: var(--wa); color: var(--wa-text); }
 .btn-wa:hover:not(:disabled) { background: var(--wa); filter: brightness(.92); }
 .kv { display: grid; grid-template-columns: minmax(6rem, max-content) 1fr; gap: var(--space-1) var(--space-4); margin: 0; }
 .kv dt { color: var(--muted); font-size: var(--fs-s); font-weight: 600; }
@@ -414,12 +418,15 @@ html { scroll-padding-bottom: var(--toast-space, 0px); }
 .burn-card { background: linear-gradient(135deg, #1a5c3a, #134a2e); color: #fff; border-color: transparent; text-align: center; padding-block: var(--space-5); }
 .burn-card .muted { color: rgba(255, 255, 255, .8); }
 .burn-label { margin: 0 0 var(--space-1); font-size: var(--fs-s); letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .85); font-weight: 650; }
-.burn-amount { margin: 0; color: #F2DC8F; font-size: clamp(2.5rem, 9vw, 4.25rem); font-weight: 800; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums lining-nums; }
+.burn-amount { margin: 0; color: #F2DC8F; font-size: clamp(2.5rem, 9vw, 4.25rem); font-weight: 800; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; overflow-wrap: normal; }
 .burn-sub { margin: var(--space-1) 0 var(--space-2); font-size: 1.0625rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .alert-card { border-color: var(--st-warn); border-inline-start: 5px solid var(--st-warn); background: color-mix(in srgb, var(--st-warn) 9%, var(--surface)); }
 .banner-trial { border-inline-start-color: var(--st-trial); background: var(--trial-bg); color: var(--trial-text); display: flex; flex-direction: column; gap: var(--space-2); }
 .banner-trial p { margin: 0; font-weight: 600; }
-.cal-nav { display: flex; align-items: center; gap: var(--space-2); }
+.cal-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.cal-nav .btn { white-space: nowrap; flex: none; padding-inline: var(--space-3); }
+.cal-nav .cal-title { min-inline-size: max-content; white-space: nowrap; overflow-wrap: normal; }
+@media (max-width: 420px) { .cal-title { font-size: 1.0625rem; } }
 .cal-title { flex: 1 1 auto; margin: 0; text-align: center; text-transform: capitalize; font-size: 1.1875rem; }
 .cal { border: 1px solid var(--border); border-radius: var(--r-l); background: var(--surface); box-shadow: var(--shadow-1); overflow: hidden; }
 .cal-head, .cal-body { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
@@ -429,7 +436,9 @@ html { scroll-padding-bottom: var(--toast-space, 0px); }
 .cal-cell:nth-child(7n) { border-inline-end: 0; }
 .cal-cell:hover { background: var(--surface-2); }
 .cal-cell:focus-visible { outline-offset: -3px; border-radius: 0; }
-.cal-cell[data-out] { opacity: .45; }
+.cal-cell[data-out] { background: var(--surface-2); }
+.cal-cell[data-out] .cal-num { color: var(--muted); font-weight: 500; }
+.cal-cell[data-out] .cal-icons { opacity: .7; }
 .cal-cell[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--primary); }
 .cal-num { font-size: var(--fs-s); font-weight: 650; line-height: 1.4; font-variant-numeric: tabular-nums; }
 .cal-cell[data-today] .cal-num { background: var(--primary); color: var(--primary-text); border-radius: 999px; padding-inline: .4rem; }
@@ -460,7 +469,7 @@ html { scroll-padding-bottom: var(--toast-space, 0px); }
 .detail-title p { margin: 0; }
 .detail-actions { margin-inline-start: auto; }
 .detail-grid, .report-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-items: start; }
-@media (min-width: 900px) { .detail-grid, .report-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .report-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .detail-grid > .stack { display: flex; flex-direction: column; gap: var(--space-4); }
 .report-actions { justify-content: flex-end; }
 .bar-chart { display: flex; align-items: stretch; gap: .35rem; }
@@ -679,7 +688,7 @@ const __default = {
   "settings.theme.system": "Wie mein Gerät",
   "settings.theme.light": "Hell",
   "settings.theme.dark": "Dunkel",
-  "settings.restore": "Aus Sicherung wiederherstellen",
+  "settings.restore": "Sicherung wiederherstellen",
   "settings.deleteAll": "Alle Daten löschen",
   "settings.deleteTitle": "Alle Daten löschen?",
   "settings.deleteText": "Alles, was in dieser App auf diesem Gerät gespeichert ist, wird gelöscht. Das lässt sich nicht rückgängig machen.",
@@ -729,14 +738,14 @@ const __default = {
   "paylog.set.leadDaysHint": "Ganze Tage, von {min} bis {max}. Rechnungen und Abos in diesem Zeitraum gelten als bald fällig.",
   "paylog.set.printing": "Drucken",
   "paylog.set.paper": "Papierformat",
-  "paylog.set.paper.letter": "Letter",
+  "paylog.set.paper.letter": "US-Letter",
   "paylog.set.paper.a4": "A4",
   "paylog.set.paper.thermal80": "80-mm-Bonrolle",
   "paylog.set.format": "Sprache und Format",
   "paylog.set.data": "Deine Daten",
   "paylog.set.backupEvery": "Alle (Tage) an die Sicherung erinnern",
   "paylog.set.usage": "Rechnungen: {bills} von {maxBills} · Abos: {subscriptions} von {maxSubscriptions} · Zahlungen: {payments} von {maxPayments} · Sicherungsgröße: {mb} von {maxMb} MB",
-  "paylog.set.resetDefaults": "Einstellungen auf {language}-Standard zurücksetzen",
+  "paylog.set.resetDefaults": "Auf {language}-Standard",
   "paylog.set.resetDefaultsConfirm": "Erinnerungstage, Papierformat und Sicherungserinnerung kehren zum Standard für {language} zurück. Deine Rechnungen, Abos und Zahlungen bleiben unberührt.",
   "paylog.err.required": "Dieses Feld ist erforderlich.",
   "paylog.err.days": "Gib eine ganze Zahl von Tagen zwischen 1 und {max} ein.",
@@ -837,7 +846,7 @@ const __default = {
   "bills.dueWeekdayLabel": "Fälliger Wochentag",
   "bills.dueDayOf": "Fällig am {day}.",
   "bills.dueWeekday": "Fällig jeden {day}",
-  "bills.autopay": "Autopay",
+  "bills.autopay": "Automatische Zahlung",
   "bills.autopayLabel": "Wird automatisch bezahlt (Lastschrift)",
   "bills.provider": "Anbieter",
   "bills.accountNumber": "Kontonummer",
@@ -963,7 +972,7 @@ const __default = {
   "categories.shopping": "Einkaufen",
   "categories.cloud_storage": "Cloud-Speicher",
   "categories.music": "Musik",
-  "categories.gaming": "Gaming",
+  "categories.gaming": "Spiele",
   "categories.news_media": "Nachrichten & Medien",
   "categories.finance": "Finanzen",
   "categories.other": "Sonstiges",
@@ -1043,7 +1052,7 @@ const __default = {
   "billtrack.category.shopping": "Einkaufen",
   "billtrack.category.cloud_storage": "Cloud-Speicher",
   "billtrack.category.music": "Musik",
-  "billtrack.category.gaming": "Gaming",
+  "billtrack.category.gaming": "Spiele",
   "billtrack.category.news_media": "Nachrichten & Medien",
   "billtrack.category.finance": "Finanzen",
   "billtrack.category.other": "Sonstiges",
@@ -1191,7 +1200,7 @@ const __default = {
   "paylog.set.data": "Your data",
   "paylog.set.backupEvery": "Remind me to back up every (days)",
   "paylog.set.usage": "Bills: {bills} of {maxBills} · Subscriptions: {subscriptions} of {maxSubscriptions} · Payments: {payments} of {maxPayments} · Backup size: {mb} of {maxMb} MB",
-  "paylog.set.resetDefaults": "Reset settings to {language} defaults",
+  "paylog.set.resetDefaults": "Reset to {language} defaults",
   "paylog.set.resetDefaultsConfirm": "Reminder days, paper size and the backup reminder return to the defaults for {language}. Your bills, subscriptions and payments are not touched.",
   "paylog.err.required": "This field is required.",
   "paylog.err.days": "Enter a whole number of days from 1 to {max}.",
@@ -1589,7 +1598,7 @@ const __default = {
   "settings.theme.system": "Igual que mi dispositivo",
   "settings.theme.light": "Claro",
   "settings.theme.dark": "Oscuro",
-  "settings.restore": "Restaurar copia de seguridad",
+  "settings.restore": "Restaurar copia",
   "settings.deleteAll": "Borrar todos los datos",
   "settings.deleteTitle": "¿Borrar todos los datos?",
   "settings.deleteText": "Se borrará todo lo guardado en esta app en este dispositivo. No se puede deshacer.",
@@ -1639,14 +1648,14 @@ const __default = {
   "paylog.set.leadDaysHint": "Días enteros, de {min} a {max}. Las facturas y suscripciones dentro de este margen cuentan como próximas.",
   "paylog.set.printing": "Impresión",
   "paylog.set.paper": "Tamaño de papel",
-  "paylog.set.paper.letter": "Carta",
+  "paylog.set.paper.letter": "Carta (EE. UU.)",
   "paylog.set.paper.a4": "A4",
   "paylog.set.paper.thermal80": "Rollo de ticket de 80 mm",
   "paylog.set.format": "Idioma y formato",
   "paylog.set.data": "Tus datos",
   "paylog.set.backupEvery": "Recordarme la copia de seguridad cada (días)",
   "paylog.set.usage": "Facturas: {bills} de {maxBills} · Suscripciones: {subscriptions} de {maxSubscriptions} · Pagos: {payments} de {maxPayments} · Tamaño de la copia: {mb} de {maxMb} MB",
-  "paylog.set.resetDefaults": "Restablecer ajustes a los valores de {language}",
+  "paylog.set.resetDefaults": "Restablecer ({language})",
   "paylog.set.resetDefaultsConfirm": "Los días de aviso, el tamaño de papel y el recordatorio de copia vuelven a los valores de {language}. Tus facturas, suscripciones y pagos no se tocan.",
   "paylog.err.required": "Este campo es obligatorio.",
   "paylog.err.days": "Escribe un número entero de días de 1 a {max}.",
@@ -2045,7 +2054,7 @@ const __default = {
   "settings.theme.light": "Clair",
   "settings.theme.dark": "Sombre",
   "settings.restore": "Restaurer une sauvegarde",
-  "settings.deleteAll": "Supprimer toutes les données",
+  "settings.deleteAll": "Tout supprimer",
   "settings.deleteTitle": "Supprimer toutes les données ?",
   "settings.deleteText": "Tout ce qui est enregistré dans cette application sur cet appareil sera effacé. Cette action est irréversible.",
   "settings.deleted": "Toutes les données ont été supprimées.",
@@ -2094,14 +2103,14 @@ const __default = {
   "paylog.set.leadDaysHint": "Jours entiers, de {min} à {max}. Les factures et abonnements dans cette fenêtre comptent comme bientôt dus.",
   "paylog.set.printing": "Impression",
   "paylog.set.paper": "Format du papier",
-  "paylog.set.paper.letter": "Letter",
+  "paylog.set.paper.letter": "Lettre US",
   "paylog.set.paper.a4": "A4",
   "paylog.set.paper.thermal80": "Rouleau de ticket de 80 mm",
   "paylog.set.format": "Langue et format",
   "paylog.set.data": "Vos données",
   "paylog.set.backupEvery": "Me rappeler de sauvegarder tous les (jours)",
   "paylog.set.usage": "Factures : {bills} sur {maxBills} · Abonnements : {subscriptions} sur {maxSubscriptions} · Paiements : {payments} sur {maxPayments} · Taille de la sauvegarde : {mb} sur {maxMb} Mo",
-  "paylog.set.resetDefaults": "Rétablir les réglages par défaut ({language})",
+  "paylog.set.resetDefaults": "Par défaut ({language})",
   "paylog.set.resetDefaultsConfirm": "Les jours de rappel, le format de papier et le rappel de sauvegarde reviennent aux valeurs par défaut ({language}). Vos factures, abonnements et paiements ne sont pas touchés.",
   "paylog.err.required": "Ce champ est obligatoire.",
   "paylog.err.days": "Saisissez un nombre entier de jours de 1 à {max}.",
@@ -2121,7 +2130,7 @@ const __default = {
   "app.version": "Version {version}",
   "nav.skip": "Aller au contenu",
   "nav.menu": "Navigation principale",
-  "nav.dashboard": "Tableau de bord",
+  "nav.dashboard": "Tableau",
   "nav.bills": "Factures",
   "nav.subscriptions": "Abonnements",
   "nav.calendar": "Calendrier",
@@ -2549,14 +2558,14 @@ const __default = {
   "paylog.set.leadDaysHint": "Tam gün, {min} ile {max} arası. Bu aralıktaki fatura ve abonelikler yaklaşan sayılır.",
   "paylog.set.printing": "Yazdırma",
   "paylog.set.paper": "Kâğıt boyutu",
-  "paylog.set.paper.letter": "Letter",
+  "paylog.set.paper.letter": "ABD Mektup (Letter)",
   "paylog.set.paper.a4": "A4",
   "paylog.set.paper.thermal80": "80 mm fiş rulosu",
   "paylog.set.format": "Dil ve biçim",
   "paylog.set.data": "Verilerin",
   "paylog.set.backupEvery": "Yedek almayı şu sıklıkla hatırlat (gün)",
   "paylog.set.usage": "Faturalar: {bills} / {maxBills} · Abonelikler: {subscriptions} / {maxSubscriptions} · Ödemeler: {payments} / {maxPayments} · Yedek boyutu: {mb} / {maxMb} MB",
-  "paylog.set.resetDefaults": "Ayarları {language} varsayılanlarına döndür",
+  "paylog.set.resetDefaults": "{language} varsayılana dön",
   "paylog.set.resetDefaultsConfirm": "Hatırlatma günü, kâğıt boyutu ve yedek hatırlatması {language} varsayılanlarına döner. Faturalarına, aboneliklerine ve ödemelerine dokunulmaz.",
   "paylog.err.required": "Bu alan zorunludur.",
   "paylog.err.days": "1 ile {max} arasında tam sayı olarak gün gir.",
@@ -3004,14 +3013,14 @@ const __default = {
   "paylog.set.leadDaysHint": "整数天数，范围 {min} 到 {max}。此范围内的账单和订阅会算作即将到期。",
   "paylog.set.printing": "打印",
   "paylog.set.paper": "纸张大小",
-  "paylog.set.paper.letter": "Letter",
+  "paylog.set.paper.letter": "美国信纸 (Letter)",
   "paylog.set.paper.a4": "A4",
   "paylog.set.paper.thermal80": "80 毫米小票纸",
   "paylog.set.format": "语言和格式",
   "paylog.set.data": "你的数据",
   "paylog.set.backupEvery": "每隔多少天提醒我备份",
   "paylog.set.usage": "账单：{bills} / {maxBills} · 订阅：{subscriptions} / {maxSubscriptions} · 付款：{payments} / {maxPayments} · 备份大小：{mb} / {maxMb} MB",
-  "paylog.set.resetDefaults": "将设置恢复为{language}默认值",
+  "paylog.set.resetDefaults": "恢复为{language}默认设置",
   "paylog.set.resetDefaultsConfirm": "提醒天数、纸张大小和备份提醒将恢复为{language}的默认值。你的账单、订阅和付款不会受到影响。",
   "paylog.err.required": "此项为必填。",
   "paylog.err.days": "请输入 1 到 {max} 之间的整数天数。",
@@ -3399,8 +3408,8 @@ const __default = Object.freeze({
   mode: "full",
   demoLimits: Object.freeze({}),
   storagePrefix: "paylog",
-  version: "1.1.0",
-  released: "2026-12-03",
+  version: "1.1.1",
+  released: "2026-12-04",
   schemaVersion: 1,
   updateApp: "paylog",
   shortUrl: "app.unverco.com/paylog",
@@ -4268,13 +4277,13 @@ function createI18n({ lang = "en", locale, currency, extra = {}, messages } = {}
 
   const formatNumber = (n, opts = {}) => {
     if (typeof n !== "number" || !Number.isFinite(n)) return "";
-    return isolate(new Intl.NumberFormat(intl, opts).format(n));
+    return isolate(new Intl.NumberFormat(intl, opts).format(n === 0 ? 0 : n));
   };
 
   const formatCurrency = (minor, cur = currency) => {
     if (typeof minor !== "number" || !Number.isFinite(minor)) return "";
     const digits = currencyDigits(cur);
-    const n = Math.round(minor) / 10 ** digits;
+    const n = Math.round(minor) / 10 ** digits || 0;
     const fr = { minimumFractionDigits: digits, maximumFractionDigits: digits };
     try {
       return isolate(new Intl.NumberFormat(intl, { style: "currency", currency: cur, ...fr }).format(n));
@@ -4844,6 +4853,25 @@ function append(el, children) {
 let uid = 0;
 const nextId = (p = "id") => `${p}-${++uid}`;
 
+const openDialogs = new Set();
+const abortedDialogs = new WeakSet();
+function trackDialog(dlg) {
+  closeAllDialogs();
+  openDialogs.add(dlg);
+  dlg.addEventListener("close", () => openDialogs.delete(dlg));
+  return dlg;
+}
+function closeAllDialogs() {
+  const list = [...openDialogs];
+  for (const dlg of list) {
+    openDialogs.delete(dlg);
+    abortedDialogs.add(dlg);
+    try { dlg.close("cancel"); } catch { }
+    dlg.remove();
+  }
+  return list.length;
+}
+
 function button({ label, variant = "secondary", type = "button", onClick, ariaLabel, disabled, id, exportAction = false, icon } = {}) {
   return h("button", {
     id,
@@ -5018,8 +5046,9 @@ function confirmDialog({ title, message, confirmLabel, cancelLabel, danger = fal
         )
       )
     );
+    trackDialog(dlg);
     dlg.addEventListener("close", () => {
-      const confirmed = dlg.returnValue === "ok";
+      const confirmed = dlg.returnValue === "ok" && !abortedDialogs.has(dlg);
       const checked = box ? box.checked : false;
       const checked2 = box2 ? box2.checked : false;
       dlg.remove();
@@ -5103,7 +5132,7 @@ function applyBrand(root = typeof document !== "undefined" ? document.documentEl
   return true;
 }
 
-return { isSafeUrl, h, nextId, button, createTabs, focusFirstInvalid, revealFirstError, field, select, table, emptyState, confirmDialog, clearToasts, toast, showNotice, COLORS, applyBrand };
+return { isSafeUrl, h, nextId, trackDialog, closeAllDialogs, button, createTabs, focusFirstInvalid, revealFirstError, field, select, table, emptyState, confirmDialog, clearToasts, toast, showNotice, COLORS, applyBrand };
 })();
 __m["core/data-actions.js"] = (function () {
 const { BackupError, BACKUP_COLLECTIONS, MAX_BACKUP_BYTES, backupFileName, byteLength, exportBackupText, prepareBackup, restoreBackup } = __m["core/backup.js"];
@@ -5384,7 +5413,7 @@ async function renderSettings(container, ctx) {
   const every = field({ label: t("paylog.set.backupEvery"), value: String(pay.backupEveryDays), inputmode: "numeric", autocomplete: "off" });
   const usageLine = h("p", { class: "muted", id: "set-usage", text: "" });
   usage(ctx.store).then((u) => {
-    const mb = (u.bytes / 1048576).toFixed(2);
+    const mb = ctx.i18n.formatNumber(u.bytes / 1048576, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     usageLine.textContent = t("paylog.set.usage", { bills: u.bills, maxBills: LIMITS.bills, subscriptions: u.subscriptions, maxSubscriptions: LIMITS.subscriptions, payments: u.payments, maxPayments: LIMITS.payments, mb, maxMb: "10" });
     if (u.bytes >= SIZE_WARN_BYTES) usageLine.append(` ${t("paylog.limit.sizeNear", { mb, max: "10" })}`);
   }).catch(() => {});
@@ -6806,7 +6835,7 @@ const { formatMinorPlain } = __m["core/money.js"];
 const { localizeNumber, parseMoneyText, parseNumberText } = __m["core/number-input.js"];
 const { guardWrite } = __m["core/safe.js"];
 const { LIMITS: APP_LIMITS } = __m["core/settings.js"];
-const { button, field, focusFirstInvalid, h, nextId, select } = __m["core/ui.js"];
+const { button, field, focusFirstInvalid, h, nextId, select, trackDialog } = __m["core/ui.js"];
 const { CATEGORIES, PAYMENT_METHODS, cleanRecord } = __m["modules/billtrack/logic/schema.js"];
 const { paymentForBill, sortBills } = __m["modules/billtrack/logic/bills.js"];
 const { advanceBilling, nextBilling, paymentForSubscription, sortSubscriptions } = __m["modules/billtrack/logic/subscriptions.js"];
@@ -6980,6 +7009,7 @@ function openModal(ctx, { title, children, className = "" }) {
       h("h2", { id: titleId, text: title }),
       h("button", { type: "button", class: "btn btn-icon sheet-close", "aria-label": ctx.i18n.t("common.close"), text: "×", on: { click: () => dlg.close() } })),
     ...children);
+  trackDialog(dlg);
   const done = new Promise((resolve) => dlg.addEventListener("close", () => { dlg.remove(); resolve(); }));
   document.body.append(dlg);
   dlg.showModal();
@@ -8030,7 +8060,7 @@ const { renderHelp } = __m["core/help-screen.js"];
 const { errorKey } = __m["core/safe.js"];
 const { createSync } = __m["core/sync.js"];
 const { keyOf, parseRoute } = __m["core/route.js"];
-const { button, clearToasts, confirmDialog, h, toast } = __m["core/ui.js"];
+const { button, clearToasts, closeAllDialogs, confirmDialog, h, toast } = __m["core/ui.js"];
 const { mountDashboard } = __m["modules/billtrack/views/dashboard.js"];
 const { mountBills } = __m["modules/billtrack/views/bills.js"];
 const { mountSubscriptions } = __m["modules/billtrack/views/subscriptions.js"];
@@ -8128,6 +8158,7 @@ async function main() {
           paintChrome();
           return;
         }
+        if (next.lang !== ctx.settings.lang) { closeAllDialogs(); clearToasts(); }
         const clean = sanitizeSettings(next);
         if (ctx.store && clean.currency !== ctx.settings.currency) {
           try {
@@ -8174,6 +8205,22 @@ async function main() {
     if (route.name === "help") topHelp.setAttribute("aria-current", "page"); else topHelp.removeAttribute("aria-current");
   };
 
+  const fitStatValues = () => {
+    for (const el of panel.querySelectorAll(".stat-value, .burn-amount")) {
+      el.style.fontSize = "";
+      let px = parseFloat(getComputedStyle(el).fontSize);
+      while (el.scrollWidth > el.clientWidth + 1 && px > 9) { px -= 1; el.style.fontSize = `${px}px`; }
+    }
+  };
+  let fitQueued = false;
+  const queueFit = () => { if (fitQueued) return; fitQueued = true; requestAnimationFrame(() => { fitQueued = false; fitStatValues(); }); };
+  new MutationObserver(queueFit).observe(panel, { childList: true, subtree: true, characterData: true });
+  window.addEventListener("resize", queueFit);
+
+  let pwaView = null;
+  const pwaSay = (text, id, ...actions) => document.getElementById("pwa-bar").replaceChildren(h("div", { class: "banner row", role: "status", ...(id ? { id } : {}) }, h("span", { ...(id ? { id: "update-msg" } : {}), text }), h("div", { class: "banner-actions" }, ...actions)));
+  const showPwaBar = (render) => { pwaView = render; render(); };
+  const clearPwaBar = () => { pwaView = null; document.getElementById("pwa-bar").replaceChildren(); };
   let checking = false;
   const checkUpdate = async () => {
     if (checking) return;
@@ -8183,11 +8230,12 @@ async function main() {
     try {
       const r = await checkForUpdate({ currentVersion: config.version, versionUrl: config.updateUrl, app: config.updateApp });
       if (r.kind === "sw-available" || r.kind === "available") {
-        const bar = document.getElementById("pwa-bar");
-        const say = (text, ...actions) => bar.replaceChildren(h("div", { class: "banner row", role: "status", id: "update-banner" }, h("span", { id: "update-msg", text }), ...actions));
-        const later = button({ id: "update-later", label: t("pwa.dismiss"), onClick: () => bar.replaceChildren() });
-        if (r.kind === "sw-available") say(t("upd.swReady"), button({ id: "update-now", label: t("upd.now"), variant: "primary", onClick: () => r.apply() }), later);
-        else say(t("upd.fileAvailable", { v: r.version }), later);
+        showPwaBar(() => {
+          const { t: tt } = ctx.i18n;
+          const later = button({ id: "update-later", label: tt("pwa.dismiss"), onClick: clearPwaBar });
+          if (r.kind === "sw-available") pwaSay(tt("upd.swReady"), "update-banner", button({ id: "update-now", label: tt("upd.now"), variant: "primary", onClick: () => r.apply() }), later);
+          else pwaSay(tt("upd.fileAvailable", { v: r.version }), "update-banner", later);
+        });
       } else {
         const key = r.kind === "latest" ? "upd.latest" : r.kind === "offline" ? "upd.offline" : "upd.error";
         ctx.notify(t(key, { v: config.version }), "info");
@@ -8216,6 +8264,7 @@ async function main() {
     const vol = document.getElementById("volatile-note");
     vol.hidden = !volatile;
     vol.textContent = t("storage.volatile");
+    if (pwaView) pwaView();
   };
 
   const paintBackupBar = async () => {
@@ -8231,8 +8280,9 @@ async function main() {
       const text = last === null ? t("backup.never") : t("backup.reminder", { when: formatDate(new Date(last)) });
       bar.replaceChildren(h("div", { class: "banner row", role: "status", id: "backup-strip" },
         h("span", { text }),
-        button({ id: "backup-now", label: t("paylog.backup.download"), variant: "primary", exportAction: true, onClick: async () => { if (await backupNow(ctx)) await paintBackupBar(); } }),
-        button({ id: "backup-later", label: t("backup.later"), onClick: () => { backupDismissed = true; bar.replaceChildren(); } })));
+        h("div", { class: "banner-actions" },
+          button({ id: "backup-now", label: t("paylog.backup.download"), variant: "primary", exportAction: true, onClick: async () => { if (await backupNow(ctx)) await paintBackupBar(); } }),
+          button({ id: "backup-later", label: t("backup.later"), onClick: () => { backupDismissed = true; bar.replaceChildren(); } }))));
     } catch (e) {
       console.error(e);
     }
@@ -8240,6 +8290,7 @@ async function main() {
 
   const show = async (to) => {
     const mine = ++shown;
+    if (keyOf(to) !== keyOf(route)) closeAllDialogs();
     route = to;
     reload = null;
     panel.dataset.screen = to.name;
@@ -8350,21 +8401,21 @@ async function main() {
   await show(route);
   if (adapter.takeCorrupted && adapter.takeCorrupted().length) ctx.notify(ctx.i18n.t("storage.corrupt"), "error");
 
-  const bar = document.getElementById("pwa-bar");
-  const say = (text, ...actions) => bar.replaceChildren(h("div", { class: "banner row", role: "status" }, h("span", { text }), ...actions));
   const pwa = initPwa({
-    onUpdate: () => {
+    onUpdate: () => showPwaBar(() => {
       const { t } = ctx.i18n;
-      say(t("pwa.updateAvailable"), button({ label: t("pwa.refresh"), variant: "primary", onClick: () => pwa.applyUpdate() }), button({ label: t("pwa.dismiss"), onClick: () => bar.replaceChildren() }));
-    },
-    onInstallAvailable: () => {
+      pwaSay(t("pwa.updateAvailable"), null, button({ label: t("pwa.refresh"), variant: "primary", onClick: () => pwa.applyUpdate() }), button({ label: t("pwa.dismiss"), onClick: clearPwaBar }));
+    }),
+    onInstallAvailable: () => showPwaBar(() => {
       const { t } = ctx.i18n;
-      say(t("pwa.install"), button({ label: t("pwa.install"), variant: "primary", onClick: async () => { await pwa.promptInstall(); bar.replaceChildren(); } }), button({ label: t("pwa.dismiss"), onClick: () => bar.replaceChildren() }));
-    },
+      pwaSay(t("pwa.install"), null, button({ label: t("pwa.install"), variant: "primary", onClick: async () => { await pwa.promptInstall(); clearPwaBar(); } }), button({ label: t("pwa.dismiss"), onClick: clearPwaBar }));
+    }),
   });
   if (pwa.ios && !pwa.standalone) {
-    const { t } = ctx.i18n;
-    say(t("pwa.installIos"), button({ label: t("pwa.dismiss"), onClick: () => bar.replaceChildren() }));
+    showPwaBar(() => {
+      const { t } = ctx.i18n;
+      pwaSay(t("pwa.installIos"), null, button({ label: t("pwa.dismiss"), onClick: clearPwaBar }));
+    });
   }
 }
 

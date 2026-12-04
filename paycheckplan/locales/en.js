@@ -73,6 +73,7 @@ export default {
   "setup.err.day": "Enter a day from 1 to 31.",
   "setup.err.next": "Pick a date after today.",
   "setup.err.amount": "Enter an amount greater than 0.",
+  "amount.tooBig": "That amount is too large.",
   "setup.err.balance": "Enter the balance, for example 250.00 or -40.00.",
 
   "today.morning": "Good morning",
@@ -327,6 +328,7 @@ export default {
   "debt.deleteMsg": "{name} will be removed. Payments you recorded stay in Activity.",
   "debt.err.zeroOrMore": "Enter 0 or more.",
   "debt.err.apr": "Enter a number from 0 to 100.",
+  "debt.err.over": "That is more than the {amount} left on this debt.",
 
   "more.desc": "Envelopes, activity, printing and settings.",
   "more.budgetSub": "Spending limits for each category",
@@ -478,6 +480,7 @@ export default {
   "set.dataHint": "Everything is saved in this browser on this device. Back up to keep a copy.",
   "set.backup": "Back up",
   "set.restore": "Restore",
+  "setup.restore": "Restore a backup",
   "set.restoreTitle": "Replace your data with this backup?",
   "set.restoreMsg": "Everything in the app now will be replaced by the backup.",
   "set.restored": "Backup restored.",
@@ -496,7 +499,7 @@ export default {
   "set.privacyText": "Your data stays on this device. The app works offline, has no account and does not send your data anywhere. Check for updates only reads a small version number when you tap it.",
   "set.about": "About",
   "set.version": "Version {v}",
-  "set.updateHow": "To update, tap the refresh button at the top right. If you use the downloaded file, download the new version again from your Etsy Purchases page in a web browser and replace the file. Your data stays on this device.",
+  "set.updateHow": "To update, tap the refresh button at the top right. If you use the downloaded file, download the new version again from your Etsy Purchases page in a web browser and replace the file.",
   "set.license": "Licensed for personal use by the buyer. Please don't resell or share the file.",
   "set.icons": "Icons: Lucide (ISC license).",
   "set.help": "Help",

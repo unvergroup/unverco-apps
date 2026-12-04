@@ -14,6 +14,12 @@ export async function runBackup(env, { includePhotos }) {
   } catch (e) { fail(e); }
 }
 
+export async function runBackupOver(env, opts, { closeAll, reopen }) {
+  let away = false;
+  await runBackup({ ...env, confirm: (o) => { away = closeAll() > 0; return env.confirm(o); } }, opts);
+  if (away) reopen();
+}
+
 export function restoreToasts(t, r) {
   const out = [[t("backup.restored", { n: r.records }), "success"]];
   const dropped = r.report?.dropped ?? 0;

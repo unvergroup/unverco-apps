@@ -36,7 +36,7 @@ export async function mountHome(ctx, root) {
       verdictBadge(t, ev.verdict, { big: true }),
       h("p", { class: "verdict-explain", text: t(`${VERDICT_KEY[ev.verdict]}.text`) }),
       adjusted,
-      counts(t, entry.data.summary),
+      counts(t, entry.data.summary, ctx.i18n.formatNumber),
       metaList(ctx, entry),
       h("div", { class: "row" },
         button({ id: "home-open", label: t("home.openResults"), variant: "primary", glyph: "list", onClick: () => ctx.navigate(`results/${entry.id}`) }),

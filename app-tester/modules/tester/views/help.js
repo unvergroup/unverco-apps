@@ -51,7 +51,7 @@ export async function mountHelp(ctx, root) {
     qa("verdict", false, p("help.verdict.a", { ship: t("verdict.ship"), dontship: t("verdict.dontship"), incomplete: t("verdict.incomplete") })),
     qa("limits", false, p("help.limits.a")),
     qa("cost", false, p("help.cost.a")),
-    qa("data", false, p("help.data.a", { export: t("settings.export"), delete: t("settings.deleteAll") })),
+    qa("data", false, p("help.data.a", { export: t("settings.export"), delete: t("settings.deleteAll"), note: t("settings.exportNote") })),
     showsPhone(ctx) ? qa("phone", false, p("help.phone.a"), phoneCard(ctx, "help-qr")) : null,
     qa("updates", false, p("help.updates.a")),
     honestyNote(t));

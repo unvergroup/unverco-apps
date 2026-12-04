@@ -1,7 +1,7 @@
 // PaycheckPlan cevrimdisi onbellek. Surum config.js ile ayni olmali (tests/files.test.mjs denetler).
 // Strateji: once onbellek; yoksa ag; yalniz ayni kaynak GET istekleri. Uygulama hicbir yere veri gondermez.
 const PRODUCT = "unverco-daily-budget";
-const VERSION = "2.1.0";
+const VERSION = "2.1.1";
 const CACHE = PRODUCT + "-v" + VERSION;
 const PRECACHE = [
   "./",
@@ -46,6 +46,7 @@ const PRECACHE = [
   "locales/zh.js",
   "manifest.webmanifest",
   "modules/budget/logic/actions.js",
+  "modules/budget/logic/amount.js",
   "modules/budget/logic/csv.js",
   "modules/budget/logic/data.js",
   "modules/budget/logic/debts.js",

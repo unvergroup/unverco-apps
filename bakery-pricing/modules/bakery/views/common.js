@@ -1,7 +1,7 @@
 // Ortak gorunum yardimcilari: veri yukleme, pencere / form kabugu, sayi ve para alanlari, birim secici, durum rozeti.
 // Kullanici verisi YALNIZ textContent ile yazilir (core/ui.js h()).
-import { add, button, field, focusFirstInvalid, h, nextId, put, select } from "../../../core/ui.js";
-import { guardWrite } from "../../../core/safe.js";
+import { add, button, field, focusFirstInvalid, h, nextId, put, select, trackDialog } from "../../../core/ui.js";
+import { forgetPointer, guardWrite } from "../../../core/safe.js";
 import { formatMinorPlain } from "../../../core/money.js";
 import { localizeNumber, parseMoneyText, parseNumberText } from "../../../core/number-input.js";
 import { costAll } from "../logic/costing.js";
@@ -19,7 +19,7 @@ export async function loadAll(ctx) {
 export const unitLabel = (ctx, u) => ctx.i18n.t(`unit.${u}`);
 export const unitOptions = (ctx) => UNITS.map((u) => ({ value: u, label: unitLabel(ctx, u) }));
 /** Miktar + birim: "2.5 cup", "375 g" (g / ml tam sayi, digerleri en cok 2 ondalik; logic/units.js displayDigits). */
-export const qtyText = (ctx, q0, u0) => { const { n: q, unit: u } = readableQty(q0, u0); return `${ctx.i18n.formatNumber(q, displayOptions(q, u))} ${unitLabel(ctx, u)}`; };
+export const qtyText = (ctx, q0, u0) => { const { n: q, unit: u } = readableQty(q0, u0); return `${ctx.i18n.formatNumber(q, displayOptions(q, u))}\u00A0${unitLabel(ctx, u)}`; };
 export const statusChip = (ctx, status) => h("span", { class: "badge status-badge", "data-status": status, text: ctx.i18n.t(`status.${status}`) });
 export const yieldText = (ctx, r) => `${ctx.i18n.formatNumber(r.yieldQty, { maximumFractionDigits: 3 })} ${r.yieldUnit || ctx.i18n.t("recipe.unitsDefault")}`;
 
@@ -33,9 +33,20 @@ export function openModal(ctx, { title, children, className = "" }) {
       h("button", { type: "button", class: "btn btn-icon sheet-close", "aria-label": ctx.i18n.t("common.close"), text: "×", on: { click: () => dlg.close() } })),
     ...children);
   const done = new Promise((resolve) => dlg.addEventListener("close", () => { dlg.remove(); resolve(); }));
+  trackDialog(dlg);
   document.body.append(dlg);
   dlg.showModal();
   return { dlg, close: () => dlg.close(), done };
+}
+
+/** Ayrinti penceresinden onay: ayni anda IKI pencere acik kalmaz. Ayrinti kapanir, onay sorulur; onaylanmazsa ayrinti yeniden acilir. */
+export async function confirmFromDetail(ctx, m, reopen, opts) {
+  const hash = location.hash;
+  m.close();
+  await m.done;
+  const yes = await ctx.confirm(opts);
+  if (!yes && location.hash === hash) reopen(); // ekran degisince (onay kapatildi) ayrinti geri acilmaz
+  return yes;
 }
 
 /** groups: [{ legend, nodes }]; onSave(form) -> true (kapat) | false (acik kal). Doner: Promise<boolean>. */
@@ -51,7 +62,7 @@ export function openForm(ctx, { title, groups, onSave, saveLabel, extra = [] }) 
         button({ label: t("common.cancel"), onClick: () => m.close() }),
         button({ id: "form-save", label: saveLabel ?? t("common.save"), variant: "primary", type: "submit" })));
     form.addEventListener("submit", guard(async () => {
-      if (await onSave(form)) { saved = true; m.close(); } else focusFirstInvalid(form);
+      if (await onSave(form)) { saved = true; m.close(); } else { forgetPointer(); focusFirstInvalid(form); }
     }, "form-save"));
     const m = openModal(ctx, { title, children: [form], className: "form-dialog" });
     m.done.then(() => resolve(saved));

@@ -98,9 +98,11 @@ async function main() {
     },
     async setSettings(next) {
       const focusId = document.activeElement?.id;
+      const langChanged = next.lang !== undefined && next.lang !== settings.lang;
       settings = { ...settings, ...next };
       try { storage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* depo kapali: yalniz bu oturum */ }
       await loadMessages(settings.lang);
+      if (langChanged) { for (const d of document.querySelectorAll("dialog[open]")) d.close(); clearToasts(); } // acik pencere ve bildirim eski dilde kalmaz (1.1.1)
       i18n = createI18n({ lang: settings.lang });
       applyTheme();
       await show(route);

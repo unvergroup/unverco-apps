@@ -5,8 +5,8 @@ export default Object.freeze({
   demoLimits: Object.freeze({}),
   storagePrefix: "unvercopbt",
   fileSlug: "pet-business-tracker", // indirilen dosya adlarinda kullanilir (CSV, yedek); appId ic kimliktir
-  version: "1.4.0",
-  released: "2026-12-03", // surumun yayin tarihi (dist-web/version.json "date"; ayni girdi -> ayni bayt)
+  version: "1.4.1",
+  released: "2026-12-04", // surumun yayin tarihi (dist-web/version.json "date"; ayni girdi -> ayni bayt)
   schemaVersion: 2,
   preview: false,
   updateApp: "pet-business-tracker", // version.json "app" alani

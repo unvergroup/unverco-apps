@@ -1,4 +1,4 @@
-UNVERCO App Tester 1.1.0 — third-party licenses
+UNVERCO App Tester 1.1.1 — third-party licenses
 ===============================================
 
 Copyright (c) 2026 UNVERCO. All rights reserved.

@@ -1,6 +1,6 @@
 // E3a Day editor: herhangi bir gecmis gunun tum etkin aliskanliklari (planli olmayan "Not planned" etiketiyle); onay / sayac (+ / - / sayi) /
 // "Rest day" anahtari; Undo; Close. Gelecek tarih acilmaz. Her degisiklik o TARIHE yazilir (bugune degil).
-import { h, nextId } from "../../../core/ui.js";
+import { closeDialog, h, nextId } from "../../../core/ui.js";
 import { icon } from "../../../core/icons.js";
 import { dayStatus, habitDays, isPeriodic, isPlannedDay, targetOf } from "../logic/calc.js";
 import { tile } from "./common.js";
@@ -14,7 +14,7 @@ export function openDayEditor(ctx, date, onChange) {
   const dlg = h("dialog", { class: "dialog editor day-editor", "aria-labelledby": tid, "data-date": date },
     h("h2", { id: tid, text: i18n.formatDate(date, { weekday: "long", month: "long", day: "numeric", year: "numeric" }) }),
     body,
-    h("div", { class: "dialog-actions" }, undo, h("button", { type: "button", class: "btn btn--gold", id: "de-close", text: t("common.close"), on: { click: () => dlg.close() } })));
+    h("div", { class: "dialog-actions" }, undo, h("button", { type: "button", class: "btn btn--gold", id: "de-close", text: t("common.close"), on: { click: () => closeDialog(dlg) } })));
   const paint = async () => {
     const focusId = document.activeElement?.id;
     const { active, idx } = await ctx.data();

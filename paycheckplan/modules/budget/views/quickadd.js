@@ -4,9 +4,13 @@ import { h, openDialog, field } from "../../../core/ui.js";
 import { icon } from "../../../core/icons.js";
 import { keypadToMinor } from "../../../core/money.js";
 import { addExpense, loadState, removeTransaction } from "../logic/actions.js";
+import { qaDigitCount } from "../logic/amount.js";
 import { dailyAmount } from "../logic/engine.js";
 import { envIdOf, envName, money } from "./common.js";
 import { moneyParts, sizeCls } from "./today.js";
+
+// Hizli ekleme ust siniri: en cok 9 RAKAM (ondalik ayirici sayilmaz: "9999999.99" girilir) (99.999.999,99 degil 9.999.999,99). Fazla rakam reddedilir ve uyari gosterilir.
+export const QA_MAX_DIGITS = 9;
 
 export async function openQuickAdd(ctx) {
   const { t } = ctx.i18n;
@@ -39,8 +43,12 @@ export async function openQuickAdd(ctx) {
   const press = (k) => {
     err.textContent = "";
     if (k === "back") typed = typed.slice(0, -1);
-    else if (k === "." || k === ",") { if (!/[.,]/.test(typed) && typed.length < 9) typed += k; }
-    else if (/^\d$/.test(k) && typed.length < 10) { if (!(typed === "" && k === "0")) typed += k; }
+    else if (k === "." || k === ",") { if (!/[.,]/.test(typed) && qaDigitCount(typed) < QA_MAX_DIGITS) typed += k; }
+    else if (/^\d$/.test(k)) {
+      if (typed === "" && k === "0") { /* bastaki 0 sayilmaz */ }
+      else if (qaDigitCount(typed) < QA_MAX_DIGITS) typed += k;
+      else err.textContent = t("amount.tooBig"); // sessizce yutulmaz: ust sinira gelindi
+    }
     paint();
   };
 

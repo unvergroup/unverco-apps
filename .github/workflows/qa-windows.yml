@@ -80,6 +80,8 @@ jobs:
       - name: Denetimlerin kendi testi
         run: python qa/selftest.py ${{ matrix.engine }} ${{ matrix.channel }}
       - name: Windows QA
+        env:
+          QA_STEP_MS: ${{ matrix.browser == 'firefox' && '20000' || '8000' }}
         run: python qa/web/run_web.py --engine ${{ matrix.engine }} --channel "${{ matrix.channel }}" --label ${{ matrix.browser }}-windows --runner windows-latest --apps "${{ github.event.inputs.apps }}" --out qa-out/windows-${{ matrix.browser }}
       - name: Rapor (artifact'siz, log'a tam metin)
         if: always()

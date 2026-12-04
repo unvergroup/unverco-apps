@@ -4,11 +4,14 @@
 import { h, btn, field, openDialog } from "../../../core/ui.js";
 import { icon } from "../../../core/icons.js";
 import { isIsoDate } from "../../../core/dates.js";
+import { moneyTooBig } from "../../../core/money.js";
+import { MAX_AMOUNT } from "../logic/schema.js";
 import { addToFund, archiveFund, recordDebtPayment, removeDebt, saveDebt, saveFund, spendFromFund } from "../logic/actions.js";
 import { fundSaved, fundShareAt } from "../logic/engine.js";
 import { payTimeline } from "../logic/schedule.js";
 import { debtBalance, debtProgress, linkedDue, payoffEstimate } from "../logic/debts.js";
 import { bar, disclaimerNote, emptyState, hello, md, monthName, money, plainMoney, readMoney } from "./common.js";
+import { amountErrorKey } from "../logic/amount.js";
 
 export async function mountGoals(ctx, root, { state, today }) {
   const { t } = ctx.i18n;
@@ -90,10 +93,10 @@ function openDebtForm(ctx, state, debt) {
     let bad = false;
     const need = (fl, ok, key) => { fl.setError(ok ? "" : t(key)); if (!ok) bad = true; };
     need(name, name.input.value.trim().length > 0, "bills.err.name");
-    need(start, Number.isInteger(s) && s > 0, "setup.err.amount");
-    need(balance, Number.isInteger(b) && b >= 0, "debt.err.zeroOrMore");
+    need(start, Number.isInteger(s) && s > 0 && s <= MAX_AMOUNT, amountErrorKey(start.input.value, s));
+    need(balance, Number.isInteger(b) && b >= 0 && b <= MAX_AMOUNT, moneyTooBig(balance.input.value) || b > MAX_AMOUNT ? "amount.tooBig" : "debt.err.zeroOrMore");
     need(apr, Number.isInteger(a) && a >= 0 && a <= 10000, "debt.err.apr");
-    need(min, Number.isInteger(m) && m >= 0, "debt.err.zeroOrMore");
+    need(min, Number.isInteger(m) && m >= 0 && m <= MAX_AMOUNT, moneyTooBig(min.input.value) || m > MAX_AMOUNT ? "amount.tooBig" : "debt.err.zeroOrMore");
     if (bad) { d.body.querySelector('[aria-invalid="true"]')?.focus(); return; }
     try {
       await ctx.change(() => saveDebt(ctx.store, debt?.id, { name: name.input.value, startBalanceMinor: s, balanceMinor: b, aprBp: a, minPaymentMinor: m, billId: bill.input.value }));
@@ -110,15 +113,18 @@ function openDebtPayment(ctx, state, debt, today) {
   const amt = field({ label: t("debt.amount"), id: "dp-amount", value: debt.minPaymentMinor ? plainMoney(debt.minPaymentMinor) : "", attrs: { inputmode: "decimal", autocomplete: "off" }, hint: t("debt.payHint") });
   const date = field({ label: t("tx.date"), id: "dp-date", type: "date", value: today });
   const box = due ? h("input", { type: "checkbox", id: "dp-bill", checked: true }) : null;
-  d.body.append(amt.el, date.el, box ? h("label", { class: "check", for: "dp-bill" }, box, t("debt.alsoBill", { bill: due.bill.name, date: md(ctx, due.due) })) : null);
+  d.body.append(...[amt.el, date.el, box ? h("label", { class: "check", for: "dp-bill" }, box, t("debt.alsoBill", { bill: due.bill.name, date: md(ctx, due.due) })) : null].filter(Boolean)); // null yerel append'te "null" METNI olur
   d.foot.append(btn({ label: t("common.cancel"), id: "dp-cancel", onClick: () => d.close() }), btn({ label: t("debt.record"), cls: "primary", id: "dp-save", onClick: async () => {
     const v = readMoney(amt.input.value);
-    if (!(Number.isInteger(v) && v > 0)) { amt.setError(t("setup.err.amount")); return; }
+    const ak = amountErrorKey(amt.input.value, v);
+    if (ak) { amt.setError(t(ak)); return; }
+    const left = debtBalance(debt, state.transactions);
+    if (v > left) { amt.setError(t("debt.err.over", { amount: money(ctx, left) })); return; }
     if (!isIsoDate(date.input.value)) { date.setError(t("setup.err.date")); return; }
     try {
       await ctx.change(() => recordDebtPayment(ctx.store, debt.id, { amountMinor: v, date: date.input.value, linkDue: box && box.checked ? due.due : "" }), t("debt.recorded"));
       d.close(true); ctx.refresh();
-    } catch (e) { ctx.fail(e); }
+    } catch (e) { if (e.code === "over_debt") amt.setError(t("debt.err.over", { amount: money(ctx, e.balanceMinor ?? 0) })); else ctx.fail(e); }
   } }));
   amt.input.focus();
 }
@@ -145,8 +151,8 @@ export function openFundForm(ctx, fund) {
     let bad = false;
     const need = (fl, ok, key) => { fl.setError(ok ? "" : t(key)); if (!ok) bad = true; };
     need(name, name.input.value.trim().length > 0, "bills.err.name");
-    need(target, Number.isInteger(tg) && tg >= 0 && (mode.input.value !== "toDate" || tg > 0), "fund.err.target");
-    if (mode.input.value === "fixed") need(per, Number.isInteger(p) && p > 0, "setup.err.amount");
+    need(target, Number.isInteger(tg) && tg >= 0 && tg <= MAX_AMOUNT && (mode.input.value !== "toDate" || tg > 0), moneyTooBig(target.input.value) || tg > MAX_AMOUNT ? "amount.tooBig" : "fund.err.target");
+    if (mode.input.value === "fixed") need(per, Number.isInteger(p) && p > 0 && p <= MAX_AMOUNT, amountErrorKey(per.input.value, p) || "amount.tooBig");
     else need(date, isIsoDate(date.input.value) && date.input.value > ctx.today(), "fund.err.date");
     if (bad) return;
     try { await ctx.change(() => saveFund(ctx.store, fund?.id, { name: name.input.value, mode: mode.input.value, perPeriodMinor: mode.input.value === "fixed" ? p : 0, targetMinor: tg, targetDate: date.input.value })); d.close(true); ctx.refresh(); } catch (e) { ctx.fail(e); }
@@ -162,7 +168,8 @@ export function openFundMoney(ctx, fund, kind, today) {
   d.body.append(...[amt.el, note?.el].filter(Boolean)); // null yerel append'te "null" METNI olur
   d.foot.append(btn({ label: t("common.cancel"), id: "fm-cancel", onClick: () => d.close() }), btn({ label: t("common.save"), cls: "primary", id: "fm-save", onClick: async () => {
     const v = readMoney(amt.input.value);
-    if (!(Number.isInteger(v) && v > 0)) { amt.setError(t("setup.err.amount")); return; }
+    const ak = amountErrorKey(amt.input.value, v);
+    if (ak) { amt.setError(t(ak)); return; }
     try {
       if (kind === "add") await ctx.change(() => addToFund(ctx.store, fund.id, v, today));
       else await ctx.change(() => spendFromFund(ctx.store, fund.id, { amountMinor: v, date: today, note: note.input.value || fund.name }));

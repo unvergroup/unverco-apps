@@ -48,6 +48,57 @@ function append(el, children) {
 let uid = 0;
 export const nextId = (p = "id") => `${p}-${++uid}`;
 
+// Acik <dialog>'lar: ekran (rota) degisince HEPSI iptal sayilip kapanir (yoksa eski ekranin penceresi yeni ekranda kalir).
+// Onay penceresi baska bir pencerenin ustunde acilacaksa alttaki gecici kapatilir (askiya alinir) ve onay bitince ayni haliyle (girilenler dahil) geri acilir:
+// ekranda hep tek pencere vardir. Askidaki pencerenin "close" olayi yok sayilir (dataset.suspended).
+const openDialogs = new Set();
+const suspendedDialogs = new Set();
+export const abortedDialogs = new WeakSet(); // ekran degisimiyle kapatilanlar (kullanici "Iptal" demedi)
+export const isSuspended = (dlg) => dlg.dataset.suspended === "1";
+export function trackDialog(dlg) {
+  openDialogs.add(dlg);
+  dlg.addEventListener("close", () => { if (!isSuspended(dlg)) openDialogs.delete(dlg); });
+  return dlg;
+}
+/** Acik (ve askidaki) tum pencereleri iptal ederek kapatir. Doner: kapatilan sayisi. */
+export function closeAllDialogs() {
+  const list = [...openDialogs, ...suspendedDialogs];
+  openDialogs.clear();
+  for (const dlg of list) {
+    abortedDialogs.add(dlg);
+    const wasSuspended = suspendedDialogs.delete(dlg);
+    delete dlg.dataset.suspended;
+    try { dlg.close("cancel"); } catch { /* zaten kapali */ }
+    dlg.remove();
+    if (wasSuspended) dlg.dispatchEvent(new Event("close")); // askidaki pencerenin sozu da cozulsun
+  }
+  return list.length;
+}
+function suspendOthers(except) {
+  const mine = [];
+  for (const dlg of openDialogs) {
+    if (dlg === except || !dlg.open) continue;
+    dlg.dataset.suspended = "1";
+    suspendedDialogs.add(dlg);
+    const rec = { dlg, fired: false };
+    dlg.addEventListener("close", () => { rec.fired = true; }, { once: true }); // bayrak, close olayi islenene kadar kalir
+    dlg.close("suspend");
+    mine.push(rec);
+  }
+  // Geri acma: onay kapanirken SENKRON (onay sozu cozulmeden once), yoksa onay sonrasi "pencereyi kapat" cagrisi bos kalirdi.
+  const reopen = (rec) => {
+    if (!suspendedDialogs.delete(rec.dlg) || !rec.dlg.isConnected) return; // ekran degisti: closeAllDialogs zaten kapatti
+    delete rec.dlg.dataset.suspended;
+    rec.dlg.showModal();
+  };
+  return () => {
+    for (const rec of mine) {
+      if (rec.fired) reopen(rec);
+      else rec.dlg.addEventListener("close", () => reopen(rec), { once: true });
+    }
+  };
+}
+
 // exportAction: bu dugme yazdirir ya da dosya indirir; onizleme kipinde core/preview.js bunu kapatir.
 export function button({ label, variant = "secondary", type = "button", onClick, ariaLabel, disabled, id, exportAction = false, icon, glyph } = {}) {
   // icon: "back" | "prev" (metinden once) | "next" (sonra); yon simgesini CSS cizer ve RTL'de aynalar (metne ok karakteri yazilmaz)
@@ -232,12 +283,16 @@ export function confirmDialog({ title, message, confirmLabel, cancelLabel, dange
         )
       )
     );
+    trackDialog(dlg);
+    const resume = suspendOthers(dlg);
     dlg.addEventListener("close", () => {
-      const confirmed = dlg.returnValue === "ok";
+      const aborted = abortedDialogs.has(dlg);
+      const confirmed = !aborted && dlg.returnValue === "ok";
       const checked = box ? box.checked : false;
       const checked2 = box2 ? box2.checked : false;
       dlg.remove();
-      resolve({ confirmed, checked, checked2 });
+      if (!aborted) resume();
+      resolve({ confirmed, checked, checked2, aborted });
     });
     document.body.append(dlg);
     dlg.showModal();

@@ -6,6 +6,9 @@ import argparse, io, json, pathlib, sys, time
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "lib"))
 from qa_common import *  # noqa
 from playwright.sync_api import sync_playwright
+import os
+# Adim bekleme siniri: Windows Firefox kosucusu yavas (ilk acilis 8 sn'yi asip urunle ilgisiz KALDI veriyordu); is akisi QA_STEP_MS ile buyutur.
+STEP_MS = int(os.environ.get("QA_STEP_MS", "8000"))
 
 PRINT_STUB = ("window.__printed = 0; window.print = function () { window.__printed += 1; };"
               "document.addEventListener('securitypolicyviolation', function (e) { console.error('CSP ihlali: ' + e.violatedDirective + ' engellenen=' + e.blockedURI + ' ornek=' + (e.sample || '') + ' kaynak=' + e.sourceFile + ':' + e.lineNumber); }, true);")
@@ -56,7 +59,7 @@ class Runner:
         if "goto" in s:
             pg.evaluate("h => { location.hash = h; }", s["goto"])
         if "select" in s:
-            pg.select_option(s["select"][0], s["select"][1], timeout=8000)
+            pg.select_option(s["select"][0], s["select"][1], timeout=STEP_MS)
         if "click" in s:
             if not s.get("rapid"):
                 gap = time.time() - last[0]
@@ -64,12 +67,12 @@ class Runner:
                     time.sleep(0.9 - gap)
             sels = s["click"] if isinstance(s["click"], list) else [s["click"]]
             pick = next((x for x in sels if pg.locator(x).first.is_visible()), sels[0])
-            pg.click(pick, timeout=8000)
+            pg.click(pick, timeout=STEP_MS)
             last[0] = time.time()
         if "wait" in s:
-            pg.wait_for_selector(s["wait"], state="attached", timeout=8000)
+            pg.wait_for_selector(s["wait"], state="attached", timeout=STEP_MS)
         if "waitGone" in s:
-            pg.wait_for_selector(s["waitGone"], state="detached", timeout=8000)
+            pg.wait_for_selector(s["waitGone"], state="detached", timeout=STEP_MS)
         if "sleep" in s:
             pg.wait_for_timeout(s["sleep"])
 
@@ -107,7 +110,7 @@ class Runner:
         repro = repro_text(app, pname, eng, self.res.env)
         ctx = self.new_ctx(prof)
         pg = ctx.new_page()
-        pg.set_default_timeout(8000)
+        pg.set_default_timeout(STEP_MS)
         logs = []
         self.offline_now = False
         self.attach_logs(pg, logs)
@@ -191,7 +194,7 @@ class Runner:
                 pg.wait_for_timeout(500)
                 before = pg.inner_text(cfg["probe"]).strip()
             pg.reload(wait_until="load")
-            pg.wait_for_selector(cfg["ready"], state="attached", timeout=8000)
+            pg.wait_for_selector(cfg["ready"], state="attached", timeout=STEP_MS)
             pg.wait_for_timeout(500)
             after = pg.inner_text(cfg["probe"]).strip()
             for _ in range(12):  # yavas motor (Windows Firefox): yeniden cizim bitene kadar bekle; esitlik sarti degismez
@@ -245,7 +248,7 @@ class Runner:
                 for name, kw in PAPERS:
                     if name not in pr.get("papers", [n for n, _ in PAPERS]): continue
                     pg.goto(f"{self.base}{app['dir']}/", wait_until="load")
-                    pg.wait_for_selector(app["offline"]["ready"], state="attached", timeout=8000)
+                    pg.wait_for_selector(app["offline"]["ready"], state="attached", timeout=STEP_MS)
                     pg.emulate_media(media="screen")
                     for s in pr["steps"]:
                         self.step(pg, s, last)

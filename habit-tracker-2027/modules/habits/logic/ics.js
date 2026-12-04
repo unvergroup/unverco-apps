@@ -54,8 +54,8 @@ export function firstDate(habit, today) {
 }
 const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
-export function buildIcs(habits, { today = localIso(), now = new Date(), alarmText = "Habit reminder" } = {}) {
-  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//UNVERCO//Habit Tracker 1.0//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+export function buildIcs(habits, { today = localIso(), now = new Date(), alarmText = "Habit reminder", version = "1.1.1" } = {}) {
+  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", `PRODID:-//UNVERCO//Habit Tracker ${String(version).replace(/[^0-9.]/g, "")}//EN`, "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
   for (const h of habits) {
     if (h.archived || !/^([01]\d|2[0-3]):[0-5]\d$/.test(h.reminder || "") || !SAFE_ID.test(String(h.id))) continue;
     const day = firstDate(h, today).replace(/-/g, "");

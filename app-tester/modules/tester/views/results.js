@@ -68,7 +68,7 @@ export async function mountResults(ctx, root, id) {
     h("section", { class: "card summary-card" },
       h("div", { class: "summary-top" }, verdictBadge(t, ev.verdict), h("p", { class: "verdict-explain", text: t(`${VERDICT_KEY[ev.verdict]}.text`) })),
       ev.adjusted ? h("p", { class: "banner banner-warn", role: "status", text: t(`verdict.adjusted.${ev.reason}`) }) : null,
-      counts(t, d.summary),
+      counts(t, d.summary, ctx.i18n.formatNumber),
       metaList(ctx, entry)),
     h("h2", { id: "failures-h", text: i18n.tn("results.failures", all.length) }),
     all.length ? h("div", { class: "filters", role: "group", "aria-label": t("results.filters") },

@@ -37,6 +37,7 @@ export default {
   "badge.earned": "Badge earned: {name}",
   "nudge.backup": "Last backup {n} days ago.",
   "nudge.backup.one": "Last backup {n} day ago.",
+  "nudge.backupBtn": "Back up now",
   "msg.restLimit": "No rest days left. You set {n} for this challenge.",
   "msg.activeLimit": "You already have 10 active challenges. Finish or archive one to start another.",
   "msg.demoLimit": "This preview keeps one active challenge at a time.",

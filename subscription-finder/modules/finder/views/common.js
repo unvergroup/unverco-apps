@@ -41,6 +41,15 @@ export const glueAround = (s, amount) => {
   const j = i + amount.length;
   return str.slice(0, i).replace(/ $/, "\u00a0") + amount + str.slice(j).replace(/^ /, "\u00a0");
 };
+// Kart yillik satiri: tutar kendi icinde butun (para birimi bitisik), yanindaki sozcuk grubu ("par an", "a year") kendi icinde butun;
+// ikisi arasindaki TEK bosluk kirilabilir: dar kartta "185,88 $US" / "par an" iki satira iner, sutun daralir (gorsel son kontrol).
+export const yearLine = (s, amount) => {
+  const str = String(s ?? ""), i = amount ? str.indexOf(amount) : -1;
+  if (i < 0) return str;
+  const glue = (x) => x.trim().replace(/ /g, "\u00a0");
+  const b = str.slice(0, i), a = str.slice(i + amount.length);
+  return glue(b) + (/ $/.test(b) ? " " : "") + amount + (/^ /.test(a) ? " " : "") + glue(a);
+};
 export const glueNum = (s) => String(s ?? "").replace(/(\d) (?=\S)/g, "$1\u00a0").replace(/(\S) (?=\d)/g, "$1\u00a0");
 
 /** CSV hucresi guvenligi: =,+,-,@ ile baslayan metnin onune ' konur (formul enjeksiyonu). Ayrac ("," ya da ";"), tirnak ya da satir sonu iceren hucre tirnaklanir (virgullu ondalik ";" ayracta tirnaksiz kalir). */

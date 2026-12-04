@@ -251,7 +251,7 @@ export default {
   "doc.restLetter": "D",
   "rem.h": "Lembretes",
   "rem.text": "O calendário do seu celular vai lembrar você. Este app não pode enviar notificações.",
-  "rem.btn": "Baixar lembretes de calendário (.ics)",
+  "rem.btn": "Baixar lembretes (.ics)",
   "rem.how": "Defina um horário de lembrete em um hábito (Hábitos > Editar), baixe o arquivo e abra. Seu calendário cria um evento repetido para cada hábito.",
   "rem.none": "Nenhum hábito tem horário de lembrete. Adicione em Hábitos > Editar.",
   "rem.done": "Arquivo de calendário pronto: {n} lembretes.",

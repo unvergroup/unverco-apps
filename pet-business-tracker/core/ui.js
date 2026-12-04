@@ -48,6 +48,26 @@ function append(el, children) {
 let uid = 0;
 export const nextId = (p = "id") => `${p}-${++uid}`;
 
+// Acik <dialog>'lar: ekran (rota) ya da dil degisince HEPSI iptal sayilip kapanir (yoksa eski ekranin penceresi yeni ekranda kalir).
+const openDialogs = new Set();
+const abortedDialogs = new WeakSet(); // ekran degisimiyle kapatilanlar (kullanici "Iptal" demedi)
+export function trackDialog(dlg) {
+  openDialogs.add(dlg);
+  dlg.addEventListener("close", () => openDialogs.delete(dlg));
+  return dlg;
+}
+/** Acik tum pencereleri iptal ederek kapatir (confirmDialog: confirmed false; form: kaydedilmedi). Doner: kapatilan sayisi. */
+export function closeAllDialogs() {
+  const list = [...openDialogs];
+  for (const dlg of list) {
+    openDialogs.delete(dlg);
+    abortedDialogs.add(dlg);
+    try { dlg.close("cancel"); } catch { /* zaten kapali */ }
+    dlg.remove(); // DOM'dan hemen kalkar; "close" olayi sozu cozer, hicbir Promise asili kalmaz
+  }
+  return list.length;
+}
+
 // exportAction: bu dugme yazdirir ya da dosya indirir; onizleme kipinde core/preview.js bunu kapatir.
 export function button({ label, variant = "secondary", type = "button", onClick, ariaLabel, disabled, id, exportAction = false, icon, glyph } = {}) {
   // icon: "back" | "prev" (metinden once) | "next" (sonra); yon simgesini CSS cizer ve RTL'de aynalar (metne ok karakteri yazilmaz)
@@ -232,12 +252,13 @@ export function confirmDialog({ title, message, confirmLabel, cancelLabel, dange
         )
       )
     );
+    trackDialog(dlg);
     dlg.addEventListener("close", () => {
       const confirmed = dlg.returnValue === "ok";
       const checked = box ? box.checked : false;
       const checked2 = box2 ? box2.checked : false;
       dlg.remove();
-      resolve({ confirmed, checked, checked2 });
+      resolve({ confirmed: confirmed && !abortedDialogs.has(dlg), checked, checked2, aborted: abortedDialogs.has(dlg) });
     });
     document.body.append(dlg);
     dlg.showModal();

@@ -39,6 +39,8 @@ export function field({ label, id = nextId(), type = "text", value = "", hint, a
   const err = h("p", { class: "field-error", id: `${id}-err`, role: "alert" });
   const hintEl = hint ? h("p", { class: "field-hint", id: `${id}-hint`, text: hint }) : null;
   input.setAttribute("aria-describedby", [hintEl ? hintEl.id : "", err.id].filter(Boolean).join(" "));
+  // Duzeltme yazilmaya baslayinca eski kirmizi hata kalkar (kayit denemesi yeniden dogrular).
+  input.addEventListener("input", () => { if (err.textContent) { err.textContent = ""; input.setAttribute("aria-invalid", "false"); } });
   return {
     el: h("div", { class: "field" }, h("label", { for: id, text: label }), input, hintEl, err),
     input,
@@ -73,6 +75,8 @@ export function openDialog({ title, id, sheet = false, closeLabel = "Close", onC
     sheet ? h("div", { class: "grab", "aria-hidden": "true" }) : null,
     h("div", { class: "dlg-head" }, h("h2", { id: titleId, text: title }), h("button", { type: "button", class: "iconbtn", id: id ? `${id}-close` : undefined, "aria-label": closeLabel, on: { click: () => close() } }, icon("x"))),
     body, foot);
+  // Kok onlem: yerel append(null) ekrana "null" METNI yazar; pencere govdesi/alt cubuguna eklenen null/undefined/false suzulur.
+  for (const part of [body, foot]) { const native = part.append.bind(part); part.append = (...n) => native(...n.flat().filter((x) => x !== null && x !== undefined && x !== false)); }
   let resolve;
   const done = new Promise((r) => { resolve = r; });
   let closed = false;
@@ -91,11 +95,27 @@ export function openDialog({ title, id, sheet = false, closeLabel = "Close", onC
   return { dialog, body, foot, close, done };
 }
 
+/** Acik tum pencereleri iptal ederek kapatir (ekran/rota degisince). Doner: kapatilan sayi. */
+const parked = new Set(); // onay sorulurken DOM'dan gecici alinan pencereler (confirmDialog)
+export function closeAllDialogs() {
+  const list = [...document.querySelectorAll("dialog"), ...parked];
+  parked.clear();
+  for (const d of list) d.dispatchEvent(new Event("cancel", { cancelable: true })); // openDialog'un cancel dinleyicisi close() cagirir (Promise cozulur, DOM'dan kalkar)
+  for (const d of list) if (d.isConnected) { if (d.open) d.close(); d.remove(); }
+  return list.length;
+}
+
 export async function confirmDialog({ title, message, confirmLabel, cancelLabel, danger = true, closeLabel }) {
+  // Ayni anda tek pencere: onay sorulurken altta acik pencere gizlenir, onaydan sonra geri gelir (iptal ederse formu kaybolmaz).
+  const below = [...document.querySelectorAll("dialog[open]")];
+  for (const o of below) { o.close(); o.remove(); parked.add(o); } // DOM'da kapali yetim pencere kalmaz
   const d = openDialog({ title, id: "confirm-dlg", closeLabel });
   d.body.append(h("p", { text: message }));
   const ok = btn({ label: confirmLabel, cls: danger ? "danger" : "primary", id: "confirm-ok", onClick: () => d.close(true) });
   d.foot.append(btn({ label: cancelLabel, id: "confirm-cancel", onClick: () => d.close(false) }), ok);
   ok.focus();
-  return (await d.done) === true;
+  const yes = (await d.done) === true;
+  // Iptalde (rota ayniysa) alttaki pencere geri gelir; "evet"te GERI ACILMAZ (silinecek form bir an gorunup titremesin).
+  for (const o of below) if (parked.delete(o) && !yes) { document.body.append(o); o.showModal(); }
+  return yes;
 }

@@ -143,7 +143,7 @@ body:has(.home-hero) { --content: 72rem; }
   border-radius: var(--r-m); border: 1px solid var(--border); background: var(--surface); color: var(--text);
   font: inherit; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer;
   box-shadow: 0 1px 2px rgba(2, 8, 28, .35); transition: background-color .12s, border-color .12s, box-shadow .12s, transform .06s;
-  max-inline-size: 100%; overflow-wrap: break-word; hyphens: auto;
+  max-inline-size: 100%; white-space: nowrap; hyphens: none; /* tek satir: uzun dilde dugme 2 satira inmez; sigmazsa kardes dugmeler alt satira gecer, metinler sigacak kadar kisadir */
 }
 .btn:hover:not(:disabled) { border-color: var(--border-strong); background-color: var(--surface-2); }
 .btn:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
@@ -311,6 +311,14 @@ html { scroll-padding-bottom: var(--toast-space, 0px); } /* bildirim varken odak
 #notice-bar:empty, #backup-bar:empty, #pwa-bar:empty { display: none; }
 #notice-bar, #pwa-bar, #backup-bar { max-inline-size: var(--content); margin-inline: auto; padding-inline: var(--space-4); }
 #backup-bar .banner, #pwa-bar .banner { margin-inline: 0; }
+#pwa-bar .btn { white-space: normal; } /* serit dugmeleri dar ekranda gerekirse 2 satira iner, metin dugmeden tasmaz */
+/* Orta genislik (tablet): tablo hucre dolgusu daralir; gider tablosunun islem sutunu (Editar / Eliminar) kesilmez, aciklama harf ortasindan kirilmaz */
+@media (min-width: 561px) and (max-width: 1100px) {
+  .data-table th, .data-table td { padding-inline: var(--space-2); }
+  .exp-list .data-table td, .exp-list .data-table th { overflow-wrap: normal; word-break: normal; }
+  .exp-list .data-table th { white-space: normal; } /* uzun baslik ("Mode de paiement") iki satira iner */
+  .exp-list .data-table td .exp-actions .btn { padding-inline: var(--space-3); }
+}
 .banner-info { border-inline-start-color: var(--primary); background: var(--primary-tint); }
 .app-main { padding-block-end: calc(var(--nav-h) + 7rem); } /* alt gezinme + "+" dugmesi icerigi ortmesin */
 
@@ -411,11 +419,14 @@ html { scroll-padding-bottom: var(--toast-space, 0px); } /* bildirim varken odak
 .cal-bar { display: flex; flex-direction: column; gap: var(--space-2); margin-block-end: var(--space-3); }
 .cal-nav { display: flex; align-items: center; gap: var(--space-2); justify-content: space-between; }
 .cal-title { margin: 0; flex: 1; text-align: center; font-size: 1.25rem; text-transform: capitalize; }
+.cal-nav .btn { flex: 0 0 3.5rem; } /* ok dugmeleri sabit genislik: baslik ("December 2026") harf ortasindan kirilmasin */
+.cal-title { overflow-wrap: normal; min-inline-size: 0; }
 .cal-head, .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .cal-head span { text-align: center; font-size: var(--fs-xs); font-weight: 700; color: var(--muted); padding-block: var(--space-1); text-transform: capitalize; }
 .cal-cell { min-block-size: 3.25rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: var(--space-1); border: 1px solid var(--border); border-radius: var(--r-m); background: var(--surface); cursor: pointer; font-variant-numeric: tabular-nums; }
 .cal-cell:hover { border-color: var(--border-strong); }
-.cal-out { opacity: .45; }
+.cal-out .cal-num { color: var(--muted); } /* ay disi gunler: opaklik DEGIL soluk renk (opaklik sayiyi 3.25:1'e dusuruyordu); muted >= 5:1 */
+.cal-out .cal-dots { opacity: .6; }
 .cal-today .cal-num { color: var(--primary); font-weight: 800; }
 .cal-today { border-color: var(--primary); }
 .cal-cell[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--primary-text); }
@@ -562,10 +573,10 @@ html { scroll-padding-bottom: var(--toast-space, 0px); } /* bildirim varken odak
 .rem-badges { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-block-start: var(--space-1); }
 .rem-sent-at, .rem-nocontact { margin: 0; }
 .rem-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.rem-actions .btn { flex: 1 1 7rem; }
+.rem-actions .btn { flex: 1 1 auto; } /* tek satir dugme: icerik kadar taban, sigmazsa alt satira gecer */
 .rem-who { display: flex; align-items: center; gap: var(--space-3); margin: 0; }
 .rem-who > span { min-inline-size: 0; }
-.rem-channels .btn { flex: 1 1 7rem; }
+.rem-channels .btn { flex: 1 1 auto; }
 @media (min-width: 720px) {
   .rem-card { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--space-4); }
   .rem-info { flex: 1 1 14rem; }
@@ -654,7 +665,7 @@ h3 { letter-spacing: -.012em; }
 /* ---------- Gelir | Giderler | Kasa (feat-019) ---------- */
 /* Bolum secici: uc esit sutun, etiket sarar (320 px'te kirpilmaz, ic kaydirma cubugu yok). Renkler mevcut degiskenlerden. */
 .tabs.fin-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1); overflow: visible; }
-.fin-tabs .tab { flex: none; min-inline-size: 0; padding-inline: var(--space-1); text-align: center; white-space: normal; overflow-wrap: anywhere; line-height: 1.2; padding-block: var(--space-1); }
+.fin-tabs .tab { flex: none; min-inline-size: 0; padding-inline: var(--space-1); text-align: center; white-space: nowrap; overflow-wrap: normal; hyphens: none; line-height: 1.2; padding-block: var(--space-1); }
 .income-note { margin: 0 0 var(--space-3); color: var(--muted); font-size: var(--fs-s); }
 .card.booked-card { text-align: center; }
 .booked-total, .exp-total, .cash-pending { margin: 0; font-size: clamp(1.5rem, 1.2rem + 1.6vw, 2rem); font-weight: 750; font-variant-numeric: tabular-nums lining-nums; letter-spacing: -.01em; overflow-wrap: anywhere; color: var(--heading); }

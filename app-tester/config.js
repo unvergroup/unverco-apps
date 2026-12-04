@@ -5,7 +5,7 @@ export default Object.freeze({
   mode: "full",
   storagePrefix: "unverco-app-tester",
   fileSlug: "app-tester", // indirilen dosya adlarinda (disa aktarim, yazdirma)
-  version: "1.1.0",
+  version: "1.1.1",
   released: "2026-12-03", // surumun yayin tarihi (dist-web/version.json "date")
   schemaVersion: 1,
   updateApp: "app-tester", // version.json "app" alani

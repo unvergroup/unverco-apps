@@ -234,7 +234,7 @@ export default {
   "print.year": "年份",
   "print.month": "月份",
   "print.paper": "纸张",
-  "print.letter": "Letter",
+  "print.letter": "美国信纸 (Letter)",
   "print.a4": "A4",
   "print.myYear": "我的年度",
   "print.myMonth": "我的月度",

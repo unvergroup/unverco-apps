@@ -64,6 +64,15 @@ export function toast(message, { kind = "info", action, timeout, closeLabel = "C
 export const clearToasts = () => region()?.replaceChildren();
 
 // ---- Pencere ----
+// Acik pencereler: ekran (rota) degisince HEPSI iptal sayilip kapanir ve DOM'dan kalkar (kural 33; AutoLog 1.1.1 deseni).
+const openDialogs = new Set();
+/** Acik tum pencereleri kapatir (done: null cozulur). Doner: kapatilan sayisi. */
+export function closeAllDialogs() {
+  const list = [...openDialogs];
+  for (const close of list) close();
+  return list.length;
+}
+
 /** Modal pencere (dialog). sheet: true -> telefonda alttan acilan panel. -> { dialog, body, foot, close, done } */
 export function openDialog({ title, id, sheet = false, closeLabel = "Close", onClose }) {
   const titleId = nextId("dlg");
@@ -79,6 +88,7 @@ export function openDialog({ title, id, sheet = false, closeLabel = "Close", onC
   const close = (value = null) => {
     if (closed) return;
     closed = true;
+    openDialogs.delete(close);
     if (dialog.open) dialog.close();
     dialog.remove();
     if (onClose) onClose(value);
@@ -86,6 +96,7 @@ export function openDialog({ title, id, sheet = false, closeLabel = "Close", onC
   };
   dialog.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
   dialog.addEventListener("click", (e) => { if (e.target === dialog) close(); }); // arka plana tik
+  openDialogs.add(close);
   document.body.append(dialog);
   dialog.showModal();
   return { dialog, body, foot, close, done };

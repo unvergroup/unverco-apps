@@ -164,6 +164,8 @@ export default {
   "hidden.restored": "{name} wird wieder vorgeschlagen.",
 
   "detail.sum": "{amount} {freq} · {month} pro Monat · {year} pro Jahr",
+  "detail.sumMonthly": "{amount} {freq} · {year} pro Jahr",
+  "detail.sumYearly": "{amount} {freq} · {month} pro Monat",
   "detail.priceUp": "Der Preis ist von {from} auf {to} gestiegen.",
   "detail.trial": "Die erste Abbuchung war eine Testphase oder ein sehr kleiner Betrag. Danach begann der volle Preis.",
   "detail.duplicate": "Eine zweite Abbuchung am {date} sieht nach einer Doppelbuchung im selben Zeitraum aus.",
