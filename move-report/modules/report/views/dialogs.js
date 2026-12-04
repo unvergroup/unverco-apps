@@ -134,6 +134,7 @@ export function openSignatureDialog(ctx, report, role) {
   });
 }
 
+const ASK_DELETE = Symbol("ask-delete");
 /** Buyuk fotograf. opts.onDelete verilirse "Delete photo" gorunur. */
 export async function openPhotoViewer(ctx, id, { caption = "", onDelete = null } = {}) {
   const { t } = ctx.i18n;
@@ -145,6 +146,11 @@ export async function openPhotoViewer(ctx, id, { caption = "", onDelete = null }
   d.body.append(h("img", { class: "photo-big", id: "photo-big", src: url, alt: caption || t("photo.title") }),
     h("p", { class: "muted", id: "photo-when", text: `${meta.source === "file" ? t("photo.taken") : t("photo.added")}${t("punct.colon")}${formatWhen(meta.takenAt, ctx.i18n.locale)}${meta.stamped ? ` · ${t("photo.stamped")}` : ""}` }),
     h("p", { class: "muted small", text: `${meta.w} × ${meta.h} px · ${t("photo.hash")}${t("punct.colon")}${meta.hash.slice(0, 12)}` }));
-  d.foot.append(onDelete ? btn({ label: t("photo.delete"), cls: "danger", icon: "trash", id: "photo-delete", onClick: async () => { if (await ctx.confirm({ title: t("photo.delete"), message: t("photo.deleteMsg"), confirmLabel: t("common.delete") })) { await onDelete(); d.close(true); } } }) : null, btn({ label: t("common.close"), id: "photo-close", onClick: () => d.close(false) }));
-  return d.done;
+  d.foot.append(onDelete ? btn({ label: t("photo.delete"), cls: "danger", icon: "trash", id: "photo-delete", onClick: () => d.close(ASK_DELETE) }) : null, btn({ label: t("common.close"), id: "photo-close", onClick: () => d.close(false) }));
+  const res = await d.done;
+  if (res !== ASK_DELETE) return res;
+  // Tek pencere kurali: goruntuleyici kapandi, onay tek basina sorulur; vazgecilirse (ve rota ayniysa) goruntuleyici geri acilir.
+  const hash = location.hash;
+  if (await ctx.confirm({ title: t("photo.delete"), message: t("photo.deleteMsg"), confirmLabel: t("common.delete") })) { await onDelete(); return true; }
+  return location.hash === hash ? openPhotoViewer(ctx, id, { caption, onDelete }) : false;
 }

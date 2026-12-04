@@ -49,11 +49,12 @@ function stampOn(c, w, h, text) {
 }
 
 /** file: File | Blob (lastModified varsa cekim zamani). opts: { stamp, now } -> { meta, bytes } | ImageError */
-export async function processPhoto(file, { stamp = false, now = Date.now() } = {}) {
-  const problem = sourceProblem(file);
+export async function processPhoto(file, { stamp = false, now = Date.now(), canvas: ready = null } = {}) {
+  // ready: zaten cizilmis tuval (ornek fotograflar): JPEG'e cevirip yeniden cozme gidis-donusu atlanir (yavas telefonda 12 fotografta saniyeler)
+  const problem = ready ? null : sourceProblem(file);
   if (problem) throw new ImageError(problem, `Unsupported image: ${problem}`);
   let dec;
-  try { dec = await decode(file); } catch { throw new ImageError(/hei[cf]/i.test(file.type + file.name) ? "heic" : "decode", "The image could not be read."); }
+  try { dec = ready ? { src: ready, width: ready.width, height: ready.height, close: () => {} } : await decode(file); } catch { throw new ImageError(/hei[cf]/i.test(file.type + file.name) ? "heic" : "decode", "The image could not be read."); }
   const { takenAt, source } = takenAtOf(file.lastModified, now);
   try {
     const full = fitSize(dec.width, dec.height, MAX_EDGE);

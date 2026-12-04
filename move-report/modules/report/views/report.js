@@ -25,7 +25,7 @@ export async function mountReport(ctx, root, { state, params }) {
     h("a", { class: "backlink", href: "#/home", id: "back-home" }, icon("left", { size: 18 }), h("span", { text: t("nav.home") })),
     h("div", { class: "rh-top" },
       h("div", { class: "rh-title" }, h("div", { class: "rh-badges" }, typeBadge(t, report.type), report.sample ? h("span", { class: "badge sample", text: t("rep.sample") }) : null), h("h1", { text: glueNum(prop?.name ?? t("rep.property")) }),
-        h("p", { class: "muted", text: [glueNum(prop?.address ?? ""), prop?.unit ? keepTogether(t("home.unit", { unit: prop.unit })) : ""].filter(Boolean).join(" · ") || t("home.noAddress") }),
+        h("p", { class: "muted", text: [glueNum(prop?.address ?? ""), prop?.unit ? keepTogether(t("home.unit", { unit: prop.unit })) : ""].filter(Boolean).join("\u00A0· ") || t("home.noAddress") }),
         h("p", { class: "rh-meta" }, h("span", {}, icon("calendar", { size: 15 }), ` ${formatReportDate(report.date, ctx.i18n.locale)}`), h("span", {}, icon("user", { size: 15 }), ` ${report.tenant || "—"}`), h("span", {}, icon("key", { size: 15 }), ` ${report.landlord || "—"}`))),
       ring(prog.pct, { i18n: ctx.i18n, size: 92, stroke: 9, tone: "big" })),
     bar(prog.pct, "lg"),
@@ -50,6 +50,7 @@ export async function mountReport(ctx, root, { state, params }) {
   const photoIds = report.meters.map((m) => m.photo).filter(Boolean);
   const urls = await thumbUrls(ctx, photoIds);
   const meters = h("section", { class: "card glass", id: "meters-card" }, h("h2", { text: t("rep.meters") }), h("p", { class: "muted small", text: t("rep.metersHint") }));
+  const wide = typeof matchMedia === "function" && matchMedia("(min-width: 680px)").matches; // genis duzende okuma -> birim, dar duzende birim (ust satir) -> okuma: DOM = gorsel = sekme sirasi
   for (const spec of METERS) {
     const m = report.meters.find((x) => x.id === spec.id) ?? { id: spec.id, reading: "", photo: null };
     const unitId = spec.units.includes(m.unit) ? m.unit : DEFAULT_UNITS.us[spec.id];
@@ -68,7 +69,7 @@ export async function mountReport(ctx, root, { state, params }) {
     });
     meters.append(h("div", { class: "meterrow" },
       h("span", { class: "mr-icon", "aria-hidden": "true" }, icon(spec.icon, { size: 20 })), h("label", { for: `meter-${spec.id}`, text: t(`meter.${spec.id}`) }),
-      h("div", { class: "mr-input" }, input, unitControl(ctx, report, spec, unitId)),
+      h("div", { class: "mr-input" }, ...(wide ? [input, unitControl(ctx, report, spec, unitId)] : [unitControl(ctx, report, spec, unitId), input])),
       m.photo && urls[m.photo] ? h("button", { type: "button", class: "thumb sm", id: `meter-thumb-${spec.id}`, "aria-label": t("photo.view"), on: { click: () => openPhotoViewer(ctx, m.photo, { caption: t(`meter.${spec.id}`), onDelete: async () => { await mutateReport(ctx.store, report.id, (r) => ({ meters: r.meters.map((x) => (x.id === spec.id ? { ...x, photo: null } : x)) })); await ctx.photos.remove([m.photo]); ctx.refresh(); } }) } }, h("img", { src: urls[m.photo], alt: "" })) : null,
       file, btn({ icon: "camera", cls: "iconbtn", ariaLabel: t("rep.meterPhoto", { name: t(`meter.${spec.id}`) }), id: `meter-cam-${spec.id}`, onClick: () => file.click() })));
   }
@@ -93,7 +94,7 @@ export async function mountReport(ctx, root, { state, params }) {
     tiles.append(h("button", { type: "button", class: `signtile${isSigned(s) ? " signed" : ""}`, id: `sign-${role}`, on: { click: async () => { if (await openSignatureDialog(ctx, report, role) !== null) ctx.refresh(); } } },
       h("span", { class: "st-role", text: t(`sign.${role}`) }),
       isSigned(s) ? h("img", { src: s.image, alt: t("sign.alt", { name: s.name }) }) : h("span", { class: "st-empty" }, icon("pen", { size: 26 }), h("span", { text: t("sign.tap") })),
-      h("span", { class: "muted small", text: isSigned(s) ? `${s.name} · ${formatReportDate(s.date, ctx.i18n.locale)}` : t("sign.notSigned") })));
+      h("span", { class: "muted small", text: isSigned(s) ? `${s.name}\u00A0· ${formatReportDate(s.date, ctx.i18n.locale)}` : t("sign.notSigned") })));
   }
   sigs.append(tiles);
   root.append(sigs);
