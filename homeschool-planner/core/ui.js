@@ -48,6 +48,37 @@ function append(el, children) {
 let uid = 0;
 export const nextId = (p = "id") => `${p}-${++uid}`;
 
+// Acik <dialog>'lar: ekran (rota) degisince HEPSI iptal sayilip kapanir (yoksa eski ekranin penceresi yeni ekranda kalir, geri donunce ikincisi ustune acilir).
+const openDialogs = new Set();
+const abortedDialogs = new WeakSet(); // ekran degisimiyle kapatilanlar (kullanici "Iptal" demedi)
+const suspendedDialogs = new WeakSet(); // onay sorulurken geciciden kapatilan form pencereleri (ayni anda tek pencere acik kalir)
+export const isSuspended = (dlg) => suspendedDialogs.has(dlg);
+export function trackDialog(dlg) {
+  openDialogs.add(dlg);
+  dlg.addEventListener("close", () => openDialogs.delete(dlg));
+  return dlg;
+}
+/** Acik tum pencereleri iptal ederek kapatir. Doner: kapatilan sayisi. */
+export function closeAllDialogs() {
+  const list = [...openDialogs];
+  for (const dlg of list) {
+    openDialogs.delete(dlg);
+    abortedDialogs.add(dlg);
+    try { dlg.close("cancel"); } catch { /* zaten kapali */ }
+    dlg.remove(); // DOM'dan hemen kalkar; "close" olayi sozu cozer
+  }
+  return list.length;
+}
+/** Onay penceresi acilmadan once acik form pencerelerini gecici kapatir. Doner: { resume, dispose }: resume yeniden acar, dispose kalici kapatir. */
+export function suspendOpenDialogs() {
+  const list = [...openDialogs].filter((d) => d.open);
+  for (const d of list) { suspendedDialogs.add(d); d.close("suspended"); d.remove(); } // DOM'dan gecici cikar: kapali ama asili pencere kalmaz; ayni oge (girilen alanlar) resume'da geri eklenir
+  return {
+    resume() { for (const d of list) if (suspendedDialogs.delete(d)) { openDialogs.add(d); document.body.append(d); d.showModal(); } },
+    dispose() { for (const d of list) if (suspendedDialogs.delete(d)) d.dispatchEvent(new Event("close")); },
+  };
+}
+
 // exportAction: bu dugme yazdirir ya da dosya indirir; onizleme kipinde core/preview.js bunu kapatir.
 export function button({ label, variant = "secondary", type = "button", onClick, ariaLabel, disabled, id, exportAction = false, icon, glyph } = {}) {
   // icon: "back" | "prev" (metinden once) | "next" (sonra): Lucide cift ok; RTL'de aynalanir (.ico-dir). glyph: metinden once herhangi bir simge adi.
@@ -234,12 +265,13 @@ export function confirmDialog({ title, message, confirmLabel, cancelLabel, dange
         )
       )
     );
+    trackDialog(dlg);
     dlg.addEventListener("close", () => {
       const confirmed = dlg.returnValue === "ok";
       const checked = box ? box.checked : false;
       const checked2 = box2 ? box2.checked : false;
       dlg.remove();
-      resolve({ confirmed, checked, checked2 });
+      resolve({ confirmed, checked, checked2, aborted: abortedDialogs.has(dlg) });
     });
     document.body.append(dlg);
     dlg.showModal();
@@ -248,14 +280,17 @@ export function confirmDialog({ title, message, confirmLabel, cancelLabel, dange
 }
 
 // Bildirim. #toast-region (aria-live) index.html'de bulunur; akisin sonunda durur ve gorunur alanin altina yapisir (app.css).
-// Orttugu icerik icin: bildirim varken --toast-space (html scroll-padding-bottom) bildirim yuksekligi kadar verilir ve odaktaki girdi /
+// Orttugu icerik icin: bildirim varken html[data-toast-space] (scroll-padding-bottom) bildirim yuksekligi kadar verilir ve odaktaki girdi /
 // az once basilan dugme (ve ayni satirdaki / formdaki komsulari) bildirimin ustune kaydirilir (keepClear). Ekran ya da arac degisince
 // bolge bosaltilir (clearToasts). Basari / bilgi kisa surer; uyari uzun surer (ms verilirse o kadar); hata kendiliginden KAYBOLMAZ.
 // Ayni metin zaten gorunuyorsa tekrar eklenmez.
 const TOAST_MS = { success: 3500, info: 3500, warn: 10000 };
 
+// Yukseklik 8 px adimlarla html[data-toast-space="N"] olarak yazilir (N*8 px, en cok 40 = 320 px; app.css). style ozelligi / CSSOM YOK:
+// WebKit (iPhone) CSP style-src 'self' altinda satir ici stil degisikligini reddeder ve konsola hata yazar.
 function syncToastSpace(region) {
-  document.documentElement.style.setProperty("--toast-space", region.children.length ? `${Math.ceil(region.getBoundingClientRect().height) + 8}px` : "0px");
+  const steps = region.children.length ? Math.min(40, Math.ceil((Math.ceil(region.getBoundingClientRect().height) + 8) / 8)) : 0;
+  document.documentElement.setAttribute("data-toast-space", String(steps));
 }
 
 // Az once basilan denetim (yeniden cizilirse satir / form komsulari korunur).

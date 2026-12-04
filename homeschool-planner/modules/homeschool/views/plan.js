@@ -33,13 +33,13 @@ export async function mountPlan(ctx, root, param) {
     } catch (e) { ctx.fail(e); } finally { busy = false; }
   };
 
-  // Gun sutunlari (masaustunde yan yana, telefonda alt alta); sutun sayisi CSS degiskeni --n (CSSOM, CSP'ye uygun).
+  // Gun sutunlari (masaustunde yan yana, telefonda alt alta); sutun sayisi data-n ozelligiyle (CSS sinifi; CSP'ye uygun).
   function weekGrid(kid, days) {
     const grid = h("div", { class: "week-grid", id: `week-${kid.id}` }, ...days.map((d) => h("div", { class: `week-day${d.date === today ? " is-today" : ""}`, "data-date": d.date },
       h("h4", { text: formatDate(d.date, { weekday: "short", day: "numeric" }) }),
       h("ul", {}, ...d.weekly.map((s) => h("li", { text: s.name })), ...d.loop.map((s) => h("li", { class: "is-loop" }, h("span", { text: s.name }), h("span", { class: "loop-ico", role: "img", "aria-label": t("hs.plan.loopTag"), title: t("hs.plan.loopTag") }, iconSvg("repeat", { size: 14 }))))),
       !d.weekly.length && !d.loop.length ? h("p", { class: "muted", text: "—" }) : null)));
-    grid.style.setProperty("--n", String(Math.min(7, days.length)));
+    grid.setAttribute("data-n", String(Math.max(1, Math.min(7, days.length)))); // app.css .week-grid[data-n="N"]; style / CSSOM yok (WebKit CSP)
     return grid;
   }
 

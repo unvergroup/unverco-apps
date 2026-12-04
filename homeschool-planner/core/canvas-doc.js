@@ -223,9 +223,16 @@ export function layoutDoc({ doc, header = {}, mark = "", paper = "letter" }, mea
     ensure(lh * 3 + S.pad * 6);
     headRow();
     const totalH = sec.total ? lh + S.pad * 2 : 0;
+    const rowLines = sec.rows.map((r) => cols.map((c, i) => wrapText(r[c.key], fc, widths[i] - cp * 2, measure)));
+    const rowH = rowLines.map((lines) => Math.max(...lines.map((l) => l.length)) * lh + S.pad * 2);
+    // Dul satir onlemi: tablo sayfaya sigmayip bolunuyorsa son sayfaya yalniz 1-2 satir + toplam + not dusmesin;
+    // son WIDOW satir toplam ve notlarla birlikte yeni sayfaya gecer (o blok tek sayfaya sigiyorsa).
+    const WIDOW = Math.min(3, sec.rows.length - 1);
+    const lastBlock = WIDOW > 0 ? rowH.slice(-WIDOW).reduce((a, b) => a + b, 0) + totalH + tail : 0;
     sec.rows.forEach((r, ri) => {
-      const lines = cols.map((c, i) => wrapText(r[c.key], fc, widths[i] - cp * 2, measure));
-      const h = Math.max(...lines.map((l) => l.length)) * lh + S.pad * 2;
+      const lines = rowLines[ri];
+      const h = rowH[ri];
+      if (WIDOW > 0 && ri === sec.rows.length - WIDOW && y + lastBlock > limit && P.m + lastBlock + lh * 3 <= limit) ensure(Infinity, headRow);
       ensure(h + (ri === sec.rows.length - 1 ? totalH + tail : 0), headRow);
       lines.forEach((ls, i) => ls.forEach((ln, j) => text(cols[i].num ? xs[i] + widths[i] - cp : xs[i] + cp, y + S.pad + S.body + j * lh, ln, fc, { align: cols[i].num ? "right" : "left" })));
       y += h;

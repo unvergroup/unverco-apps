@@ -36,7 +36,8 @@
   .doc { color: #000; }
   /* Belge basligi: MUSTERININ LOGOSU solda (belirgin), isletme adi ve iletisim bilgisi yaninda hizali; altin vurgu cizgisi altta.
      Logo yoksa .doc-ident tek basina kalir (yer tutucu YOK). Logo rengi beyaz kagitta da bassin: print-color-adjust: exact. */
-  .doc-head { display: flex; align-items: center; gap: 10pt; border-block-end: 2.5pt solid var(--accent, #d4af37); padding-block-end: 5pt; margin-block-end: 9pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; break-inside: avoid; }
+  .doc-rule { flex: 0 0 100%; order: 99; display: block; inline-size: 100%; block-size: 2.5pt; }
+  .doc-head { display: flex; flex-wrap: wrap; align-items: center; gap: 5pt 10pt; margin-block-end: 9pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; break-inside: avoid; }
   .doc-ident { flex: 1 1 auto; min-inline-size: 0; }
   .doc-logo-wrap { flex: 0 0 auto; display: flex; align-items: center; }
   .doc-logo { display: block; inline-size: auto; block-size: auto; max-block-size: 19mm; max-inline-size: 52mm; object-fit: contain; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -84,6 +85,7 @@
   body[data-paper="thermal80"] .doc-business { font-size: 12pt; }
   /* 80 mm rulo: logo ustte ortali, isletme bilgisi altinda (yan yana sigmaz) */
   body[data-paper="thermal80"] .doc-head { flex-direction: column; align-items: center; gap: 4pt; text-align: center; }
+  body[data-paper="thermal80"] .doc-rule { flex: none; align-self: stretch; }
   body[data-paper="thermal80"] .doc-logo { max-block-size: 14mm; max-inline-size: 60mm; }
   body[data-paper="thermal80"] .doc-footmark { font-size: 6.5pt; white-space: normal; }
 }

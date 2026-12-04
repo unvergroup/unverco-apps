@@ -32,7 +32,8 @@ export async function openKidForm(ctx, data, kid = null) {
     });
     document.querySelector("dialog.form-dialog[open]")?.close();
     ctx.notify(t("hs.kid.deleted"), "success");
-    ctx.navigate("kids");
+    ctx.replaceRoute("kids"); // #/kids/<id> -> #/kids (gecmise girmez); ayni rotadaysa hashchange olmaz, bu yuzden ekran acikca yenilenir
+    ctx.refresh();
   } })] : [];
   let savedId = null;
   const ok = await openForm(ctx, {
