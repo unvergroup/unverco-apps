@@ -239,7 +239,7 @@ export default {
   "repairs.board.moveTo": "Déplacer vers…",
   "repairs.board.empty": "Aucun ordre ouvert. Les nouveaux appareils apparaissent ici après la réception.",
   "repairs.board.emptyFilter": "Rien à relancer.",
-  "repairs.board.checkInDevice": "Réceptionner un appareil",
+  "repairs.board.checkInDevice": "Nouvelle réception",
   "repairs.board.changedElsewhere": "Cet ordre a changé dans un autre onglet. Le tableau a été actualisé.",
   "repairs.board.readyDays": "Prêt : {n} jours",
   "repairs.board.readyDays.one": "Prêt : 1 jour",
