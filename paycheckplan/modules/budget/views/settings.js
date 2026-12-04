@@ -11,6 +11,7 @@ import { restoreFromText } from "../logic/data.js";
 import { SAMPLE_KINDS } from "../logic/sample.js";
 import { ensureSeed, hasSample, loadSample, removeSample, savePlan, savePrefs } from "../logic/actions.js";
 import { disclaimerNote, hello, plainMoney, readMoney } from "./common.js";
+import { amountErrorKey } from "../logic/amount.js";
 import { openHelp, phoneCard, showsPhone } from "./help.js";
 
 export async function backupNow(ctx) {
@@ -54,7 +55,7 @@ export async function mountSettings(ctx, root, { state }) {
     grid.append(card("set-pay", t("set.pay"), freq.el, h("div", { class: "formgrid two" }, anchor.el, s1.el, s2.el, mday.el, amt.el, over.el),
       h("div", { class: "btnrow" }, btn({ label: t("common.save"), cls: "primary", id: "set-pay-save", onClick: async () => {
         const v = readMoney(amt.input.value);
-        if (!(Number.isInteger(v) && v > 0)) { amt.setError(t("setup.err.amount")); return; }
+        const ak = amountErrorKey(amt.input.value, v); if (ak) { amt.setError(t(ak)); return; }
         amt.setError("");
         const f = freq.input.value;
         if ((f === "weekly" || f === "biweekly") && !isIsoDate(anchor.input.value)) { anchor.setError(t("setup.err.date")); return; }
@@ -121,7 +122,7 @@ export async function mountSettings(ctx, root, { state }) {
   root.append(disclaimerNote(ctx));
 }
 
-async function restore(ctx) {
+export async function restore(ctx) {
   const { t } = ctx.i18n;
   const file = await pickTextFile(".json,application/json", 10 * 1024 * 1024);
   if (!file) return;

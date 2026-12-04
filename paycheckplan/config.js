@@ -6,8 +6,8 @@ export default Object.freeze({
   mode: "full",
   storagePrefix: "unverco-daily-budget",
   fileSlug: "paycheckplan", // indirilen dosya adlarinda (CSV, yedek, PDF)
-  version: "2.1.0",
-  released: "2026-12-03", // surumun yayin tarihi (dist-web/version.json "date"; ayni girdi -> ayni bayt)
+  version: "2.1.1",
+  released: "2026-12-04", // surumun yayin tarihi (dist-web/version.json "date"; ayni girdi -> ayni bayt)
   schemaVersion: 1,
   preview: false,
   updateApp: "paycheckplan", // version.json "app" alani

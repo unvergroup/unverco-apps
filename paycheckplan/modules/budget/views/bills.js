@@ -8,6 +8,8 @@ import { REPEATS, BILL_TYPES } from "../logic/schema.js";
 import { markBillPaid, removeBill, saveBill, unmarkBillPaid } from "../logic/actions.js";
 import { paycheckPlan, billTypeOf, BILL_TYPE_ICONS } from "../logic/paycheck.js";
 import { dateChip, disclaimerNote, emptyState, hello, md, money, plainMoney, readMoney } from "./common.js";
+import { amountErrorKey } from "../logic/amount.js";
+import { MAX_AMOUNT } from "../logic/schema.js";
 
 export async function mountBills(ctx, root, { state, result: res, today }) {
   const { t } = ctx.i18n;
@@ -19,7 +21,7 @@ export async function mountBills(ctx, root, { state, result: res, today }) {
   head.prepend(h("div", { class: "hello-act" }, addBtn));
   root.append(head);
   if (!state.bills.length) {
-    root.append(emptyState("receipt", t("bills.emptyTitle"), t("bills.emptyText"), btn({ label: t("bills.add"), cls: "primary", icon: "plus", id: "bill-add-empty", onClick: () => openBillForm(ctx, null, today) })), disclaimerNote(ctx));
+    root.append(emptyState("receipt", t("bills.emptyTitle"), t("bills.emptyText")), disclaimerNote(ctx)); // tek "Add bill": baslik satirindaki dugme (ikinci kopya yok)
     return;
   }
   const { groups } = paycheckPlan(state, today, 3);
@@ -49,7 +51,7 @@ export async function mountBills(ctx, root, { state, result: res, today }) {
             if (o.paid) await ctx.change(() => unmarkBillPaid(ctx.store, o.bill.id, o.due), t("done.unpaid", { name: o.bill.name }));
             else await ctx.change(() => markBillPaid(ctx.store, o.bill.id, o.due, today), t("bills.paidToast", { name: o.bill.name }));
             ctx.refresh();
-          } catch (e) { ctx.fail(e); }
+          } catch (e) { if (e.code === "over_debt") ctx.notify(t("debt.err.over", { amount: money(ctx, e.balanceMinor ?? 0) }), "error"); else ctx.fail(e); }
         } } }, icon("check"))));
     }
     if (!list.children.length) list.append(h("li", { class: "item" }, h("span", { class: "listempty", text: t("bills.noneInPeriod") })));
@@ -96,7 +98,7 @@ export function openBillForm(ctx, bill, today) {
     let bad = false;
     const need = (fl, ok, key) => { fl.setError(ok ? "" : t(key)); if (!ok) bad = true; };
     need(name, name.input.value.trim().length > 0, "bills.err.name");
-    need(amount, Number.isInteger(v) && v > 0, "setup.err.amount");
+    need(amount, Number.isInteger(v) && v > 0 && v <= MAX_AMOUNT, amountErrorKey(amount.input.value, v) || "amount.tooBig");
     need(first, isIsoDate(first.input.value), "setup.err.date");
     const n = Number(everyN.input.value);
     if (repeat.input.value === "everyNMonths") need(everyN, Number.isInteger(n) && n >= 2 && n <= 12, "bills.err.everyN");

@@ -4,7 +4,10 @@ import { isIsoDate } from "../../../core/dates.js";
 import { FREQUENCIES } from "../logic/schema.js";
 import { loadSample, savePlan } from "../logic/actions.js";
 import { disclaimerNote, readMoney } from "./common.js";
-import { keyNotes } from "./settings.js";
+import { amountErrorKey } from "../logic/amount.js";
+import { MAX_AMOUNT } from "../logic/schema.js";
+import { keyNotes, restore } from "./settings.js";
+import { moneyTooBig } from "../../../core/money.js";
 import { LANGS, LANG_DEFAULTS, LANG_NAMES } from "../../../core/i18n.js";
 
 export async function mountSetup(ctx, root, { state, today }) {
@@ -27,6 +30,7 @@ export async function mountSetup(ctx, root, { state, today }) {
       btn({ label: t("setup.sample"), cls: "ghost", icon: "grid", id: "setup-sample", onClick: async () => {
         try { await loadSample(ctx.store, "biweekly", today, t); ctx.navigate("today"); } catch (e) { ctx.fail(e); }
       } }),
+      btn({ label: t("setup.restore"), cls: "ghost", icon: "upload", id: "setup-restore", onClick: () => restore(ctx) }),
       disclaimerNote(ctx),
       h("img", { src: ctx.logoSrc(), alt: "UNVERCO", class: "logo-lg" })));
 
@@ -39,8 +43,8 @@ export async function mountSetup(ctx, root, { state, today }) {
       if (d.frequency === "monthly") return dayNum(d.monthDay);
       return isIsoDate(d.next) && d.next > today;
     }
-    if (d.step === 2) { const v = readMoney(d.amount); return Number.isInteger(v) && v > 0; }
-    return Number.isInteger(readMoney(d.balance, { allowNegative: true }));
+    if (d.step === 2) { const v = readMoney(d.amount); return Number.isInteger(v) && v > 0 && v <= MAX_AMOUNT; }
+    const v = readMoney(d.balance, { allowNegative: true }); return Number.isInteger(v) && Math.abs(v) <= MAX_AMOUNT;
   };
 
   const render = (focusId) => {
@@ -52,7 +56,7 @@ export async function mountSetup(ctx, root, { state, today }) {
     // Hata, alandan cikinca (blur) ya da Enter ile gonderimde gorunur; ilk acilis ve alana dokunmak hata gostermez.
     const watch = (fl, set, ok, msg, enter = false) => {
       let seen = false;
-      const show = () => { seen = true; fl.setError(ok() ? "" : msg); };
+      const show = () => { seen = true; fl.setError(ok() ? "" : typeof msg === "function" ? msg() : msg); };
       fl.input.addEventListener("input", () => { set(fl.input.value); if (seen) show(); refresh(); });
       fl.input.addEventListener("blur", show);
       if (enter) fl.input.addEventListener("keydown", (e) => { if (e.key === "Enter") { if (valid()) go(); else show(); } });
@@ -83,12 +87,12 @@ export async function mountSetup(ctx, root, { state, today }) {
     } else if (d.step === 2) {
       body.push(h("h2", { id: "setup-q", text: t("setup.q2") }));
       const a = field({ label: t("setup.amount"), id: "setup-amount", value: d.amount, attrs: { inputmode: "decimal", autocomplete: "off" }, hint: t("setup.amountHint") });
-      watch(a, (v) => { d.amount = v; }, () => { const v = readMoney(d.amount); return Number.isInteger(v) && v > 0; }, t("setup.err.amount"), true);
+      watch(a, (v) => { d.amount = v; }, () => { const v = readMoney(d.amount); return Number.isInteger(v) && v > 0 && v <= MAX_AMOUNT; }, () => t(amountErrorKey(d.amount, readMoney(d.amount)) || "amount.tooBig"), true);
       body.push(a.el);
     } else {
       body.push(h("h2", { id: "setup-q", text: t("setup.q3") }));
       const a = field({ label: t("setup.balance"), id: "setup-balance", value: d.balance, attrs: { inputmode: "decimal", autocomplete: "off" }, hint: t("setup.balanceHint") });
-      watch(a, (v) => { d.balance = v; }, () => Number.isInteger(readMoney(d.balance, { allowNegative: true })), t("setup.err.balance"), true);
+      watch(a, (v) => { d.balance = v; }, valid, () => t(moneyTooBig(d.balance.replace(/^-/, "")) || Math.abs(readMoney(d.balance, { allowNegative: true })) > MAX_AMOUNT ? "amount.tooBig" : "setup.err.balance"), true);
       body.push(a.el);
     }
     body.push(h("div", { class: "navrow" },
