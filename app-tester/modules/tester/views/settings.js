@@ -32,7 +32,8 @@ export async function mountSettings(ctx, root) {
         button({ id: "set-delete", label: t("settings.deleteAll"), variant: "danger", glyph: "trash", onClick: async () => {
           if (!(await ctx.confirm({ title: t("settings.deleteConfirm.title"), message: t("settings.deleteConfirm.text"), confirmLabel: t("settings.deleteAll") }))) return;
           try { await ctx.deleteAll(); ctx.notify(t("settings.deleted"), "success"); } catch (e) { ctx.fail(e); }
-        } }))),
+        } })),
+      h("p", { id: "export-note", class: "small muted", text: t("settings.exportNote") })),
     h("section", { class: "card stack", "aria-labelledby": "about-h" },
       h("h2", { id: "about-h", text: t("about.title") }),
       h("p", {}, h("b", { text: `UNVERCO ${t("app.name")}` }), t("list.sep"), h("span", { id: "about-version", text: t("about.version", { version: ctx.config.version }) })),
