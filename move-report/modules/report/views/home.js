@@ -44,7 +44,7 @@ export async function mountHome(ctx, root, { state }) {
       const pr = reportProgress(r);
       return h("a", { class: "reportrow", href: `#/report/${r.id}`, id: `report-${r.id}` },
         ring(pr.pct, { i18n: ctx.i18n, size: 46, stroke: 5 }),
-        h("div", { class: "rr-main" }, h("div", { class: "rr-top" }, typeBadge(t, r.type), h("b", { text: formatReportDate(r.date, ctx.i18n.locale) })), h("span", { class: "muted", text: glueNum(t("home.rowMeta", { done: pr.done, total: pr.total, rooms: tn(ctx.i18n, "count.room", pr.rooms) })) + (pr.issues ? `\u00A0· ${tpair(ctx.i18n, "print.issue1", "print.issuesN", pr.issues)}` : "") })),
+        h("div", { class: "rr-main" }, h("div", { class: "rr-top" }, typeBadge(t, r.type), h("b", { text: formatReportDate(r.date, ctx.i18n.locale) })), h("span", { class: "muted", text: glueNum(t("home.rowMeta", { done: pr.done, total: pr.total, rooms: tn(ctx.i18n, "count.room", pr.rooms) })).replaceAll(" · ", "\u00A0· ") + (pr.issues ? `\u00A0· ${tpair(ctx.i18n, "print.issue1", "print.issuesN", pr.issues)}` : "") })),
         icon("right", { size: 18 }));
     }) : [h("p", { class: "muted", text: t("home.noReports") })];
     list.append(h("article", { class: "propcard glass", id: `prop-${p.id}` },
