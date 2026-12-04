@@ -1437,6 +1437,8 @@
         {
           "label": "Rapor (ornek veriyle acilir)",
           "wait": "#report-head",
+          "waitMs": 30000,
+          "note": "Ornek veri 12 fotografi cizip isler; soguk WebKit'te 8,6-9,7 sn olculdu (mr-111-ios-7). Ilk ekran zaten 30 sn bekler.",
           "sleep": 600
         },
         {

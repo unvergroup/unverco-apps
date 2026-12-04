@@ -38,7 +38,7 @@ def do_step(drv, s, last):
                 raise RuntimeError(f"tıklanacak öğe yok: {pick}")
         last[0] = time.time()
     if "wait" in s:
-        poll(drv, s["wait"], True)
+        poll(drv, s["wait"], True, timeout=s.get("waitMs", 10000) / 1000)  # waitMs: adim basina bekleme (vars. 10 sn); yalniz olculmus agir adimlarda verilir
     if "waitGone" in s:
         poll(drv, s["waitGone"], False)
     if "sleep" in s:
