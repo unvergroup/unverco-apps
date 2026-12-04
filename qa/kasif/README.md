@@ -80,6 +80,8 @@ Her koşu bir hedef dille başlar (tarayıcı dili de o dile ayarlanır). Dil se
 
 Bir adımda `<html lang>` hâlâ hedef dille uyuşmuyorsa (seçici yok, dil kaydedilmiyor, sihirbaz tarayıcı dilini almıyor …) o adımda **dile bağlı denetimler atlanır** (çevrilmemiş düğme, İngilizcede Türkçe harf) ve hedef dil başına **tek bir `dil-ayarlanamadi` uyarısı** yazılır (kaç koşu / adımda görüldüğüyle). Uyarı bulgu değildir: küçültülmez, çıkış kodunu 1 yapmaz, raporda "Uyarılar" bölümünde ve `ozet.uyari` sayısında görünür. 1.0'da bu durum her İngilizce düğme için ayrı "çevrilmemiş düğme" yanlış alarmı üretiyordu (wedding-guest-list: 41 bulgunun 40'ı).
 
+Dil seçici arkada kaldığında (modal pencere açıkken) "Dili değiştir" değeri programla atar ve `input`/`change` olaylarını tetikler; kullanıcı tıklayamazdı, ama uygulamanın dil değişimi dinleyicisini sınar.
+
 Tarayıcı bağlamı mobil değildir (dokunmatik yok), `reducedMotion: reduce`, service worker kapalı. Kaydırma çubukları **gizlenmez** (Chromium'un `--hide-scrollbars` varsayılanı kaldırılır): Windows masaüstündeki gibi ~15 px yer kaplarlar. AutoLog 1.1.0'daki fr/1280 "Supprimer" kesilmesi ancak böyle görünür (gizli çubukla düğme kartın kenarına 3 px kala biter).
 
 İnsan temposu: son 850 ms içinde 30 px'ten yakın bir noktaya tıklandıysa beklenir (uygulamaların çift tıklama koruması bu aralıktaki ikinci tıklamayı bilerek yutar). Form açıldıktan sonra yazmadan önce 250 ms beklenir. Her adımdan sonra DOM 25 ms sakinleşene ve bekleyen IndexedDB işlemi kalmayana kadar beklenir.
@@ -94,10 +96,18 @@ Tarayıcı bağlamı mobil değildir (dokunmatik yok), `reducedMotion: reduce`, 
 | 4 | Her görünür `button`/`a.btn`/`input`/`select`: kırpan atalar ve ekranla kesişen görünür kısmı ≥ %90 (kesik); yatay kaydırmalı kabın içindeyse ilk görünümde ≥ %90 görünür (kaydırma arkasında); en yakın kabının (`section`, `article`, `dialog`, `.card`, `[class*=card]`, `.panel`, `.sheet`) sol/sağ sınırı içinde | rota + kırpan (ya da taşılan) kap |
 | 5 | Metinli düğme tek satır (satır sayısı metin kutularından ölçülür; `hyphens:auto` ise "hecelenmiş") ve yüksekliği ≤ 48 px. **Kapsam dışı (tasarım gereği çok satırlı):** innerText'inde harf/rakam içeren ≥ 2 satır olan (ad / tarih / tutar), dikey dizilmiş ≥ 2 blok alt öğesi olan (simge üstte etiket altta), alt öğeli ve yüksekliği ≥ 2 × (satır + dolgu + kenar) olup metni yüksekliğinin yarısından azını kaplayan (büyük kutucuk) ve bağlantı görünümlü (zemin yok, kenar yok, yatay dolgu ≤ 4 px) düğmeler. Tek metinli düğme ve simge + etiket yan yana duran düğme kuralda kalır | rota + tür |
 | 6 | Görünür metinde `NaN`, `undefined`, `Invalid Date`, `[object Object]` yok (her yerde). `null` yalnız kısa metinde (metin düğümü ≤ 120 karakter) ve lisans/kod bölümü (`pre`, `code`, `*licen*` sınıf/kimlik) dışında aranır; uzun düz yazıda ("null and void") ve `de`'de (Almanca sözcük) aranmaz | rota + sözcük |
-| 7 | Yalnız `<html lang>` hedef dille uyuşuyorsa (yoksa uyarı, bkz. "Açılış dili"). Dil `en` ise: Türkçeye özgü harf (`ı İ ş Ş ğ Ğ`) yok; `ü ö ç` yalnız aynı metinde Türkçeye özgü harf de varsa ya da metin uygulamanın `locales/` altındaki (en, zh dışı) bir çeviri değeriyle birebir / `{param}` kalıbıyla eşleşiyorsa sızıntıdır (başka dilde girilmiş kullanıcı / örnek verisi sayılmaz). Dillerin kendi adları ("Français", "Türkçe" …) ve kullanıcının yazdığı değerler, başka `lang` öznitelikli öğeler hariç. `tr`/`zh` ise İngilizce sözcük listesiyle birebir eşleşen düğme yok; `de`/`fr`/`es` için daha dar bir liste | dil + metin |
+| 7 | Yalnız `<html lang>` hedef dille uyuşuyorsa (yoksa uyarı, bkz. "Açılış dili"). Dil `en` ise: Türkçeye özgü harf (`ı İ ş Ş ğ Ğ`) yok; `ü ö ç` yalnız aynı metinde Türkçeye özgü harf de varsa ya da metin uygulamanın `locales/` altındaki (en, zh dışı) bir çeviri değeriyle birebir / `{param}` kalıbıyla eşleşiyorsa sızıntıdır (başka dilde girilmiş kullanıcı / örnek verisi sayılmaz). **Açık `dialog[open]` içeriği de taranır; dil değiştirildikten sonra açık kalan pencerenin içeriği değişmediyse "açık-pencere-eski-dilde" bulgusu.** Dillerin kendi adları ("Français", "Türkçe" …) ve kullanıcının yazdığı değerler, başka `lang` öznitelikli öğeler hariç. `tr`/`zh` ise İngilizce sözcük listesiyle birebir eşleşen düğme yok; `de`/`fr`/`es` için daha dar bir liste | dil + metin |
 | 8 | Yenileme sonrası her IndexedDB deposunun kayıt sayısı, `<html lang>` ve localStorage anahtarları korunur | tür |
-| 9 | Metin kontrastı ≥ 4.5:1 (WCAG AA; ≥ 24 px ya da ≥ 18.66 px kalın metinde 3:1). Her adımda en çok 40 öğe, adım adım dönen örneklem; zemin ata zincirinden harmanlanır, opaklık çarpılır | tema + öğe |
-| 10 | Uygulama dışarıya istek atmaz: 127.0.0.1 dışındaki her istek engellenir ve bulgu olur (`izinliDisAdresler` ile Şef'in yazılı kararıyla açılabilir) | sunucu |
+| 9 | Metin kontrastı ≥ 4.5:1, ölçümden önce biten animasyon/geçişler en çok 1 sn beklenir (WCAG AA; ≥ 24 px ya da ≥ 18.66 px kalın metinde 3:1). Her adımda en çok 40 öğe, adım adım dönen örneklem; zemin ata zincirinden harmanlanır, opaklık çarpılır | tema + öğe |
+| 10 | Uygulama dışarıya istek atmaz: 127.0.0.1 dışındaki her istek engellenir ve bulgu olur (`izinliDisAdresler` ile Şef'in yazılı kararıyla açılabilir; host adı ya da glob deseni, varsayılan yalnız `https://unvergroup.github.io/unverco-apps/*/version.json`) | sunucu |
+
+## Değişiklik notu
+
+**1.2.0 (4 Aralık 2026)**
+- Dil değişince açık kalan pencere (Bakery 1.1.1 elle turu) artık yakalanır: değişmez 7 açık pencere içeriğini tarar; "Dili değiştir" komutu modal pencere açıkken de seçilebilir (seçici arkada ise değer programla atanır); pencere metni değişmediyse `acik-pencere-eski-dilde` bulgusu.
+- `izinliDisAdresler` host adının yanında glob deseni kabul eder. Varsayılan listede yalnız `https://unvergroup.github.io/unverco-apps/*/version.json` var (uygulamanın "Check for updates" okuması). `*` tek yol parçasını eşler; sorgu (`?t=1`) ve `#` yok sayılır. `--yapilandirma` dosyasındaki girdiler varsayılana eklenir (onu silmez).
+- `position: fixed` öğeler atalarının `overflow` kırpmasıyla "kesik-denetim" sayılmaz; ekran dışına taşan fixed öğe hâlâ bulgu. `sticky` muaf değildir (overflow'lu ata onu gerçekten kırpar).
+- Kontrast (ve diğer ölçümler) `document.getAnimations()` bitince yapılır (en çok 1 sn; sonsuz animasyon beklenmez).
 
 ## Öz-test
 
@@ -123,6 +133,9 @@ bash araclar/sirali.sh node --test araclar/kasif/test/
 - Anlam hataları (ör. süresi geçmiş kayıt varken "her şey güncel" demek) genel değişmezle yakalanamaz; bunlar ürüne özgü testle ya da elle turla bulunur.
 - Küçültme bir bulgu için en çok 60 deneme / 60 sn sürer; ardından "atlandı" adımları çıkarılıp dizi yeniden oynatılır, hata yine çıkarsa kısa dizi raporlanır; uzun dizilerde sonuç "en kısa" değil "kısaltılmış" olabilir.
 - Bazı hatalar yalnız belirli veriyle çıkar (ör. dolu tablo + uzun metin); rastgele gezinti bunlara her zaman ulaşamaz. Varsayılan ayarla bulunamayan bilinen bir hata için koşu sayısı artırılabilir (süre sınırı içinde), tohum seçilemez.
+
+- Eski pencere denetimi pencere **metninin değişip değişmediğine** bakar: dil değişince metni gerçekten aynı kalması gereken pencere (yalnız kullanıcı verisi gösteren) yanlış alarm verebilir.
+- Sabit öğe kuralı, sabit öğenin atasında `transform`/`filter` varsa (kap bloğu değişir) kırpmayı gözden kaçırabilir; sabit öğe kendi kartının dışına taşsa da (`kap-disina-tasma`) denetlenmez.
 
 ## Lisanslar
 
