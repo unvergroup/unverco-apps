@@ -1,5 +1,5 @@
 // Ekranlarin ortak parcalari: halka, simge karosu, ust cubuk, bolum basligi, aliskanlik secici, eylem sayfasi, metin yardimcilari.
-import { h, nextId } from "../../../core/ui.js";
+import { closeDialog, h, nextId } from "../../../core/ui.js";
 import { icon } from "../../../core/icons.js";
 import { diffDays, localIso } from "../logic/dates.js";
 import { targetOf } from "../logic/calc.js";
@@ -85,10 +85,10 @@ export function actionSheet({ title, items, closeLabel }) {
   const tid = nextId("as");
   const dlg = h("dialog", { class: "dialog sheet", "aria-labelledby": tid },
     h("h2", { id: tid, class: "sheet-title", text: title }),
-    h("div", { class: "sheet-list" }, items.map((it) => h("button", { type: "button", class: "sheet-item", id: it.id, on: { click: () => { dlg.close(); it.onClick(); } } }, icon(it.icon, { size: 20 }), h("span", { text: it.label })))),
-    h("button", { type: "button", class: "btn sheet-close", text: closeLabel, on: { click: () => dlg.close() } }));
+    h("div", { class: "sheet-list" }, items.map((it) => h("button", { type: "button", class: "sheet-item", id: it.id, on: { click: () => { closeDialog(dlg); it.onClick(); } } }, icon(it.icon, { size: 20 }), h("span", { text: it.label })))),
+    h("button", { type: "button", class: "btn sheet-close", text: closeLabel, on: { click: () => closeDialog(dlg) } }));
   dlg.addEventListener("close", () => dlg.remove());
-  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) closeDialog(dlg); });
   document.body.append(dlg);
   dlg.showModal();
   dlg.querySelector(".sheet-item")?.focus();
