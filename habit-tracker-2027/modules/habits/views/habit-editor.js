@@ -1,5 +1,5 @@
 // E5a Habit editor (yerel <dialog>): ad, simge (24), renk (10), tur (Check / Count), hedef + birim, siklik, hatirlatma saati (yalniz .ics).
-import { h, nextId } from "../../../core/ui.js";
+import { closeDialog, h, nextId } from "../../../core/ui.js";
 import { icon } from "../../../core/icons.js";
 import { COLORS, ICONS, validateHabit } from "../logic/schema.js";
 
@@ -53,7 +53,7 @@ export function openHabitEditor(ctx, habit, onSaved) {
       dayBox, h("p", { class: "field-error", id: "he-err-days", role: "alert" }), timesBox,
       h("div", { class: "field" }, h("label", { for: "he-reminder", text: t("habit.reminder") }), reminder, h("p", { class: "field-hint", id: "he-reminder-hint", text: t("habit.reminderHint") })),
       h("div", { class: "dialog-actions" },
-        h("button", { type: "button", class: "btn", id: "he-cancel", text: t("common.cancel"), on: { click: () => dlg.close() } }),
+        h("button", { type: "button", class: "btn", id: "he-cancel", text: t("common.cancel"), on: { click: () => closeDialog(dlg) } }),
         h("button", { type: "submit", class: "btn btn--gold", id: "he-save", text: t("common.save") }))));
   err.days = dlg.querySelector("#he-err-days");
   sync();
@@ -74,13 +74,24 @@ export function openHabitEditor(ctx, habit, onSaved) {
       for (const [k, key] of Object.entries(res.errors)) { if (err[k]) err[k].textContent = t(key); }
       const first = { name, target, unit, times }[Object.keys(res.errors)[0]] ?? dayBox.querySelector("input");
       first?.setAttribute("aria-invalid", "true");
-      first?.focus();
+      first?.focus({ preventScroll: true });
+      // hata iletisi yapiskan Kaydet cubugunun ARKASINDA kalmasin (360 px): alan + ileti cubugun ustune kaydirilir
+      const msg = err[Object.keys(res.errors)[0]];
+      const bar = dlg.querySelector(".dialog-actions");
+      const box = [first, msg].filter(Boolean);
+      if (box.length && bar) {
+        const bottom = Math.max(...box.map((n) => n.getBoundingClientRect().bottom));
+        const over = bottom - bar.getBoundingClientRect().top + 12;
+        if (over > 0) dlg.scrollTop += over;
+        const top = Math.min(...box.map((n) => n.getBoundingClientRect().top)) - dlg.getBoundingClientRect().top;
+        if (top < 0) dlg.scrollTop += top - 12;
+      }
       return;
     }
     try {
       if (habit) await ctx.repo.updateHabit(habit.id, res.value);
       else await ctx.repo.addHabit(res.value, ctx.today());
-      dlg.close();
+      closeDialog(dlg);
       ctx.undoToast(t("habit.saved"), onSaved);
       await onSaved?.();
     } catch (ex) { ctx.fail(ex); }
