@@ -159,7 +159,20 @@ export function field({ label, type = "text", value = "", required = false, hint
   const hintEl = hint ? h("p", { class: "field-hint", id: `${id}-hint`, text: hint }) : null;
   const describedBy = [hintEl ? hintEl.id : null, err.id].filter(Boolean).join(" ");
   input.setAttribute("aria-describedby", describedBy);
-  const element = h("div", { class: "field" }, h("label", { for: id, text: label }), input, hintEl, err);
+  // Sinirli alanlar: sinira yaklasinca (>= %80) "n / sinir" sayaci gorunur; veri sessizce kesilmez, kullanici siniri gorur (dilden bagimsiz).
+  const max = Number(attrs.maxlength);
+  const count = max > 0 ? h("p", { class: "field-count", id: `${id}-count`, "aria-hidden": "true", hidden: true }) : null;
+  if (count) {
+    const sync = () => {
+      const n = [...input.value].length;
+      count.textContent = `${n} / ${max}`;
+      count.hidden = n < Math.ceil(max * 0.8);
+      count.classList.toggle("is-full", n >= max);
+    };
+    input.addEventListener("input", sync);
+    sync();
+  }
+  const element = h("div", { class: "field" }, h("label", { for: id, text: label }), input, hintEl, count, err);
   return {
     element,
     input,
@@ -200,7 +213,7 @@ export function table({ caption, columns, rows, footer }) {
       })
     )
   );
-  return h(
+  return fitTable(h(
     "div",
     { class: "table-wrap" },
     h(
@@ -211,7 +224,19 @@ export function table({ caption, columns, rows, footer }) {
       h("tbody", {}, body),
       footer ? h("tfoot", {}, footer) : null
     )
-  );
+  ));
+}
+
+// Tablo kabina sigmiyorsa (kabin genisligi her yerlesimde farkli: telefon, dar sutun, genis ekran) satirlar karta doner
+// (.is-stacked, CSS app.css). Olcum icerige gore: kelime ortasindan bolunme, kesik sutun ve gizli dugme olmaz.
+// ResizeObserver yerlesimden sonra, boyamadan once calisir; sinif gecici kaldirilip yeniden olculur.
+export function fitTable(wrap) {
+  const fit = () => {
+    wrap.classList.remove("is-stacked");
+    if (wrap.clientWidth > 0 && wrap.scrollWidth > wrap.clientWidth + 1) wrap.classList.add("is-stacked");
+  };
+  if (typeof ResizeObserver === "function") new ResizeObserver(fit).observe(wrap);
+  return wrap;
 }
 const cellClass = (c) => [c.align === "num" ? "num" : "", c.narrowHide ? "narrow-hide" : "", c.actions ? "actions-col" : "", c.nowrap ? "nowrap" : ""].filter(Boolean).join(" ");
 

@@ -90,7 +90,7 @@ export async function mountFind(ctx, root) {
     const cols = [
       { key: "number", label: t("repairs.find.col.ticket"), nowrap: true, render: (j) => h("a", { href: `#/pickup/${j.id}`, class: "find-link", text: j.number }) },
       { key: "date", label: t("repairs.find.col.date"), nowrap: true, render: (j) => fmtDate(ctx, j.receivedDate) },
-      { key: "problem", label: t("repairs.find.col.problem"), render: (j) => [...j.problem].slice(0, 60).join("") },
+      { key: "problem", label: t("repairs.find.col.problem"), render: (j) => { const c = [...j.problem]; return c.length > 60 ? `${c.slice(0, 60).join("")}…` : j.problem; } },
       { key: "work", label: t("repairs.find.col.work"), narrowHide: false, render: (j) => workText(j) },
       { key: "total", label: t("repairs.find.col.total"), align: "num", render: (j) => money(ctx, calcJob(j).totalMinor) },
       { key: "status", label: t("repairs.find.col.status"), render: (j) => statusChip(ctx, j.status) },

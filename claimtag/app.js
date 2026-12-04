@@ -171,6 +171,19 @@ async function main() {
     }
   };
 
+  const pwaBar = document.getElementById("pwa-bar");
+  let pwaNote = null; // "update" | "install" | "ios" | null: serit hangi iletiyi gosteriyor
+  let pwa = null;
+  const paintPwaBar = () => {
+    if (!pwaNote) { pwaBar.replaceChildren(); return; }
+    const { t } = ctx.i18n;
+    const say = (text, ...actions) => pwaBar.replaceChildren(h("div", { class: "banner row", role: "status" }, h("span", { text }), ...actions));
+    const dismiss = button({ label: t("pwa.dismiss"), onClick: () => { pwaNote = null; paintPwaBar(); } });
+    if (pwaNote === "update") say(t("pwa.updateAvailable"), button({ label: t("pwa.refresh"), variant: "primary", onClick: () => pwa.applyUpdate() }), dismiss);
+    else if (pwaNote === "install") say(t("pwa.install"), button({ label: t("pwa.installBtn"), variant: "primary", onClick: async () => { await pwa.promptInstall(); pwaNote = null; paintPwaBar(); } }), dismiss);
+    else say(t("pwa.installIos"), dismiss);
+  };
+
   const paintChrome = () => {
     const { t, lang } = ctx.i18n;
     document.title = t("app.title");
@@ -194,6 +207,7 @@ async function main() {
     const vol = document.getElementById("volatile-note");
     vol.hidden = !volatile;
     vol.textContent = t("storage.volatile");
+    paintPwaBar(); // kurulum / guncelleme seridi yeni dilde
   };
 
   // Yedek hatirlatma seridi (spec 2: ust cubukta): son yedek ayardaki gunden eskiyse ve kayit varsa.
@@ -347,23 +361,13 @@ async function main() {
   await show(route);
   if (adapter.takeCorrupted && adapter.takeCorrupted().length) ctx.notify(ctx.i18n.t("storage.corrupt"), "error");
 
-  // PWA: kurulum ve guncelleme bildirimleri (dosyadan acilan tek dosya paketinde servis calisani yoktur)
-  const bar = document.getElementById("pwa-bar");
-  const say = (text, ...actions) => bar.replaceChildren(h("div", { class: "banner row", role: "status" }, h("span", { text }), ...actions));
-  const pwa = initPwa({
-    onUpdate: () => {
-      const { t } = ctx.i18n;
-      say(t("pwa.updateAvailable"), button({ label: t("pwa.refresh"), variant: "primary", onClick: () => pwa.applyUpdate() }), button({ label: t("pwa.dismiss"), onClick: () => bar.replaceChildren() }));
-    },
-    onInstallAvailable: () => {
-      const { t } = ctx.i18n;
-      say(t("pwa.install"), button({ label: t("pwa.install"), variant: "primary", onClick: async () => { await pwa.promptInstall(); bar.replaceChildren(); } }), button({ label: t("pwa.dismiss"), onClick: () => bar.replaceChildren() }));
-    },
+  // PWA: kurulum ve guncelleme bildirimleri (dosyadan acilan tek dosya paketinde servis calisani yoktur).
+  // Serit bir DURUMdan cizilir (pwaNote): dil degisince paintChrome yeniden cizer, eski dilde kalmaz.
+  pwa = initPwa({
+    onUpdate: () => { pwaNote = "update"; paintPwaBar(); },
+    onInstallAvailable: () => { pwaNote = "install"; paintPwaBar(); },
   });
-  if (pwa.ios && !pwa.standalone) {
-    const { t } = ctx.i18n;
-    say(t("pwa.installIos"), button({ label: t("pwa.dismiss"), onClick: () => bar.replaceChildren() }));
-  }
+  if (pwa.ios && !pwa.standalone) { pwaNote = "ios"; paintPwaBar(); }
 }
 
 main().catch((e) => {

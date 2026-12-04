@@ -424,7 +424,7 @@ export default {
   "repairs.set.placeholders": "你可以使用：{name} {ticket} {device} {estimate} {total} {balance} {shop} {shop_phone} {ready_date} {review_link}",
   "repairs.set.unknownPlaceholder": "未知的占位符：{p}",
   "repairs.set.paper": "纸张大小",
-  "repairs.set.paper.letter": "美国信纸 (Letter)（8.5 × 11 英寸）",
+  "repairs.set.paper.letter": "美国信纸（Letter，8.5 × 11 英寸）",
   "repairs.set.paper.a4": "A4",
   "repairs.set.passcodeLine": "在收件单上打印“锁屏密码：不索要”",
   "repairs.set.passcodeLineNote": "如果你的店将来会索要锁屏密码，请关闭这一项。印出来却不属实的一行字，可能会对你不利。",

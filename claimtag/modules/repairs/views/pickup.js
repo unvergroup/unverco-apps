@@ -5,7 +5,7 @@
 import { todayIso } from "../../../core/dates.js";
 import { guardWrite } from "../../../core/safe.js";
 import { StoreError } from "../../../core/store.js";
-import { button, confirmDialog, emptyState, field, focusFirstInvalid, h, select, showNotice } from "../../../core/ui.js";
+import { button, confirmDialog, emptyState, field, fitTable, focusFirstInvalid, h, select, showNotice } from "../../../core/ui.js";
 import { LINE_KINDS, PART_TYPES, PAYMENT_KINDS, PAYMENT_METHODS, calcJob, readLine, parseAmount, validatePayment } from "../logic/calc.js";
 import { daysReady, needsUpdate, parseWarrantyDays, remindersSince, suggestedReminder, warrantyEnd } from "../logic/aging.js";
 import { messageLinks } from "../logic/phone.js";
@@ -181,9 +181,9 @@ export async function mountPickup(ctx, root, param) {
         const { confirmed } = await confirmDialog({ title: t("common.remove"), message: l.name, confirmLabel: t("common.remove"), cancelLabel: t("common.cancel"), danger: true });
         if (confirmed) await mutate(job.id, (cur) => ({ lines: cur.lines.filter((x) => x.id !== l.id) }));
       }) }))));
-    const tbl = rows.length ? h("div", { class: "table-wrap" }, h("table", { class: "data-table" }, h("caption", { text: t("repairs.job.tab.work") }),
+    const tbl = rows.length ? fitTable(h("div", { class: "table-wrap" }, h("table", { class: "data-table" }, h("caption", { text: t("repairs.job.tab.work") }),
       h("thead", {}, h("tr", {}, h("th", { scope: "col", text: t("repairs.lines.name") }), h("th", { scope: "col", class: "num", text: t("repairs.lines.qty") }), h("th", { scope: "col", class: "num", text: t("repairs.lines.price") }), h("th", { scope: "col", class: "num", text: t("lineitems.lineTotal") }), closed ? null : h("th", { scope: "col", class: "actions-col" }))),
-      h("tbody", {}, ...rows))) : null;
+      h("tbody", {}, ...rows)))) : null;
     const totals = h("dl", { class: "totals", id: "pk-totals" },
       h("dt", { text: t("repairs.totals.subtotal") }), h("dd", { text: money(ctx, calc.subtotalMinor) }),
       calc.taxMinor ? [h("dt", { text: t("repairs.totals.tax") }), h("dd", { text: money(ctx, calc.taxMinor) })] : null,
