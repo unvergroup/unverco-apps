@@ -30,6 +30,20 @@ export const SYNONYMS = Object.freeze({
   notes: { exact: ["notes", "note", "comments", "comment"], contains: [] },
 });
 
+// 1.1.1: common headers of the other five interface languages (fr, de, es, zh, tr). A separate table: SYNONYMS above stays the English spec table.
+// Same comparison (case, accents, punctuation dropped). "exact" is a whole header, "contains" a part of it.
+export const SYNONYMS_LOCAL = Object.freeze({
+  name: { exact: ["nom complet", "nom et prenom", "prenom et nom", "invite", "invites", "nombre completo", "nombre y apellido", "invitado", "gast", "gastname", "vollstandiger name", "姓名", "全名", "宾客", "客人", "ad soyad", "misafir", "davetli", "konuk"], contains: [] },
+  first: { exact: ["prenom", "vorname", "nombre", "nombre de pila", "名", "名字", "ad", "adı", "adi"], contains: ["prenom", "vorname"] },
+  last: { exact: ["nom", "nom de famille", "nachname", "familienname", "apellido", "apellidos", "姓", "姓氏", "soyad", "soyadı", "soyadi"], contains: ["nachname", "apellido", "soyad"] },
+  party: { exact: ["groupe", "foyer", "gruppe", "familie", "haushalt", "grupo", "familia", "hogar", "组", "分组", "家庭", "grup", "aile", "hane"], contains: [] },
+  rsvp: { exact: ["statut", "reponse", "presence", "zusage", "antwort", "teilnahme", "estado", "respuesta", "asistencia", "回复", "出席", "状态", "durum", "katilim", "yanit", "cevap"], contains: [] },
+  meal: { exact: ["repas", "plat", "essen", "gericht", "menue", "comida", "plato", "餐食", "菜单", "餐点", "yemek"], contains: ["repas", "comida", "yemek"] },
+  age: { exact: ["age", "alter", "edad", "年龄", "年龄段", "yas", "yas grubu", "enfant", "kind", "nino", "cocuk"], contains: [] },
+  table: { exact: ["tisch", "tischnummer", "mesa", "numero de mesa", "桌", "桌号", "餐桌", "masa", "masa no", "masa numarasi", "masa numarası"], contains: [] },
+  notes: { exact: ["remarques", "notizen", "bemerkungen", "anmerkungen", "kommentar", "notas", "observaciones", "备注", "说明", "not", "notlar", "aciklama", "açıklama"], contains: [] },
+});
+
 // "Contains" is tried in this order, so "Child Meal" is a meal column, not an age column.
 const CONTAINS_ORDER = ["rsvp", "meal", "age", "table", "party", "first", "last"];
 
@@ -51,6 +65,7 @@ export function normalizeHeader(text) {
 
 const EXACT = new Map();
 for (const f of FIELDS) for (const term of SYNONYMS[f].exact) EXACT.set(normalizeHeader(term), f);
+for (const f of FIELDS) for (const term of SYNONYMS_LOCAL[f].exact) if (!EXACT.has(normalizeHeader(term))) EXACT.set(normalizeHeader(term), f); // English wins on a clash
 
 function isBlocked(norm) {
   if (` ${norm} `.includes(" number of ")) return true;
@@ -67,7 +82,7 @@ export function mapHeader(text) {
   if (exact) return { field: exact, how: "exact" };
   if (isBlocked(norm)) return null;
   for (const f of CONTAINS_ORDER) {
-    if (SYNONYMS[f].contains.some((w) => norm.includes(w))) return { field: f, how: "contains" };
+    if (SYNONYMS[f].contains.some((w) => norm.includes(w)) || SYNONYMS_LOCAL[f].contains.some((w) => norm.includes(normalizeHeader(w)))) return { field: f, how: "contains" };
   }
   return null;
 }

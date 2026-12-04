@@ -393,6 +393,7 @@ export default {
     "guests.print.size.18x24": "18 × 24 in",
     "guests.print.size.24x36": "24 × 36 in",
     "guests.print.signTitle": "Title",
+    "guests.print.signTitle.default": "Find Your Seat",
     "guests.print.signTitle.empty": "Enter a title.",
     "guests.print.signTitle.long": "Use 40 characters or fewer.",
     "guests.print.couple": "Couple's names (optional)",

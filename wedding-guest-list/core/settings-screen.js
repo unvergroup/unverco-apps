@@ -63,7 +63,8 @@ export function renderSettings(container, ctx) {
       h("p", {
         class: "muted",
         text: [ctx.config.appName, t("settings.version", { version: ctx.config.version }), t(ctx.edition.isDemo ? "settings.edition.demo" : "settings.edition.full")].join(t("list.dot")),
-      })
+      }),
+      h("p", { class: "muted", text: t("settings.copyright") })
     )
   ].filter(Boolean));
 }
