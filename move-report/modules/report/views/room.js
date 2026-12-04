@@ -33,7 +33,7 @@ export async function mountRoom(ctx, root, { state, params }) {
   // ---- Baslik ----
   const headRing = h("span", { class: "rh-ring" });
   const headText = h("p", { class: "muted", id: "room-progress" });
-  const paintHead = () => { const p = roomProgress(room); headRing.replaceChildren(ring(p.pct, { i18n: ctx.i18n, size: 64, stroke: 7 })); headText.textContent = glueNum(t("rep.ofRated", { done: p.done, total: p.total })) + (p.issues ? ` · ${tpair(ctx.i18n, "print.issue1", "print.issuesN", p.issues)}` : ""); };
+  const paintHead = () => { const p = roomProgress(room); headRing.replaceChildren(ring(p.pct, { i18n: ctx.i18n, size: 64, stroke: 7 })); headText.textContent = glueNum(t("rep.ofRated", { done: p.done, total: p.total })) + (p.issues ? `\u00A0· ${tpair(ctx.i18n, "print.issue1", "print.issuesN", p.issues)}` : ""); };
   const shown = (r) => ctx.names.room(r), itemShown = (i) => ctx.names.item(i);
   const title = h("h1", { id: "room-title", text: shown(room) });
   root.append(h("section", { class: "roomhead glass" },
