@@ -1,0 +1,2 @@
+cold [['in-entry-door', 9, 2034], ['in-living-floor', 1, 642], ['in-kitchen-counter', 1, 193], ['in-bedroom-wall', 0, 1884]]
+second [['in-entry-door', 10, 261], ['in-living-floor', 1, 154], ['in-kitchen-counter', 1, 175], ['in-bedroom-wall', 1, 731]]
