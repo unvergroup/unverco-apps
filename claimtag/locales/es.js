@@ -38,7 +38,7 @@ export default {
   "settings.theme.dark": "Oscuro",
   "settings.data": "Tus datos",
   "settings.backup": "Hacer copia de seguridad",
-  "settings.restore": "Restaurar copia de seguridad",
+  "settings.restore": "Restaurar copia",
   "settings.deleteAll": "Eliminar todos los datos",
   "settings.deleteTitle": "¿Eliminar todos los datos?",
   "settings.deleteText": "Se borrará todo lo guardado en esta aplicación en este dispositivo. No se puede deshacer.",

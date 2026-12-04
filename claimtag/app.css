@@ -365,4 +365,4 @@ input[type="date"], input[type="time"], input[type="month"], input[type="week"],
 .qraddr { font-weight: 700; color: var(--text); user-select: all; -webkit-user-select: all; overflow-wrap: anywhere; }
 
 /* Tablo / kart ici islem dugmeleri (Entfernen, Retirer, Quitar): kisa tek sozcuk, harf bolunmez, tek satir */
-.actions-col .btn, .data-table td .btn { white-space: nowrap; hyphens: none; }
+.actions-col .btn, .data-table td .btn { white-space: nowrap; hyphens: none; padding-inline: var(--space-2); }

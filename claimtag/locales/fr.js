@@ -193,7 +193,7 @@ export default {
   "repairs.tests.val.fault": "Ne fonctionne pas",
   "repairs.tests.val.untestable": "Non testable",
   "repairs.tests.notRecorded": "—",
-  "repairs.tests.allOk": "Tout non testé → Fonctionne",
+  "repairs.tests.allOk": "Restants → Fonctionne",
   "repairs.tests.noPower": "L'appareil ne s'allume pas",
   "repairs.tests.noPowerConfirm": "Cela remplace les résultats de test saisis.",
   "repairs.tests.note": "Note de test",

@@ -193,7 +193,7 @@ export default {
   "repairs.tests.val.fault": "Defekt",
   "repairs.tests.val.untestable": "Nicht testbar",
   "repairs.tests.notRecorded": "—",
-  "repairs.tests.allOk": "Alle ungetesteten → Funktioniert",
+  "repairs.tests.allOk": "Offene → Funktioniert",
   "repairs.tests.noPower": "Gerät schaltet sich nicht ein",
   "repairs.tests.noPowerConfirm": "Dadurch werden die eingegebenen Testergebnisse ersetzt.",
   "repairs.tests.note": "Testnotiz",
