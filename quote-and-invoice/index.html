@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Lz6Niljkht+KW+CuOMP+V0Bdm8ZrDuvW3DFDY2IuK8s='; style-src 'sha256-0mZKwQNJqeKnZAnDHMI29YmEy19Afb1HCFHADoQrUjc='; font-src data:; img-src 'self' data: blob:; connect-src https://unvergroup.github.io/unverco-apps/quote-and-invoice/version.json; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wyTAc8wJHLnBA3NzB+Pr0EjZxn8ADSTTEgyVm0/Ntk0='; style-src 'sha256-ZxYv8CQZevMbjafDZgiRjMEL7DmRmvZmYUqGPqrJnv0='; font-src data:; img-src 'self' data: blob:; connect-src https://unvergroup.github.io/unverco-apps/quote-and-invoice/version.json; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
   <meta name="robots" content="noindex, nofollow">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -249,7 +249,7 @@ p > .badge { white-space: normal; overflow-wrap: break-word; }
 .stat { position: relative; display: flex; flex-direction: column; gap: var(--space-1); min-inline-size: 0; padding: var(--space-3) var(--space-4); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-l); box-shadow: var(--shadow-1); overflow: hidden; }
 .stat::before { content: ""; position: absolute; inset-block-start: 0; inset-inline: 0; block-size: 3px; background: var(--tool, var(--primary)); opacity: .85; }
 .stat-label { color: var(--muted); font-size: .8125rem; font-weight: 600; line-height: 1.3; }
-.stat-value { font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; font-variant-numeric: tabular-nums lining-nums; overflow-wrap: anywhere; }
+.stat-value { font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; overflow-wrap: normal; }
 .stat-grid > .stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
 @media (min-width: 640px) {
   .stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); }
@@ -267,6 +267,24 @@ p > .badge { white-space: normal; overflow-wrap: break-word; }
 .data-table th, .data-table .nowrap, .row > .nowrap { white-space: nowrap; overflow-wrap: normal; }
 .data-table td > .btn { min-block-size: 38px; padding-block: var(--space-1); }
 .data-table tfoot th, .data-table tfoot td { background: var(--surface-2); font-weight: 650; border-block-start: 1px solid var(--border); }
+.deals-table td.deal-brand { min-inline-size: 8rem; overflow-wrap: break-word; }
+.deals-table td .btn { white-space: nowrap; hyphens: manual; overflow-wrap: normal; }
+.deals-table th, .deals-table td { padding-inline: var(--space-2); }
+.deals-table td.deal-status select { max-inline-size: 11rem; }
+.deals-table .deal-actions { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-1); }
+@media (max-width: 1099px) {
+  .data-table.deals-table thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .data-table.deals-table, .data-table.deals-table tbody, .data-table.deals-table tr, .data-table.deals-table td { display: block; inline-size: 100%; }
+  .data-table.deals-table tr { border-block-end: 1px solid var(--border); padding: var(--space-2) 0; }
+  .data-table.deals-table tbody tr:last-child { border-block-end: 0; }
+  .data-table.deals-table tbody tr:hover > * { background: none; }
+  .data-table.deals-table td { display: flex; flex-direction: column; align-items: stretch; gap: 0; border: 0; padding: var(--space-1) var(--space-4); text-align: start; white-space: normal; }
+  .data-table.deals-table td::before { content: attr(data-label); font-weight: 600; color: var(--muted); font-size: var(--fs-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .data-table.deals-table td.num { text-align: start; }
+  .data-table.deals-table td.cell-empty { display: none; }
+  .deals-table .deal-actions { flex-direction: row; flex-wrap: wrap; }
+  .deals-table td.deal-brand { min-inline-size: 0; }
+}
 .empty { text-align: center; padding: var(--space-6) var(--space-5); background: var(--surface); border: 1.5px dashed var(--border-strong); border-radius: var(--r-l); }
 .empty::before {
   content: ""; display: block; inline-size: 3rem; block-size: 3rem; margin: 0 auto var(--space-3); border-radius: 12px;
@@ -412,7 +430,7 @@ html { scroll-padding-bottom: var(--toast-space, 0px); }
 .doc-contact p { margin: 0; color: var(--muted); font-size: var(--fs-s); line-height: 1.5; }
 .doc-num { white-space: nowrap; overflow-wrap: normal; }
 .data-table td.nowrap .btn { white-space: nowrap; overflow-wrap: normal; }
-.doc-title { font-family: var(--font-display); font-size: 1.375rem; font-weight: 650; margin: 0 0 var(--space-3); font-variant-numeric: lining-nums; }
+.doc-title { font-family: var(--font-display); font-size: 1.375rem; font-weight: 650; margin: 0 0 var(--space-3); font-variant-numeric: lining-nums; overflow-wrap: normal; }
 .doc-body h3 { margin: var(--space-5) 0 var(--space-2); font-size: .8125rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .doc-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--space-2) var(--space-5); margin: 0 0 var(--space-5); font-size: var(--fs-s); }
 .doc-meta p { margin: 0; }
@@ -474,7 +492,7 @@ td.week-cell { vertical-align: top; }
 .week-cell .week-add:hover:not(:disabled) { background: var(--surface-2); border-color: var(--border-strong); color: var(--text); }
 .week-cell .btn.week-flag, .week-flag { border-color: var(--warn); background: var(--warn-bg); color: var(--warn-text); font-weight: 700; box-shadow: inset 3px 0 0 var(--warn); }
 .week-flag:hover:not(:disabled) { background: var(--warn-bg); }
-.week-grid .data-table th[scope="row"] { white-space: nowrap; background: var(--surface-2); font-size: .875rem; line-height: 1.35; }
+.week-grid .data-table th[scope="row"] { white-space: normal; overflow-wrap: anywhere; min-inline-size: 7rem; max-inline-size: 11rem; background: var(--surface-2); font-size: .875rem; line-height: 1.35; }
 .week-grid .data-table tbody tr:hover > * { background: none; }
 .week-grid .data-table tbody tr:hover > th[scope="row"] { background: var(--surface-2); }
 @media (max-width: 560px) {
@@ -521,9 +539,9 @@ td.week-cell { min-inline-size: 5.5rem; }
   [dir="rtl"] .app-header .lang-select { padding-inline: .5rem 1.5rem; background-position: 8px 52%, 13px 52%; }
 }
 #home-btn[hidden] ~ h1 { flex: 1 0 auto; }
+@media (max-width: 340px) { .doc-table th, .doc-table th.num { overflow-wrap: anywhere; } }
 @media (max-width: 360px) {
   .doc-preview, .doc-preview.card { padding-inline: .5rem; }
-  .doc-table th, .doc-table th.num { overflow-wrap: anywhere; }
   .doc-table { font-size: .6875rem; }
   .doc-table th, .doc-table td { padding: .25rem .2rem; }
   .doc-table thead th { font-size: .5625rem; }
@@ -561,6 +579,14 @@ input[type="date"], input[type="time"], input[type="month"], input[type="week"],
 .qrscan { margin: 0 0 var(--space-2); font-weight: 600; }
 .qrtext p.small { margin: 0 0 var(--space-1); }
 .qraddr { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; unicode-bidi: isolate; direction: ltr; display: inline-block; }
+:lang(zh) :is(.stat-label, .stat-value, .badge, .btn, .tab, .week-grid th, .week-grid td, .doc-table th, .data-table th, .doc-title, .li-total, dt) { word-break: keep-all; overflow-wrap: break-word; }
+.tpl-list { list-style: none; margin: 0; padding: 0; }
+.tpl-item { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-2); border-block-end: 1px solid var(--border); }
+.tpl-item:last-child { border-block-end: 0; }
+.tpl-text { flex: 1 1 auto; min-inline-size: 0; overflow-wrap: break-word; }
+.tpl-item .btn { flex: none; }
+h1, h2, h3 { overflow-wrap: break-word; }
+.module-root > h2:first-child > .h2-text { min-inline-size: 0; }
 
 @media print {
 @page { size: auto; margin: 0; }
@@ -694,6 +720,7 @@ const __default = {
   "demo.badge": "النسخة التجريبية: {count} من {limit}",
   "demo.limit": "تسمح النسخة التجريبية بما يصل إلى {limit} إدخالات هنا. يمكنك مع ذلك تصدير بياناتك. النسخة الكاملة بلا حد.",
   "pwa.install": "إضافة إلى الشاشة الرئيسية",
+  "pwa.installBody": "افتح هذا التطبيق من الشاشة الرئيسية مثل أي تطبيق آخر.",
   "pwa.installIos": "على iPhone أو iPad: اضغط على زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».",
   "pwa.updateAvailable": "يتوفر إصدار جديد.",
   "pwa.refresh": "تحديث",
@@ -763,6 +790,7 @@ const __default = {
   "lineitems.nameRequired": "أدخل وصفًا.",
   "lineitems.qtyInvalid": "أدخل كمية أكبر من صفر.",
   "lineitems.priceInvalid": "أدخل سعرًا صالحًا.",
+  "lineitems.tooLarge": "المبلغ كبير جدًا",
   "lineitems.taxInvalid": "أدخل نسبة ضريبة من 0 إلى 100.",
   "lineitems.noLines": "أضف بندًا واحدًا على الأقل.",
 
@@ -1101,6 +1129,7 @@ const __default = {
   "demo.badge": "Demo: {count} von {limit} verwendet",
   "demo.limit": "Die Demo erlaubt hier bis zu {limit} Einträge. Ihre Daten können Sie weiterhin exportieren. Die Vollversion hat keine Begrenzung.",
   "pwa.install": "Zum Startbildschirm",
+  "pwa.installBody": "Öffnen Sie diese App wie jede andere direkt vom Startbildschirm.",
   "pwa.installIos": "Auf dem iPhone oder iPad: Tippen Sie auf „Teilen“ und dann auf „Zum Home-Bildschirm“.",
   "pwa.updateAvailable": "Eine neue Version ist verfügbar.",
   "pwa.refresh": "Aktualisieren",
@@ -1170,6 +1199,7 @@ const __default = {
   "lineitems.nameRequired": "Geben Sie eine Beschreibung ein.",
   "lineitems.qtyInvalid": "Geben Sie eine Menge über null ein.",
   "lineitems.priceInvalid": "Geben Sie einen gültigen Preis ein.",
+  "lineitems.tooLarge": "Betrag zu groß",
   "lineitems.taxInvalid": "Geben Sie einen Steuersatz von 0 bis 100 ein.",
   "lineitems.noLines": "Fügen Sie mindestens eine Position hinzu.",
 
@@ -1216,7 +1246,7 @@ const __default = {
   "quotes.newQuote": "Neues Angebot",
   "quotes.newInvoice": "Neue Rechnung",
   "quotes.clients": "Kunden",
-  "quotes.exportCsv": "CSV laden",
+  "quotes.exportCsv": "CSV exportieren",
   "quotes.back": "Zurück zur Liste",
 
   "quotes.filter.type": "Art",
@@ -1508,6 +1538,7 @@ const __default = {
   "demo.badge": "Demo: {count} of {limit} used",
   "demo.limit": "The demo allows up to {limit} entries here. You can still export your data. The full version has no limit.",
   "pwa.install": "Add to home screen",
+  "pwa.installBody": "Open this app like any other app from your home screen.",
   "pwa.installIos": "On iPhone or iPad: tap the Share button, then “Add to Home Screen”.",
   "pwa.updateAvailable": "A new version is available.",
   "pwa.refresh": "Refresh",
@@ -1577,6 +1608,7 @@ const __default = {
   "lineitems.nameRequired": "Enter a description.",
   "lineitems.qtyInvalid": "Enter a quantity above zero.",
   "lineitems.priceInvalid": "Enter a valid price.",
+  "lineitems.tooLarge": "Amount too large",
   "lineitems.taxInvalid": "Enter a tax rate from 0 to 100.",
   "lineitems.noLines": "Add at least one line.",
 
@@ -1915,6 +1947,7 @@ const __default = {
   "demo.badge": "Demo: {count} de {limit} usados",
   "demo.limit": "La demo permite hasta {limit} registros aquí. Aún puede exportar sus datos. La versión completa no tiene límite.",
   "pwa.install": "Agregar a la pantalla de inicio",
+  "pwa.installBody": "Abra esta aplicación desde su pantalla de inicio, como cualquier otra.",
   "pwa.installIos": "En iPhone o iPad: toque el botón Compartir y luego “Agregar a pantalla de inicio”.",
   "pwa.updateAvailable": "Hay una nueva versión disponible.",
   "pwa.refresh": "Actualizar",
@@ -1984,6 +2017,7 @@ const __default = {
   "lineitems.nameRequired": "Ingrese una descripción.",
   "lineitems.qtyInvalid": "Ingrese una cantidad mayor que cero.",
   "lineitems.priceInvalid": "Ingrese un precio válido.",
+  "lineitems.tooLarge": "Importe demasiado grande",
   "lineitems.taxInvalid": "Ingrese una tasa de impuesto de 0 a 100.",
   "lineitems.noLines": "Agregue al menos una línea.",
 
@@ -2322,6 +2356,7 @@ const __default = {
   "demo.badge": "Démo : {count} sur {limit} utilisés",
   "demo.limit": "La démo autorise jusqu’à {limit} entrées ici. Vous pouvez toujours exporter vos données. La version complète est sans limite.",
   "pwa.install": "Ajouter à l’écran d’accueil",
+  "pwa.installBody": "Ouvrez cette application depuis votre écran d’accueil, comme n’importe quelle autre.",
   "pwa.installIos": "Sur iPhone ou iPad : touchez le bouton Partager, puis « Sur l’écran d’accueil ».",
   "pwa.updateAvailable": "Une nouvelle version est disponible.",
   "pwa.refresh": "Actualiser",
@@ -2391,6 +2426,7 @@ const __default = {
   "lineitems.nameRequired": "Saisissez une désignation.",
   "lineitems.qtyInvalid": "Saisissez une quantité supérieure à zéro.",
   "lineitems.priceInvalid": "Saisissez un prix valide.",
+  "lineitems.tooLarge": "Montant trop élevé",
   "lineitems.taxInvalid": "Saisissez un taux de taxe entre 0 et 100.",
   "lineitems.noLines": "Ajoutez au moins une ligne.",
 
@@ -2729,6 +2765,7 @@ const __default = {
   "demo.badge": "डेमो: {limit} में से {count} इस्तेमाल हुए",
   "demo.limit": "डेमो में यहाँ अधिकतम {limit} प्रविष्टियाँ हो सकती हैं। आप अपना डेटा फिर भी एक्सपोर्ट कर सकते हैं। पूरे संस्करण में कोई सीमा नहीं है।",
   "pwa.install": "होम स्क्रीन पर जोड़ें",
+  "pwa.installBody": "इस ऐप को होम स्क्रीन से किसी भी दूसरे ऐप की तरह खोलें।",
   "pwa.installIos": "iPhone या iPad पर: शेयर बटन दबाएँ, फिर “Add to Home Screen” चुनें।",
   "pwa.updateAvailable": "नया संस्करण उपलब्ध है।",
   "pwa.refresh": "रीफ़्रेश करें",
@@ -2798,6 +2835,7 @@ const __default = {
   "lineitems.nameRequired": "विवरण लिखें।",
   "lineitems.qtyInvalid": "शून्य से ज़्यादा मात्रा लिखें।",
   "lineitems.priceInvalid": "सही मूल्य लिखें।",
+  "lineitems.tooLarge": "राशि बहुत बड़ी है",
   "lineitems.taxInvalid": "0 से 100 के बीच कर दर लिखें।",
   "lineitems.noLines": "कम से कम एक पंक्ति जोड़ें।",
 
@@ -3136,6 +3174,7 @@ const __default = {
   "demo.badge": "デモ版: {count}/{limit}件を使用中",
   "demo.limit": "デモ版では、ここに登録できるのは{limit}件までです。データの書き出しは引き続きご利用いただけます。製品版には件数の上限はありません。",
   "pwa.install": "ホーム画面に追加",
+  "pwa.installBody": "ホーム画面から、ほかのアプリと同じようにこのアプリを開けます。",
   "pwa.installIos": "iPhoneまたはiPadでは、共有ボタンをタップし、「ホーム画面に追加」を選んでください。",
   "pwa.updateAvailable": "新しいバージョンがあります。",
   "pwa.refresh": "更新",
@@ -3205,6 +3244,7 @@ const __default = {
   "lineitems.nameRequired": "品名を入力してください。",
   "lineitems.qtyInvalid": "0より大きい数量を入力してください。",
   "lineitems.priceInvalid": "有効な価格を入力してください。",
+  "lineitems.tooLarge": "金額が大きすぎます",
   "lineitems.taxInvalid": "税率を0から100の範囲で入力してください。",
   "lineitems.noLines": "少なくとも1行追加してください。",
 
@@ -3543,6 +3583,7 @@ const __default = {
   "demo.badge": "Demonstração: {count} de {limit} usados",
   "demo.limit": "A demonstração permite até {limit} registros aqui. Você ainda pode exportar seus dados. A versão completa não tem limite.",
   "pwa.install": "Adicionar à tela inicial",
+  "pwa.installBody": "Abra este aplicativo direto da tela inicial, como qualquer outro.",
   "pwa.installIos": "No iPhone ou iPad: toque no botão Compartilhar e depois em “Adicionar à Tela de Início”.",
   "pwa.updateAvailable": "Há uma nova versão disponível.",
   "pwa.refresh": "Atualizar",
@@ -3612,6 +3653,7 @@ const __default = {
   "lineitems.nameRequired": "Informe uma descrição.",
   "lineitems.qtyInvalid": "Informe uma quantidade maior que zero.",
   "lineitems.priceInvalid": "Informe um preço válido.",
+  "lineitems.tooLarge": "Valor muito grande",
   "lineitems.taxInvalid": "Informe uma alíquota de 0 a 100.",
   "lineitems.noLines": "Adicione pelo menos um item.",
 
@@ -3950,6 +3992,7 @@ const __default = {
   "demo.badge": "Demo: {limit} kayıttan {count} tanesi kullanıldı",
   "demo.limit": "Demo sürümü burada en çok {limit} kayda izin verir. Verilerinizi yine de dışa aktarabilirsiniz. Tam sürümde sınır yoktur.",
   "pwa.install": "Ana ekrana ekle",
+  "pwa.installBody": "Bu uygulamayı ana ekranınızdan, diğer uygulamalar gibi açın.",
   "pwa.installIos": "iPhone veya iPad'de: Paylaş düğmesine, ardından “Ana Ekrana Ekle”ye dokunun.",
   "pwa.updateAvailable": "Yeni bir sürüm var.",
   "pwa.refresh": "Yenile",
@@ -4019,6 +4062,7 @@ const __default = {
   "lineitems.nameRequired": "Bir açıklama yazın.",
   "lineitems.qtyInvalid": "Sıfırdan büyük bir miktar girin.",
   "lineitems.priceInvalid": "Geçerli bir fiyat girin.",
+  "lineitems.tooLarge": "Tutar çok büyük",
   "lineitems.taxInvalid": "0 ile 100 arasında bir vergi oranı girin.",
   "lineitems.noLines": "En az bir satır ekleyin.",
 
@@ -4255,7 +4299,7 @@ const __default = {
 
   "settings.licenses": "Lisanslar / Hakkında",
   "settings.licenseToolTitle": "Bu araç",
-  "settings.licenseToolText": "Uygulamayı kendi işiniz için kullanın; uygulama dosyasının kendisini yeniden satamaz, paylaşamaz ya da dağıtamazsınız. Olduğu gibi (\"as is\") sunulur.",
+  "settings.licenseToolText": "Uygulamayı kendi işiniz için kullanın; uygulama dosyasının kendisini yeniden satamaz, paylaşamaz ya da dağıtamazsınız. Olduğu gibi sunulur.",
   "settings.licenseFontTitle": "Lora yazı tipi",
   "settings.licenseFontText": "Lora yazı tipi SIL Open Font License kapsamında pakete dahildir.",
   "settings.licenseFull": "Lisansların tam metinleri LICENSES.txt dosyasındadır.",
@@ -4357,6 +4401,7 @@ const __default = {
   "demo.badge": "演示版：已用 {count} / {limit}",
   "demo.limit": "演示版在此最多允许 {limit} 条记录。您仍然可以导出数据。完整版没有限制。",
   "pwa.install": "添加到主屏幕",
+  "pwa.installBody": "像其他应用一样，从主屏幕打开此应用。",
   "pwa.installIos": "在 iPhone 或 iPad 上：点按“分享”按钮，然后选择“添加到主屏幕”。",
   "pwa.updateAvailable": "有新版本可用。",
   "pwa.refresh": "刷新",
@@ -4426,6 +4471,7 @@ const __default = {
   "lineitems.nameRequired": "请输入项目说明。",
   "lineitems.qtyInvalid": "请输入大于零的数量。",
   "lineitems.priceInvalid": "请输入有效的价格。",
+  "lineitems.tooLarge": "金额过大",
   "lineitems.taxInvalid": "请输入 0 到 100 之间的税率。",
   "lineitems.noLines": "请至少添加一行。",
 
@@ -5786,8 +5832,17 @@ const localizeNumber = (plain, decimal = ".") => {
 return { decimalFor, normalizeNumber, parseNumberText, parseMoneyText, localizeNumber };
 })();
 __m["core/line-items.js"] = (function () {
-const { mulQty, percentOf } = __m["core/money.js"];
+const { moneyDigits, mulQty, percentOf } = __m["core/money.js"];
 const { normalizeNumber, parseMoneyText } = __m["core/number-input.js"];
+
+const MAX_AMOUNT_MINOR = 10 ** 12;
+const MAX_QTY = 10 ** 6;
+
+function amountTooLarge(input, opts, limitMinor = MAX_AMOUNT_MINOR) {
+  const s = normalizeNumber(String(input ?? ""), opts?.decimal);
+  if (s === null || s.startsWith("-")) return false;
+  return Number(s) * 10 ** moneyDigits() > limitMinor;
+}
 
 const plain = (input, opts) => normalizeNumber(String(input ?? ""), opts?.decimal);
 
@@ -5838,18 +5893,32 @@ function calcTotals(items) {
 
 function readLine({ name, qty, price, tax }, opts) {
   const item = { name: String(name ?? "").trim(), qty: parseQty(qty, opts), unitMinor: parseMoneyText(price, opts), taxRate: parseTaxRate(tax, opts) };
+  const big = {
+    qty: Number.isNaN(item.qty) ? (parseQtyBig(qty, opts)) : item.qty > MAX_QTY,
+    price: Number.isNaN(item.unitMinor) ? amountTooLarge(price, opts) : item.unitMinor > MAX_AMOUNT_MINOR,
+    line: false,
+  };
+  if (!big.qty && !big.price && !Number.isNaN(item.qty) && !Number.isNaN(item.unitMinor)) {
+    const net = mulQty(item.unitMinor, item.qty);
+    big.line = Number.isNaN(net) || net > MAX_AMOUNT_MINOR;
+  }
   const errors = {
     name: item.name === "",
-    qty: Number.isNaN(item.qty),
-    price: Number.isNaN(item.unitMinor),
+    qty: Number.isNaN(item.qty) || big.qty,
+    price: Number.isNaN(item.unitMinor) || big.price || big.line,
     tax: item.taxRate !== null && Number.isNaN(item.taxRate),
   };
-  return { item, errors, ok: !Object.values(errors).some(Boolean) };
+  return { item, errors, tooLarge: big, ok: !Object.values(errors).some(Boolean) };
+}
+
+function parseQtyBig(input, opts) {
+  const s = plain(input, opts);
+  return s !== null && /^(\d+\.?\d*|\.\d+)$/.test(s) && Number(s) > MAX_QTY;
 }
 
 const isBlankLine = ({ name, qty, price }) => [name, qty, price].every((v) => String(v ?? "").trim() === "");
 
-return { parseQty, parseTaxRate, lineNetMinor, lineTaxMinor, calcTotals, readLine, isBlankLine };
+return { MAX_AMOUNT_MINOR, MAX_QTY, amountTooLarge, parseQty, parseTaxRate, lineNetMinor, lineTaxMinor, calcTotals, readLine, isBlankLine };
 })();
 __m["core/limits.js"] = (function () {
 const LIMITS = Object.freeze({
@@ -5904,7 +5973,7 @@ function parseDiscount(kind, input, opts) {
   if (kind === "amount") {
     if (s === "") return { kind, value: 0 };
     const v = parseMoneyText(s, opts);
-    return Number.isNaN(v) || v < 0 ? null : { kind, value: v };
+    return Number.isNaN(v) || v < 0 || v > MAX_MINOR ? null : { kind, value: v };
   }
   const p = parseDepositPercent(s, opts);
   return Number.isNaN(p) ? null : { kind: "percent", value: p };
@@ -6693,6 +6762,17 @@ function revealFirstError(root) {
   return Boolean(el);
 }
 
+function statValue(text, tag = "span") {
+  const el = h(tag, { class: "stat-value", text });
+  const fit = () => {
+    el.style.fontSize = "";
+    let size = parseFloat(getComputedStyle(el).fontSize);
+    while (el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1 && size > 10) { size -= 1; el.style.fontSize = `${size}px`; }
+  };
+  if (typeof requestAnimationFrame === "function") requestAnimationFrame(fit);
+  return el;
+}
+
 function field({ label, type = "text", value = "", required = false, hint, multiline = false, ...attrs }) {
   const id = nextId("f");
   const input = multiline
@@ -6761,7 +6841,11 @@ function emptyState({ title, text }) {
   return h("div", { class: "empty" }, h("h3", { text: title }), text ? h("p", { text }) : null);
 }
 
-function confirmDialog({ title, message, confirmLabel, cancelLabel, danger = false, checkbox, checkbox2, notes = [] }) {
+function confirmDialog({ title, message, confirmLabel, cancelLabel, danger = false, checkbox, checkbox2, notes = [], keepUnder = false }) {
+  const under = [...openDialogs].filter((d) => d.open);
+  const hash = location.hash;
+  const lang = document.documentElement.lang;
+  for (const d of under) { d.dataset.suspended = "1"; d.close(); }
   return new Promise((resolve) => {
     const titleId = nextId("dt");
     const onPointer = (e) => { if (pointerQuiet(e)) e.preventDefault(); else notePointer(e); };
@@ -6796,6 +6880,11 @@ function confirmDialog({ title, message, confirmLabel, cancelLabel, danger = fal
       const checked = box ? box.checked : false;
       const checked2 = box2 ? box2.checked : false;
       dlg.remove();
+      for (const d of under) {
+        delete d.dataset.suspended;
+        if (!d.isConnected) continue;
+        if ((!confirmed || keepUnder) && location.hash === hash && document.documentElement.lang === lang) { trackDialog(d); d.showModal(); } else d.remove();
+      }
       resolve({ confirmed, checked, checked2 });
     });
     document.body.append(dlg);
@@ -6862,7 +6951,7 @@ function toast(message, { kind = "info", ms, closeLabel = "Close" } = {}) {
   return el;
 }
 
-return { isSafeUrl, h, nextId, trackDialog, closeAllDialogs, button, createTabs, focusFirstInvalid, revealFirstError, field, select, table, emptyState, confirmDialog, clearToasts, toast };
+return { isSafeUrl, h, nextId, trackDialog, closeAllDialogs, button, createTabs, focusFirstInvalid, revealFirstError, statValue, field, select, table, emptyState, confirmDialog, clearToasts, toast };
 })();
 __m["core/home.js"] = (function () {
 const { todayIso } = __m["core/dates.js"];
@@ -8446,6 +8535,25 @@ function createLineItemsEditor({ ctx, items = [], showTax = false, showSums = tr
 
   const parsedAll = () => rows.filter((r) => !isBlankLine(raw(r))).map((r) => readLine(raw(r), opts));
 
+  const rowIssues = (r) => {
+    const v = raw(r);
+    const p = readLine(v, opts);
+    const e = p.errors;
+    return {
+      name: e.name ? "lineitems.nameRequired" : "",
+      qty: e.qty ? (p.tooLarge.qty ? "lineitems.tooLarge" : "lineitems.qtyInvalid") : "",
+      price: e.price ? (p.tooLarge.price || p.tooLarge.line ? "lineitems.tooLarge" : "lineitems.priceInvalid") : "",
+      tax: e.tax ? "lineitems.taxInvalid" : "",
+    };
+  };
+  const fieldsOf = (r) => ({ name: r.name, qty: r.qty, price: r.price, tax: r.tax });
+  const recheck = (r) => {
+    const issues = rowIssues(r);
+    for (const [k, f] of Object.entries(fieldsOf(r))) {
+      if (f && f.input.getAttribute("aria-invalid") === "true") f.setError(issues[k] && !isBlankLine(raw(r)) ? t(issues[k]) : "");
+    }
+  };
+
   const totals = () => calcTotals(parsedAll().filter((p) => p.ok).map((p) => p.item));
 
   const paint = () => {
@@ -8487,7 +8595,7 @@ function createLineItemsEditor({ ctx, items = [], showTax = false, showSums = tr
       )
     );
     r.el = el;
-    for (const f of [r.name, r.qty, r.price, r.tax]) if (f) f.input.addEventListener("input", paint);
+    for (const f of [r.name, r.qty, r.price, r.tax]) if (f) f.input.addEventListener("input", () => { recheck(r); paint(); });
     rows.push(r);
     list.append(el);
     if (focus) r.name.input.focus();
@@ -8529,17 +8637,15 @@ function createLineItemsEditor({ ctx, items = [], showTax = false, showSums = tr
       let first = null;
       const out = [];
       for (const r of rows) {
-        const v = raw(r);
-        const blank = isBlankLine(v);
-        const p = readLine(v, opts);
-        const fail = (f, key, bad) => {
-          f.setError(!blank && bad ? t(key) : "");
-          if (!blank && bad) { ok = false; first = first ?? f.input; }
-        };
-        fail(r.name, "lineitems.nameRequired", p.errors.name);
-        fail(r.qty, "lineitems.qtyInvalid", p.errors.qty);
-        fail(r.price, "lineitems.priceInvalid", p.errors.price);
-        if (r.tax) fail(r.tax, "lineitems.taxInvalid", p.errors.tax);
+        const blank = isBlankLine(raw(r));
+        const p = readLine(raw(r), opts);
+        const issues = rowIssues(r);
+        for (const [k, f] of Object.entries(fieldsOf(r))) {
+          if (!f) continue;
+          const bad = !blank && issues[k];
+          f.setError(bad ? t(issues[k]) : "");
+          if (bad) { ok = false; first = first ?? f.input; }
+        }
         if (!blank && p.ok) out.push(p.item);
       }
       if (ok && !out.length) {
@@ -8651,14 +8757,14 @@ __m["modules/quotes/index.js"] = (function () {
 const { compareIso, isIsoDate, todayIso } = __m["core/dates.js"];
 const { downloadText } = __m["core/files.js"];
 const { createLineItemsEditor } = __m["core/line-items-editor.js"];
-const { isBlankLine, readLine } = __m["core/line-items.js"];
+const { amountTooLarge, isBlankLine, readLine } = __m["core/line-items.js"];
 const { numberField } = __m["core/number-field.js"];
 const { localizeNumber } = __m["core/number-input.js"];
 const { buildPrintHeader } = __m["core/print.js"];
 const { EditionLimitError } = __m["core/edition.js"];
 const { guardWrite } = __m["core/safe.js"];
 const { StoreError, newRecordId } = __m["core/store.js"];
-const { button, emptyState, field, focusFirstInvalid, h, select, table } = __m["core/ui.js"];
+const { button, emptyState, field, focusFirstInvalid, h, select, statValue, table } = __m["core/ui.js"];
 const { DOC_TYPES, INVOICE_STATUSES, QUOTE_STATUSES, calcDocument, convertInList, defaultDueDate, docStatus, docsToCsv, duplicateDoc, filterDocs, NUMBER_PREFIX, parseDepositPercent, parseDiscount, summarize, validatePayment } = __m["modules/quotes/logic.js"];
 
 
@@ -8688,7 +8794,7 @@ const __default = {
 
     const guard = guardWrite((e) => ctx.fail(e));
     const badge = (status) => h("span", { class: `badge ${BADGE[status] ?? "badge-muted"}`, text: t(`quotes.status.${status}`) });
-    const statLine = (label, value) => h("div", { class: "stat" }, h("span", { class: "stat-label", text: label }), h("strong", { class: "stat-value", text: value }));
+    const statLine = (label, value) => h("div", { class: "stat" }, h("span", { class: "stat-label", text: label }), statValue(value, "strong"));
     const go = (view, extra = {}) => { Object.assign(state, { view }, extra); return render(true); };
     const focusHeading = () => { const el = root.querySelector("h2"); if (el) { el.tabIndex = -1; el.focus(); } };
 
@@ -8912,7 +9018,7 @@ const __default = {
         if (!isIsoDate(due.input.value)) bad(due, "quotes.form.dateInvalid");
         else if (isIsoDate(date.input.value) && compareIso(due.input.value, date.input.value) < 0) bad(due, "quotes.form.dueBefore");
         const discount = parseDiscount(discKind.input.value, discVal.input.value, opts);
-        if (!discount) bad(discVal, "quotes.form.discountInvalid");
+        if (!discount) bad(discVal, discKind.input.value === "amount" && amountTooLarge(discVal.input.value, opts) ? "lineitems.tooLarge" : "quotes.form.discountInvalid");
         const pct = parseDepositPercent(deposit.input.value, opts);
         if (Number.isNaN(pct)) bad(deposit, "quotes.form.depositInvalid");
         if (!ok) { if (lines.ok && !client) { clientSel.input.focus(); } else focusFirstInvalid(root); return; }
@@ -9045,7 +9151,7 @@ const __default = {
         button({ label: t("common.delete"), variant: "danger", onClick: remove }),
       ];
       return [
-        h("h2", {}, typeLabel(ctx, doc.type), " ", h("span", { class: "doc-num", text: doc.number ?? "" })),
+        h("h2", {}, h("span", { class: "h2-text" }, typeLabel(ctx, doc.type), " ", h("span", { class: "doc-num", text: doc.number ?? "" }))),
         button({ label: t("quotes.back"), icon: "back", onClick: () => go("home") }),
         h("p", {}, badge(status), source ? ` ${t("quotes.detail.fromQuote", { number: source.number })}` : ""),
         hasBusiness ? null : h("p", { class: "banner", text: t("quotes.noBusiness") }),
@@ -9185,13 +9291,14 @@ async function main() {
         ctx.notify(ctx.i18n.t(errorKey(err)), "error");
         if (err && err.code === "stale_currency") reconcileCurrency().then((changed) => (changed ? show(route) : undefined)).catch(console.error);
       },
-      confirm: async ({ title, message, confirmLabel, danger = false }) => {
+      confirm: async ({ title, message, confirmLabel, danger = false, keepUnder = false }) => {
         const { confirmed } = await confirmDialog({
           title,
           message,
           confirmLabel: confirmLabel ?? ctx.i18n.t("common.delete"),
           cancelLabel: ctx.i18n.t("common.cancel"),
           danger,
+          keepUnder,
         });
         return confirmed;
       },
@@ -9451,7 +9558,7 @@ async function main() {
       say((t) => [t("pwa.updateAvailable"), button({ label: t("pwa.refresh"), variant: "primary", onClick: () => pwa.applyUpdate() }), button({ label: t("pwa.dismiss"), onClick: clearBar })]);
     },
     onInstallAvailable: () => {
-      say((t) => [t("pwa.install"), button({ label: t("pwa.install"), variant: "primary", onClick: async () => { await pwa.promptInstall(); clearBar(); } }), button({ label: t("pwa.dismiss"), onClick: clearBar })]);
+      say((t) => [t("pwa.installBody"), button({ label: t("pwa.install"), variant: "primary", onClick: async () => { await pwa.promptInstall(); clearBar(); } }), button({ label: t("pwa.dismiss"), onClick: clearBar })]);
     },
   });
   if (pwa.ios && !pwa.standalone) {
