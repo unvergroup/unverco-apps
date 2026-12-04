@@ -3,6 +3,7 @@
 
 import { installClickGuard } from "./click-guard.js";
 import { notePointer, pointerQuiet } from "./safe.js";
+import { applyStackRoles } from "./table-roles.js";
 
 installClickGuard(); // belge duzeyinde konum korumasi (bkz. core/click-guard.js)
 
@@ -233,9 +234,12 @@ export function table({ caption, columns, rows, footer }) {
 export function fitTable(wrap) {
   const fit = () => {
     wrap.classList.remove("is-stacked");
-    if (wrap.clientWidth > 0 && wrap.scrollWidth > wrap.clientWidth + 1) wrap.classList.add("is-stacked");
+    const stacked = wrap.clientWidth > 0 && wrap.scrollWidth > wrap.clientWidth + 1;
+    if (stacked) wrap.classList.add("is-stacked");
+    applyStackRoles(wrap, stacked);
   };
   if (typeof ResizeObserver === "function") new ResizeObserver(fit).observe(wrap);
+  wrap.fitTable = fit;
   return wrap;
 }
 const cellClass = (c) => [c.align === "num" ? "num" : "", c.narrowHide ? "narrow-hide" : "", c.actions ? "actions-col" : "", c.nowrap ? "nowrap" : ""].filter(Boolean).join(" ");

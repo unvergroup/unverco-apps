@@ -355,7 +355,7 @@ export default {
   "repairs.storage.small": "Bu tarayıcı kayıtlarınızı küçük bir depolama alanında tutuyor. Burada bu dosya en çok {max} iş tutabilir. Daha fazla yer için dosyayı bilgisayarda Chrome ya da Edge ile açın ve düzenli olarak yedek indirin.",
 
   // ===== ÜRÜN · 6. Find, Pickup, Settings, müşteri ve cihaz =====
-  "repairs.find.placeholder": "Ad, telefon, IMEI / seri ya da fiş no",
+  "repairs.find.placeholder": "Ad, telefon, IMEI, fiş no",
   "repairs.find.filter.all": "Tümü",
   "repairs.find.filter.open": "Açık",
   "repairs.find.filter.ready": "Hazır",

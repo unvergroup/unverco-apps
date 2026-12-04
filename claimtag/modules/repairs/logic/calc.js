@@ -40,7 +40,8 @@ export function parseAmount(input, opts) {
   if (p.error) return { ok: false, error: p.error };
   if (p.text.startsWith("-")) return { ok: false, error: "negative" };
   const minor = parseMoney(p.text);
-  if (Number.isNaN(minor)) return { ok: false, error: "invalid" };
+  // Bicimi gecerli ama guvenli tamsayiyi asan (99999999999999999999) tutar "gecersiz" degil "cok buyuk"tur.
+  if (Number.isNaN(minor)) return { ok: false, error: /^\d+(\.\d*)?$/.test(p.text) ? "too_large" : "invalid" };
   if (minor > MAX_MINOR) return { ok: false, error: "too_large" };
   return { ok: true, minor };
 }

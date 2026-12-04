@@ -353,7 +353,7 @@ export default {
   "repairs.storage.small": "Este navegador guarda tus registros en un espacio pequeño. Aquí este archivo admite hasta {max} órdenes de reparación. Ábrelo en Chrome o Edge en un ordenador para tener más espacio y descarga copias de seguridad con regularidad.",
 
   // ===== ÜRÜN · 6. Find, Pickup, Settings, müşteri ve cihaz =====
-  "repairs.find.placeholder": "Nombre, teléfono, IMEI / serie o n.º de orden",
+  "repairs.find.placeholder": "Nombre, tel., IMEI, n.º orden",
   "repairs.find.filter.all": "Todas",
   "repairs.find.filter.open": "Abiertas",
   "repairs.find.filter.ready": "Listas",

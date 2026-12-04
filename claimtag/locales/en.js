@@ -355,7 +355,7 @@ export default {
   "repairs.storage.small": "This browser is keeping your records in a small storage area. This file can hold up to {max} repair tickets here. Open it in Chrome or Edge on a computer for more room, and download a backup regularly.",
 
   // ===== ÜRÜN · 6. Find, Pickup, Settings, müşteri ve cihaz =====
-  "repairs.find.placeholder": "Name, phone, IMEI / serial or ticket no.",
+  "repairs.find.placeholder": "Name, phone, IMEI or ticket no.",
   "repairs.find.filter.all": "All",
   "repairs.find.filter.open": "Open",
   "repairs.find.filter.ready": "Ready",

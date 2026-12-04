@@ -34,6 +34,7 @@ const PRECACHE = [
   "core/settings.js",
   "core/store.js",
   "core/sync.js",
+  "core/table-roles.js",
   "core/ui.js",
   "core/update.js",
   "modules/repairs/index.js",

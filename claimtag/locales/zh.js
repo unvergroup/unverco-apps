@@ -354,7 +354,7 @@ export default {
   "repairs.storage.small": "这个浏览器把你的记录保存在一个很小的存储区域里，这个文件在这里最多能保存 {max} 个维修工单。请在电脑上用 Chrome 或 Edge 打开以获得更多空间，并定期下载备份。",
 
   // ===== 产品 · 6. 查找、取机、设置、客户与设备 =====
-  "repairs.find.placeholder": "姓名、电话、IMEI / 序列号或工单号",
+  "repairs.find.placeholder": "姓名、电话、IMEI、工单号",
   "repairs.find.filter.all": "全部",
   "repairs.find.filter.open": "未完成",
   "repairs.find.filter.ready": "可取机",
