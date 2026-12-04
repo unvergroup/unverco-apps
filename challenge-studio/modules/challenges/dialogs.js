@@ -1,4 +1,5 @@
 import { LANG_NAMES, LANGS } from "../../core/i18n.js";
+import { keyOf, parseRoute } from "../../core/route.js";
 import { addDays } from "./logic/dates.js";
 import { COLORS, ICONS, LIMITS, validateChallenge } from "./logic/validate.js";
 import { templateToChallenge } from "./logic/library.js";
@@ -69,11 +70,13 @@ export function openSettings(ctx, opener) {
         h("label", { class: "check", for: "incPhotos" }, inc, t("settings.includePhotos")),
         h("label", { class: "check", for: "backupReminder" }, remind, t("settings.backupRemind")),
         h("div", { class: "actions-row" },
-          btn(t("settings.backupNow"), { glyph: "download", id: "backupNow", onClick: async () => { await ctx.backupNow({ includePhotos: inc.checked }); const el = body.querySelector("#lastBackup"); if (el) el.textContent = lastText(); } }),
+          btn(t("settings.backupNow"), { glyph: "download", id: "backupNow", onClick: async () => { await ctx.backupNow({ includePhotos: inc.checked }, opener); const el = body.querySelector("#lastBackup"); if (el) el.textContent = lastText(); } }),
           btn(t("settings.restore"), { variant: "s", glyph: "upload", id: "restoreBtn", onClick: () => { dlg.close(); ctx.restoreFlow(); } }),
           btn(t("settings.deleteAll"), { variant: "g", glyph: "trash-2", id: "deleteAll", onClick: async () => {
-            if (!(await ctx.confirm({ title: t("settings.deleteAll"), message: t("settings.deleteBody"), confirmLabel: t("settings.deleteAll"), danger: true }))) return;
-            try { await model.deleteAll(); dlg.close(); ctx.toast(t("settings.deleted"), { kind: "success" }); ctx.go("#/today"); ctx.refresh(); } catch (e) { ctx.fail(e); }
+            const key = keyOf(parseRoute(globalThis.location.hash));
+            dlg.close();
+            if (!(await ctx.confirm({ title: t("settings.deleteAll"), message: t("settings.deleteBody"), confirmLabel: t("settings.deleteAll"), danger: true }))) { if (keyOf(parseRoute(globalThis.location.hash)) === key) ctx.openSettings(opener); return; }
+            try { await model.deleteAll(); ctx.toast(t("settings.deleted"), { kind: "success" }); ctx.go("#/today"); ctx.refresh(); } catch (e) { ctx.fail(e); }
           } })));
     const aboutGrp = grp(t("settings.about"), h("div", { class: "lic" }, ic("check"), h("span", { id: "aboutVer", text: `${t("settings.onePayment")} ${t("settings.version", { v: ctx.config.version })}` })),
         h("p", { class: "hint", text: t("about.disclaimer") }), h("p", { class: "hint", text: t("about.privacy") }), h("p", { class: "hint", text: t("settings.licenses") }));
@@ -99,7 +102,7 @@ export function openEditor(ctx, { mode, challenge = null, templateId = null }, o
     const name = h("input", { id: "ed-name", type: "text", maxlength: "60", value: f.name, "aria-describedby": "err-name" });
     name.addEventListener("input", () => { f.name = name.value; eName.textContent = ""; });
     const dur = h("input", { id: "ed-days", type: "number", inputmode: "numeric", value: String(f.durationDays), "aria-describedby": "err-durationDays" });
-    const quick = h("div", { class: "dur-row" }, [7, 14, 21, 30, 75, 100].map((n) => h("button", { type: "button", class: "fchip", "data-days": String(n), "aria-pressed": String(f.durationDays === n), text: String(n), on: { click: () => setDur(n) } })));
+    const quick = h("div", { class: "dur-row dur-days" }, [7, 14, 21, 30, 75, 100].map((n) => h("button", { type: "button", class: "fchip", "data-days": String(n), "aria-pressed": String(f.durationDays === n), text: String(n), on: { click: () => setDur(n) } })));
     const rest = h("input", { id: "ed-rest", type: "number", inputmode: "numeric", value: String(f.restAllowance), "aria-describedby": "err-restAllowance" });
     function setDur(n) { f.durationDays = n; dur.value = String(n); markQuick(); if (!restTouched) { f.restAllowance = Math.min(LIMITS.restMax, Math.floor(n / 7)); rest.value = String(f.restAllowance); } }
     const markQuick = () => { for (const b of quick.children) b.setAttribute("aria-pressed", String(Number(b.dataset.days) === Number(dur.value))); };
@@ -168,7 +171,11 @@ export function openEditor(ctx, { mode, challenge = null, templateId = null }, o
 export function openDaySheet(ctx, c, date, opener = null) {
   const { t, i18n, model } = ctx;
   let cur = date;
+  const startKey = keyOf(parseRoute(globalThis.location.hash));
+  let away = false;
   return openSheet(ctx, { title: t("day.sheetTitle"), id: "day-dlg", opener, onClose: () => ctx.refresh(), build(body, dlg) {
+    const ask = (o) => { away = true; dlg.close(); return ctx.confirm(o); };
+    const back = () => { if (away && keyOf(parseRoute(globalThis.location.hash)) === startKey) ctx.openDaySheet(c, cur, opener); else if (!away) paint(); };
     const paint = () => {
       const s = model.summary(c), rec = model.recordFor(c, cur);
       const last = s.state === "finished" ? s.endDate : model.today();
@@ -179,7 +186,7 @@ export function openDaySheet(ctx, c, date, opener = null) {
       const next = h("button", { type: "button", class: "mini-btn", id: "day-next", "aria-label": t("day.next"), disabled: cur >= last, on: { click: () => { cur = addDays(cur, 1); paint(); } } }, ic("right"));
       body.append(h("div", { class: "sheet-h" }, prev, h("div", { class: "cardtitle", id: "day-date", "aria-live": "polite" }, h("b", { text: i18n.formatDate(cur, { weekday: "long", month: "long", day: "numeric" }) }), h("br"), t("day.of", { n: dayN, m: s.totalDays })), next));
       const busy = { v: false };
-      const run = async (fn) => { if (busy.v) return; busy.v = true; try { const res = await fn(); if (res && res.celebrations && res.celebrations.length) ctx.onSheetCelebrate(c, res); } catch (e) { if (e instanceof EngineError && e.code === "has_tasks") return; ctx.fail(e); } finally { busy.v = false; paint(); } };
+      const run = async (fn) => { if (busy.v) return; busy.v = true; try { const res = await fn(); if (res && res.celebrations && res.celebrations.length) ctx.onSheetCelebrate(c, res); } catch (e) { if (e instanceof EngineError && e.code === "has_tasks") return; ctx.fail(e); } finally { busy.v = false; back(); } };
       for (const task of c.tasks) {
         const cb = h("input", { type: "checkbox", id: `dt-${task.id}`, checked: ids.has(task.id), disabled: Boolean(rec?.rest) });
         cb.addEventListener("change", () => run(() => model.toggleTask(c, cur, task.id, cb.checked)));
@@ -192,7 +199,7 @@ export function openDaySheet(ctx, c, date, opener = null) {
         try { return await model.setRest(c, cur, rcb.checked); }
         catch (e) {
           if (e instanceof EngineError && e.code === "has_tasks") {
-            if (await ctx.confirm({ title: t("rest.confirmTitle"), message: ctx.tn("rest.confirmBody", rec?.doneTaskIds.length ?? 0), confirmLabel: t("rest.confirmOk"), danger: false })) return model.setRest(c, cur, true, true);
+            if (await ask({ title: t("rest.confirmTitle"), message: ctx.tn("rest.confirmBody", rec?.doneTaskIds.length ?? 0), confirmLabel: t("rest.confirmOk"), danger: false })) return model.setRest(c, cur, true, true);
             return null;
           }
           throw e;
@@ -201,8 +208,8 @@ export function openDaySheet(ctx, c, date, opener = null) {
       body.append(h("label", { class: "check", for: "day-rest" }, rcb, t("day.restToggle")), h("p", { class: "hint", id: "day-rest-hint", text: !restOn && restLeft <= 0 ? t("msg.restLimit", { n: c.restAllowance }) : t("day.restLeft", { n: restLeft }) }));
       const photo = model.photosOf(c).find((p) => p.date === cur);
       body.append(h("div", { class: "actions-row" },
-        btn(photo ? t("day.replacePhoto") : t("day.addPhoto"), { variant: "s", glyph: "camera", id: "day-photo", disabled: !model.photoStorage, onClick: async () => { await ctx.addPhotoFor(c, cur); paint(); } }),
-        photo ? btn(t("day.removePhoto"), { variant: "g", glyph: "trash-2", id: "day-photo-rm", onClick: async () => { await ctx.removePhotoFor(c, photo); paint(); } }) : null,
+        btn(photo ? t("day.replacePhoto") : t("day.addPhoto"), { variant: "s", glyph: "camera", id: "day-photo", disabled: !model.photoStorage, onClick: async () => { await ctx.addPhotoFor(c, cur, ask); back(); } }),
+        photo ? btn(t("day.removePhoto"), { variant: "g", glyph: "trash-2", id: "day-photo-rm", onClick: async () => { await ctx.removePhotoFor(c, photo, ask); back(); } }) : null,
         btn(t("common.undo"), { variant: "g", glyph: "undo", id: "day-undo", onClick: async () => { await model.undo(); paint(); } })));
       body.append(h("div", { class: "dialog-actions" }, btn(t("common.close"), { variant: "p", id: "day-close", onClick: () => dlg.close() })));
     };

@@ -189,6 +189,12 @@ export function emptyState({ title, text }) {
   return h("div", { class: "empty" }, h("h3", { text: title }), text ? h("p", { text }) : null);
 }
 
+export function closeAllDialogs(doc = document) {
+  const open = [...doc.querySelectorAll("dialog[open]")];
+  for (const dlg of open) { try { dlg.close("cancel"); } catch { } }
+  return open.length;
+}
+
 export function confirmDialog({ title, message, confirmLabel, cancelLabel, danger = false, checkbox, checkbox2, notes = [] }) {
   return new Promise((resolve) => {
     const titleId = nextId("dt");
