@@ -111,6 +111,7 @@ export async function clearAll(store, photos) {
 /** Kalem fotograflari silinince depodan da silinir (baska kalem kullanmiyorsa; kimlikler benzersizdir). */
 export async function dropPhotos(photos, ids) { if (photos.available && ids.length) await photos.remove(ids); }
 
+const SAMPLE_SOURCE = "sample";
 let sampleRunning = false; // ayni anda ikinci yukleme baslamaz (cift dokunus / ikinci cagri: 24 fotograf + iki ornek mulk olusuyordu)
 
 /** Ornek veriyi yukler (t: su anki dil, units: "us" | "metric"). render(photoSpec) -> Promise<{ meta, bytes }> ; signature(name) -> PNG data URL. Zaten yukluyse ya da yukleme suruyorsa hicbir sey yapmaz.
@@ -118,7 +119,7 @@ let sampleRunning = false; // ayni anda ikinci yukleme baslamaz (cift dokunus / 
 export async function loadSample(store, photos, { render, signature, t, units, names }) {
   if (sampleRunning) return false;
   sampleRunning = true;
-  const written = [];
+  const written = [], addedIds = { properties: [], reports: [] };
   try {
     const existing = await loadState(store);
     if (existing.properties.some((p) => p.sample)) return false;
@@ -127,7 +128,7 @@ export async function loadSample(store, photos, { render, signature, t, units, n
     if (photos.available) {
       const drawn = [];
       for (const spec of SAMPLE_PHOTOS) drawn.push([spec.key, await render(spec)]);
-      for (const [key, { meta, bytes }] of drawn) { await photos.put(meta, bytes); written.push(meta.id); idByKey[key] = meta.id; }
+      for (const [key, { meta: m0, bytes }] of drawn) { const meta = { ...m0, source: SAMPLE_SOURCE }; await photos.put(meta, bytes); written.push(meta.id); idByKey[key] = meta.id; }
     }
     const sigCache = {};
     const sigOf = async (s) => { if (!s) return null; const who = String(s.image).replace("sign:", ""); sigCache[who] ??= await signature(who); return { ...s, image: sigCache[who] }; };
@@ -138,12 +139,34 @@ export async function loadSample(store, photos, { render, signature, t, units, n
       prepared.push({ rep, rooms, meters, signatures: { tenant: await sigOf(rep.signatures.tenant), landlord: await sigOf(rep.signatures.landlord) } });
     }
     const prop = await store.add("properties", data.property);
-    for (const { rep, rooms, meters, signatures } of prepared) await store.add("reports", { ...rep, propertyId: prop.id, rooms, meters, signatures });
+    addedIds.properties.push(prop.id);
+    for (const { rep, rooms, meters, signatures } of prepared) { const r = await store.add("reports", { ...rep, propertyId: prop.id, rooms, meters, signatures }); addedIds.reports.push(r.id); }
     return true;
   } catch (e) {
+    // Kismen eklenen kayitlar kimlikleriyle geri alinir (yalniz BU yuklemenin ekledikleri), sonra fotograflar
+    for (const id of addedIds.reports) await store.remove("reports", id).catch(() => {});
+    for (const id of addedIds.properties) await store.remove("properties", id).catch(() => {});
     if (written.length) await photos.remove(written).catch(() => {});
     throw e;
   } finally { sampleRunning = false; }
+}
+
+/** Acilis sporu: HICBIR rapor / kalem / sayacta kimligi gecmeyen fotograflari siler (yenileme / kesinti yetim birakir).
+ *  Kullanici verisine karsi guvenli: yalniz yetimler; ornek veri yetimleri hemen, kullanici fotograflari ise yalniz graceMs'ten eskiyse
+ *  (baska sekmede fotograf yazildi, kayit daha eklenmedi olabilir). Kayitlar okunamazsa hicbir sey silinmez. -> silinen sayisi */
+export async function sweepOrphanPhotos(store, photos, { now = Date.now(), graceMs = 10 * 60 * 1000 } = {}) {
+  if (!photos.available) return 0;
+  let reports;
+  try { reports = await store.list("reports"); } catch { return 0; }
+  const used = new Set(reports.flatMap((r) => photoIdsOf(r)));
+  const orphans = [];
+  for (const id of await photos.ids()) {
+    if (used.has(id)) continue;
+    const m = await photos.getMeta(id);
+    if (!m || m.source === SAMPLE_SOURCE || !(now - (m.addedAt ?? now) < graceMs)) orphans.push(id);
+  }
+  if (orphans.length) await photos.remove(orphans);
+  return orphans.length;
 }
 
 export async function removeSample(store, photos) {

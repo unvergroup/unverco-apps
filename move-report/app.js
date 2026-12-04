@@ -11,10 +11,10 @@ import { initPwa } from "./core/pwa.js";
 import { checkForUpdate } from "./core/update.js";
 import { todayIso } from "./core/dates.js";
 import { downloadText, pickTextFile } from "./core/files.js";
-import { h, toast, confirmDialog, btn, openDialog, closeAllDialogs, clearToasts } from "./core/ui.js";
+import { h, toast, confirmDialog, btn, openDialog, closeAllDialogs, clearToasts, clearStaleToasts } from "./core/ui.js";
 import { icon } from "./core/icons.js";
 import { requestPrint } from "./core/print.js";
-import { clearAll, initialLang, loadSample, loadState, paperFor, removeSample, savePrefs } from "./modules/report/logic/actions.js";
+import { clearAll, sweepOrphanPhotos, initialLang, loadSample, loadState, paperFor, removeSample, savePrefs } from "./modules/report/logic/actions.js";
 import { pdfFileName } from "./modules/report/logic/filename.js";
 import { photoIdsOf } from "./modules/report/logic/model.js";
 import { UNIT_SYSTEMS } from "./modules/report/logic/constants.js";
@@ -130,10 +130,10 @@ async function main() {
   ctx.loadSample = () => busy(ctx.i18n.t("sample.loading"), async () => {
     try {
       const did = await loadSample(store, photos, { render: (spec) => renderSamplePhoto(spec, { stamp: false, t: ctx.i18n.t }), signature: (who) => drawSignature(who), t: ctx.i18n.t, units: ctx.units, names: ctx.names });
-      if (did) ctx.notify(ctx.i18n.t("sample.loaded"));
       const st = await loadState(store);
       const rep = st.reports.find((r) => r.sample && r.type === "move-out");
       ctx.navigate(rep ? `report/${rep.id}` : "home");
+      if (did) ctx.notify(ctx.i18n.t("sample.loaded"), "info", { timeout: 3500 }); // yeni ekranda kisa sure (onceki ekrandan kalan bildirim kartlari ortmesin)
     } catch (e) { ctx.fail(e); }
   });
   ctx.removeSample = async () => {
@@ -321,7 +321,7 @@ async function main() {
 
   window.addEventListener("hashchange", async () => {
     const next = parseRoute(location.hash);
-    closeAllDialogs();
+    closeAllDialogs(); clearStaleToasts();
     await show(next);
     document.getElementById("main").focus({ preventScroll: true });
     window.scrollTo(0, 0);
@@ -331,6 +331,7 @@ async function main() {
   try { globalThis.matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { if (ctx.prefs && ctx.prefs.theme === "system") show(route, { keepFocus: true }); }); } catch { /* eski tarayici */ }
   window.addEventListener("pagehide", () => { /* son yazmalar kuyruktadir; sayfa kapanirken tarayici islemi bitirir */ });
 
+  try { await sweepOrphanPhotos(store, photos); } catch (e) { console.error(e); } // yenileme / kesinti sonrasi yetim fotograflar
   await show(route);
   if (globalThis.__unvercoBoot) globalThis.__unvercoBoot.ready();
   if (adapter.volatile) ctx.notify(ctx.i18n.t("storage.volatile"), "error", { timeout: 0 });

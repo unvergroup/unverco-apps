@@ -57,6 +57,8 @@ export function toast(message, { kind = "info", action, timeout, closeLabel = "C
   const close = () => { clearTimeout(timer); el.remove(); };
   if (action) el.append(h("button", { type: "button", class: "btn sm gold toast-act", id: action.id, on: { click: () => { close(); action.run(); } } }, action.label));
   el.append(h("button", { type: "button", class: "iconbtn toast-x", "aria-label": closeLabel, on: { click: close } }, icon("x", { size: 18 })));
+  el.dataset.born = String(Date.now());
+  if (action) el.dataset.keep = "1";
   r.append(el);
   // En fazla MAX_TOASTS bildirim gorunur (360 px'te "Saved" + "PDF downloaded" ust uste yigilip sayac satirini ortuyordu): en eskisi kapanir.
   const shown = [...r.children];
@@ -66,6 +68,8 @@ export function toast(message, { kind = "info", action, timeout, closeLabel = "C
   return { close, el };
 }
 export const clearToasts = () => region()?.replaceChildren();
+/** Rota degisince: bir onceki ekrandan kalan (ms'ten eski) bildirimler kapanir; yeni ekranin kartlarini ortmez. Geri al dugmeli bildirimler kalir. */
+export const clearStaleToasts = (ms = 1500) => { for (const el of [...(region()?.children ?? [])]) if (!el.dataset.keep && Date.now() - Number(el.dataset.born || 0) > ms) el.remove(); };
 
 // ---- Pencere ----
 /** Modal pencere (dialog). sheet: true -> telefonda alttan acilan panel. -> { dialog, body, foot, close, done } */
