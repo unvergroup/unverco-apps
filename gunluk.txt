@@ -1,0 +1,9 @@
+iphone15 CONSOLE warning Service Worker registration blocked by Playwright
+iphone15 REPORT OK
+iphone15 CONSOLE error Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.
+wk360 CONSOLE warning Service Worker registration blocked by Playwright
+wk360 REPORT OK
+wk360 CONSOLE error Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.
+wk1280 CONSOLE warning Service Worker registration blocked by Playwright
+wk1280 REPORT OK
+wk1280 CONSOLE error Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.
