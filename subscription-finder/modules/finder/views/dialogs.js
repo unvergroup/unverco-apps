@@ -11,7 +11,7 @@ import { isDemo, money, plainMoney, readMoney, etsyButton } from "./common.js";
 export function openDetail(ctx, s) {
   const { t, formatDate } = ctx.i18n;
   const d = openDialog({ title: s.name, id: "detail-dlg", closeLabel: t("common.close") });
-  d.body.append(h("p", { class: "sf-detail-sum", id: "detail-sum", text: t("detail.sum", { amount: money(ctx, s.amountMinor), freq: t(`freq.inline.${s.interval}`), year: money(ctx, s.yearlyMinor), month: money(ctx, s.monthlyMinor) }) }));
+  d.body.append(h("p", { class: "sf-detail-sum", id: "detail-sum", text: t(s.interval === "monthly" ? "detail.sumMonthly" : s.interval === "yearly" ? "detail.sumYearly" : "detail.sum", { amount: money(ctx, s.amountMinor), freq: t(`freq.inline.${s.interval}`), year: money(ctx, s.yearlyMinor), month: money(ctx, s.monthlyMinor) }) }));
   if (s.flags.priceUp) d.body.append(h("p", { class: "note" }, icon("trend-up", { size: 14 }), " ", t("detail.priceUp", { from: money(ctx, s.flags.priceUp.from), to: money(ctx, s.flags.priceUp.to) })));
   if (s.flags.trial) d.body.append(h("p", { class: "note" }, icon("gift", { size: 14 }), " ", t("detail.trial")));
   if (s.flags.duplicate) d.body.append(h("p", { class: "note" }, icon("copy", { size: 14 }), " ", t("detail.duplicate", { date: formatDate(s.flags.duplicate[0].date, { month: "short", day: "numeric" }) })));

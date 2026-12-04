@@ -4,7 +4,7 @@ import { icon } from "../../../core/icons.js";
 import { animateNumber } from "../../../core/anim.js";
 import { summarize } from "../engine.js";
 import { setDecision } from "../data.js";
-import { badge, disclaimerNote, emptyState, etsyButton, freqUnit, isDemo, md, money, glueAround } from "./common.js";
+import { badge, disclaimerNote, emptyState, etsyButton, freqUnit, isDemo, md, money, yearLine } from "./common.js";
 import { mountDropzone } from "./import.js";
 import { openDetail, openShare } from "./dialogs.js";
 
@@ -49,7 +49,7 @@ function card(ctx, s, onDecide, locked) {
       h("div", { class: "sf-main" },
         h("button", { type: "button", class: "linklike sf-name", "data-act": "detail", title: s.name, on: { click: () => openDetail(ctx, s) } }, h("span", { class: "sf-nm", text: s.name })),
         subLine(sub)),
-      h("div", { class: "sf-amt" }, h("b", { class: "num", text: money(ctx, s.amountMinor) }), h("small", {}, h("span", { class: "sf-amtu", text: freqUnit(ctx, s.interval) }), h("span", { class: "sf-amts", text: " · " }), h("span", { class: "sf-amty", text: glueAround(t("card.perYear", { amount: money(ctx, s.yearlyMinor) }), money(ctx, s.yearlyMinor)) })))),
+      h("div", { class: "sf-amt" }, h("b", { class: "num", text: money(ctx, s.amountMinor) }), h("small", {}, h("span", { class: "sf-amtu", text: freqUnit(ctx, s.interval) }), s.interval === "yearly" ? null : h("span", { class: "sf-amts", text: " · " }), s.interval === "yearly" ? null : h("span", { class: "sf-amty", text: yearLine(t("card.perYear", { amount: money(ctx, s.yearlyMinor) }), money(ctx, s.yearlyMinor)) })))),
     h("div", { class: "sf-tags" }, tagsFor(ctx, s)),
     h("div", { class: "sf-dec", role: "group", "aria-label": t("card.decide", { name: s.name }) }, DEC.map(([d, ic]) =>
       h("button", { type: "button", class: `sf-decbtn dec-${d}`, "data-dec": d, "aria-pressed": String(s.decision === d), on: { click: () => onDecide(s, s.decision === d ? "" : d) } }, icon(ic, { size: 18 }), h("span", { text: t(`dec.${d}`) })))));

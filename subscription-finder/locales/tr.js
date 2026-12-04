@@ -164,6 +164,8 @@ export default {
   "hidden.restored": "{name} yeniden önerilecek.",
 
   "detail.sum": "{amount} {freq} · ayda {month} · yılda {year}",
+  "detail.sumMonthly": "{amount} {freq} · yılda {year}",
+  "detail.sumYearly": "{amount} {freq} · ayda {month}",
   "detail.priceUp": "Fiyat {from} tutarından {to} tutarına çıktı.",
   "detail.trial": "İlk ödeme bir deneme ya da çok küçük bir tutardı. Tam fiyat ondan sonra başladı.",
   "detail.duplicate": "{date} tarihindeki ikinci ödeme, aynı dönemde yapılmış bir çift ödemeye benziyor.",
