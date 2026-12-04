@@ -239,7 +239,7 @@ export default {
   "repairs.board.moveTo": "Mover a…",
   "repairs.board.empty": "No hay órdenes abiertas. Los dispositivos nuevos aparecen aquí tras el registro.",
   "repairs.board.emptyFilter": "Nada requiere aviso.",
-  "repairs.board.checkInDevice": "Registrar un dispositivo",
+  "repairs.board.checkInDevice": "Nuevo registro",
   "repairs.board.changedElsewhere": "Esta orden cambió en otra pestaña. Se actualizó el tablero.",
   "repairs.board.readyDays": "Listo: {n} días",
   "repairs.board.readyDays.one": "Listo: 1 día",
