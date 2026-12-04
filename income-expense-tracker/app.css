@@ -714,4 +714,12 @@ input[type="date"], input[type="time"], input[type="month"], input[type="week"],
 .qa[open] > summary::after { transform: rotate(-135deg); }
 @media (prefers-reduced-motion: reduce) { .qa > summary::after { transition: none; } }
 /* Kategori adi ve aciklama satirlari kesilmez, sarar */
-.entry-cat, .entry-sub, .bar-label { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.entry-cat, .entry-sub { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+/* 1.1.1 YENI-1: Pano cubuk etiketleri kelime ortasindan bolunmez. Dar ekranda etiket tam satir alir (deger cubugun yanina iner); gerekirse yalniz tireli bolme (html lang dogru). */
+.bar-label { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: normal; word-break: normal; hyphens: auto; }
+@media (max-width: 560px) {
+  .bar-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .bar-row .bar-label { grid-column: 1 / -1; grid-row: 1; }
+  .bar-row .bar { grid-column: 1; grid-row: 2; }
+  .bar-row .bar-value { grid-column: 2; grid-row: 2; }
+}
