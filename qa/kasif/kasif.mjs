@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Kaşif 1.1.0 — UNVERCO uygulamaları için model tabanlı keşif testi.
+// Kaşif 1.2.0 — UNVERCO uygulamaları için model tabanlı keşif testi.
 //
 // Gerçek bir kullanıcı gibi rastgele ama tohumla TEKRARLANABİLİR hareket dizileri üretir
 // (fast-check fc.commands), her adımdan sonra değişmez kuralları denetler, bir kural
@@ -33,7 +33,9 @@ const VARSAYILAN = {
   yukseklik: 800,
   kucultmeDeneme: 60,
   kucultmeSaniye: 60,
-  izinliDisAdresler: [],
+  // Host adı ("cdn.example.com") ya da glob deseni ("https://host/yol/*/version.json"; * bir yol parçasını eşler, sorgu/#
+  // yok sayılır). Varsayılan: uygulamanın kendi "Check for updates" düğmesinin okuduğu version.json (CSP connect-src ile izinli).
+  izinliDisAdresler: ["https://unvergroup.github.io/unverco-apps/*/version.json"],
   ingilizceSozcukler: ["Save", "Cancel", "Delete", "Edit", "Settings", "Dashboard", "Close", "Add", "Remove", "Back", "Next",
     "Export", "Import", "Print", "Reports", "Help", "Search", "Filter", "Confirm", "Yes", "No", "Done", "Update", "Reset",
     "Download", "Upload", "Share", "Copy", "Undo", "Apply", "Submit", "Continue", "Skip", "Vehicles", "Expenses", "Maintenance",
@@ -50,7 +52,19 @@ const VARSAYILAN = {
   ayarDeseni: "setting|ayar|einstell|param|r[ée]glage|ajuste|configur|pr[ée]f|option|设置|設定",
 };
 
-export const SURUM = "1.1.0";
+// Dış isteğin izin listesinde olup olmadığı: girdi "/" ya da "*" içeriyorsa glob deseni (tam URL), değilse host adı.
+export function izinliMi(url, liste) {
+  let u;
+  try { u = new URL(url); } catch { return false; }
+  const tam = u.origin + u.pathname;
+  return liste.some((g) => {
+    if (!/[/*]/.test(g)) return u.host === g;
+    const re = new RegExp("^" + g.split("*").map((x) => x.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join("[^/]*") + "$");
+    return re.test(tam);
+  });
+}
+
+export const SURUM = "1.2.0";
 const LOCALE = { en: "en-US", de: "de-DE", fr: "fr-FR", es: "es-ES", zh: "zh-CN", tr: "tr-TR" };
 
 const DEGISMEZLER = {
@@ -87,6 +101,7 @@ function ayarKur(argv) {
   let dosya = {};
   if (a.yapilandirma) dosya = JSON.parse(fs.readFileSync(a.yapilandirma, "utf8"));
   const ay = { ...VARSAYILAN, ...dosya };
+  ay.izinliDisAdresler = [...new Set([...VARSAYILAN.izinliDisAdresler, ...(dosya.izinliDisAdresler || [])])];
   const liste = (v) => v.split(",").map((s) => s.trim()).filter(Boolean);
   if (a.dist) ay.dist = a.dist;
   if (a.diller) ay.diller = liste(a.diller);
@@ -239,7 +254,7 @@ function sayfaAdaySec({ tur, i, haric }) {
   } else if (tur === "form") {
     liste = modal ? [modal] : [...document.querySelectorAll("form")];
   }
-  liste = liste.filter((el) => gorunur(el) && etkin(el) && (tur === "form" || icinde(el)));
+  liste = liste.filter((el) => gorunur(el) && etkin(el) && (tur === "form" || tur === "dil" || icinde(el)));
   if (!liste.length) return { n: 0 };
   const el = liste[i % liste.length];
   el.setAttribute("data-kasif-hedef", "");
@@ -250,6 +265,7 @@ function sayfaAdaySec({ tur, i, haric }) {
     n: liste.length, metin, anahtar, tip: el.type || "", href: el.getAttribute("href") || "",
     secenekler: el.tagName === "SELECT" ? [...el.options].map((o) => o.value) : undefined,
     secili: el.tagName === "SELECT" ? el.value : undefined,
+    modalArkada: !!modal && !modal.contains(el),
     min: el.min || "", max: el.max || "", merkez: { x: r.left + r.width / 2, y: r.top + r.height / 2 },
   };
 }
@@ -347,7 +363,13 @@ function sayfaDurumOzeti() {
   })();
 }
 
-function sayfaDenetle(o) {
+async function sayfaDenetle(o) {
+  // Geçişler (opacity, renk …) bitmeden ölçülmez: ara değerde kontrast ve konum yanlış çıkar. En çok 1 sn beklenir;
+  // sonsuz animasyonlar beklenmez.
+  try {
+    const bitecek = document.getAnimations().filter((a) => a.effect && a.effect.getComputedTiming().endTime !== Infinity);
+    if (bitecek.length) await Promise.race([Promise.allSettled(bitecek.map((a) => a.finished)), new Promise((ok) => setTimeout(ok, 1000))]);
+  } catch {}
   const V = [];
   const sayac = {};
   const say = (k) => { sayac[k] = (sayac[k] || 0) + 1; };
@@ -406,7 +428,11 @@ function sayfaDenetle(o) {
     const r = el.getBoundingClientRect();
     if (r.right <= 0 || r.left >= vw) continue; // ekran dışı (çekmece) öğe: yatay taşma değişmezi kapsar
     let sol = r.left, sag = r.right, kirpan = null, kaydirmali = false;
-    for (let a = el.parentElement; a && a !== document.documentElement; a = a.parentElement) {
+    // position: fixed öğeyi ataları kırpmaz (kap bloğu görüntü alanıdır): öğenin kendisi ya da bir atası fixed ise
+    // o noktadan yukarıdaki atalar kırpma sayılmaz. sticky öğeyi overflow'lu ata GERÇEKTEN kırpar; o yüzden sticky muaf değil.
+    // Ekran dışına taşma aşağıda yine ölçülür.
+    const sabit = (x) => getComputedStyle(x).position === "fixed";
+    for (let a = sabit(el) ? null : el.parentElement; a && a !== document.documentElement; a = sabit(a) ? null : a.parentElement) {
       const cs = getComputedStyle(a);
       if (cs.overflowX === "visible") continue;
       const ar = a.getBoundingClientRect();
@@ -428,7 +454,9 @@ function sayfaDenetle(o) {
     }
     if (kaydirmali) continue;
     const kap = el.parentElement?.closest(KAP);
-    if (kap) {
+    let sabitZincir = false;
+    for (let a = el; a && a !== document.documentElement; a = a.parentElement) if (sabit(a)) { sabitZincir = true; break; }
+    if (kap && !sabitZincir) {
       const cr = kap.getBoundingClientRect();
       if (r.left < cr.left - 1 || r.right > cr.right + 1) {
         ekle({ inv: 4, tur: "kap-disina-tasma", ek: rota + "|" + anahtar(kap), mesaj: `"${metin}" denetimi kabının (${anahtar(kap)}) ${r.right > cr.right + 1 ? "sağ" : "sol"} sınırını ${Math.round(Math.max(r.right - cr.right, cr.left - r.left))} px aşıyor`,
@@ -537,6 +565,18 @@ function sayfaDenetle(o) {
   // ayarlanamamıştır: dile bağlı denetimler bu adımda atlanır, Node tarafı tek bir "dil-ayarlanamadi" uyarısı yazar.
   const sayfaDili = (document.documentElement.lang || "").toLowerCase();
   const dilUyumsuz = !!sayfaDili && !(sayfaDili === o.dil || sayfaDili.startsWith(o.dil + "-"));
+  // Dil değiştirildiyse ve pencere açık kaldıysa: içeriği değişmemişse pencere eski dilde kalmıştır (yeniden çizilmemiş)
+  if (o.dilDegisti && !dilUyumsuz) {
+    const onceki = window.__kasifPencereMetni || [];
+    acik.forEach((d, i) => {
+      const m = (d.innerText || "").trim().replace(/\s+/g, " ");
+      say("7-pencere");
+      if (onceki[i] !== undefined && onceki[i].trim().replace(/\s+/g, " ") === m && /\p{L}{3}/u.test(m)) {
+        ekle({ inv: 7, tur: "acik-pencere-eski-dilde", ek: o.dil + "|" + pBaslik(d), mesaj: `dil ${o.dil} olarak değişti ama açık pencere (${pBaslik(d)}) yeniden çizilmedi, eski dilde kaldı`,
+          olcum: { pencere: pBaslik(d), metin: m.slice(0, 120), sayfaDili } });
+      }
+    });
+  }
   if (dilUyumsuz) {
     say("7-dil-uyumsuz-atlandi");
   } else if (o.dil === "en") {
@@ -711,14 +751,13 @@ class Oturum {
       viewport: { width: this.ortam.genislik, height: ay.yukseklik }, colorScheme: this.ortam.tema, reducedMotion: "reduce",
       serviceWorkers: "block", acceptDownloads: false, locale: LOCALE[this.ortam.dil] || "en-US",
     });
-    const izinli = new Set(ay.izinliDisAdresler);
     await this.ctx.route("**/*", (rt) => {
       const u = rt.request().url();
       if (u.startsWith(taban + "/") || u === taban) return rt.continue();
       let host = "";
       try { host = new URL(u).host; } catch {}
       this.engellenen.add(u);
-      if (!izinli.has(host)) this.disIstek.push({ url: u.slice(0, 200), host, adim: this.adimNo });
+      if (!izinliMi(u, ay.izinliDisAdresler)) this.disIstek.push({ url: u.slice(0, 200), host, adim: this.adimNo });
       return rt.abort("blockedbyclient");
     });
     this.ctx.on("page", (p) => { if (!this.sayfaAciliyor && p !== this.page) p.close().catch(() => {}); });
@@ -881,6 +920,7 @@ class Oturum {
     const p = this.page;
     const haric = this.g.ay.haric;
     let onceOzet = null;
+    let dilDegisti = false;
     const t0 = Date.now();
     try {
       switch (k.tur) {
@@ -980,7 +1020,21 @@ class Oturum {
           const v = d[k.a % d.length];
           kayit.ayrinti = `${this.ortam.dil} → ${v}`;
           this.ortam.dil = v;
-          await p.locator("[data-kasif-hedef]").first().selectOption(dilSecenegi(s.secenekler, v), { timeout: 1200 });
+          // Dil değişmeden önce açık pencerelerin metni kaydedilir: değişmez 7 "pencere eski dilde kaldı" denetimi için
+          await p.evaluate(() => { window.__kasifPencereMetni = [...document.querySelectorAll("dialog[open]")].map((d) => d.innerText || ""); });
+          if (s.modalArkada) {
+            // Modal pencere seçiciyi örtüyor (kullanıcı tıklayamaz); uygulamanın kendi change dinleyicisi çalışsın diye değer programla atanır
+            kayit.ayrinti += " (seçici modal pencerenin arkasında; değer programla atandı)";
+            await p.evaluate((d) => {
+              const el = document.querySelector("[data-kasif-hedef]");
+              Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value").set.call(el, d);
+              el.dispatchEvent(new Event("input", { bubbles: true }));
+              el.dispatchEvent(new Event("change", { bubbles: true }));
+            }, dilSecenegi(s.secenekler, v));
+          } else {
+            await p.locator("[data-kasif-hedef]").first().selectOption(dilSecenegi(s.secenekler, v), { timeout: 1200 });
+          }
+          dilDegisti = true;
           break;
         }
       }
@@ -993,17 +1047,17 @@ class Oturum {
     const sonrakiRota = await this.hash();
     kayit.sonRota = sonrakiRota;
     const rotaDegisti = GEZINME.has(k.tur) && sonrakiRota !== oncekiRota && (await this.ekran()) !== oncekiEkran;
-    await this.denetle({ rotaDegisti, oncekiRota, onceOzet });
+    await this.denetle({ rotaDegisti, oncekiRota, onceOzet, dilDegisti });
   }
 
-  async denetle({ rotaDegisti, oncekiRota, onceOzet }) {
+  async denetle({ rotaDegisti, oncekiRota, onceOzet, dilDegisti = false }) {
     const ay = this.g.ay;
     const ist = this.g.ist;
     let sonuc;
     const t1 = Date.now();
     try {
       const arg = {
-        rotaDegisti, oncekiRota, dil: this.ortam.dil, yazilan: this.yazilan, haric: ay.haric, adimNo: this.adimNo,
+        rotaDegisti, oncekiRota, dilDegisti, dil: this.ortam.dil, yazilan: this.yazilan, haric: ay.haric, adimNo: this.adimNo,
         kontrastOrnek: 40, ingilizce: ay.ingilizceSozcukler, ingilizceAvrupa: ay.ingilizceSozcuklerAvrupa,
         dilAdlari: ay.dilAdlari, yerelDegerler: ay.yerelDegerler || [],
       };
@@ -1310,7 +1364,7 @@ async function main() {
 }
 
 // Öz-testler (test/) sayfa içi denetimleri ve oturumu doğrudan kullanır; komut satırından çağrılınca ana akış koşar.
-export { sayfaDenetle, sayfaAdaySec, sayfaAyarAday, Oturum, sunucuBaslat, chromiumYolu, VARSAYILAN };
+export { sayfaDenetle, sayfaAdaySec, sayfaAyarAday, Komut, Oturum, sunucuBaslat, chromiumYolu, VARSAYILAN };
 const gercekYol = (y) => { try { return fs.realpathSync(y); } catch { return path.resolve(y); } };
 if (process.argv[1] && gercekYol(process.argv[1]) === gercekYol(fileURLToPath(import.meta.url))) {
   main().catch((e) => { console.error("[kaşif] araç hatası:", e); process.exit(3); });
