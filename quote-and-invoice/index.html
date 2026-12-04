@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JNykbKdm8Oa3b25wGW+RBzr9oonx/CY5VkptPRvXJx0='; style-src 'sha256-0mZKwQNJqeKnZAnDHMI29YmEy19Afb1HCFHADoQrUjc='; font-src data:; img-src 'self' data: blob:; connect-src https://unvergroup.github.io/unverco-apps/quote-and-invoice/version.json; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+A5hUUE2lLX7UEnKRAp3mSYPoMLfULRH3NFcmjLa7iE='; style-src 'sha256-0mZKwQNJqeKnZAnDHMI29YmEy19Afb1HCFHADoQrUjc='; font-src data:; img-src 'self' data: blob:; connect-src https://unvergroup.github.io/unverco-apps/quote-and-invoice/version.json; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
   <meta name="robots" content="noindex, nofollow">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -1121,7 +1121,7 @@ const __default = {
   "settings.theme.dark": "Dunkel",
   "settings.data": "Ihre Daten",
   "settings.backup": "Daten sichern",
-  "settings.restore": "Aus Sicherung wiederherstellen",
+  "settings.restore": "Sicherung einspielen",
   "settings.deleteAll": "Alle Daten löschen",
   "settings.deleteTitle": "Alle Daten löschen?",
   "settings.deleteText": "Alles, was in dieser App auf diesem Gerät gespeichert ist, wird gelöscht. Das lässt sich nicht rückgängig machen.",
@@ -1154,7 +1154,7 @@ const __default = {
   "print.button": "Drucken / Als PDF speichern",
   "print.error": "Das Drucken konnte nicht gestartet werden. Bitte versuchen Sie es erneut.",
   "print.standaloneTitle": "Drucken aus der Home-Bildschirm-App",
-  "print.standaloneBody": "Die Home-Bildschirm-App des iPhone kann das Druckfenster nicht öffnen (eine iOS-Grenze). So drucken Sie: Wählen Sie in den Einstellungen „Daten sichern“, öffnen Sie dieselbe Adresse in Safari, wählen Sie „Aus Sicherung wiederherstellen“ und drucken Sie dort.",
+  "print.standaloneBody": "Die Home-Bildschirm-App des iPhone kann das Druckfenster nicht öffnen (eine iOS-Grenze). So drucken Sie: Wählen Sie in den Einstellungen „Daten sichern“, öffnen Sie dieselbe Adresse in Safari, wählen Sie „Sicherung einspielen“ und drucken Sie dort.",
 
   "lineitems.group": "Position {n}",
   "lineitems.name": "Beschreibung",
@@ -4724,8 +4724,8 @@ const __default = Object.freeze({
   mode: "full",
   demoLimits: Object.freeze({}),
   storagePrefix: "unv-wb",
-  version: "1.4.0",
-  released: "2026-12-03",
+  version: "1.4.1",
+  released: "2026-12-04",
   schemaVersion: 1,
   links: Object.freeze({
     qi: Object.freeze({ app: "quote-and-invoice", shortUrl: "app.unverco.com/quote", updateUrl: "https://unvergroup.github.io/unverco-apps/quote-and-invoice/version.json" }),
@@ -6308,13 +6308,14 @@ function createI18n({ lang = "en", locale, currency, extra = {}, messages } = {}
 
   const formatNumber = (n, opts = {}) => {
     if (typeof n !== "number" || !Number.isFinite(n)) return "";
-    return isolate(new Intl.NumberFormat(intl, opts).format(n));
+    return isolate(new Intl.NumberFormat(intl, opts).format(n === 0 ? 0 : n));
   };
 
   const formatCurrency = (minor, cur = currency) => {
     if (typeof minor !== "number" || !Number.isFinite(minor)) return "";
     const digits = currencyDigits(cur);
-    const n = Math.round(minor) / 10 ** digits;
+    const r = Math.round(minor);
+    const n = (r === 0 ? 0 : r) / 10 ** digits;
     const fr = { minimumFractionDigits: digits, maximumFractionDigits: digits };
     try {
       return isolate(new Intl.NumberFormat(intl, { style: "currency", currency: cur, ...fr }).format(n));
@@ -6325,7 +6326,7 @@ function createI18n({ lang = "en", locale, currency, extra = {}, messages } = {}
 
   const formatPercent = (n, opts = {}) => {
     if (typeof n !== "number" || !Number.isFinite(n)) return "";
-    return isolate(new Intl.NumberFormat(intl, { style: "percent", maximumFractionDigits: 2, ...opts }).format(n / 100));
+    return isolate(new Intl.NumberFormat(intl, { style: "percent", maximumFractionDigits: 2, ...opts }).format((n === 0 ? 0 : n) / 100));
   };
 
   const formatDate = (value, opts = { dateStyle: "medium" }) => {
@@ -6599,6 +6600,22 @@ function append(el, children) {
 let uid = 0;
 const nextId = (p = "id") => `${p}-${++uid}`;
 
+const openDialogs = new Set();
+function trackDialog(dlg) {
+  openDialogs.add(dlg);
+  dlg.addEventListener("close", () => openDialogs.delete(dlg));
+  return dlg;
+}
+function closeAllDialogs() {
+  const list = [...openDialogs];
+  for (const dlg of list) {
+    openDialogs.delete(dlg);
+    try { dlg.close("cancel"); } catch { }
+    dlg.remove();
+  }
+  return list.length;
+}
+
 function button({ label, variant = "secondary", type = "button", onClick, ariaLabel, disabled, id, exportAction = false, icon } = {}) {
   return h("button", {
     id,
@@ -6773,6 +6790,7 @@ function confirmDialog({ title, message, confirmLabel, cancelLabel, danger = fal
         )
       )
     );
+    trackDialog(dlg);
     dlg.addEventListener("close", () => {
       const confirmed = dlg.returnValue === "ok";
       const checked = box ? box.checked : false;
@@ -6844,7 +6862,7 @@ function toast(message, { kind = "info", ms, closeLabel = "Close" } = {}) {
   return el;
 }
 
-return { isSafeUrl, h, nextId, button, createTabs, focusFirstInvalid, revealFirstError, field, select, table, emptyState, confirmDialog, clearToasts, toast };
+return { isSafeUrl, h, nextId, trackDialog, closeAllDialogs, button, createTabs, focusFirstInvalid, revealFirstError, field, select, table, emptyState, confirmDialog, clearToasts, toast };
 })();
 __m["core/home.js"] = (function () {
 const { todayIso } = __m["core/dates.js"];
@@ -9095,7 +9113,7 @@ const { errorKey } = __m["core/safe.js"];
 const { restoreNow } = __m["core/data-actions.js"];
 const { routeFromHash } = __m["core/route.js"];
 const { createSync } = __m["core/sync.js"];
-const { button, clearToasts, confirmDialog, h, toast } = __m["core/ui.js"];
+const { button, clearToasts, closeAllDialogs, confirmDialog, h, toast } = __m["core/ui.js"];
 const { modules } = __m["modules/registry.js"];
 
 const slugOf = (text) => String(text ?? "").normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "document";
@@ -9133,6 +9151,13 @@ async function main() {
   let unmount = null;
   let reload = null;
   let shown = 0;
+  let barView = null;
+  let bar = null;
+  const repaintBar = () => {
+    if (!bar || !barView) return;
+    const [text, ...actions] = barView(ctx.i18n.t);
+    bar.replaceChildren(h("div", { class: "banner row", role: "status" }, h("span", { text }), ...actions));
+  };
   let volatile = false;
 
   const build = (settings) => {
@@ -9221,7 +9246,10 @@ async function main() {
         }
         const saved = saveSettings(ls, settingsKey, next);
         build(saved);
+        clearToasts();
+        closeAllDialogs();
         paintChrome();
+        repaintBar();
         await show(route);
         if (focusId) document.getElementById(focusId)?.focus();
       },
@@ -9404,6 +9432,7 @@ async function main() {
     const next = routeFromHash(location.hash, ids);
     if (next === route) return;
     clearToasts();
+    closeAllDialogs();
     await show(next);
     const a = document.activeElement;
     if (!a || a === document.body || panel.contains(a) || a.hidden || a.closest("[hidden]")) panel.focus({ preventScroll: true });
@@ -9413,22 +9442,20 @@ async function main() {
   await show(route);
   if (adapter.takeCorrupted && adapter.takeCorrupted().length) ctx.notify(ctx.i18n.t("storage.corrupt"), "error");
 
-  const bar = document.getElementById("pwa-bar");
-  const say = (text, ...actions) => bar.replaceChildren(h("div", { class: "banner row", role: "status" }, h("span", { text }), ...actions));
+  bar = document.getElementById("pwa-bar");
+  const say = (render) => { barView = render; repaintBar(); };
+  const clearBar = () => { barView = null; bar.replaceChildren(); };
   if (config.preview === true) return;
   const pwa = initPwa({
     onUpdate: () => {
-      const { t } = ctx.i18n;
-      say(t("pwa.updateAvailable"), button({ label: t("pwa.refresh"), variant: "primary", onClick: () => pwa.applyUpdate() }), button({ label: t("pwa.dismiss"), onClick: () => bar.replaceChildren() }));
+      say((t) => [t("pwa.updateAvailable"), button({ label: t("pwa.refresh"), variant: "primary", onClick: () => pwa.applyUpdate() }), button({ label: t("pwa.dismiss"), onClick: clearBar })]);
     },
     onInstallAvailable: () => {
-      const { t } = ctx.i18n;
-      say(t("pwa.install"), button({ label: t("pwa.install"), variant: "primary", onClick: async () => { await pwa.promptInstall(); bar.replaceChildren(); } }), button({ label: t("pwa.dismiss"), onClick: () => bar.replaceChildren() }));
+      say((t) => [t("pwa.install"), button({ label: t("pwa.install"), variant: "primary", onClick: async () => { await pwa.promptInstall(); clearBar(); } }), button({ label: t("pwa.dismiss"), onClick: clearBar })]);
     },
   });
   if (pwa.ios && !pwa.standalone) {
-    const { t } = ctx.i18n;
-    say(t("pwa.installIos"), button({ label: t("pwa.dismiss"), onClick: () => bar.replaceChildren() }));
+    say((t) => [t("pwa.installIos"), button({ label: t("pwa.dismiss"), onClick: clearBar })]);
   }
 }
 
