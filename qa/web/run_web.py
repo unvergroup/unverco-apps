@@ -194,6 +194,11 @@ class Runner:
             pg.wait_for_selector(cfg["ready"], state="attached", timeout=8000)
             pg.wait_for_timeout(500)
             after = pg.inner_text(cfg["probe"]).strip()
+            for _ in range(12):  # yavas motor (Windows Firefox): yeniden cizim bitene kadar bekle; esitlik sarti degismez
+                if after == before:
+                    break
+                pg.wait_for_timeout(500)
+                after = pg.inner_text(cfg["probe"]).strip()
             ok = before == after and len(after) > 0
             self.res.add(eng, pname, aid, "Veri kalıcılığı", GECTI if ok else KALDI,
                          "" if ok else f"{cfg['label']}: yenileme öncesi/sonrası metin farklı. önce={before[:120]!r} sonra={after[:120]!r}", None, repro)
