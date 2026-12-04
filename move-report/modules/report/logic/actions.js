@@ -111,29 +111,39 @@ export async function clearAll(store, photos) {
 /** Kalem fotograflari silinince depodan da silinir (baska kalem kullanmiyorsa; kimlikler benzersizdir). */
 export async function dropPhotos(photos, ids) { if (photos.available && ids.length) await photos.remove(ids); }
 
-/** Ornek veriyi yukler (t: su anki dil, units: "us" | "metric"). render(photoSpec) -> Promise<{ meta, bytes }> ; signature(name) -> PNG data URL. Zaten yukluyse hicbir sey yapmaz. */
+let sampleRunning = false; // ayni anda ikinci yukleme baslamaz (cift dokunus / ikinci cagri: 24 fotograf + iki ornek mulk olusuyordu)
+
+/** Ornek veriyi yukler (t: su anki dil, units: "us" | "metric"). render(photoSpec) -> Promise<{ meta, bytes }> ; signature(name) -> PNG data URL. Zaten yukluyse ya da yukleme suruyorsa hicbir sey yapmaz.
+ *  Sira: once TUM fotograflar bellekte cizilir (yavas kisim; sayfa bu sirada yenilenirse diskte hicbir sey kalmaz), sonra fotograflar yazilir, en son kayitlar eklenir; kayit eklenemezse yazilan fotograflar geri alinir. */
 export async function loadSample(store, photos, { render, signature, t, units, names }) {
-  const existing = await loadState(store);
-  if (existing.properties.some((p) => p.sample)) return false;
-  const data = sampleData(t, units, names);
-  const idByKey = {};
-  if (photos.available) {
-    for (const spec of SAMPLE_PHOTOS) {
-      const { meta, bytes } = await render(spec);
-      await photos.put(meta, bytes);
-      idByKey[spec.key] = meta.id;
+  if (sampleRunning) return false;
+  sampleRunning = true;
+  const written = [];
+  try {
+    const existing = await loadState(store);
+    if (existing.properties.some((p) => p.sample)) return false;
+    const data = sampleData(t, units, names);
+    const idByKey = {};
+    if (photos.available) {
+      const drawn = [];
+      for (const spec of SAMPLE_PHOTOS) drawn.push([spec.key, await render(spec)]);
+      for (const [key, { meta, bytes }] of drawn) { await photos.put(meta, bytes); written.push(meta.id); idByKey[key] = meta.id; }
     }
-  }
-  const sigCache = {};
-  const sigOf = async (s) => { if (!s) return null; const who = String(s.image).replace("sign:", ""); sigCache[who] ??= await signature(who); return { ...s, image: sigCache[who] }; };
-  const prop = await store.add("properties", data.property);
-  for (const rep of data.reports) {
-    const rooms = rep.rooms.map((r) => ({ ...r, items: r.items.map((i) => ({ ...i, photos: i.photos.map((k) => idByKey[k]).filter(Boolean) })) }));
-    const meters = rep.meters.map((m) => ({ ...m, photo: m.photo ? idByKey[m.photo] ?? null : null }));
-    const signatures = { tenant: await sigOf(rep.signatures.tenant), landlord: await sigOf(rep.signatures.landlord) };
-    await store.add("reports", { ...rep, propertyId: prop.id, rooms, meters, signatures });
-  }
-  return true;
+    const sigCache = {};
+    const sigOf = async (s) => { if (!s) return null; const who = String(s.image).replace("sign:", ""); sigCache[who] ??= await signature(who); return { ...s, image: sigCache[who] }; };
+    const prepared = [];
+    for (const rep of data.reports) {
+      const rooms = rep.rooms.map((r) => ({ ...r, items: r.items.map((i) => ({ ...i, photos: i.photos.map((k) => idByKey[k]).filter(Boolean) })) }));
+      const meters = rep.meters.map((m) => ({ ...m, photo: m.photo ? idByKey[m.photo] ?? null : null }));
+      prepared.push({ rep, rooms, meters, signatures: { tenant: await sigOf(rep.signatures.tenant), landlord: await sigOf(rep.signatures.landlord) } });
+    }
+    const prop = await store.add("properties", data.property);
+    for (const { rep, rooms, meters, signatures } of prepared) await store.add("reports", { ...rep, propertyId: prop.id, rooms, meters, signatures });
+    return true;
+  } catch (e) {
+    if (written.length) await photos.remove(written).catch(() => {});
+    throw e;
+  } finally { sampleRunning = false; }
 }
 
 export async function removeSample(store, photos) {

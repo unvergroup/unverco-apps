@@ -11,7 +11,7 @@ import { initPwa } from "./core/pwa.js";
 import { checkForUpdate } from "./core/update.js";
 import { todayIso } from "./core/dates.js";
 import { downloadText, pickTextFile } from "./core/files.js";
-import { h, toast, confirmDialog, btn, openDialog } from "./core/ui.js";
+import { h, toast, confirmDialog, btn, openDialog, closeAllDialogs, clearToasts } from "./core/ui.js";
 import { icon } from "./core/icons.js";
 import { requestPrint } from "./core/print.js";
 import { clearAll, initialLang, loadSample, loadState, paperFor, removeSample, savePrefs } from "./modules/report/logic/actions.js";
@@ -85,7 +85,7 @@ async function main() {
       ctx.notify(ctx.i18n.t(k) !== k ? ctx.i18n.t(k) : ctx.i18n.t("err.generic"), "error");
     },
     confirm: ({ title, message, confirmLabel, danger = true }) => confirmDialog({ title, message, confirmLabel: confirmLabel ?? ctx.i18n.t("common.delete"), cancelLabel: ctx.i18n.t("common.cancel"), danger, closeLabel: ctx.i18n.t("common.close") }),
-    setPrefs: async (patch) => { await savePrefs(store, patch); await show(route, { keepFocus: true }); },
+    setPrefs: async (patch) => { await savePrefs(store, patch); if (patch.lang) { clearToasts(); closeAllDialogs(); } await show(route, { keepFocus: true }); },
     setLang: async (lang) => { if (LANGS.includes(lang)) await ctx.setPrefs({ lang }); },
     track: (url) => { urls.push(url); return url; },
     demoLimit: (kind) => config.mode === "demo" && (kind === "property" ? ctx.state.properties : ctx.state.reports).filter((x) => !x.sample).length >= 1,
@@ -321,6 +321,7 @@ async function main() {
 
   window.addEventListener("hashchange", async () => {
     const next = parseRoute(location.hash);
+    closeAllDialogs();
     await show(next);
     document.getElementById("main").focus({ preventScroll: true });
     window.scrollTo(0, 0);

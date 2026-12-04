@@ -147,10 +147,10 @@ html:lang(zh) { text-wrap: pretty; }
 .welcome h2 { font-size: clamp(22px, 4.4vw, 30px); margin: 14px 0 10px; } .welcome p { color: var(--text-2); max-width: 520px; margin: 0 auto 10px; }
 .welcome-art { width: 104px; height: 104px; border-radius: 30px; display: grid; place-items: center; margin: 0 auto; background: var(--grad); color: var(--on-accent); box-shadow: 0 20px 50px -16px rgba(74,163,255,.8); }
 .empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 18px 0 10px; }
-.features { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; } @media (min-width: 700px) { .features { grid-template-columns: repeat(4, 1fr); } }
+.features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } @media (min-width: 700px) { .features { grid-template-columns: repeat(4, minmax(0, 1fr)); } } .feature { overflow-wrap: anywhere; hyphens: auto; } /* de: lange Woerter ("Unterschriften") weiten die Spalte nicht mehr, 360 px bleibt ohne Querlauf */
 .feature { padding: 16px; display: flex; flex-direction: column; gap: 6px; } .feature svg { color: var(--accent-text); } .feature span { color: var(--text-2); font-size: 13.5px; }
 .empty { padding: 28px; text-align: center; } .empty-art { color: var(--accent-text); }
-.proplist { display: grid; gap: 16px; }
+.proplist { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .propcard { padding: 16px; } .propcard header { display: flex; align-items: center; gap: 12px; }
 .pc-icon { width: 46px; height: 46px; border-radius: 14px; background: var(--grad); color: var(--on-accent); display: grid; place-items: center; flex: none; }
 .pc-title { flex: 1; min-width: 0; } .pc-title h2 { overflow-wrap: anywhere; } .pc-title p { margin: 2px 0 0; font-size: 14px; } .pc-tools { display: flex; gap: 6px; }
@@ -230,7 +230,7 @@ dialog.dlg.wide { width: min(820px, calc(100vw - 24px)); } dialog.dlg::backdrop 
 .kindgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; } @media (min-width: 560px) { .kindgrid { grid-template-columns: repeat(3, 1fr); } }
 .kind { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 84px; border-radius: 16px; border: 1px solid var(--edge); background: var(--glass-2); color: var(--text-1); font: inherit; font-weight: 700; cursor: pointer; } .kind:hover { border-color: var(--accent); } .kind svg { color: var(--accent-text); }
 .sign-wrap { position: relative; margin-bottom: 12px; } .sign-canvas { width: 100%; aspect-ratio: 720 / 280; background: #fff; border-radius: 14px; touch-action: none; border: 2px dashed #b8c4dc; display: block; cursor: crosshair; }
-.sign-hint { position: absolute; inset: 0; display: grid; place-items: center; color: #5b6782; margin: 0; pointer-events: none; text-align: center; padding: 10px; }
+.sign-hint { position: absolute; inset: 2px; border-radius: 12px; background: #fff; display: grid; place-items: center; color: #5b6782; margin: 0; pointer-events: none; text-align: center; padding: 10px; }
 .photo-big { width: 100%; max-height: 62vh; object-fit: contain; border-radius: 14px; background: #000; }
 #toast-region { position: fixed; z-index: 100; left: 12px; right: 12px; bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
 @media (min-width: 900px) { #toast-region { bottom: 24px; } }

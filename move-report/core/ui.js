@@ -69,10 +69,15 @@ export const clearToasts = () => region()?.replaceChildren();
 
 // ---- Pencere ----
 /** Modal pencere (dialog). sheet: true -> telefonda alttan acilan panel. -> { dialog, body, foot, close, done } */
+const openClosers = new Set();
+/** Acik tum pencereleri kapatir (rota degisince: eski ekranin penceresi yeni ekranin ustunde kalmasin). */
+export function closeAllDialogs() { for (const c of [...openClosers]) c(); }
 export function openDialog({ title, id, sheet = false, closeLabel = "Close", onClose }) {
   const titleId = nextId("dlg");
   const body = h("div", { class: "dlg-body" });
   const foot = h("div", { class: "dlg-foot" });
+  // DOM append(null) "null" yazisi uretir: null / undefined / false cocuklar atlanir (kosullu dugmeler: Delete photo, Remove signature)
+  for (const part of [body, foot]) { const native = part.append.bind(part); part.append = (...kids) => native(...kids.filter((k) => k !== null && k !== undefined && k !== false)); }
   const dialog = h("dialog", { class: `dlg glassy${sheet ? " sheet" : ""}`, id, "aria-labelledby": titleId },
     sheet ? h("div", { class: "grab", "aria-hidden": "true" }) : null,
     h("div", { class: "dlg-head" }, h("h2", { id: titleId, text: title }), h("button", { type: "button", class: "iconbtn", id: id ? `${id}-close` : undefined, "aria-label": closeLabel, on: { click: () => close() } }, icon("x"))),
@@ -83,6 +88,7 @@ export function openDialog({ title, id, sheet = false, closeLabel = "Close", onC
   const close = (value = null) => {
     if (closed) return;
     closed = true;
+    openClosers.delete(close);
     if (dialog.open) dialog.close();
     dialog.remove();
     if (onClose) onClose(value);
@@ -90,6 +96,7 @@ export function openDialog({ title, id, sheet = false, closeLabel = "Close", onC
   };
   dialog.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
   dialog.addEventListener("click", (e) => { if (e.target === dialog) close(); }); // arka plana tik
+  openClosers.add(close);
   document.body.append(dialog);
   dialog.showModal();
   return { dialog, body, foot, close, done };
