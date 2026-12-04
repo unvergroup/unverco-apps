@@ -31,7 +31,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Playwright kur
-        run: pip install --quiet playwright==1.49.1 && python -m playwright install --with-deps chromium
+        run: pip install --quiet playwright==1.49.1 && python -m playwright install --with-deps chromium webkit
       - name: Tur
         env:
           BASE: http://localhost:8741/${{ github.event.inputs.site }}/
