@@ -6,8 +6,8 @@ export default Object.freeze({
   mode: "full",
   storagePrefix: "unverco-move-report",
   fileSlug: "move-report", // 1.0 kimligi; 1.1.0'dan beri indirilen dosya adlari arayuz dilinde (locales file.app / file.backup)
-  version: "1.1.0",
-  released: "2026-12-02", // surumun yayin tarihi (dist-web/version.json "date"; ayni girdi -> ayni bayt)
+  version: "1.1.1",
+  released: "2026-12-04", // surumun yayin tarihi (dist-web/version.json "date"; ayni girdi -> ayni bayt)
   schemaVersion: 2,
   preview: false,
   updateApp: "move-report", // version.json "app" alani

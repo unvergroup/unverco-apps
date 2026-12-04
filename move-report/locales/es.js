@@ -49,7 +49,7 @@ export default {
   "rep.delete": "Eliminar informe", "rep.deleteMsg": "¿Eliminar este informe con todas sus fotos? No se puede deshacer.", "rep.deleted": "Informe eliminado",
   "room.add": "Añadir habitación", "room.addTitle": "Añadir una habitación", "room.addHint": "Elige un tipo de habitación. Los dormitorios y los baños se pueden añadir más de una vez.", "room.limit": "Se alcanzó el número máximo de habitaciones.",
   "room.notFound": "No se encontró esa habitación.", "room.backToReport": "Volver al informe", "room.rename": "Cambiar nombre", "room.name": "Nombre de la habitación", "room.nameRequired": "Escribe un nombre para la habitación.",
-  "room.markGood": "Marcar el resto como Bueno", "room.markedGood": "Elementos sin evaluar marcados como Bueno", "room.duplicate": "Duplicar", "room.duplicated": "«{name}» añadida", "room.delete": "Eliminar habitación",
+  "room.markGood": "Marcar resto: Bueno", "room.markedGood": "Elementos sin evaluar marcados como Bueno", "room.duplicate": "Duplicar", "room.duplicated": "«{name}» añadida", "room.delete": "Eliminar habitación",
   "room.deleteMsg": "¿Eliminar «{name}» con {items} y {photos}? No se puede deshacer.", "room.deleted": "Habitación eliminada",
   "room.notePh": "Añade una nota (opcional)", "room.noteFor": "Nota sobre {name}", "room.removeItem": "Quitar {name}", "room.removeItemTitle": "Quitar elemento", "room.removeItemMsg": "¿Quitar «{name}» con su evaluación, nota y fotos?",
   "room.conditionOf": "Estado de {name}", "room.photoCount.one": "{n} foto", "room.photoCount.other": "{n} fotos", "room.addItem": "Añadir elemento", "room.addItemPh": "Nuevo, p. ej. Chimenea", "room.itemLimit": "Se alcanzó el número máximo de elementos en una habitación.",
