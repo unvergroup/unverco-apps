@@ -1,0 +1,6 @@
+{'draw': 10, 'enc': 1974, 'b64': 3, 'kb': 34, 'sha': 5, 'total': 401}
+{'draw': 0, 'enc': 57, 'b64': 0, 'kb': 40, 'sha': 2, 'total': 58}
+{'draw': 1, 'enc': 117, 'b64': 1, 'kb': 36, 'sha': 514, 'total': 62}
+{'draw': 1, 'enc': 1480, 'b64': 0, 'kb': 41, 'sha': 1, 'total': 46}
+{'draw': 0, 'enc': 255, 'b64': 1, 'kb': 42, 'sha': 0, 'total': 42}
+{'draw': 33, 'enc': 147, 'b64': 0, 'kb': 36, 'sha': 0, 'total': 77}
