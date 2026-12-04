@@ -74,6 +74,6 @@ export function renderShare(ctx) {
     } catch (e) { console.error(e); ctx.toast(t("share.failed"), { kind: "error" }); }
   } });
   const pst = btn(t("poster.open"), { variant: "s", glyph: "printer", id: "sharePoster", onClick: () => ctx.openPoster(c) });
-  screen.append(h("div", { class: "row" }, dl, shr), h("div", { class: "actions-row" }, pst), h("p", { class: "fine", text: t("share.fine") }));
+  screen.append(h("div", { class: "row btnrow" }, dl, shr), h("div", { class: "actions-row" }, pst), h("p", { class: "fine", text: t("share.fine") }));
   return screen;
 }

@@ -37,6 +37,7 @@ export default {
   "badge.earned": "Badge obtenu : {name}",
   "nudge.backup": "Dernière sauvegarde il y a {n} jours.",
   "nudge.backup.one": "Dernière sauvegarde il y a {n} jour.",
+  "nudge.backupBtn": "Sauvegarder",
   "msg.restLimit": "Plus de jours de repos. Vous en avez prévu {n} pour ce défi.",
   "msg.activeLimit": "Vous avez déjà 10 défis actifs. Terminez-en ou archivez-en un pour en commencer un autre.",
   "msg.demoLimit": "Cet aperçu garde un seul défi actif à la fois.",
