@@ -6,6 +6,8 @@ name: qa-windows
 # kendini dogrulamak icin bir kez kosar (push yolu yalniz bu dosya).
 on:
   push:
+    # Aday ve tur sonucu dallari elle tetiklenen Kasif/tur/telefon testleriyle sinanir; her push'ta agir kosu kuyrugu tikiyordu (4 Ara).
+    branches-ignore: ['aday/**', 'tur-sonuc/**']
     paths:
       - '.github/workflows/qa-windows.yml'
   workflow_dispatch:

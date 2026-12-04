@@ -4,6 +4,8 @@ name: qa-web
 # Herkese acik depoda standart runner ucretsizdir.
 on:
   push:
+    # Aday ve tur sonucu dallari elle tetiklenen Kasif/tur/telefon testleriyle sinanir; her push'ta agir kosu kuyrugu tikiyordu (4 Ara).
+    branches-ignore: ['aday/**', 'tur-sonuc/**']
     paths:
       - 'app-tester/**'
       - 'autolog/**'
