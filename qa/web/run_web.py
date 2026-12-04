@@ -70,7 +70,7 @@ class Runner:
             pg.click(pick, timeout=STEP_MS)
             last[0] = time.time()
         if "wait" in s:
-            pg.wait_for_selector(s["wait"], state="attached", timeout=STEP_MS)
+            pg.wait_for_selector(s["wait"], state="attached", timeout=max(STEP_MS, s.get("waitMs", 0)))
         if "waitGone" in s:
             pg.wait_for_selector(s["waitGone"], state="detached", timeout=STEP_MS)
         if "sleep" in s:
