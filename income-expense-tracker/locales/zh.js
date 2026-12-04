@@ -257,7 +257,7 @@ export default {
   "reports.about.pl": "全年：按类别列出收入和支出、净结果以及按月表格。",
   "reports.about.categories": "全年：每个类别及其记录和小计。",
   "reports.about.mileage": "全年：每次行程的日期、目的和距离，单独成页。",
-  "report.print": "打印或存为 PDF",
+  "report.print": "打印 / PDF",
   "report.printHint": "在 iPhone 上，报表会以 PDF 形式在“分享”面板中打开：选择“打印”、“存储到文件”，或发送给你的会计。",
   "report.printMileage": "打印里程记录",
   "report.mileageCsv": "打开里程 CSV",

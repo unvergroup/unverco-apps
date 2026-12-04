@@ -257,7 +257,7 @@ export default {
   "reports.about.pl": "Un año: ingresos y gastos por categoría, resultado neto y tabla mes a mes.",
   "reports.about.categories": "Un año: cada categoría con sus registros y subtotal.",
   "reports.about.mileage": "Un año: cada viaje con fecha, motivo y distancia, en su propia página.",
-  "report.print": "Imprimir o guardar como PDF",
+  "report.print": "Imprimir / PDF",
   "report.printHint": "En iPhone, el informe se abre como PDF en la hoja Compartir: elige Imprimir, Guardar en Archivos o envíalo a tu gestor.",
   "report.printMileage": "Imprimir kilometraje",
   "report.mileageCsv": "Abrir CSV de kilometraje",

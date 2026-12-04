@@ -144,7 +144,7 @@ async function main() {
         const langChanged = next.lang !== ctx.settings.lang;
         const saved = saveSettings(ls, settingsKey, next);
         build(saved);
-        if (langChanged) clearToasts(); // eski dildeki bildirim yeni dilde kalmasin
+        if (langChanged) { clearToasts(); closeAllDialogs(); } // eski dildeki bildirim ve acik pencere yeni dilde eski dilde kalmasin
         paintChrome();
         await show(route);
         if (focusId) document.getElementById(focusId)?.focus();

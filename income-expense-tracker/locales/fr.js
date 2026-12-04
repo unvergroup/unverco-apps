@@ -257,7 +257,7 @@ export default {
   "reports.about.pl": "Une année : recettes et dépenses par catégorie, résultat net et tableau mois par mois.",
   "reports.about.categories": "Une année : chaque catégorie avec ses saisies et son sous-total.",
   "reports.about.mileage": "Une année : chaque trajet avec date, motif et distance, sur sa propre page.",
-  "report.print": "Imprimer ou enregistrer en PDF",
+  "report.print": "Imprimer / PDF",
   "report.printHint": "Sur iPhone, le rapport s'ouvre en PDF dans la feuille de partage : choisissez Imprimer, Enregistrer dans Fichiers ou envoyez-le à votre comptable.",
   "report.printMileage": "Imprimer les trajets",
   "report.mileageCsv": "Ouvrir le CSV des trajets",

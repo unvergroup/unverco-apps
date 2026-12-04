@@ -257,7 +257,7 @@ export default {
   "reports.about.pl": "Bir yıl: kategoriye göre gelir ve giderler, net sonuç ve ay ay tablo.",
   "reports.about.categories": "Bir yıl: her kategori, kayıtları ve ara toplamıyla.",
   "reports.about.mileage": "Bir yıl: her yolculuk, tarih, amaç ve mesafeyle, kendi sayfasında.",
-  "report.print": "Yazdır ya da PDF olarak kaydet",
+  "report.print": "Yazdır / PDF",
   "report.printHint": "iPhone'da rapor, Paylaş sayfasında PDF olarak açılır: Yazdır'ı, Dosyalar'a Kaydet'i seç ya da muhasebecine gönder.",
   "report.printMileage": "Kilometre kaydını yazdır",
   "report.mileageCsv": "Kilometre CSV'sini aç",
