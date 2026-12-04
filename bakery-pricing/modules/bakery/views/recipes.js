@@ -7,7 +7,7 @@ import { recipeCost } from "../logic/costing.js";
 import { convertible } from "../logic/units.js";
 import { recipeCardDoc } from "../print/docs.js";
 import { labels, printDoc } from "../print/screens.js";
-import { emptyBox, loadAll, moneyField, numberField, openForm, openModal, printButton, qtyText, selectField, unitLabel, unitOptions, yieldText } from "./common.js";
+import { confirmFromDetail, emptyBox, loadAll, moneyField, numberField, openForm, openModal, printButton, qtyText, selectField, unitLabel, unitOptions, yieldText } from "./common.js";
 
 const SALE_BADGE = { loss: "badge-danger", below: "badge-warn", ok: "badge-ok" };
 export const saleBadge = (ctx, sale) => (sale.status === "none" ? null : h("span", { class: `badge ${SALE_BADGE[sale.status]}`, "data-sale": sale.status, text: ctx.i18n.t(`cost.badge.${sale.status}`) }));
@@ -20,10 +20,10 @@ export function costBreakdown(ctx, recipe, c, prefs) {
   const rows = [
     row(t("cost.ingredients"), f(c.ingredientsMinor)),
     row(t("cost.packaging"), f(c.packagingMinor)),
-    row(t("cost.laborLine", { min: recipe.laborMinutes ?? 0, rate: f(prefs.hourlyRateMinor) }), f(c.laborMinor)),
+    row(t("cost.laborLine", { min: Number.isFinite(recipe.laborMinutes) ? recipe.laborMinutes : 0, rate: f(prefs.hourlyRateMinor) }), f(c.laborMinor)),
     row(t("cost.overheadLine", { pct: formatPercent(c.overheadPct) }), f(c.overheadMinor)),
     row(t("cost.batch"), f(c.batchMinor), true, "cost-batch"),
-    row(t("cost.perUnit", { unit: recipe.yieldUnit || t("recipe.unitsDefault") }), f(c.unitMinor), true, "cost-unit"),
+    row(recipe.yieldUnit ? t("cost.perUnit", { unit: recipe.yieldUnit }) : t("cost.perPiece"), f(c.unitMinor), true, "cost-unit"),
   ];
   if (c.suggestedUnitMinor !== null) rows.push(row(t(`cost.suggested.${prefs.pricingMode}`, { pct: formatPercent(prefs.targetPct) }), f(c.suggestedUnitMinor), true, "cost-suggested"), row(t("cost.suggestedBatch"), f(c.suggestedBatchMinor)));
   if (c.sale.status !== "none") {
@@ -86,8 +86,10 @@ export async function openRecipeForm(ctx, recipe = null, data = null) {
   function preview() {
     const v = read();
     const ok = v.yieldQty > 0;
-    const c = recipeCost({ ...v, yieldQty: ok ? v.yieldQty : 1, laborMinutes: Number.isInteger(v.laborMinutes) ? v.laborMinutes : 0, overheadPct: typeof v.overheadPct === "number" && Number.isFinite(v.overheadPct) ? v.overheadPct : null, packagingMinor: Number.isSafeInteger(v.packagingMinor) ? v.packagingMinor : 0, salePriceMinor: Number.isSafeInteger(v.salePriceMinor) ? v.salePriceMinor : null, items: v.items.filter((i) => i.ingredientId && i.qty > 0) }, ingById, prefs);
-    put(previewBox, h("h3", { text: t("recipe.preview") }), costBreakdown(ctx, { ...v, laborMinutes: v.laborMinutes ?? 0 }, c, prefs));
+    // Gecersiz giris (harf, eksi, sinir disi) onizlemede 0 dakika sayilir; "NaN min" hicbir zaman gosterilmez (hata mesaji kaydederken alanin altinda cikar).
+    const labor0 = Number.isInteger(v.laborMinutes) && v.laborMinutes >= 0 && v.laborMinutes <= LIMITS.laborMax ? v.laborMinutes : 0;
+    const c = recipeCost({ ...v, yieldQty: ok ? v.yieldQty : 1, laborMinutes: labor0, overheadPct: typeof v.overheadPct === "number" && Number.isFinite(v.overheadPct) ? v.overheadPct : null, packagingMinor: Number.isSafeInteger(v.packagingMinor) ? v.packagingMinor : 0, salePriceMinor: Number.isSafeInteger(v.salePriceMinor) ? v.salePriceMinor : null, items: v.items.filter((i) => i.ingredientId && i.qty > 0) }, ingById, prefs);
+    put(previewBox, h("h3", { text: t("recipe.preview") }), costBreakdown(ctx, { ...v, laborMinutes: labor0 }, c, prefs));
   }
   preview();
   for (const f of [yieldQty, yieldUnit, packaging, labor, overhead, sale]) f.input.addEventListener("input", preview);
@@ -162,7 +164,7 @@ export async function openRecipeDetail(ctx, id, onChange) {
         } }),
         button({ id: "rec-delete", label: t("common.delete"), glyph: "trash", variant: "danger", onClick: async () => {
           const used = data.orders.filter((o) => (o.items ?? []).some((it) => it.recipeId === r.id)).length;
-          if (!(await ctx.confirm({ title: t("recipe.deleteTitle"), message: used ? t("recipe.deleteUsed", { name: r.name, n: used }) : t("recipe.deleteText", { name: r.name }) }))) return;
+          if (!(await confirmFromDetail(ctx, m, () => openRecipeDetail(ctx, id, onChange), { title: t("recipe.deleteTitle"), message: used ? t("recipe.deleteUsed", { name: r.name, n: used }) : t("recipe.deleteText", { name: r.name }) }))) return;
           await ctx.store.remove("recipes", r.id); m.close(); ctx.notify(t("common.deleted"), "success"); await onChange?.();
         } }))),
   ] });
