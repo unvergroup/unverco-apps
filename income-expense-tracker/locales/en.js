@@ -257,7 +257,7 @@ export default {
   "reports.about.pl": "One year: income and expenses by category, net result and a month-by-month table.",
   "reports.about.categories": "One year: every category with its entries and subtotal.",
   "reports.about.mileage": "One year: each trip with date, purpose and distance, on its own page.",
-  "report.print": "Print or save as PDF",
+  "report.print": "Print / PDF",
   "report.printHint": "On iPhone, the report opens as a PDF in the Share sheet: choose Print, Save to Files or send it to your accountant.",
   "report.printMileage": "Print mileage log",
   "report.mileageCsv": "Open mileage CSV",
