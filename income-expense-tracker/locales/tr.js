@@ -164,7 +164,7 @@ export default {
   "entry.deleted": "Kayıt silindi.",
 
   "csv.export": "CSV dışa aktar",
-  "csv.exportPeriod": "Bu dönemi CSV olarak dışa aktar",
+  "csv.exportPeriod": "Dönemi CSV olarak aktar",
   "csv.empty": "Bu seçim için dışa aktarılacak bir şey yok.",
   "csv.done": "CSV dosyası indirildi. Excel, Numbers ve Google E-Tablolar ile açılır.",
   "csv.party": "Müşteri / satıcı",
