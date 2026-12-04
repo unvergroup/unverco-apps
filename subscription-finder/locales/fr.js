@@ -164,6 +164,8 @@ export default {
   "hidden.restored": "{name} sera de nouveau proposé.",
 
   "detail.sum": "{amount} {freq} · {month} par mois · {year} par an",
+  "detail.sumMonthly": "{amount} {freq} · {year} par an",
+  "detail.sumYearly": "{amount} {freq} · {month} par mois",
   "detail.priceUp": "Le prix est passé de {from} à {to}.",
   "detail.trial": "Le premier prélèvement était un essai ou un très petit montant. Le plein tarif a commencé ensuite.",
   "detail.duplicate": "Un second prélèvement le {date} ressemble à un doublon sur la même période.",

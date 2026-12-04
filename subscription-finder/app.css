@@ -22,6 +22,7 @@
   --glass-3: rgba(110, 150, 255, 0.18);
   --glass-edge: rgba(140, 180, 255, 0.20);
   --glass-edge-hi: rgba(190, 220, 255, 0.40);
+  --ctl-edge: rgba(190, 220, 255, 0.40); /* alan / secim kutusu kenarligi (WCAG 1.4.11: >= 3:1) */
   --glass-blur: 22px;
   --scrim: rgba(2, 4, 16, 0.74);
 
@@ -80,6 +81,7 @@
   --glass-3: rgba(20, 50, 140, 0.10);
   --glass-edge: rgba(20, 50, 140, 0.14);
   --glass-edge-hi: rgba(255, 255, 255, 0.95);
+  --ctl-edge: #6b7a99; /* beyaz kart ve acik zeminde >= 3,6:1 (glass-edge-hi beyazdi, gorunmuyordu) */
   --scrim: rgba(8, 16, 46, 0.45);
 
   --text-1: #0b1533;
@@ -469,7 +471,7 @@ input, select, textarea { font: inherit; color: var(--text-1); }
 .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
 .field label { font-size: 14px; font-weight: 600; color: var(--text-1); }
 .field input, .field select, .search input {
-  min-height: var(--tap); padding: 10px 12px; border-radius: 12px; background: var(--glass-2); border: 1px solid var(--glass-edge-hi); color: var(--text-1); width: 100%;
+  min-height: var(--tap); padding: 10px 12px; border-radius: 12px; background: var(--glass-2); border: 1px solid var(--ctl-edge); color: var(--text-1); width: 100%;
 }
 .field select option { background: var(--bg-2); color: var(--text-1); }
 .field input[aria-invalid="true"] { border-color: var(--coral); }
@@ -691,6 +693,7 @@ img.logo-lg { height: 56px; width: auto; display: block; }
   .sidebar .brand > div { display: block; }
   .sidebar .brand > div > span { display: none; }
   .sidebar .brand .brandlogo { width: 76px; height: auto; }
+  .sidebar .brand .tagline { display: none; } /* 100 px seritte slogan 3-4 satira sariyordu */
 }
 /* Activity gun kartlari: tutar kart kenarina yapismaz */
 ul.list.card { padding: 2px 16px; }
@@ -997,7 +1000,7 @@ dialog[open] { display: block; }
 @media (min-width: 760px) { .sf-points { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .sf-points li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; font-size: 14px; color: var(--text-1); }
 .sf-points svg { color: var(--mint); flex: none; width: 22px; height: 22px; }
-textarea { width: 100%; min-height: 120px; padding: 10px 12px; border-radius: 12px; background: var(--glass-2); border: 1px solid var(--glass-edge-hi); color: var(--text-1); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
+textarea { width: 100%; min-height: 120px; padding: 10px 12px; border-radius: 12px; background: var(--glass-2); border: 1px solid var(--ctl-edge); color: var(--text-1); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
 .sf-file { margin-bottom: 12px; }
 .sf-file.bad { border-color: var(--coral-edge); }
 .sf-file-head { display: flex; align-items: center; gap: 12px; }
@@ -1109,7 +1112,7 @@ label.check { overflow-wrap: anywhere; }
   white-space: nowrap; overflow-wrap: normal; word-break: normal; overflow: hidden; max-width: 100%; }
 /* Satici adi: en cok iki satir, sozcuk butun; sigmayan kisim "…" ile kisalir (tam ad dugmenin title'inda ve ayrinti penceresinde). */
 .sf-name { overflow-wrap: normal; word-break: normal; min-width: 0; max-width: 100%; }
-.sf-nm { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; word-break: normal; hyphens: none; }
+.sf-nm { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; overflow-wrap: break-word; word-break: normal; hyphens: none; }
 .sf-sub { overflow-wrap: normal; }
 /* Dar kart: ust bilgi ızgaraya gecer; alt satir (siklik, son / sonraki odeme) ad ve tutarin ALTINDA iki sutun boyunca uzanir,
    boylece "Zuletzt am 28. Nov." / "Vierteljährlich" kesilmeden sigar. Ad en cok iki satir, tutar sagda. */

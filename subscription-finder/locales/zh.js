@@ -164,6 +164,8 @@ export default {
   "hidden.restored": "{name}将重新出现在建议中。",
 
   "detail.sum": "{freq}{amount} · 每月{month} · 每年{year}",
+  "detail.sumMonthly": "{freq}{amount} · 每年{year}",
+  "detail.sumYearly": "{freq}{amount} · 每月{month}",
   "detail.priceUp": "价格从{from}涨到了{to}。",
   "detail.trial": "第一笔扣款是试用或金额很小，之后才开始按全价扣款。",
   "detail.duplicate": "{date}的另一笔扣款与同一周期内的扣款相似，可能是重复扣款。",

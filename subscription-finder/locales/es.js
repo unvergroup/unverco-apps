@@ -164,6 +164,8 @@ export default {
   "hidden.restored": "{name} se volverá a sugerir.",
 
   "detail.sum": "{amount} {freq} · {month} al mes · {year} al año",
+  "detail.sumMonthly": "{amount} {freq} · {year} al año",
+  "detail.sumYearly": "{amount} {freq} · {month} al mes",
   "detail.priceUp": "El precio subió de {from} a {to}.",
   "detail.trial": "El primer cargo fue una prueba o un importe muy pequeño. Después empezó el precio completo.",
   "detail.duplicate": "Un segundo cargo el {date} parece un duplicado dentro del mismo periodo.",
