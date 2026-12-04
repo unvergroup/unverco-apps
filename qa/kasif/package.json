@@ -1,6 +1,6 @@
 {
   "name": "kasif",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "private": true,
   "description": "UNVERCO uygulamaları için model tabanlı keşif testi (fast-check + Playwright)",
   "type": "module",
