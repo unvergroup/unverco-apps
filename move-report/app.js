@@ -132,8 +132,12 @@ async function main() {
       const did = await loadSample(store, photos, { render: (spec) => renderSamplePhoto(spec, { stamp: false, t: ctx.i18n.t }), signature: (who) => drawSignature(who), t: ctx.i18n.t, units: ctx.units, names: ctx.names });
       const st = await loadState(store);
       const rep = st.reports.find((r) => r.sample && r.type === "move-out");
-      ctx.navigate(rep ? `report/${rep.id}` : "home");
-      if (did) ctx.notify(ctx.i18n.t("sample.loaded"), "info", { timeout: 3500 }); // yeni ekranda kisa sure (onceki ekrandan kalan bildirim kartlari ortmesin)
+      const to = rep ? `report/${rep.id}` : "home";
+      // Bildirim, rota degisiminin kendi hashchange'inden SONRA konur (o, eski bildirimleri temizler); sonraki rota degisiminde yasina bakmadan kapanir.
+      const moved = location.hash !== `#/${to}` ? new Promise((res) => window.addEventListener("hashchange", () => setTimeout(res, 0), { once: true })) : null;
+      ctx.navigate(to);
+      if (moved) await Promise.race([moved, new Promise((res) => setTimeout(res, 1000))]);
+      if (did) ctx.notify(ctx.i18n.t("sample.loaded"), "info", { timeout: 3500, routeScoped: true }); // yeni ekranda kisa sure (onceki ekrandan kalan bildirim kartlari ortmesin)
     } catch (e) { ctx.fail(e); }
   });
   ctx.removeSample = async () => {

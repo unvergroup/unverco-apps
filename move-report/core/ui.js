@@ -49,7 +49,7 @@ export function field({ label, id = nextId(), type = "text", value = "", hint, a
 // ---- Bildirim ----
 const region = () => document.getElementById("toast-region");
 export const MAX_TOASTS = 2;
-export function toast(message, { kind = "info", action, timeout, closeLabel = "Close" } = {}) {
+export function toast(message, { kind = "info", action, timeout, closeLabel = "Close", routeScoped = false } = {}) {
   const r = region();
   if (!r) return null;
   const el = h("div", { class: `toast toast-${kind}`, role: kind === "error" ? "alert" : "status" }, h("span", { text: message }));
@@ -59,6 +59,7 @@ export function toast(message, { kind = "info", action, timeout, closeLabel = "C
   el.append(h("button", { type: "button", class: "iconbtn toast-x", "aria-label": closeLabel, on: { click: close } }, icon("x", { size: 18 })));
   el.dataset.born = String(Date.now());
   if (action) el.dataset.keep = "1";
+  if (routeScoped && !action) el.dataset.route = "1"; // yalniz bu ekrana ait: bir sonraki rota degisiminde yasina bakmadan kapanir
   r.append(el);
   // En fazla MAX_TOASTS bildirim gorunur (360 px'te "Saved" + "PDF downloaded" ust uste yigilip sayac satirini ortuyordu): en eskisi kapanir.
   const shown = [...r.children];
@@ -68,8 +69,8 @@ export function toast(message, { kind = "info", action, timeout, closeLabel = "C
   return { close, el };
 }
 export const clearToasts = () => region()?.replaceChildren();
-/** Rota degisince: bir onceki ekrandan kalan (ms'ten eski) bildirimler kapanir; yeni ekranin kartlarini ortmez. Geri al dugmeli bildirimler kalir. */
-export const clearStaleToasts = (ms = 1500) => { for (const el of [...(region()?.children ?? [])]) if (!el.dataset.keep && Date.now() - Number(el.dataset.born || 0) > ms) el.remove(); };
+/** Rota degisince: bir onceki ekrandan kalan (ms'ten eski) bildirimler kapanir; yeni ekranin kartlarini ortmez. Geri al dugmeli bildirimler kalir; routeScoped bildirimler yasina bakmadan kapanir. */
+export const clearStaleToasts = (ms = 1500) => { for (const el of [...(region()?.children ?? [])]) if (!el.dataset.keep && (el.dataset.route || Date.now() - Number(el.dataset.born || 0) > ms)) el.remove(); };
 
 // ---- Pencere ----
 /** Modal pencere (dialog). sheet: true -> telefonda alttan acilan panel. -> { dialog, body, foot, close, done } */
