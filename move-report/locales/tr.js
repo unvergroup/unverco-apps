@@ -45,7 +45,7 @@ export default {
   "rep.keys": "Anahtarlar ve kumandalar", "rep.keysHint": "Teslim edilen adet.", "rep.fewer": "Bir eksilt: {name}", "rep.more": "Bir artır: {name}",
   "rep.signatures": "İmzalar", "rep.signHint": "Kiracı ve ev sahibi bu ekranda imzalayabilir.",
   "rep.pdf": "PDF raporu", "rep.pdfHint": "Kapak sayfası, oda tabloları, tarih ve saatli fotoğraflar, sayaçlar, imzalar ve rapor doğrulama kodu.",
-  "rep.printPdf": "Yazdır / PDF olarak kaydet", "rep.downloadPdf": "PDF’i indir", "rep.compare": "Taşınma ve tahliyeyi karşılaştır", "rep.startMoveOut": "Bu rapordan bir tahliye raporu başlat",
+  "rep.printPdf": "Yazdır / PDF olarak kaydet", "rep.downloadPdf": "PDF’i indir", "rep.compare": "İkisini karşılaştır", "rep.startMoveOut": "Bu rapordan bir tahliye raporu başlat",
   "rep.delete": "Raporu sil", "rep.deleteMsg": "Bu rapor tüm fotoğraflarıyla birlikte silinsin mi? Bu işlem geri alınamaz.", "rep.deleted": "Rapor silindi",
   "room.add": "Oda ekle", "room.addTitle": "Oda ekle", "room.addHint": "Bir oda türü seç. Yatak odası ve banyo birden fazla eklenebilir.", "room.limit": "En fazla oda sayısına ulaştın.",
   "room.notFound": "Bu oda bulunamadı.", "room.backToReport": "Rapora dön", "room.rename": "Yeniden adlandır", "room.name": "Oda adı", "room.nameRequired": "Bir oda adı yaz.",

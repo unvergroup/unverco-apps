@@ -64,7 +64,7 @@ a { color: var(--accent-text); }
 .topbar .actions { display: flex; gap: 8px; }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .brand .appicon { width: 40px; height: 40px; border-radius: 11px; flex: none; }
-.brand .brandlogo { display: block; height: 22px; width: auto; }
+.brand .brandlogo { display: block; height: 22px; width: auto; } .sidebar .brand .brandlogo { height: 46px; max-width: 100%; }
 /* 360-480 px ust cubukta 16 px logo okunmuyordu (gorsel denetim 1.1.0): dar ekranda gizlenir, uygulama adi ve simgesi kalir. */
 @media (max-width: 480px) { .topbar .brand .brandlogo { display: none; } }
 .wordmark { display: block; font-weight: 800; font-size: 15px; letter-spacing: -.01em; white-space: nowrap; }
@@ -147,10 +147,10 @@ html:lang(zh) { text-wrap: pretty; }
 .welcome h2 { font-size: clamp(22px, 4.4vw, 30px); margin: 14px 0 10px; } .welcome p { color: var(--text-2); max-width: 520px; margin: 0 auto 10px; }
 .welcome-art { width: 104px; height: 104px; border-radius: 30px; display: grid; place-items: center; margin: 0 auto; background: var(--grad); color: var(--on-accent); box-shadow: 0 20px 50px -16px rgba(74,163,255,.8); }
 .empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 18px 0 10px; }
-.features { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; } @media (min-width: 700px) { .features { grid-template-columns: repeat(4, 1fr); } }
+.features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } @media (min-width: 700px) { .features { grid-template-columns: repeat(4, minmax(0, 1fr)); } } .feature { overflow-wrap: anywhere; hyphens: auto; } /* de: lange Woerter ("Unterschriften") weiten die Spalte nicht mehr, 360 px bleibt ohne Querlauf */
 .feature { padding: 16px; display: flex; flex-direction: column; gap: 6px; } .feature svg { color: var(--accent-text); } .feature span { color: var(--text-2); font-size: 13.5px; }
 .empty { padding: 28px; text-align: center; } .empty-art { color: var(--accent-text); }
-.proplist { display: grid; gap: 16px; }
+.proplist { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .propcard { padding: 16px; } .propcard header { display: flex; align-items: center; gap: 12px; }
 .pc-icon { width: 46px; height: 46px; border-radius: 14px; background: var(--grad); color: var(--on-accent); display: grid; place-items: center; flex: none; }
 .pc-title { flex: 1; min-width: 0; } .pc-title h2 { overflow-wrap: anywhere; } .pc-title p { margin: 2px 0 0; font-size: 14px; } .pc-tools { display: flex; gap: 6px; }
@@ -171,9 +171,23 @@ html:lang(zh) { text-wrap: pretty; }
 .rc-name { font-size: 17px; margin-top: 6px; overflow-wrap: anywhere; } .rc-badges { display: flex; gap: 6px; margin-top: auto; padding-top: 6px; flex-wrap: wrap; }
 .roomcard.add { align-items: center; justify-content: center; border: 2px dashed var(--edge); background: transparent; cursor: pointer; font: inherit; color: var(--accent-text); box-shadow: none; }
 .meterrow, .keyrow { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--edge); flex-wrap: wrap; }
-.meterrow:first-of-type { margin-top: 10px; } .mr-icon { color: var(--accent-text); } .meterrow label { font-weight: 650; flex: 1 1 calc(100% - 40px); min-width: 0; overflow-wrap: break-word; }
-/* Sayac satiri her genislikte ve 6 dilde AYNI iki satirdir: 1) simge + ad (tam satir), 2) okuma + birim + foto + kamera (kamera ayri satira inmez). */
-.mr-input { display: flex; align-items: center; gap: 6px; flex: 1 1 150px; min-width: 0; } .mr-input .meter-input { flex: 1 1 auto; width: 100%; min-width: 72px; max-width: 160px; text-align: right; } .unit { color: var(--text-2); font-size: 13px; min-width: 34px; } select.unit-select { width: auto; min-width: 88px; min-height: 44px; padding: 6px 36px 6px 8px; font-size: 14px; flex: none; } /* flex: none: satirda kuculup "C…" olmaz */
+.meterrow:first-of-type { margin-top: 10px; } .mr-icon { color: var(--accent-text); } .meterrow label { font-weight: 650; flex: 1 1 0; min-width: 0; overflow-wrap: break-word; }
+/* Sayac satiri. DAR (< 680 px, telefon): her dilde AYNI iki satir: 1) simge + ad + birim, 2) okuma (14 hane sigar, >= 162 px) + foto + kamera
+   (hepsi birden tek satira sigmaz; birim ustte, okuma + foto + kamera altta). GENIS (>= 680 px, 768 / 1280): tek satir, DOM sirasi = gorsel sira =
+   sekme sirasi: simge, ad, okuma (en cok 280 px), birim (okumanin hemen yaninda), foto, kamera. .mr-input "contents": ogeler satirin kendi ogesidir.
+   Dar duzende report.js birimi okumadan ONCE dizer (gorsel sira = sekme sirasi); genis duzende sonra. */
+.mr-input { display: contents; }
+.mr-input .meter-input { flex: 1 1 162px; width: auto; min-width: 162px; max-width: none; padding-inline: 4px; font-size: 15px; font-variant-numeric: tabular-nums; text-align: right; }
+@media (max-width: 679px) {
+  .meterrow::before { content: ""; order: 3; flex: 0 0 100%; height: 0; margin-top: -10px; }
+  .mr-input .unit, .mr-input select.unit-select { order: 2; }
+  .meterrow .thumb, .meterrow .iconbtn, .mr-input .meter-input { order: 4; }
+}
+@media (min-width: 680px) {
+  .meterrow label { flex: 1 1 110px; min-width: 110px; }
+  .mr-input .meter-input { flex: 0 1 220px; max-width: 280px; }
+}
+/* maxlength 14: 14 hane eksiksiz gorunur (alan >= 162 px) */ .unit { color: var(--text-2); font-size: 13px; min-width: 34px; } select.unit-select { width: auto; min-width: 88px; min-height: 44px; padding: 6px 36px 6px 8px; font-size: 14px; flex: none; } /* flex: none: satirda kuculup "C…" olmaz */
 .lang-pick { margin-top: 18px; max-width: 320px; margin-inline: auto; text-align: start; }
 .keyrow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; font-weight: 600; } .keyrow > span { overflow-wrap: break-word; } .keyrow .stepper { justify-self: end; } /* sayac satiri gibi sabit iki satir: ustte ad (tam genislik, de bilesik sozcuk bolunmez), altta sagda sayac; her dilde ayni */ .stepper { display: flex; align-items: center; gap: 6px; } .stepval { min-width: 38px; text-align: center; font-size: 22px; font-weight: 800; }
 .signtiles { display: grid; gap: 12px; margin-top: 12px; } @media (min-width: 640px) { .signtiles { grid-template-columns: 1fr 1fr; } }
@@ -226,11 +240,11 @@ dialog.dlg { border: 1px solid var(--edge-hi); border-radius: 22px; background: 
 dialog.dlg.wide { width: min(820px, calc(100vw - 24px)); } dialog.dlg::backdrop { background: var(--scrim); backdrop-filter: blur(4px); }
 .dlg-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 14px 6px 20px; } .dlg-body { padding: 8px 20px 12px; overflow: auto; max-height: calc(100vh - 190px); }
 .dlg-foot { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; padding: 8px 20px 18px; } .grab { display: none; }
-@media (max-width: 599px) { dialog.dlg.sheet { margin: auto 0 0; width: 100vw; max-width: 100vw; border-radius: 22px 22px 0 0; } .grab { display: block; width: 44px; height: 5px; border-radius: 9px; background: var(--edge-hi); margin: 8px auto 0; } }
+@media (max-width: 599px) { dialog.dlg.sheet { margin: auto 0 0; width: 100%; max-width: 100%; border-radius: 22px 22px 0 0; } .grab { display: block; width: 44px; height: 5px; border-radius: 9px; background: var(--edge-hi); margin: 8px auto 0; } }
 .kindgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; } @media (min-width: 560px) { .kindgrid { grid-template-columns: repeat(3, 1fr); } }
 .kind { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 84px; border-radius: 16px; border: 1px solid var(--edge); background: var(--glass-2); color: var(--text-1); font: inherit; font-weight: 700; cursor: pointer; } .kind:hover { border-color: var(--accent); } .kind svg { color: var(--accent-text); }
 .sign-wrap { position: relative; margin-bottom: 12px; } .sign-canvas { width: 100%; aspect-ratio: 720 / 280; background: #fff; border-radius: 14px; touch-action: none; border: 2px dashed #b8c4dc; display: block; cursor: crosshair; }
-.sign-hint { position: absolute; inset: 0; display: grid; place-items: center; color: #5b6782; margin: 0; pointer-events: none; text-align: center; padding: 10px; }
+.sign-hint { position: absolute; inset: 2px; border-radius: 12px; background: #fff; display: grid; place-items: center; color: #5b6782; margin: 0; pointer-events: none; text-align: center; padding: 10px; }
 .photo-big { width: 100%; max-height: 62vh; object-fit: contain; border-radius: 14px; background: #000; }
 #toast-region { position: fixed; z-index: 100; left: 12px; right: 12px; bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
 @media (min-width: 900px) { #toast-region { bottom: 24px; } }
