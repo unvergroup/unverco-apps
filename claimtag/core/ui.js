@@ -47,6 +47,24 @@ function append(el, children) {
 let uid = 0;
 export const nextId = (p = "id") => `${p}-${++uid}`;
 
+// Acik <dialog>'lar (tek pencere kurali): yeni pencere acilirken ve ekran (rota) degisirken oncekiler iptal sayilip kapanir ve DOM'dan kalkar.
+const openDialogs = new Set();
+export function trackDialog(dlg) {
+  openDialogs.add(dlg);
+  dlg.addEventListener("close", () => { openDialogs.delete(dlg); dlg.remove(); });
+  return dlg;
+}
+/** Acik tum pencereleri iptal ederek kapatir (confirmDialog: confirmed false). Doner: kapatilan sayisi. */
+export function closeAllDialogs() {
+  const list = [...openDialogs];
+  for (const dlg of list) {
+    openDialogs.delete(dlg);
+    try { dlg.close("cancel"); } catch { /* zaten kapali */ }
+    dlg.remove(); // "close" olayi (gorev kuyrugunda) sozu cozer; DOM'da yetim kalmaz
+  }
+  return list.length;
+}
+
 // exportAction: bu dugme yazdirir ya da dosya indirir; onizleme kipinde core/preview.js bunu kapatir.
 export function button({ label, variant = "secondary", type = "button", onClick, ariaLabel, disabled, id, exportAction = false, icon } = {}) {
   // icon: "back" | "prev" (metinden once) | "next" (sonra); yon simgesini CSS cizer ve RTL'de aynalar (metne ok karakteri yazilmaz)
@@ -239,6 +257,8 @@ export function confirmDialog({ title, message, confirmLabel, cancelLabel, dange
       dlg.remove();
       resolve({ confirmed, checked, checked2 });
     });
+    closeAllDialogs(); // tek pencere: oncekiler iptal sayilir
+    trackDialog(dlg);
     document.body.append(dlg);
     dlg.showModal();
     dlg.querySelector(infoOnly ? "button[value=ok]" : "button[value=cancel]").focus(); // guvenli varsayilan: Iptal (yalniz bilgi penceresinde: Kapat)

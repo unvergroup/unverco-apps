@@ -131,7 +131,7 @@ body:has(.home-hero) { --content: 72rem; }
 .tab { min-block-size: var(--tap); min-inline-size: var(--tap); padding: 0 var(--space-4); background: none; border: 0; border-block-end: 3px solid transparent; color: var(--muted); font: inherit; font-weight: 550; cursor: pointer; white-space: nowrap; border-radius: var(--r-s) var(--r-s) 0 0; }
 .tab { flex: none; } /* kisalmasin: sigmazsa sekme cubugu kendi icinde kayar */
 @media (max-width: 560px) { .tab { padding-inline: .625rem; } }
-.tabs.tabs-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-1); overflow-x: visible; }
+.tabs.tabs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: var(--space-1); overflow-x: visible; }
 .tabs-grid .tab { flex: initial; min-inline-size: 0; padding: .375rem .25rem; white-space: normal; text-align: center; font-size: .875rem; line-height: 1.2; overflow-wrap: anywhere; hyphens: auto; }
 .tab:hover { color: var(--text); background: var(--surface-2); }
 .tab[aria-selected="true"] { color: var(--text); border-block-end-color: var(--tool, var(--primary)); font-weight: 700; }

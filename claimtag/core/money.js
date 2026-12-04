@@ -50,7 +50,7 @@ export function parseMoney(input) {
 // 1004 -> "10.04" (form alani degeri; yerel ayardan bagimsiz). JPY'de 1004 -> "1004".
 // Eksi tutar: isaret tutarla BIRLIKTE bicimlenir (formatCurrency(-x)); Arapca'da "13.25 US$-" olmasin. Belgelerin ve duzenleme ekranlarinin
 // BUTUN indirim / eksi satirlari bunu kullanir (`-${formatCurrency(x)}` kurulmaz).
-export const negatedAmount = (format, minor) => format(-minor);
+export const negatedAmount = (format, minor) => format(minor === 0 ? 0 : -minor);
 
 export function formatMinorPlain(minor) {
   if (!Number.isInteger(minor)) return "";

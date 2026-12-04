@@ -18,7 +18,7 @@ import { initPwa } from "./core/pwa.js";
 import { errorKey } from "./core/safe.js";
 import { createSync } from "./core/sync.js";
 import { keyOf, parseRoute } from "./core/route.js";
-import { button, clearToasts, confirmDialog, h, toast } from "./core/ui.js";
+import { button, clearToasts, closeAllDialogs, confirmDialog, h, toast } from "./core/ui.js";
 import repairs from "./modules/repairs/index.js";
 
 const safeLocalStorage = () => {
@@ -123,6 +123,8 @@ async function main() {
         }
         const saved = saveSettings(ls, settingsKey, next);
         build(saved);
+        closeAllDialogs(); // acik pencere eski dilde kalmasin (iptal sayilir)
+        clearToasts(); // eski dildeki bildirimler yeni dilde kalmasin
         paintChrome();
         await show(route);
         if (focusId) document.getElementById(focusId)?.focus();
@@ -216,6 +218,7 @@ async function main() {
 
   const show = async (to) => {
     const mine = ++shown;
+    if (keyOf(to) !== keyOf(route)) closeAllDialogs(); // baska ekrana gecerken acik pencereler iptal sayilip kapanir
     route = to;
     reload = null;
     panel.dataset.screen = to.name;
