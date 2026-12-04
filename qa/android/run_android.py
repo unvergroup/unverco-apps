@@ -192,7 +192,7 @@ def main():
         print("ORTAM", meta, flush=True)
         label = f"Android {release} (API {sdk}) emülatör"
         # Chrome ilk acilis ekranlarini kapat (derlenmis ucreti olmayan resmi bayraklar)
-        adb("shell", "echo '_ --disable-fre --no-default-browser-check --no-first-run --disable-features=Vulkan' > /data/local/tmp/chrome-command-line; chmod 755 /data/local/tmp/chrome-command-line", check=False)
+        adb("shell", "echo '_ --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line; chmod 755 /data/local/tmp/chrome-command-line", check=False)
         adb("shell", "am", "set-debug-app", "--persistent", CHROME, check=False)
         adb("shell", "pm", "grant", CHROME, "android.permission.POST_NOTIFICATIONS", check=False)
         adb("shell", "am", "force-stop", CHROME, check=False)
@@ -236,30 +236,83 @@ def main():
             chrome_major = int(m_ver.group(1)) if m_ver else 999
             taban_alti = chrome_major < TABAN_CHROME
             meta["chrome_major"] = chrome_major; meta["taban_alti"] = taban_alti
+            def yeniden_baglan():
+                # Emulatorde Chrome'un GPU sureci zaman zaman coker ("Destroyed VkInstance ... Chromium";
+                # 4 Ara 2026, App Tester sirasinda 2 kez). Chrome yeniden baslatilir, yeni CDP oturumu acilir.
+                adb("shell", "am", "force-stop", CHROME, check=False)
+                adb("forward", "tcp:9222", "localabstract:chrome_devtools_remote", check=False)
+                adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", CHROME)
+                time.sleep(5)
+                for _ in range(30):
+                    try:
+                        http_json("http://127.0.0.1:9222/json/version")
+                        break
+                    except Exception:
+                        adb("forward", "tcp:9222", "localabstract:chrome_devtools_remote", check=False)
+                        time.sleep(2)
+                ts = [t for t in http_json("http://127.0.0.1:9222/json/list") if t.get("type") == "page"]
+                if not ts:
+                    ts = [http_json("http://127.0.0.1:9222/json/new?about:blank", "PUT")]
+                c = CDP(ts[0]["webSocketDebuggerUrl"])
+                for dom in ("Page", "Runtime", "Log", "Network"):
+                    try:
+                        c.send(f"{dom}.enable")
+                    except Exception as e:
+                        print("enable", dom, e, flush=True)
+                return c, AndroidDrv(c, screencap)
+
+            def cokme(x):
+                return "socket is already closed" in str(x) or "WebSocketConnectionClosed" in type(x).__name__
+
             for app in apps:
-                if taban_alti:
-                    # Spec tabani Chrome/WebView 80: bunun altinda beklenen sonuc uygulamanin acilmasi DEGIL,
-                    # #boot-warning (role=alert, dolu metin) uyarisinin <= 6 sn icinde gorunmesidir.
-                    taban_alti_denetimi(drv, app, base, res, out, shots, a.api, label, ver)
-                    continue
-                # 1) ilk acilis: ekran goruntusuyle "bos ekran mi" karari
-                p = shots / f"android-api{a.api}-{app['id']}-acilis.png"
-                drv.get(f"{base}{app['dir']}/")
-                time.sleep(8)
-                screencap(p)
-                repro = repro_text(app, label, "Chrome " + (ver.get("Browser") or ""), ENV_EMU)
-                try:
-                    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "ios"))
-                    from run_sim import blank_from_png
-                    blank, ncol, top = blank_from_png(p)
-                    res.add("Chrome (Android)", label, app["name"], "Boş ekran (görüntü analizi)", KALDI if blank else GECTI,
-                            f"içerik alanında renk={ncol}, baskın oran={top}" if blank else "", p.relative_to(out).as_posix(), repro)
-                    print("    EKRAN", p.name, img_stats(p), flush=True)
-                except Exception as e:
-                    print("görüntü analizi:", e, flush=True)
-                # 2) tam yolculuk + denetimler
-                run_generic(drv, app, base, res, "Chrome (Android)", label, shots,
-                            offline_note="çevrimdışı sınanamadı", server=server)
+                n0 = len(res.rows)
+                for deneme in (1, 2):
+                    hata = None
+                    try:
+                        if taban_alti:
+                            # Spec tabani Chrome/WebView 80: bunun altinda beklenen sonuc uygulamanin acilmasi DEGIL,
+                            # #boot-warning (role=alert, dolu metin) uyarisinin <= 6 sn icinde gorunmesidir.
+                            taban_alti_denetimi(drv, app, base, res, out, shots, a.api, label, ver)
+                            break
+                        # 1) ilk acilis: ekran goruntusuyle "bos ekran mi" karari
+                        p = shots / f"android-api{a.api}-{app['id']}-acilis.png"
+                        drv.get(f"{base}{app['dir']}/")
+                        time.sleep(8)
+                        screencap(p)
+                        repro = repro_text(app, label, "Chrome " + (ver.get("Browser") or ""), ENV_EMU)
+                        try:
+                            sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "ios"))
+                            from run_sim import blank_from_png
+                            blank, ncol, top = blank_from_png(p)
+                            res.add("Chrome (Android)", label, app["name"], "Boş ekran (görüntü analizi)", KALDI if blank else GECTI,
+                                    f"içerik alanında renk={ncol}, baskın oran={top}" if blank else "", p.relative_to(out).as_posix(), repro)
+                            print("    EKRAN", p.name, img_stats(p), flush=True)
+                        except Exception as e:
+                            print("görüntü analizi:", e, flush=True)
+                        # 2) tam yolculuk + denetimler
+                        run_generic(drv, app, base, res, "Chrome (Android)", label, shots,
+                                    offline_note="çevrimdışı sınanamadı", server=server)
+
+                    except Exception as e:
+                        if not cokme(e):
+                            raise
+                        hata = e
+                    cokti = hata is not None or any("socket is already closed" in (r.get("detail") or "") for r in res.rows[n0:])
+                    if not cokti:
+                        break
+                    if deneme == 1:
+                        # Altyapi cokmesi: bu uygulamanin yarim satirlari silinir, Chrome yeniden baslar, uygulama bir kez daha sinanir.
+                        print(f"ALTYAPI: Chrome coktu ({app['id']}); yeniden baslatilip bir kez daha sinaniyor", flush=True)
+                        meta.setdefault("chrome_yeniden_baslatma", []).append(app["id"])
+                        del res.rows[n0:]
+                        res.save()
+                        try:
+                            cdp.close()
+                        except Exception:
+                            pass
+                        cdp, drv = yeniden_baglan()
+                    elif hata is not None:
+                        res.add("Chrome (Android)", label, app["name"], "Ana yolculuk", KALDI, f"Chrome iki denemede de coktu: {hata}"[:300])
             cdp.close()
     except Exception:
         traceback.print_exc()
