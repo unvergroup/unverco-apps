@@ -151,22 +151,29 @@ export async function loadSample(store, photos, { render, signature, t, units, n
   } finally { sampleRunning = false; }
 }
 
-/** Acilis sporu: HICBIR rapor / kalem / sayacta kimligi gecmeyen fotograflari siler (yenileme / kesinti yetim birakir).
- *  Kullanici verisine karsi guvenli: yalniz yetimler; ornek veri yetimleri hemen, kullanici fotograflari ise yalniz graceMs'ten eskiyse
- *  (baska sekmede fotograf yazildi, kayit daha eklenmedi olabilir). Kayitlar okunamazsa hicbir sey silinmez. -> silinen sayisi */
-export async function sweepOrphanPhotos(store, photos, { now = Date.now(), graceMs = 10 * 60 * 1000 } = {}) {
+/** Acilis supurmesi: YALNIZ ornek veri yetimlerini siler (source === "sample" ve hicbir rapor / kalem / sayacta kimligi gecmiyor).
+ *  Kullanici fotografi (source !== "sample" ya da meta yok) ASLA otomatik silinmez: rapor deposu bos/okunamaz gorunse bile
+ *  (IndexedDB acilamadi, gecici depo, bozuk kayit) veri kaybi olmaz; en kotu ihtimal kullanilmayan bir fotograf yer kaplar.
+ *  Ek emniyet: rapor listesi bosken kullanici fotografi varsa hicbir sey silinmez (depo okunamamis olabilir); tek seferde en cok
+ *  MAX_SWEEP silinir. Kayitlar okunamazsa hicbir sey silinmez. -> silinen sayisi */
+const MAX_SWEEP = 60;
+export async function sweepOrphanPhotos(store, photos) {
   if (!photos.available) return 0;
   let reports;
   try { reports = await store.list("reports"); } catch { return 0; }
   const used = new Set(reports.flatMap((r) => photoIdsOf(r)));
   const orphans = [];
+  let userPhotos = 0;
   for (const id of await photos.ids()) {
-    if (used.has(id)) continue;
     const m = await photos.getMeta(id);
-    if (!m || m.source === SAMPLE_SOURCE || !(now - (m.addedAt ?? now) < graceMs)) orphans.push(id);
+    const sample = !!m && m.source === SAMPLE_SOURCE;
+    if (!sample) { userPhotos++; continue; }
+    if (!used.has(id)) orphans.push(id);
   }
-  if (orphans.length) await photos.remove(orphans);
-  return orphans.length;
+  if (!reports.length && userPhotos) return 0;
+  const sil = orphans.slice(0, MAX_SWEEP);
+  if (sil.length) await photos.remove(sil);
+  return sil.length;
 }
 
 export async function removeSample(store, photos) {
