@@ -77,6 +77,12 @@ jobs:
               print("TARAYICI ${{ matrix.browser }}:", b.version)
               b.close()
           EOF
+      - name: TCP dinamik port araligini genislet (ERR_NO_BUFFER_SPACE / Firefox bos ekran onlemi)
+        shell: pwsh
+        run: |
+          # 30 dk'lik kosuda TIME_WAIT'teki baglantilar varsayilan 16 bin portu tuketiyor; gec kosan uygulamalar rastgele dusuyordu (4 Ara 2026: 47351411636, 47356091376)
+          netsh int ipv4 set dynamicport tcp start=10000 num=55535
+          netsh int ipv4 show dynamicport tcp
       - name: Denetimlerin kendi testi
         run: python qa/selftest.py ${{ matrix.engine }} ${{ matrix.channel }}
       - name: Windows QA
