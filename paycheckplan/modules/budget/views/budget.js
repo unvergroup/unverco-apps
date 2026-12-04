@@ -6,6 +6,7 @@ import { ENVELOPE_ICONS } from "../logic/schema.js";
 import { deleteEnvelope, saveEnvelope, showEnvelope } from "../logic/actions.js";
 import { envelopeSpent, spendableThisPeriod } from "../logic/engine.js";
 import { bar, disclaimerNote, envIdOf, envName, hello, md, money, plainMoney, readMoney } from "./common.js";
+import { amountErrorKey } from "../logic/amount.js";
 
 export async function mountBudget(ctx, root, { state, result: res, today, param }) {
   const { t } = ctx.i18n;
@@ -59,7 +60,7 @@ function openEnvForm(ctx, env) {
   d.foot.append(btn({ label: t("common.cancel"), id: "env-cancel", onClick: () => d.close() }), btn({ label: t("common.save"), cls: "primary", id: "env-save", onClick: async () => {
     const raw = limit.input.value.trim();
     const v = raw ? readMoney(raw) : 0;
-    if (!(Number.isInteger(v) && v >= 0)) { limit.setError(t("setup.err.amount")); return; }
+    if (raw) { const ak = amountErrorKey(raw, v); if (ak) { limit.setError(t(ak)); return; } }
     if (!preset && !name.input.value.trim()) { name.setError(t("bills.err.name")); return; }
     try { await ctx.change(() => saveEnvelope(ctx.store, env?.id, { name: preset ? undefined : name.input.value, icon: ic.input.value, limitPerPeriodMinor: v })); d.close(true); ctx.refresh(); } catch (e) { ctx.fail(e); }
   } }));

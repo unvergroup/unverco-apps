@@ -5,11 +5,12 @@ import config from "./config.js";
 import { createDefaultAdapter, createStore } from "./core/store.js";
 import { createI18n, getMessages, loadMessages, matchLang, LANG_DEFAULTS } from "./core/i18n.js";
 import { setMoneyCurrency } from "./core/money.js";
+import { setFieldDecimal } from "./modules/budget/views/common.js";
 import { createSync } from "./core/sync.js";
 import { initPwa } from "./core/pwa.js";
 import { checkForUpdate } from "./core/update.js";
 import { todayIso } from "./core/dates.js";
-import { h, toast, confirmDialog, btn, openDialog } from "./core/ui.js";
+import { h, toast, confirmDialog, btn, openDialog, closeAllDialogs, clearToasts } from "./core/ui.js";
 import { icon } from "./core/icons.js";
 import { requestPrint } from "./core/print.js";
 import { ensureSeed, loadState, savePrefs, relocalizeSample } from "./modules/budget/logic/actions.js";
@@ -81,6 +82,7 @@ async function main() {
     confirm: ({ title, message, confirmLabel, danger = true }) => confirmDialog({ title, message, confirmLabel: confirmLabel ?? ctx.i18n.t("common.delete"), cancelLabel: ctx.i18n.t("common.cancel"), danger, closeLabel: ctx.i18n.t("common.close") }),
     setPrefs: async (patch) => {
       const langChanged = patch.lang && patch.lang !== ctx.prefs.lang;
+      if (langChanged) { closeAllDialogs(); clearToasts(); } // acik pencere ve bildirimler eski dilde kalmasin
       if (patch.lang) await loadMessages(patch.lang);
       if (langChanged) await relocalizeSample(store, getMessages(ctx.prefs.lang), getMessages(patch.lang)); // ornek veri yeni dilde
       await savePrefs(store, patch);
@@ -139,7 +141,7 @@ async function main() {
       : null;
     sidebar.setAttribute("aria-label", t("nav.main"));
     sidebar.replaceChildren(brand("side"), h("nav", { "aria-label": t("nav.main") }, NAV.map((n) => link(n))),
-      btn({ label: t("today.addExpense"), cls: "primary add", icon: "plus", id: "side-add", onClick: () => ctx.quickAdd() }), foot);
+      btn({ label: t("today.addExpense"), cls: "primary add", icon: "plus", id: "side-add", onClick: () => ctx.quickAdd() }), ...(foot ? [foot] : [])); // null yerel replaceChildren'da "null" METNI olur
     bottomnav.setAttribute("aria-label", t("nav.main"));
     const bn = [NAV[0], NAV[1], null, NAV[2], MORE];
     bottomnav.replaceChildren(...bn.map((n) => (n ? link(n, { prefix: "bn", wrap: true }) : h("button", { type: "button", class: "fab", id: "fab-add", "aria-label": t("today.addExpense"), on: { click: () => ctx.quickAdd() } }, icon("plus")))));
@@ -184,8 +186,10 @@ async function main() {
     }
   };
 
+  const routeKey = (r) => `${r.name}/${r.param || ""}`;
   const show = async (to, { keepFocus = false } = {}) => {
     const mine = ++shown;
+    if (routeKey(to) !== routeKey(route)) closeAllDialogs(); // baska ekrana gecerken acik pencere iptal sayilip kapanir
     route = to;
     const st = await loadState(store);
     if (mine !== shown) return;
@@ -194,6 +198,7 @@ async function main() {
     ctx.prefs = p;
     ctx.i18n = createI18n({ lang: p.lang, locale: p.locale, currency: p.currency });
     setMoneyCurrency(p.currency);
+    setFieldDecimal(p.locale);
     const theme = p.theme === "system" ? (globalThis.matchMedia && globalThis.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : p.theme;
     document.documentElement.dataset.theme = theme;
     const ready = st.payPlan && st.payPlan.setupDone;

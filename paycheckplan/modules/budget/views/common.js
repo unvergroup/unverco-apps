@@ -2,7 +2,8 @@
 import { h } from "../../../core/ui.js";
 import { icon } from "../../../core/icons.js";
 import { PRESET_ENVELOPES } from "../logic/schema.js";
-import { formatMinorPlain, parseMoneyLoose } from "../../../core/money.js";
+import { formatMinorPlain, moneyDigits, parseMoneyLoose } from "../../../core/money.js";
+import { decimalFor, localizeNumber } from "../../../core/number-input.js";
 
 export const envIdOf = (e) => e.presetId || e.id;
 export function envName(ctx, e) {
@@ -33,7 +34,10 @@ export const disclaimerNote = (ctx) => h("p", { class: "note", id: "disclaimer" 
 
 /** Para alani okuma: yalniz core/money.js. Bos/0 -> NaN ya da 0. */
 export const readMoney = (value, opts) => parseMoneyLoose(value, opts);
-export const plainMoney = (minor) => formatMinorPlain(minor); // form alani degeri ("12.50")
+// Form alani degeri: arayuz yerel ayarinin ondalik ayraciyla ("12.50" en, "12,50" de/fr/es/tr). parseMoneyLoose ikisini de okur.
+let fieldDecimal = ".";
+export const setFieldDecimal = (locale) => { fieldDecimal = decimalFor(locale); };
+export const plainMoney = (minor) => (moneyDigits() === 2 ? localizeNumber(formatMinorPlain(minor), fieldDecimal) : formatMinorPlain(minor));
 
 export function emptyState(iconName, title, text, action) {
   return h("div", { class: "empty" }, h("span", { class: "chipico" }, icon(iconName)), h("span", {}, h("b", { text: title }), text), action ?? null);
