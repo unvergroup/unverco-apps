@@ -71,14 +71,15 @@ function yearGrid(pg, year, y0, L, cellFn) {
   return y;
 }
 
-function legend(pg, y, L) {
+// Aciklama satiri: yazi genislikleri OLCULUR (de "Weniger" sabit 80 birimden genis; ilk renk karesine degiyordu).
+function legend(pg, y, L, measure) {
   let x = M;
   const fnt = font(22);
   pg.ops.push({ t: "text", x, y: y + 26, text: L.less, font: fnt, color: MUTED, align: "left" });
-  x += 80;
+  x += Math.max(80, Math.ceil(measure(L.less, fnt)) + 20);
   for (let l = 0; l <= 4; l++) { levelCell(pg, x, y + 4, 28, l); x += 40; }
   pg.ops.push({ t: "text", x: x + 4, y: y + 26, text: L.more, font: fnt, color: MUTED, align: "left" });
-  x += 110;
+  x += Math.max(110, Math.ceil(measure(L.more, fnt)) + 40);
   pg.ops.push({ t: "hatch", x, y: y + 4, w: 28, h: 28, color: RULE });
   pg.ops.push({ t: "text", x: x + 40, y: y + 26, text: L.noSuchDay, font: fnt, color: MUTED, align: "left" });
   return y + 60;
@@ -123,7 +124,7 @@ export function myYearDoc(data, L, measure, paper = "letter") {
     const iso = isoOf(data.year, m, d);
     levelCell(pg, x, yy, s, data.levels.get(iso) ?? 0, { future: iso > data.today, today: iso === data.today });
   });
-  y = legend(pg, y + 16, L);
+  y = legend(pg, y + 16, L, measure);
   // istatistik satiri
   const sw = (pg.width - 2 * M) / Math.max(1, data.stats.length);
   data.stats.forEach(([k, v], i) => {

@@ -203,6 +203,20 @@ export function emptyState({ title, text }) {
   return h("div", { class: "empty" }, h("h3", { text: title }), text ? h("p", { text }) : null);
 }
 
+// Pencereyi kapatir VE ayni anda DOM'dan kaldirir (kapanma olayi sonraya kalir; arada kapali pencere yetim durur).
+export function closeDialog(dlg) {
+  if (!dlg) return;
+  const region = document.getElementById("toast-region");
+  if (region && dlg.contains(region)) document.body.append(region); // bildirim bolgesi pencereyle birlikte silinmesin
+  if (dlg.open) dlg.close();
+  dlg.remove();
+}
+
+// Acik / kapali butun pencereleri kapatir ve kaldirir (dil degisimi, rota degisimi).
+export function closeAllDialogs() {
+  for (const d of [...document.querySelectorAll("dialog")]) closeDialog(d);
+}
+
 // Onay penceresi (yerel <dialog>; odak kapana, Esc iptal). Doner: { confirmed, checked }.
 export function confirmDialog({ title, message, confirmLabel, cancelLabel, danger = false, checkbox, checkbox2, notes = [] }) {
   return new Promise((resolve) => {
@@ -238,7 +252,7 @@ export function confirmDialog({ title, message, confirmLabel, cancelLabel, dange
       const confirmed = dlg.returnValue === "ok";
       const checked = box ? box.checked : false;
       const checked2 = box2 ? box2.checked : false;
-      dlg.remove();
+      closeDialog(dlg);
       resolve({ confirmed, checked, checked2 });
     });
     document.body.append(dlg);
@@ -297,9 +311,22 @@ export function clearToasts() {
   syncToastSpace(region);
 }
 
+// Modal <dialog> ust katmanda (top layer) durur; body'deki bildirim bolgesi onun ALTINDA kalir ve tiklanamaz (K6). Acik pencere varken
+// bolge o pencerenin icine tasinir (modal icinde oldugu icin tiklanabilir), pencere kapaninca body'ye geri doner.
+function placeRegion(region) {
+  const open = [...document.querySelectorAll("dialog[open]")].pop();
+  const host = open || document.body;
+  if (region.parentNode !== host) open ? host.prepend(region) : host.append(region);
+}
+if (typeof document !== "undefined") {
+  const home = (e) => { const region = document.getElementById("toast-region"); if (region && e.target !== region && e.target.contains && e.target.contains(region)) document.body.append(region); };
+  document.addEventListener("close", home, true);
+}
+
 export function toast(message, { kind = "info", ms, closeLabel = "Close", action = null } = {}) {
   const region = document.getElementById("toast-region");
   if (!region) return null;
+  placeRegion(region);
   const drop = (el) => { el.remove(); syncToastSpace(region); };
   for (const old of [...region.children]) if (old.dataset.msg === message) old.remove();
   const timeout = ms ?? (kind === "error" ? null : TOAST_MS[kind] ?? 3500);

@@ -32,9 +32,10 @@ export async function restoreNow(ctx) {
     const ok = await ctx.confirm({ title: t("backup.restoreTitle"), message: t("backup.restoreText"), confirmLabel: t("backup.restoreBtn") });
     if (!ok) return false;
     const prefs = await ctx.repo.getPrefs();
-    const { records } = await restoreBackup({ store: ctx.store, text: file.text, appId: ctx.config.appId, prepare: (d) => sanitizeData(d, prefs.weekStart) });
+    const { counts } = await restoreBackup({ store: ctx.store, text: file.text, appId: ctx.config.appId, prepare: (d) => sanitizeData(d, prefs.weekStart) });
     ctx.repo.clearUndo();
-    ctx.notify(t("backup.restored", { n: records }), "success");
+    // "kayit" = kullanicinin kendi kayitlari (aliskanlik + isaret); ayarlar (prefs) sayilmaz
+    ctx.notify(t("backup.restored", { n: (counts.habits ?? 0) + (counts.entries ?? 0) }), "success");
     await ctx.refresh();
     return true;
   } catch (e) { ctx.fail(e); return false; }
@@ -53,7 +54,7 @@ export async function exportIcs(ctx) {
     const { active } = await ctx.data();
     const withTime = active.filter((x) => x.reminder);
     if (!withTime.length) { ctx.notify(ctx.t("rem.none"), "warn"); return; }
-    const text = buildIcs(withTime, { today: ctx.today(), alarmText: ctx.t("app.name") });
+    const text = buildIcs(withTime, { today: ctx.today(), alarmText: ctx.t("app.name"), version: ctx.config.version });
     if (needsFileDelivery()) await deliverFile({ bytes: new TextEncoder().encode(text), filename: ICS_FILENAME, type: "text/calendar", title: ctx.t("rem.h") });
     else downloadText(ICS_FILENAME, text, "text/calendar");
     ctx.notify(ctx.i18n.tn("rem.done", withTime.length), "success");

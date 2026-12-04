@@ -66,7 +66,8 @@ export async function restoreBackup({ store, text, appId, prepare }) {
   const parsed = parseBackup(text, { appId, schemaVersion: store.schemaVersion });
   const out = typeof prepare === "function" ? prepare(parsed.data) : { data: parsed.data, report: null };
   await store.importAll(out.data, { schemaVersion: parsed.schemaVersion });
-  return { records: Object.values(out.data).reduce((n, l) => n + l.length, 0), report: out.report ?? null };
+  const counts = Object.fromEntries(Object.entries(out.data).map(([k, l]) => [k, l.length]));
+  return { records: Object.values(counts).reduce((n, c) => n + c, 0), counts, report: out.report ?? null };
 }
 
 // ---- CSV ------------------------------------------------------------------

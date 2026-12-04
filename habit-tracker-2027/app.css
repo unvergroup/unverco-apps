@@ -195,10 +195,11 @@ h2 { margin: 0; font: 700 var(--fs-lg)/var(--lh-lg) var(--font-display); letter-
 .btn--neon { color: var(--text-on-neon); border-color: transparent; background: linear-gradient(135deg, var(--neon-cyan), #7FA8FF 55%, var(--neon-violet)); box-shadow: 0 10px 28px rgba(62,230,255,.25); }
 .btn--neon.is-done { background: linear-gradient(135deg, var(--neon-emerald), var(--neon-cyan)); }
 .btn--ghost { background: transparent; }
+#data-delete { margin-top: var(--s-3); }
 .btn--danger { color: #FFD3DC; border-color: rgba(255,107,154,.5); background: rgba(255,107,154,.12); }
 [data-theme="light"] .btn--danger { color: #A3123F; background: rgba(176,40,90,.08); border-color: rgba(176,40,90,.45); }
 .btn--icon { width: var(--hit); padding: 0; }
-.btn--xl { width: 100%; min-height: 54px; font-size: var(--fs-lg); }
+.btn--xl { width: 100%; min-height: 48px; font-size: var(--fs-lg); }
 .btn--rest { min-height: var(--hit); padding: 0 14px; font-size: var(--fs-sm); }
 .btn--rest[aria-pressed="true"] { border-color: rgba(164,107,255,.7); background: rgba(164,107,255,.22); }
 .linkbtn { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; color: var(--accent-text); font-weight: 600; background: none; border: 0; padding: 0 4px; font-size: var(--fs-md); }
@@ -339,14 +340,15 @@ body[data-screen="welcome"] .shell { display: block; }
 .wd.future .ring { opacity: .45; }
 .habit { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; column-gap: var(--s-3); row-gap: 8px; align-items: center; padding: 12px 8px 12px 12px; border-radius: var(--r-lg); min-height: 76px; }
 .habit > .habit-meta { grid-column: 2 / -1; margin-top: 0; }
-@media (max-width: 400px) {
+/* dar kutu: telefon (<= 400 px) VE 1024-1279 px (yan menu + 360 px sutun liste kutusunu ~280 px birakir; ad 45-70 px kalip kelime ortasindan bolunuyordu) */
+@media (max-width: 400px), (min-width: 1024px) and (max-width: 1279px) {
   .habit { grid-template-columns: 44px minmax(0, 1fr) auto; }
   .habit > .stepper, .habit > .check { grid-column: 3; grid-row: 1; }
   .habit > .more { grid-column: 3; grid-row: 2; justify-self: end; }
   .habit > .habit-meta { grid-column: 2; grid-row: 2; }
 }
 .habit-body { min-width: 0; }
-.habit-name { font-weight: 650; font-size: var(--fs-lg); line-height: 22px; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.habit-name { font-weight: 650; font-size: var(--fs-lg); line-height: 22px; overflow: hidden; overflow-wrap: break-word; hyphens: manual; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .habit-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .habit-sub { font-size: var(--fs-sm); color: var(--text-2); font-weight: 500; margin-top: 2px; }
 .habit.rest .habit-name { color: var(--text-2); }
@@ -365,7 +367,7 @@ body[data-screen="welcome"] .shell { display: block; }
 .mini-stats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-3); }
 .stat { padding: var(--s-4); border-radius: var(--r-lg); }
 .stat .lbl { font-size: var(--fs-sm); color: var(--text-2); font-weight: 600; display: flex; align-items: center; gap: 6px; }
-.stat .val { font: 700 var(--fs-xl)/1.2 var(--font-display); margin-top: 6px; letter-spacing: -.01em; }
+.stat .val { white-space: nowrap; font: 700 var(--fs-xl)/1.2 var(--font-display); margin-top: 6px; letter-spacing: -.01em; }
 .stat .val small { font-size: var(--fs-md); color: var(--text-2); font-weight: 600; }
 @media (min-width: 1024px) {
   .today-grid { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: var(--s-6); align-items: start; }
@@ -380,6 +382,8 @@ body[data-screen="welcome"] .shell { display: block; }
   .today-list > .section-h:first-child { margin-top: 0; }
   .habit { padding: 14px 12px 14px 16px; }
 }
+/* 1024-1279 px: yan menu + 360 px sol sutun listeye ~280 px birakiyordu; sol sutun daralir, liste genisler (G2) */
+@media (min-width: 1024px) and (max-width: 1279px) { .today-grid { grid-template-columns: 300px minmax(0, 1fr); gap: var(--s-5); } }
 
 /* =================== Welcome =================== */
 .welcome { max-width: 1040px; margin: 0 auto; padding: var(--s-6) var(--s-4) 170px; }
@@ -503,7 +507,7 @@ body[data-screen="welcome"] .shell { display: block; }
 .sheet { max-width: min(420px, calc(100vw - 24px)); }
 .sheet-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sheet-list { display: grid; gap: 6px; }
-.sheet-item { min-height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 16px; border-radius: var(--r-md); border: 1px solid var(--glass-edge); background: var(--glass-raised); font-weight: 600; text-align: left; }
+.sheet-item { min-height: 48px; display: flex; align-items: center; gap: 12px; padding: 0 16px; border-radius: var(--r-md); border: 1px solid var(--glass-edge); background: var(--glass-raised); font-weight: 600; text-align: left; }
 .sheet-close { margin-top: var(--s-4); width: 100%; }
 
 /* =================== Formlar =================== */
@@ -541,13 +545,13 @@ body[data-screen="welcome"] .shell { display: block; }
 /* =================== Year =================== */
 .yr-top { padding: var(--s-4); border-radius: var(--r-xl); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-4); align-items: center; }
 .ring-yr { --size: 104px; --w: 10px; }
-.yr-pct { font: 700 26px/1 var(--font-display); }
+.yr-pct { font: 700 26px/1 var(--font-display); white-space: nowrap; }
 .yr-lbl { font-size: 11px; color: var(--text-2); font-weight: 600; margin-top: 3px; }
 .yr-mini { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 12px; }
 .yr-mini div { font-size: var(--fs-xs); line-height: 16px; color: var(--text-2); font-weight: 600; }
 .yr-mini b { display: block; color: var(--text); font: 700 18px/22px var(--font-display); }
 .months { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.mblock { display: flex; flex-direction: column; justify-content: flex-start; padding: 10px 8px; border-radius: var(--r-md); text-align: left; color: var(--text); min-width: 0; }
+.mblock { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; width: 100%; padding: 10px 8px; border-radius: var(--r-md); text-align: left; color: var(--text); min-width: 0; }
 .mblock .mh { display: flex; justify-content: space-between; font-size: var(--fs-sm); font-weight: 700; margin: 0 2px 6px; }
 .mblock .mh span { color: var(--text-2); font-weight: 600; }
 .mgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
@@ -602,6 +606,14 @@ body[data-screen="welcome"] .shell { display: block; }
   .hrow .cell.na { cursor: default; }
 }
 @media (min-width: 768px) and (max-width: 1023px) { .stats5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* 900-1279 px: ilk kart (halka + yuzde) dar sutunda tasmasin; deger kart icinde kalir (K3b) */
+.stats5 .stat:first-child > div:last-child { min-width: 0; }
+@media (min-width: 900px) and (max-width: 1279px) {
+  .stats5 { grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 1fr)); }
+  .stats5 .stat:first-child { gap: var(--s-3); padding-left: var(--s-3); padding-right: var(--s-3); }
+  .stats5 .ring-stat { --size: 48px; --w: 6px; }
+  .stats5 .val-xl { font-size: 26px !important; }
+}
 
 /* =================== Habits =================== */
 .hrow-item { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px 12px; align-items: center; padding: 12px; border-radius: var(--r-lg); }
@@ -629,6 +641,8 @@ body[data-screen="welcome"] .shell { display: block; }
 /* Cihaz turu 2: alttaki bildirim alttaki satirin dugmesini ortuyordu (Android + iPhone); telefonda ust kenarda durur, satir dugmelerini ortmez. */
 #toast-region { position: fixed; left: 50%; transform: translateX(-50%); top: calc(12px + var(--sat)); z-index: 60; display: grid; gap: 8px; width: min(520px, calc(100vw - 24px)); pointer-events: none; }
 @media (min-width: 1024px) { #toast-region { top: auto; bottom: 24px; } }
+/* Acik modal pencere varken bolge pencerenin ilk cocugu olur (core/ui.js placeRegion): yapiskan, yuksekligi 0 (icerigi itmez), bildirim ustte gorunur ve tiklanabilir. */
+.dialog > #toast-region { position: sticky; top: 8px; bottom: auto; left: auto; transform: none; width: auto; height: 0; margin: 0; z-index: 5; }
 .toast { pointer-events: auto; display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 16px; border-radius: var(--r-lg); background: rgba(20,23,62,.96); color: #F3F4FF; border: 1px solid rgba(255,255,255,.16); box-shadow: var(--shadow-2); font-weight: 600; }
 [data-theme="light"] .toast { background: #14163A; }
 .toast-ico { color: var(--neon-emerald); }
