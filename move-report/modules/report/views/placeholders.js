@@ -1,6 +1,6 @@
 // Ornek fotograflar: uygulamanin KENDI cizdigi yer tutucu illustrasyonlar (canvas). Gercek fotograf, gercek kisi ya da telif riski yok.
 // Ayni hat gercek fotograflarla ayni isleme gider (photo-process.js): kucultme, kucuk resim, ozet.
-import { processPhoto, toBlob } from "../photo-process.js";
+import { processPhoto } from "../photo-process.js";
 import { FAMILY } from "../print/doc.js";
 import { tEn } from "../logic/default-t.js";
 
@@ -133,10 +133,8 @@ export function drawScene(canvas, spec, t = tEn) {
 export async function renderSamplePhoto(spec, { stamp = false, t = tEn } = {}) {
   const canvas = document.createElement("canvas");
   drawScene(canvas, spec, t);
-  const blob = await toBlob(canvas, 0.9);
   const [y, mo, d, h, mi] = spec.when;
-  const file = new File([blob], `${spec.key}.jpg`, { type: "image/jpeg", lastModified: new Date(y, mo - 1, d, h, mi).getTime() });
-  return processPhoto(file, { stamp });
+  return processPhoto({ lastModified: new Date(y, mo - 1, d, h, mi).getTime() }, { stamp, canvas });
 }
 
 /** Ornek imza (elle cizilmis gibi): PNG veri adresi. */
