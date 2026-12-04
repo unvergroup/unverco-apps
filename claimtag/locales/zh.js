@@ -354,7 +354,7 @@ export default {
   "repairs.storage.small": "这个浏览器把你的记录保存在一个很小的存储区域里，这个文件在这里最多能保存 {max} 个维修工单。请在电脑上用 Chrome 或 Edge 打开以获得更多空间，并定期下载备份。",
 
   // ===== 产品 · 6. 查找、取机、设置、客户与设备 =====
-  "repairs.find.placeholder": "姓名、电话、IMEI / 序列号或工单号",
+  "repairs.find.placeholder": "姓名、电话、IMEI、工单号",
   "repairs.find.filter.all": "全部",
   "repairs.find.filter.open": "未完成",
   "repairs.find.filter.ready": "可取机",
@@ -424,7 +424,7 @@ export default {
   "repairs.set.placeholders": "你可以使用：{name} {ticket} {device} {estimate} {total} {balance} {shop} {shop_phone} {ready_date} {review_link}",
   "repairs.set.unknownPlaceholder": "未知的占位符：{p}",
   "repairs.set.paper": "纸张大小",
-  "repairs.set.paper.letter": "Letter（8.5 × 11 英寸）",
+  "repairs.set.paper.letter": "美国信纸（Letter，8.5 × 11 英寸）",
   "repairs.set.paper.a4": "A4",
   "repairs.set.passcodeLine": "在收件单上打印“锁屏密码：不索要”",
   "repairs.set.passcodeLineNote": "如果你的店将来会索要锁屏密码，请关闭这一项。印出来却不属实的一行字，可能会对你不利。",

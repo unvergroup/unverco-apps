@@ -16,6 +16,18 @@ export const PART_TYPES = Object.freeze(["original", "aftermarket", "used", "uns
 export const PAYMENT_KINDS = Object.freeze(["diagnosis", "deposit", "payment", "refund"]);
 export const PAYMENT_METHODS = Object.freeze(["cash", "card", "transfer", "other"]);
 
+// Kabulde sistemin actigi "Teshis ucreti" kalemi nameKey ile isaretlenir; gosterimde guncel dilde yazilir.
+// Isaretsiz eski kayitlar: ad alti dildeki karsiliklardan birine birebir esitse sistem kalemi sayilir.
+export const DIAGNOSIS_NAME_KEY = "diagnosis";
+export const DIAGNOSIS_NAMES = Object.freeze(["Diagnosis fee", "Diagnosegebühr", "Frais de diagnostic", "Tarifa de diagnóstico", "检测费", "Teşhis ücreti"]);
+export function isSystemDiagnosis(l) {
+  if (!l || l.kind !== "diagnosis") return false;
+  if (l.nameKey === DIAGNOSIS_NAME_KEY) return true;
+  return l.nameKey === undefined && typeof l.name === "string" && DIAGNOSIS_NAMES.includes(l.name.normalize("NFC").trim());
+}
+/** Kalem adi: sistem teshis kalemi guncel dilde, aksi halde kullanicinin metni. */
+export const lineLabel = (t, l) => (isSystemDiagnosis(l) ? t("repairs.lines.kind.diagnosis") : l.name);
+
 const cpLen = (s) => [...s].length;
 const oneLine = (v) => (typeof v === "string" ? v.normalize("NFC").replace(/\s+/g, " ").trim() : "");
 const isInt = (v, min, max) => Number.isSafeInteger(v) && v >= min && v <= max;
@@ -40,7 +52,8 @@ export function parseAmount(input, opts) {
   if (p.error) return { ok: false, error: p.error };
   if (p.text.startsWith("-")) return { ok: false, error: "negative" };
   const minor = parseMoney(p.text);
-  if (Number.isNaN(minor)) return { ok: false, error: "invalid" };
+  // Bicimi gecerli ama guvenli tamsayiyi asan (99999999999999999999) tutar "gecersiz" degil "cok buyuk"tur.
+  if (Number.isNaN(minor)) return { ok: false, error: /^\d+(\.\d*)?$/.test(p.text) ? "too_large" : "invalid" };
   if (minor > MAX_MINOR) return { ok: false, error: "too_large" };
   return { ok: true, minor };
 }

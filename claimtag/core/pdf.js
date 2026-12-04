@@ -96,7 +96,7 @@ export function buildPdf(pages, { dpi = 200, title = "" } = {}) {
   const pageIds = sized.map((_, i) => firstPageObj + i * 3);
   obj(1, `<< /Type /Catalog /Pages 2 0 R >>`);
   obj(2, `<< /Type /Pages /Kids [${pageIds.map((n) => `${n} 0 R`).join(" ")}] /Count ${sized.length} >>`);
-  obj(3, `<< /Producer (UNVERCO Pet Business Tracker)${title ? ` /Title (${pdfText(title)})` : ""} >>`);
+  obj(3, `<< /Producer (UNVERCO ClaimTag)${title ? ` /Title (${pdfText(title)})` : ""} >>`);
 
   sized.forEach((p, i) => {
     const pageN = pageIds[i], contN = pageN + 1, imgN = pageN + 2;

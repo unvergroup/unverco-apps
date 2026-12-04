@@ -3,6 +3,7 @@
 
 import { installClickGuard } from "./click-guard.js";
 import { notePointer, pointerQuiet } from "./safe.js";
+import { applyStackRoles } from "./table-roles.js";
 
 installClickGuard(); // belge duzeyinde konum korumasi (bkz. core/click-guard.js)
 
@@ -46,6 +47,24 @@ function append(el, children) {
 
 let uid = 0;
 export const nextId = (p = "id") => `${p}-${++uid}`;
+
+// Acik <dialog>'lar (tek pencere kurali): yeni pencere acilirken ve ekran (rota) degisirken oncekiler iptal sayilip kapanir ve DOM'dan kalkar.
+const openDialogs = new Set();
+export function trackDialog(dlg) {
+  openDialogs.add(dlg);
+  dlg.addEventListener("close", () => { openDialogs.delete(dlg); dlg.remove(); });
+  return dlg;
+}
+/** Acik tum pencereleri iptal ederek kapatir (confirmDialog: confirmed false). Doner: kapatilan sayisi. */
+export function closeAllDialogs() {
+  const list = [...openDialogs];
+  for (const dlg of list) {
+    openDialogs.delete(dlg);
+    try { dlg.close("cancel"); } catch { /* zaten kapali */ }
+    dlg.remove(); // "close" olayi (gorev kuyrugunda) sozu cozer; DOM'da yetim kalmaz
+  }
+  return list.length;
+}
 
 // exportAction: bu dugme yazdirir ya da dosya indirir; onizleme kipinde core/preview.js bunu kapatir.
 export function button({ label, variant = "secondary", type = "button", onClick, ariaLabel, disabled, id, exportAction = false, icon } = {}) {
@@ -141,7 +160,20 @@ export function field({ label, type = "text", value = "", required = false, hint
   const hintEl = hint ? h("p", { class: "field-hint", id: `${id}-hint`, text: hint }) : null;
   const describedBy = [hintEl ? hintEl.id : null, err.id].filter(Boolean).join(" ");
   input.setAttribute("aria-describedby", describedBy);
-  const element = h("div", { class: "field" }, h("label", { for: id, text: label }), input, hintEl, err);
+  // Sinirli alanlar: sinira yaklasinca (>= %80) "n / sinir" sayaci gorunur; veri sessizce kesilmez, kullanici siniri gorur (dilden bagimsiz).
+  const max = Number(attrs.maxlength);
+  const count = max > 0 ? h("p", { class: "field-count", id: `${id}-count`, "aria-hidden": "true", hidden: true }) : null;
+  if (count) {
+    const sync = () => {
+      const n = [...input.value].length;
+      count.textContent = `${n} / ${max}`;
+      count.hidden = n < Math.ceil(max * 0.8);
+      count.classList.toggle("is-full", n >= max);
+    };
+    input.addEventListener("input", sync);
+    sync();
+  }
+  const element = h("div", { class: "field" }, h("label", { for: id, text: label }), input, hintEl, count, err);
   return {
     element,
     input,
@@ -182,7 +214,7 @@ export function table({ caption, columns, rows, footer }) {
       })
     )
   );
-  return h(
+  return fitTable(h(
     "div",
     { class: "table-wrap" },
     h(
@@ -193,7 +225,22 @@ export function table({ caption, columns, rows, footer }) {
       h("tbody", {}, body),
       footer ? h("tfoot", {}, footer) : null
     )
-  );
+  ));
+}
+
+// Tablo kabina sigmiyorsa (kabin genisligi her yerlesimde farkli: telefon, dar sutun, genis ekran) satirlar karta doner
+// (.is-stacked, CSS app.css). Olcum icerige gore: kelime ortasindan bolunme, kesik sutun ve gizli dugme olmaz.
+// ResizeObserver yerlesimden sonra, boyamadan once calisir; sinif gecici kaldirilip yeniden olculur.
+export function fitTable(wrap) {
+  const fit = () => {
+    wrap.classList.remove("is-stacked");
+    const stacked = wrap.clientWidth > 0 && wrap.scrollWidth > wrap.clientWidth + 1;
+    if (stacked) wrap.classList.add("is-stacked");
+    applyStackRoles(wrap, stacked);
+  };
+  if (typeof ResizeObserver === "function") new ResizeObserver(fit).observe(wrap);
+  wrap.fitTable = fit;
+  return wrap;
 }
 const cellClass = (c) => [c.align === "num" ? "num" : "", c.narrowHide ? "narrow-hide" : "", c.actions ? "actions-col" : "", c.nowrap ? "nowrap" : ""].filter(Boolean).join(" ");
 
@@ -239,6 +286,8 @@ export function confirmDialog({ title, message, confirmLabel, cancelLabel, dange
       dlg.remove();
       resolve({ confirmed, checked, checked2 });
     });
+    closeAllDialogs(); // tek pencere: oncekiler iptal sayilir
+    trackDialog(dlg);
     document.body.append(dlg);
     dlg.showModal();
     dlg.querySelector(infoOnly ? "button[value=ok]" : "button[value=cancel]").focus(); // guvenli varsayilan: Iptal (yalniz bilgi penceresinde: Kapat)

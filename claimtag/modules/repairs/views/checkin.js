@@ -224,7 +224,7 @@ export async function mountCheckin(ctx, root) {
     const today = todayIso();
     const now = new Date();
     const nowIso = now.toISOString();
-    const lines = fe.minor ? [{ id: "l1", kind: "diagnosis", name: t("repairs.lines.kind.diagnosis"), qty: 1, unitMinor: fe.minor, taxRate: null, costMinor: null, supplier: "", partType: "unspecified", toldCustomer: false }] : [];
+    const lines = fe.minor ? [{ id: "l1", kind: "diagnosis", nameKey: "diagnosis", name: t("repairs.lines.kind.diagnosis"), qty: 1, unitMinor: fe.minor, taxRate: null, costMinor: null, supplier: "", partType: "unspecified", toldCustomer: false }] : [];
     const payments = dep.minor ? [{ id: "p1", kind: "deposit", amountMinor: dep.minor, date: today, method: method.input.value, note: "" }] : [];
     const jobBase = { number: "R-0000-0000", customerId: "x", deviceId: "x", status: "received", receivedAt: nowIso, receivedDate: today, problem: pv, condition, tests,
       customerTested: null, estimateMinor: est.minor, lines, payments, contacts: [], history: [{ at: nowIso, date: today, from: null, to: "received" }], statusDate: today,

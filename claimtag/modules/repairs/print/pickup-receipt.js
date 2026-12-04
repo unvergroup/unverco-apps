@@ -1,13 +1,13 @@
 // Teslim fisi (spec 5, CT-18) ve hesap dokumu / invoice (CT-19). Tek sayfa; ic not, maliyet, kar, tedarikci, haber notu, gecmis basilmaz.
 // Garanti satiri yalniz warrantyDays > 0 iken; "No warranty" satiri yoktur. Kullanici verisi yalniz h() / textContent.
 import { h } from "../../../core/ui.js";
-import { calcJob } from "../logic/calc.js";
+import { calcJob, lineLabel } from "../logic/calc.js";
 import { lineNetMinor, lineTaxMinor } from "../../../core/line-items.js";
 import { deviceTitle, deviceLine } from "../views/common.js";
 import { kv, sec, testsGrid } from "./receipt.js";
 import { invoiceDoc, slipDoc } from "./docs.js";
 
-const partName = (t, l) => (l.kind === "part" && l.partType !== "unspecified" ? `${l.name} (${t(`repairs.part.${l.partType}`)})` : l.name);
+const partName = (t, l) => (l.kind === "part" && l.partType !== "unspecified" ? `${lineLabel(t, l)} (${t(`repairs.part.${l.partType}`)})` : lineLabel(t, l));
 
 function header(ctx, title, job) {
   const { t, formatDate } = ctx.i18n;

@@ -1,7 +1,7 @@
 // Teslim alma fisi (spec 5): iki nusha (Shop copy / Customer copy), dukkan nushasinin sonunda kesilip cihaza iliştirilen etiket seridi.
 // Bos form (CT-20): ayni dizen, kutular ve cizgiler bos. Kullanici verisi yalniz h() / textContent; hicbir baskida ic not, maliyet, kar,
 // durum gecmisi ya da haber notu cikmaz. Sayfa numarasi / olcumle kisa-uzun dizen K0'da yok (bilinen eksik): her nusha yeni sayfada baslar.
-import { button, h } from "../../../core/ui.js";
+import { button, closeAllDialogs, h, trackDialog } from "../../../core/ui.js";
 import { AREAS, ACCESSORIES, TEST_KEYS } from "../logic/schema.js";
 import { calcJob } from "../logic/calc.js";
 import { deviceTitle } from "../views/common.js";
@@ -141,14 +141,16 @@ export function printBlankForm(ctx) {
   const { t } = ctx.i18n;
   return new Promise((resolve) => {
     const dlg = h("dialog", { class: "dialog", "aria-labelledby": "blank-title" });
-    const done = (kind) => { dlg.close(); dlg.remove(); resolve(kind); };
+    const done = (kind) => { resolve(kind); dlg.close(); };
     dlg.append(h("form", { method: "dialog" },
       h("h2", { id: "blank-title", text: t("repairs.doc.blankChoose") }),
       h("div", { class: "dialog-actions" },
         button({ label: t("common.cancel"), onClick: () => done(null) }),
         button({ id: "blank-phone", label: t("repairs.doc.blankChoice.phone"), variant: "primary", onClick: () => done("phone") }),
         button({ id: "blank-computer", label: t("repairs.doc.blankChoice.computer"), variant: "primary", onClick: () => done("computer") }))));
-    dlg.addEventListener("cancel", () => resolve(null));
+    dlg.addEventListener("close", () => resolve(null)); // Esc, rota degisimi, baska pencere: iptal (ilk resolve kazanir)
+    closeAllDialogs();
+    trackDialog(dlg);
     document.body.append(dlg);
     dlg.showModal();
     dlg.querySelector("button").focus();
