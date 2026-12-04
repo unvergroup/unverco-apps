@@ -38,6 +38,14 @@ jobs:
             if [[ "$ref" == tur-sonuc/* ]] && [ "$yas" -ge 24 ]; then
               sil+=("$ref"); continue                        # bulut tur ciktisi, 24 saatten eski (sonuclar ilerleme kaydinda)
             fi
+            if [[ "$ref" =~ (^|/|-)(mut|zam)(-|$) ]] && [ "$yas" -ge 24 ]; then
+              sil+=("$ref"); continue                        # test mutasyon / zamanlama denemesi, 24 saatten eski
+            fi
+            mb=$(git merge-base "$sha" origin/main)
+            yollar=$(git diff --name-only "$mb" "$sha")
+            if [ -n "$yollar" ] && git diff --quiet origin/main "$sha" -- $yollar; then
+              sil+=("$ref"); continue                        # dalin degistirdigi her dosya main'de birebir ayni: icerik kaybi yok
+            fi
             koru+=("$ref (main'de degil, ${yas} sa)")
           done
           echo "### Silinecek (${#sil[@]})"; printf '  %s\n' "${sil[@]}"
