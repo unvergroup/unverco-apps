@@ -37,6 +37,7 @@ export default {
   "badge.earned": "Rozet kazanıldı: {name}",
   "nudge.backup": "Son yedek {n} gün önce.",
   "nudge.backup.one": "Son yedek {n} gün önce.",
+  "nudge.backupBtn": "Şimdi yedekle",
   "msg.restLimit": "Dinlenme günü kalmadı. Bu meydan okuma için {n} gün belirlemiştin.",
   "msg.activeLimit": "Zaten 10 etkin meydan okuman var. Yenisini başlatmak için birini bitir ya da arşivle.",
   "msg.demoLimit": "Bu önizleme aynı anda tek etkin meydan okuma tutar.",

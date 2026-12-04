@@ -84,9 +84,9 @@ export async function mountIngredients(ctx, root) {
         { key: "name", label: t("ing.name"), render: (i) => h("button", { type: "button", class: "link-btn", "data-ing": i.id, text: i.name, on: { click: async () => { if (await openIngredientForm(ctx, i)) await reload(); } } }) },
         { key: "pkg", label: t("ing.package"), render: (i) => ctx.i18n.join([qtyText(ctx, i.pkgQty, i.pkgUnit), ctx.money.format(i.pkgPriceMinor)]) },
         { key: "unit", label: t("ing.perUnit"), align: "num", render: (i) => perUnitText(ctx, i) },
-        { key: "density", label: t("ing.densityShort"), narrowHide: !list.some((i) => i.gramsPerCup), render: (i) => (i.gramsPerCup ? t("ing.densityValue", { g: ctx.i18n.formatNumber(i.gramsPerCup, { maximumFractionDigits: 1 }) }) : dimOf(i.pkgUnit) === "count" ? "" : "—") },
+        { key: "density", label: t("ing.densityShort"), narrowHide: !list.some((i) => i.gramsPerCup), render: (i) => (i.gramsPerCup ? t("ing.densityValue", { g: ctx.i18n.formatNumber(i.gramsPerCup, { maximumFractionDigits: 1 }) }).replace(/(\d) (\S+)$/, "$1\u00A0$2") : "—") },
         { key: "used", label: t("ing.usedIn"), align: "num", render: (i) => String(uses(i.id)) },
-        { key: "act", label: t("common.actions"), actions: true, render: (i) => button({ label: t("common.delete"), glyph: "trash", variant: "ghost", ariaLabel: `${t("common.delete")}: ${i.name}`, onClick: async () => { if (await deleteIngredient(ctx, i)) await reload(); } }) },
+        { key: "act", label: t("common.actions"), actions: true, render: (i) => button({ label: t("common.delete"), glyph: "trash", variant: "ghost", ariaLabel: ctx.i18n.colon(t("common.delete"), i.name), onClick: async () => { if (await deleteIngredient(ctx, i)) await reload(); } }) },
       ],
       rows: list,
     }), list.length ? null : h("p", { class: "muted", text: t("common.noMatch") }));

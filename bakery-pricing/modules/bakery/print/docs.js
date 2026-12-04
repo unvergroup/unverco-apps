@@ -66,7 +66,7 @@ export function recipeCardDoc(L, recipe, c, prefs) {
     [t("cost.subtotal"), L.formatCurrency(c.subtotalMinor)],
     [t("cost.overheadLine", { pct: L.formatPercent(c.overheadPct) }), L.formatCurrency(c.overheadMinor)],
     [t("cost.batch"), L.formatCurrency(c.batchMinor), true],
-    [t("cost.perUnit", { unit: recipe.yieldUnit || t("recipe.unitsDefault") }), L.formatCurrency(c.unitMinor), true],
+    [recipe.yieldUnit ? t("cost.perUnit", { unit: recipe.yieldUnit }) : t("cost.perPiece"), L.formatCurrency(c.unitMinor), true],
   ];
   const sug = [];
   if (c.suggestedUnitMinor !== null) {

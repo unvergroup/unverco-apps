@@ -65,6 +65,11 @@ export function wrapPageFrame(content, mark = "") {
 
 let cleanupPrev = null;
 
+/** Bekleyen yazdirma belgesini (#print-root) hemen temizler: dil ya da ekran degisince eski dildeki belge DOM'da kalmasin. */
+export function clearPrint() {
+  if (cleanupPrev) cleanupPrev();
+}
+
 export const PAPER_IDS = Object.freeze(["letter", "a4", "thermal80"]);
 
 export function printDocument({ title, node, business, paper = "letter", mark = "", win = globalThis.window, doc = globalThis.document } = {}) {

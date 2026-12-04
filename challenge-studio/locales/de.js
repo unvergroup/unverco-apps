@@ -37,6 +37,7 @@ export default {
   "badge.earned": "Abzeichen erhalten: {name}",
   "nudge.backup": "Letzte Sicherung vor {n} Tagen.",
   "nudge.backup.one": "Letzte Sicherung vor {n} Tag.",
+  "nudge.backupBtn": "Jetzt sichern",
   "msg.restLimit": "Keine Ruhetage mehr. Du hast {n} für diese Challenge festgelegt.",
   "msg.activeLimit": "Du hast bereits 10 aktive Challenges. Beende oder archiviere eine, um eine neue zu starten.",
   "msg.demoLimit": "Diese Vorschau erlaubt eine aktive Challenge gleichzeitig.",

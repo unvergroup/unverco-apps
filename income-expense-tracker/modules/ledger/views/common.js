@@ -1,5 +1,5 @@
 // Ortak gorunum yardimcilari: veri yukleme, etiketler (L), pencere / form kabugu, secim alani, hata metni, cubuk, uyari cumlesi.
-import { button, focusFirstInvalid, h, nextId, select } from "../../../core/ui.js";
+import { button, focusFirstInvalid, h, isSuspended, nextId, select, trackDialog } from "../../../core/ui.js";
 import { guardWrite } from "../../../core/safe.js";
 import { OTHER_KEY, categoryLabel, presetCategoryRecords } from "../logic/schema.js";
 import { ofBusiness } from "../logic/calc.js";
@@ -89,7 +89,8 @@ export function openModal(ctx, { title, children, className = "" }) {
       h("h2", { id: titleId, text: title }),
       h("button", { type: "button", class: "btn btn-icon sheet-close", "aria-label": ctx.i18n.t("common.close"), text: "×", on: { click: () => dlg.close() } })),
     ...children);
-  const done = new Promise((resolve) => dlg.addEventListener("close", () => { dlg.remove(); resolve(); }));
+  const done = new Promise((resolve) => dlg.addEventListener("close", () => { if (isSuspended(dlg)) return; dlg.remove(); resolve(); }));
+  trackDialog(dlg);
   document.body.append(dlg);
   dlg.showModal();
   return { dlg, close: () => dlg.close(), done };

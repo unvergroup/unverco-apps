@@ -37,6 +37,7 @@ export default {
   "badge.earned": "Insignia conseguida: {name}",
   "nudge.backup": "Última copia hace {n} días.",
   "nudge.backup.one": "Última copia hace {n} día.",
+  "nudge.backupBtn": "Respaldar ahora",
   "msg.restLimit": "No quedan días de descanso. Elegiste {n} para este reto.",
   "msg.activeLimit": "Ya tienes 10 retos activos. Termina o archiva uno para empezar otro.",
   "msg.demoLimit": "Esta vista previa admite un reto activo a la vez.",

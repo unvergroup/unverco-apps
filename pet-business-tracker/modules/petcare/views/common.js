@@ -8,7 +8,7 @@ import { localizeNumber, parseMoneyText } from "../../../core/number-input.js";
 import { formatMinorPlain } from "../../../core/money.js";
 import { guardWrite } from "../../../core/safe.js";
 import { newRecordId } from "../../../core/store.js";
-import { button, field, focusFirstInvalid, h, nextId, select } from "../../../core/ui.js";
+import { button, field, focusFirstInvalid, h, nextId, select, trackDialog } from "../../../core/ui.js";
 import { hasConflict } from "../logic/appointments.js";
 import { DEFAULT_DURATION, endTimeOf } from "../logic/calc.js";
 import { vaccineStatus } from "../logic/pets.js";
@@ -208,6 +208,7 @@ export function openModal(ctx, { title, children, className = "" }) {
       h("button", { type: "button", class: "btn btn-icon sheet-close", "aria-label": ctx.i18n.t("common.close"), text: "×", on: { click: () => dlg.close() } })),
     ...children);
   const done = new Promise((resolve) => dlg.addEventListener("close", () => { dlg.remove(); resolve(); }));
+  trackDialog(dlg);
   document.body.append(dlg);
   dlg.showModal();
   return { dlg, close: () => dlg.close(), done };

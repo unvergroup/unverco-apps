@@ -120,6 +120,9 @@ export function getMessages(lang) {
 const LRI = "⁦"; // soldan saga yalitma (sayi / para / tarih sagdan sola metinde yerinde kalsin)
 const PDI = "⁩";
 
+// Sifira yuvarlanan eksi deger ("-0", "-0,00", "-0%") eksi isareti olmadan yazilir.
+const fmtNum = (fmt, n) => { const s = fmt.format(n); return (n < 0 || Object.is(n, -0)) && !/[1-9]/.test(s) ? fmt.format(0) : s; };
+
 // extra: { en: {...}, <dil>: {...} } (testler ve gecici anahtarlar); messages: { en, <dil> } (yuklenmis sozluk yerine)
 export function createI18n({ lang = "en", locale, currency, extra = {}, messages } = {}) {
   if (!LANGS.includes(lang)) lang = "en";
@@ -153,14 +156,15 @@ export function createI18n({ lang = "en", locale, currency, extra = {}, messages
 
   const formatNumber = (n, opts = {}) => {
     if (typeof n !== "number" || !Number.isFinite(n)) return "";
-    return isolate(new Intl.NumberFormat(intl, opts).format(n));
+    return isolate(fmtNum(new Intl.NumberFormat(intl, opts), n));
   };
 
   // minor: en kucuk birimin (kurus / cent / yen) TAMSAYISI. Kusurat basamagi para birimine gore (USD 2, JPY 0).
   const formatCurrency = (minor, cur = currency) => {
     if (typeof minor !== "number" || !Number.isFinite(minor)) return "";
     const digits = currencyDigits(cur);
-    const n = Math.round(minor) / 10 ** digits;
+    const r = Math.round(minor);
+    const n = (r === 0 ? 0 : r) / 10 ** digits; // -0 "-$0.00" yazilmaz
     const fr = { minimumFractionDigits: digits, maximumFractionDigits: digits };
     try {
       return isolate(new Intl.NumberFormat(intl, { style: "currency", currency: cur, ...fr }).format(n));
@@ -172,7 +176,7 @@ export function createI18n({ lang = "en", locale, currency, extra = {}, messages
   // Yuzde: formatPercent(30) -> tr "%30", en "30%" (n zaten yuzde birimindedir, 0.3 degil 30).
   const formatPercent = (n, opts = {}) => {
     if (typeof n !== "number" || !Number.isFinite(n)) return "";
-    return isolate(new Intl.NumberFormat(intl, { style: "percent", maximumFractionDigits: 2, ...opts }).format(n / 100));
+    return isolate(fmtNum(new Intl.NumberFormat(intl, { style: "percent", maximumFractionDigits: 2, ...opts }), n / 100));
   };
 
   // "YYYY-MM-DD" yerel gun olarak okunur (saat dilimi kaymasi olmaz).

@@ -12,7 +12,7 @@ import { backupNow, rescaleStoreForCurrency, restoreNow } from "./core/data-acti
 import { renderSettings } from "./core/settings-screen.js";
 import { createBusinessProfile } from "./core/business.js";
 import { isLogoDataUrl } from "./core/logo.js";
-import { needsFileDelivery, printDocument, printHeaderData } from "./core/print.js";
+import { clearPrint, needsFileDelivery, printDocument, printHeaderData } from "./core/print.js";
 import { deliverPdf, docToPdf } from "./core/canvas-doc.js";
 import { initPwa } from "./core/pwa.js";
 import { checkForUpdate } from "./core/update.js";
@@ -20,7 +20,7 @@ import { renderHelp } from "./core/help-screen.js";
 import { errorKey } from "./core/safe.js";
 import { createSync } from "./core/sync.js";
 import { keyOf, parseRoute } from "./core/route.js";
-import { applyBrand, button, clearToasts, confirmDialog, h, toast } from "./core/ui.js";
+import { applyBrand, button, clearToasts, closeAllDialogs, confirmDialog, h, toast } from "./core/ui.js";
 import { mountToday } from "./modules/petcare/views/today.js";
 import { mountCalendar } from "./modules/petcare/views/calendar.js";
 import { mountClients } from "./modules/petcare/views/clients.js";
@@ -63,6 +63,7 @@ async function main() {
   let route = parseRoute(location.hash, screenIds, DEFAULT_SCREEN);
   let unmount = null; // acik ekranin temizlik islevi (varsa)
   let reload = null; // baska sekmede veri degisince cagrilacak yenileme islevi
+  let shownLang = null; // son cizimin dili (dil degisince eski dil kalintilari temizlenir)
   let shown = 0; // hizli gezinmede eski cizim yeniyi ezmesin
   let volatile = false; // depolama calismiyor: veri yalniz bu oturumda bellekte
   let backupDismissed = false; // "Later": yalniz bu oturum
@@ -162,6 +163,13 @@ async function main() {
   langSel.onchange = () => ctx.updateSettings(applyLanguage(ctx.settings, langSel.value)); // para birimi DEGISMEZ
   const nav = document.getElementById("main-nav");
 
+  // Guncelleme / kurulum seridi (#pwa-bar): metni dil degisince yeni dilde yeniden cizilebilsin diye YAPIM islevi saklanir (bar bir kez cizilip eski dilde kalmasin).
+  const pwaBar = document.getElementById("pwa-bar");
+  let pwaBuild = null;
+  const setPwaBar = (build) => { pwaBuild = build; build(); };
+  const clearPwaBar = () => { pwaBuild = null; pwaBar.replaceChildren(); };
+  const pwaSay = (text, ...actions) => pwaBar.replaceChildren(h("div", { class: "banner row", role: "status", id: "update-banner" }, h("span", { id: "update-msg", text }), ...actions));
+
   // Sag ustte HER ekranda (ilk acilis ve hata ekrani dahil) iki dugme: guncelleme denetimi ve Yardim (kural 19, 20). Simgeler SVG, kodla cizilir.
   const SVGNS = "http://www.w3.org/2000/svg";
   const glyph = (paths) => {
@@ -191,11 +199,12 @@ async function main() {
     try {
       const r = await checkForUpdate({ currentVersion: config.version, versionUrl: config.updateUrl, app: config.updateApp });
       if (r.kind === "sw-available" || r.kind === "available") {
-        const bar = document.getElementById("pwa-bar");
-        const say = (text, ...actions) => bar.replaceChildren(h("div", { class: "banner row", role: "status", id: "update-banner" }, h("span", { id: "update-msg", text }), ...actions));
-        const later = button({ id: "update-later", label: t("pwa.dismiss"), onClick: () => bar.replaceChildren() });
-        if (r.kind === "sw-available") say(t("upd.swReady"), button({ id: "update-now", label: t("upd.now"), variant: "primary", onClick: () => r.apply() }), later);
-        else say(t("upd.fileAvailable", { v: r.version }), later);
+        setPwaBar(() => {
+          const { t } = ctx.i18n;
+          const later = button({ id: "update-later", label: t("pwa.dismiss"), onClick: clearPwaBar });
+          if (r.kind === "sw-available") pwaSay(t("upd.swReady"), button({ id: "update-now", label: t("upd.now"), variant: "primary", onClick: () => r.apply() }), later);
+          else pwaSay(t("upd.fileAvailable", { v: r.version }), later);
+        });
       } else {
         const key = r.kind === "latest" ? "upd.latest" : r.kind === "offline" ? "upd.offline" : "upd.error";
         ctx.notify(t(key, { v: config.version }), "info");
@@ -225,6 +234,7 @@ async function main() {
     vol.hidden = !volatile;
     vol.textContent = t("storage.volatile");
     paintBrandLogo();
+    if (pwaBuild) pwaBuild(); // acik guncelleme / kurulum seridi yeni dilde yeniden cizilir
   };
 
   // Musterinin kendi logosu: baslik sag ust kose. Logo yoksa oge GIZLI kalir (bos cerceve / yer tutucu yok).
@@ -272,6 +282,11 @@ async function main() {
 
   const show = async (to) => {
     const mine = ++shown;
+    // Baska ekrana ya da baska dile gecerken: acik pencereler iptal sayilip kapanir, bekleyen yazdirma belgesi (#print-root) ve bildirimler
+    // eski dilde / eski ekranda kalmasin. Ayni ekran ve ayni dilde yeniden cizim (kayit sonrasi vb.) bunlara dokunmaz.
+    const lang = ctx.settings.lang;
+    if (keyOf(to) !== keyOf(route) || (shownLang !== null && lang !== shownLang)) { closeAllDialogs(); clearPrint(); clearToasts(); }
+    shownLang = lang;
     route = to;
     reload = null;
     panel.dataset.screen = to.name;
@@ -389,21 +404,21 @@ async function main() {
   if (adapter.takeCorrupted && adapter.takeCorrupted().length) ctx.notify(ctx.i18n.t("storage.corrupt"), "error");
 
   // PWA: kurulum ve guncelleme bildirimleri (dosyadan acilan tek dosya paketinde servis calisani yoktur)
-  const bar = document.getElementById("pwa-bar");
-  const say = (text, ...actions) => bar.replaceChildren(h("div", { class: "banner row", role: "status" }, h("span", { text }), ...actions));
   const pwa = initPwa({
-    onUpdate: () => {
+    onUpdate: () => setPwaBar(() => {
       const { t } = ctx.i18n;
-      say(t("pwa.updateAvailable"), button({ label: t("pwa.refresh"), variant: "primary", onClick: () => pwa.applyUpdate() }), button({ label: t("pwa.dismiss"), onClick: () => bar.replaceChildren() }));
-    },
-    onInstallAvailable: () => {
+      pwaSay(t("pwa.updateAvailable"), button({ label: t("pwa.refresh"), variant: "primary", onClick: () => pwa.applyUpdate() }), button({ label: t("pwa.dismiss"), onClick: clearPwaBar }));
+    }),
+    onInstallAvailable: () => setPwaBar(() => {
       const { t } = ctx.i18n;
-      say(t("pwa.install"), button({ label: t("pwa.install"), variant: "primary", onClick: async () => { await pwa.promptInstall(); bar.replaceChildren(); } }), button({ label: t("pwa.dismiss"), onClick: () => bar.replaceChildren() }));
-    },
+      pwaSay(t("pwa.installMsg"), button({ label: t("pwa.install"), variant: "primary", onClick: async () => { await pwa.promptInstall(); clearPwaBar(); } }), button({ label: t("pwa.dismiss"), onClick: clearPwaBar }));
+    }),
   });
   if (pwa.ios && !pwa.standalone) {
-    const { t } = ctx.i18n;
-    say(t("pwa.installIos"), button({ label: t("pwa.dismiss"), onClick: () => bar.replaceChildren() }));
+    setPwaBar(() => {
+      const { t } = ctx.i18n;
+      pwaSay(t("pwa.installIos"), button({ label: t("pwa.dismiss"), onClick: clearPwaBar }));
+    });
   }
 }
 

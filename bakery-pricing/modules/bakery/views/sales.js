@@ -57,7 +57,7 @@ export async function mountSales(ctx, root, param) {
     put(body, 
       h("div", { class: "kpi-grid" },
         kpi("kpi-sales", t("sales.sales"), f(s.paid.totalMinor), tn("sales.paidOrders", s.paid.count)),
-        kpi("kpi-profit", t("sales.profit"), f(s.paid.profitMinor), `${t("sales.cost")}: ${f(s.paid.costMinor)}`),
+        kpi("kpi-profit", t("sales.profit"), f(s.paid.profitMinor), ctx.i18n.colon(t("sales.cost"), f(s.paid.costMinor))),
         kpi("kpi-unpaid", t("sales.toCollect"), f(s.unpaid.balanceMinor), tn("sales.unpaid", s.unpaid.count)),
         kpi("kpi-deposits", t("sales.depositsHeld"), f(s.deposits.depositMinor), tn("sales.deposits", s.deposits.count))),
       h("p", { class: "field-hint", text: t("sales.ruleNote") }),
@@ -67,7 +67,7 @@ export async function mountSales(ctx, root, param) {
         { key: "total", label: t("doc.col.amount"), align: "num", render: (r) => f(r.totalMinor) },
       ], rows: [...s.byProduct, ...(s.paid.extrasMinor ? [{ name: t("sales.extras"), qty: null, totalMinor: s.paid.extrasMinor, extra: true }] : [])],
       footer: h("tr", { class: "is-total", id: "sales-products-total" }, h("th", { scope: "row", colspan: "2", text: t("sales.sales") }), h("td", { class: "num", text: f(s.paid.totalMinor) })) })) : h("div", { class: "empty card" }, h("h3", { text: t("sales.empty") }), h("p", { class: "muted", text: t("sales.emptyHint") })),
-      s.cancelled ? h("p", { class: "muted", text: `${t("sales.cancelled")}: ${s.cancelled}` }) : null);
+      s.cancelled ? h("p", { class: "muted", text: ctx.i18n.colon(t("sales.cancelled"), s.cancelled) }) : null);
   }
   async function reload() { data = await loadAll(ctx); paint(); }
   ctx.onExternalChange(reload);

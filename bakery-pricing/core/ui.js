@@ -53,6 +53,23 @@ export function add(el, ...children) { append(el, children); return el; }
 let uid = 0;
 export const nextId = (p = "id") => `${p}-${++uid}`;
 
+// Acik <dialog>'lar: ekran (rota) degisince HEPSI iptal sayilip kapanir (yoksa eski ekranin penceresi yeni ekranda kalir; geri donunce ikincisi ustune acilir).
+const openDialogs = new Set();
+export function trackDialog(dlg) {
+  openDialogs.add(dlg);
+  dlg.addEventListener("close", () => openDialogs.delete(dlg));
+  return dlg;
+}
+/** Acik tum pencereleri iptal ederek kapatir (onay: confirmed false; form: kaydedilmedi). Doner: kapatilan sayi. */
+export function closeAllDialogs() {
+  const list = [...openDialogs];
+  for (const dlg of list) {
+    openDialogs.delete(dlg);
+    try { dlg.close("cancel"); } catch { /* zaten kapali */ }
+  }
+  return list.length;
+}
+
 // exportAction: bu dugme yazdirir ya da dosya indirir; onizleme kipinde core/preview.js bunu kapatir.
 export function button({ label, variant = "secondary", type = "button", onClick, ariaLabel, disabled, id, exportAction = false, icon, glyph } = {}) {
   // icon: "back" | "prev" (metinden once) | "next" (sonra); yon simgesini CSS cizer ve RTL'de aynalar (metne ok karakteri yazilmaz)
@@ -238,6 +255,7 @@ export function confirmDialog({ title, message, confirmLabel, cancelLabel, dange
         )
       )
     );
+    trackDialog(dlg);
     dlg.addEventListener("close", () => {
       const confirmed = dlg.returnValue === "ok";
       const checked = box ? box.checked : false;

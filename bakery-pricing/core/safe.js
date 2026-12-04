@@ -58,6 +58,8 @@ function pointOf(ev) {
   return ev.detail > 0 && finite(ev.clientX) && finite(ev.clientY) ? { x: ev.clientX, y: ev.clientY } : null;
 }
 const nearLast = (p) => Boolean(p && lastPt && Date.now() - lastPt.t < QUIET_MS && Math.hypot(p.x - lastPt.x, p.y - lastPt.y) <= NEAR_PX);
+// Dogrulama hatasiyla biten form gonderimi yazma degildir: hata duzeltilip hemen yeniden basilirsa ikinci tik yutulmaz.
+export function forgetPointer() { lastPt = null; }
 // Onay penceresi dugmeleri: true ise bu tik ayni noktaya gelen ikinci tiktir (yutulmali).
 export const pointerQuiet = (ev) => nearLast(pointOf(ev));
 // Onay penceresi dugmesine yapilan (yutulmayan) tik de konumu kaydeder: pencere kapaninca ayni noktaya gelen ikinci tik yutulur.

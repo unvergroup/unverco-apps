@@ -204,7 +204,7 @@ function nudgeBox(ctx, n) {
   const { t, model } = ctx;
   return h("div", { class: "banner", id: "backupNudge" }, h("p", { text: n.daysAgo === null ? t("nudge.never") : ctx.tn("nudge.backup", n.daysAgo) }),
     h("div", { class: "row" },
-      btn(t("settings.backupNow"), { variant: "s", cls: "sm", id: "nudge-backup", onClick: () => ctx.backupNow({ includePhotos: true }) }),
+      btn(t("nudge.backupBtn"), { variant: "s", cls: "sm", id: "nudge-backup", onClick: () => ctx.backupNow({ includePhotos: true }) }),
       btn(t("nudge.later"), { variant: "g", cls: "sm", id: "nudge-later", onClick: async () => { await model.savePrefs({ backupNudgeSnoozedUntil: new Date(Date.now() + 86400000).toISOString() }); ctx.refresh(); } })));
 }
 

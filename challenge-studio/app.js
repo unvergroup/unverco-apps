@@ -4,12 +4,12 @@ import { downloadText, pickTextFile } from "./core/files.js";
 import { LANGS, createI18n, getMessages, loadMessages, matchLang } from "./core/i18n.js";
 import { inFrame } from "./core/frame.js";
 import { initPwa } from "./core/pwa.js";
-import { parseRoute } from "./core/route.js";
+import { keyOf, parseRoute } from "./core/route.js";
 import { errorKey } from "./core/safe.js";
 import { createSync } from "./core/sync.js";
 import { createDefaultAdapter, createStore, newRecordId } from "./core/store.js";
 import { checkForUpdate, updateNotice } from "./core/update.js";
-import { clearToasts, confirmDialog, h, toast } from "./core/ui.js";
+import { clearToasts, closeAllDialogs, confirmDialog, h, toast } from "./core/ui.js";
 import { createModel } from "./modules/challenges/model.js";
 import { localizeChallenge } from "./modules/challenges/logic/library.js";
 import { renderToday } from "./modules/challenges/today.js";
@@ -19,7 +19,7 @@ import { renderPhotos } from "./modules/challenges/photos.js";
 import { renderShare } from "./modules/challenges/share-screen.js";
 import { openDaySheet, openEditor, openSettings } from "./modules/challenges/dialogs.js";
 import { openCertificate, openPoster } from "./modules/challenges/print/dialogs.js";
-import { restoreToasts, runBackup } from "./modules/challenges/backup-flow.js";
+import { restoreToasts, runBackupOver } from "./modules/challenges/backup-flow.js";
 import { onDayComplete, onSheetCelebrate, showCelebration } from "./modules/challenges/celebrate.js";
 import { defaultEffects, markSvg, setEffects, watchMotion } from "./modules/challenges/fx.js";
 import { ic } from "./modules/challenges/ui.js";
@@ -106,6 +106,7 @@ async function main() {
       await loadMessages(l);
       i18n = createI18n({ lang: l });
       await model.savePrefs({ locale: l });
+      closeAllDialogs();
       applyLook(); renderNav(); render(true);
     },
     openSettings: (opener) => openSettings(ctx, opener),
@@ -116,7 +117,11 @@ async function main() {
     onDayComplete: (c, res, ring) => onDayComplete(ctx, c, res, ring),
     onSheetCelebrate: (c, res) => onSheetCelebrate(ctx, c, res),
 
-    backupNow: (opts) => runBackup({ model, t: (k, p) => i18n.t(k, p), confirm: (o) => ctx.confirm(o), download: downloadText, toast: (m, o) => ctx.toast(m, o), fail: (e) => ctx.fail(e), refresh: () => ctx.refresh() }, opts),
+    backupNow: (opts, opener) => {
+      const key = keyOf(parseRoute(location.hash));
+      return runBackupOver({ model, t: (k, p) => i18n.t(k, p), confirm: (o) => ctx.confirm(o), download: downloadText, toast: (m, o) => ctx.toast(m, o), fail: (e) => ctx.fail(e), refresh: () => ctx.refresh() }, opts,
+        { closeAll: () => closeAllDialogs(), reopen: () => { if (keyOf(parseRoute(location.hash)) === key) ctx.openSettings(opener ?? null); } });
+    },
     async restoreFlow() {
       try {
         const f = await pickTextFile(".json,application/json", MAX_BACKUP_BYTES);
@@ -132,22 +137,22 @@ async function main() {
         ctx.go("#/today"); ctx.refresh();
       } catch (e) { ctx.fail(e); }
     },
-    async addPhotoFor(c, date) {
+    async addPhotoFor(c, date, ask = ctx.confirm) {
       if (!model.photoStorage) { ctx.toast(i18n.t("photos.noStorage"), { kind: "warn" }); return; }
       const file = await pickImageFile();
       if (!file) return;
       try {
         let photo;
         try { photo = await fileToJpeg(file); } catch (e) { if (e && e.name === "PhotoError") { ctx.toast(i18n.t(e.code === "too_large" ? "msg.photoTooLarge" : "msg.photoUnreadable"), { kind: "error" }); return; } throw e; }
-        if (model.photosOf(c).some((p) => p.date === date) && !(await ctx.confirm({ title: i18n.t("photos.replaceTitle"), message: i18n.t("photos.replaceBody"), confirmLabel: i18n.t("photos.replace"), danger: false }))) return;
+        if (model.photosOf(c).some((p) => p.date === date) && !(await ask({ title: i18n.t("photos.replaceTitle"), message: i18n.t("photos.replaceBody"), confirmLabel: i18n.t("photos.replace"), danger: false }))) return;
         await model.addPhoto(c, date, photo);
         await model.persistOnce();
         ctx.toast(i18n.t("photos.saved"), { kind: "success" });
         ctx.refresh();
       } catch (e) { ctx.fail(e); }
     },
-    async removePhotoFor(c, p) {
-      if (!(await ctx.confirm({ title: i18n.t("photos.removeTitle"), message: i18n.t("photos.removeBody"), confirmLabel: i18n.t("common.delete"), danger: true }))) return;
+    async removePhotoFor(c, p, ask = ctx.confirm) {
+      if (!(await ask({ title: i18n.t("photos.removeTitle"), message: i18n.t("photos.removeBody"), confirmLabel: i18n.t("common.delete"), danger: true }))) return;
       try { await model.removePhoto(p.id); ctx.toast(i18n.t("photos.removed"), { kind: "success" }); ctx.refresh(); } catch (e) { ctx.fail(e); }
     },
   };
@@ -188,7 +193,8 @@ async function main() {
 
   function syncScrolled() { document.documentElement.classList.toggle("is-scrolled", (window.scrollY || document.documentElement.scrollTop || 0) > 4); }
   window.addEventListener("scroll", syncScrolled, { passive: true });
-  window.addEventListener("hashchange", () => { clearToasts(); if (route.name !== "c" && route.name !== "t") ctx.from = route.name === "settings" ? "today" : route.name; render(false); syncScrolled(); });
+  window.addEventListener("hashchange", () => { clearToasts(); if (keyOf(parseRoute(location.hash)) !== keyOf(route)) closeAllDialogs();
+    if (route.name !== "c" && route.name !== "t") ctx.from = route.name === "settings" ? "today" : route.name; render(false); syncScrolled(); });
   sync.subscribe(async () => { await model.load(); render(true); });
 
   const finishCeremony = async () => {
