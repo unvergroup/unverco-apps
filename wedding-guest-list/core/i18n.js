@@ -38,6 +38,7 @@ export const MESSAGES = {
     "demo.limit":
       "The demo allows up to {limit} entries here. You can still export your data. The full version has no limit.",
     "pwa.install": "Add to home screen",
+    "pwa.installText": "Add the app to your home screen to open it like any other app.",
     "pwa.installIos": "On iPhone or iPad: tap the Share button, then “Add to Home Screen”.",
     "pwa.updateAvailable": "A new version is available.",
     "pwa.refresh": "Refresh",
@@ -57,6 +58,7 @@ export const MESSAGES = {
     "settings.deleteText": "Everything saved in this app on this device will be erased. This cannot be undone.",
     "settings.deleted": "All data deleted.",
     "settings.version": "Version {version}",
+    "settings.copyright": "Copyright (c) 2026 UNVERCO. All rights reserved.",
     "settings.edition.demo": "Demo edition",
     "settings.edition.full": "Full edition",
     "settings.privacy": "Your guest list never leaves your device.",

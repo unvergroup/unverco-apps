@@ -12,7 +12,7 @@ import { errorKey } from "./core/safe.js";
 import { installClickGuard } from "./core/click-guard.js";
 import { createSync } from "./core/sync.js";
 import { checkForUpdate } from "./core/update.js";
-import { button, clearNotice, clearToasts, confirmDialog, createTabs, h, showNotice, toast } from "./core/ui.js";
+import { button, clearNotice, clearToasts, closeAllDialogs, confirmDialog, createTabs, h, showNotice, toast } from "./core/ui.js";
 import guests from "./modules/guests/index.js";
 
 // Urun modulleri buraya eklenir (README: "Yeni urun modulu").
@@ -41,6 +41,8 @@ async function main() {
   let reload = null; // acik ekranin, baska sekmede veri degisince cagrilacak yenileme islevi
   let missed = false; // ekran yuklenirken (reload bos) gelen dis degisiklik: ekran baglaninca bir kez yenilenir
   let runExternal = null;
+  let barState = null; // kurulum / guncelleme seridinin durumu: null | "update" | "install" | "ios"
+  let drawBar = () => {}; // PWA kurulunca atanir (dosyadan acilista serit yok)
 
   const applyTheme = () => {
     document.documentElement.dataset.theme = ctx.settings.theme;
@@ -69,10 +71,12 @@ async function main() {
         const focusId = document.activeElement && document.activeElement.id; // ayni denetime don
         const before = ctx.settings.locale;
         const saved = saveSettings(ls, settingsKey, next);
+        if (langOf(before) !== langOf(saved.locale)) { closeAllDialogs(); ctx.clearTransient(); } // no window / notice stays in the old language
         build(saved);
         if (langOf(before) !== langOf(saved.locale) && ctx.store) for (const m of modules) if (m.onLocaleChange) await m.onLocaleChange(ctx);
         renderNav();
         renderHeader();
+        drawBar(); // serit dil degisince yeni dilde yeniden cizilir
         await show(currentId);
         if (focusId) document.getElementById(focusId)?.focus();
       },
@@ -142,7 +146,7 @@ async function main() {
       ...modules.map((m) => ({ id: m.id, label: ctx.i18n.t(m.titleKey) })),
       { id: "settings", label: ctx.i18n.t("nav.settings") },
     ];
-    nav.replaceChildren(createTabs({ items, selected: currentId, label: ctx.i18n.t("nav.label"), onSelect: (id) => { ctx.clearTransient(); return show(id); } }).element);
+    nav.replaceChildren(createTabs({ items, selected: currentId, label: ctx.i18n.t("nav.label"), onSelect: (id) => { closeAllDialogs(); ctx.clearTransient(); return show(id); } }).element);
   };
 
   build(loadSettings(ls, settingsKey));
@@ -200,23 +204,24 @@ async function main() {
     return;
   }
 
-  // PWA: kurulum ve guncelleme bildirimleri
+  // PWA: kurulum ve guncelleme seridi. Serit bir DURUMdan cizilir (barState); dil degisince updateSettings ayni durumu yeni dilde yeniden cizer.
   const bar = document.getElementById("pwa-bar");
+  const clearBar = () => { barState = null; bar.replaceChildren(); };
   const say = (text, ...actions) => bar.replaceChildren(h("div", { class: "banner row", role: "status" }, h("span", { text }), ...actions));
-  const pwa = initPwa({
-    onUpdate: () => {
-      const { t } = ctx.i18n;
-      say(t("pwa.updateAvailable"), button({ label: t("pwa.refresh"), variant: "primary", onClick: () => pwa.applyUpdate() }), button({ label: t("pwa.dismiss"), onClick: () => bar.replaceChildren() }));
-    },
-    onInstallAvailable: () => {
-      const { t } = ctx.i18n;
-      say(t("pwa.install"), button({ label: t("pwa.install"), variant: "primary", onClick: async () => { await pwa.promptInstall(); bar.replaceChildren(); } }), button({ label: t("pwa.dismiss"), onClick: () => bar.replaceChildren() }));
-    },
-  });
-  if (pwa.ios && !pwa.standalone) {
+  let pwa = null;
+  drawBar = () => {
     const { t } = ctx.i18n;
-    say(t("pwa.installIos"), button({ label: t("pwa.dismiss"), onClick: () => bar.replaceChildren() }));
-  }
+    const dismiss = () => button({ label: t("pwa.dismiss"), onClick: clearBar });
+    if (barState === "update") say(t("pwa.updateAvailable"), button({ label: t("pwa.refresh"), variant: "primary", onClick: () => pwa.applyUpdate() }), dismiss());
+    else if (barState === "install") say(t("pwa.installText"), button({ label: t("pwa.install"), variant: "primary", onClick: async () => { await pwa.promptInstall(); clearBar(); } }), dismiss());
+    else if (barState === "ios") say(t("pwa.installIos"), dismiss());
+    else bar.replaceChildren();
+  };
+  pwa = initPwa({
+    onUpdate: () => { barState = "update"; drawBar(); },
+    onInstallAvailable: () => { barState = "install"; drawBar(); },
+  });
+  if (pwa.ios && !pwa.standalone) { barState = "ios"; drawBar(); }
 }
 
 main().catch((e) => {

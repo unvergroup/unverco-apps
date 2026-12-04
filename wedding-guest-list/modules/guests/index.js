@@ -2,13 +2,14 @@
 //   render(panel, env, params) -> Promise<{ onExternal?() } | void>
 // env = { ctx, t, store, edition, go(view, params) }. Print henuz bos durum gosterir; kendi gorevleri
 // ayni sozlesmeyle bu tabloya baglanir (VIEWS). Print (U6, U7) gercek gorunum; Caterer ve Changes bolumleri sonraki gorevlerde. Sozlesme: { id, titleKey, messages, render(container, ctx) }
-import { button, createTabs, h } from "../../core/ui.js";
+import { button, closeAllDialogs, createTabs, h } from "../../core/ui.js";
 import messages from "./messages.js";
 import config from "../../config.js";
 import { setRestorePreparer } from "../../core/backup.js";
 import { createEdition } from "../../core/edition.js";
 import { prepareRestore, relocalizeSample, repairSaved, sampleLabels, seedIfEmpty } from "./data.js";
 import { sampleLoadPlan } from "./logic/sample.js";
+import { setUnnamedLabel } from "./logic/names.js";
 import { plural } from "./parts.js";
 import { renderCheck } from "./view-check.js";
 import { renderGuests } from "./view-guests.js";
@@ -74,6 +75,7 @@ export default {
 
   async render(container, ctx) {
     const { t } = ctx.i18n;
+    setUnnamedLabel(t("guests.print.unnamed")); // "(unnamed guest)" kaydi arayuz dilinde gosterilir
     registerRestore();
     await repairOnOpen(ctx);
     await seedSample(ctx);
@@ -107,7 +109,7 @@ export default {
       items: NAMES.map((v) => ({ id: `view-${v}`, label: t(`guests.tab.${v}`) })),
       selected: `view-${lastView}`,
       label: t("guests.tabs.label"),
-      onSelect: (id) => { ctx.clearTransient(); const p = pending; pending = null; return showView(id.slice("view-".length), p ?? undefined); },
+      onSelect: (id) => { closeAllDialogs(); ctx.clearTransient(); const p = pending; pending = null; return showView(id.slice("view-".length), p ?? undefined); },
     });
     tabs.element.classList.add("planner-tabs");
     for (const b of tabs.element.querySelectorAll('[role="tab"]')) b.setAttribute("aria-controls", PANEL_ID);
