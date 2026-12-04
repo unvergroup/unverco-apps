@@ -1,7 +1,7 @@
 // Move-In Move-Out Report cevrimdisi onbellek. Surum config.js ile ayni olmali (tests/files.test.mjs denetler).
 // Strateji: once onbellek; yoksa ag; yalniz ayni kaynak GET istekleri. Uygulama hicbir yere veri gondermez.
 const PRODUCT = "unverco-move-report";
-const VERSION = "1.1.1";
+const VERSION = "1.1.2";
 const CACHE = PRODUCT + "-v" + VERSION;
 const PRECACHE = [
   "./",
