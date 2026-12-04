@@ -64,7 +64,7 @@ a { color: var(--accent-text); }
 .topbar .actions { display: flex; gap: 8px; }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .brand .appicon { width: 40px; height: 40px; border-radius: 11px; flex: none; }
-.brand .brandlogo { display: block; height: 22px; width: auto; } .sidebar .brand .brandlogo { height: 34px; max-width: 100%; }
+.brand .brandlogo { display: block; height: 22px; width: auto; } .sidebar .brand .brandlogo { height: 22px; max-width: 100%; }
 /* 360-480 px ust cubukta 16 px logo okunmuyordu (gorsel denetim 1.1.0): dar ekranda gizlenir, uygulama adi ve simgesi kalir. */
 @media (max-width: 480px) { .topbar .brand .brandlogo { display: none; } }
 .wordmark { display: block; font-weight: 800; font-size: 15px; letter-spacing: -.01em; white-space: nowrap; }
@@ -173,7 +173,7 @@ html:lang(zh) { text-wrap: pretty; }
 .meterrow, .keyrow { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--edge); flex-wrap: wrap; }
 .meterrow:first-of-type { margin-top: 10px; } .mr-icon { color: var(--accent-text); } .meterrow label { font-weight: 650; flex: 1 1 calc(100% - 40px); min-width: 0; overflow-wrap: break-word; }
 /* Sayac satiri her genislikte ve 6 dilde AYNI iki satirdir: 1) simge + ad (tam satir), 2) okuma + birim + foto + kamera (kamera ayri satira inmez). */
-.mr-input { display: flex; align-items: center; gap: 6px; flex: 1 1 150px; min-width: 0; } .mr-input .meter-input { flex: 1 1 auto; width: 100%; min-width: calc(15ch + 20px); max-width: 190px; padding-inline: 8px; font-size: 15px; font-variant-numeric: tabular-nums; text-align: right; } /* maxlength 14: 14 hane eksiksiz gorunur */ .unit { color: var(--text-2); font-size: 13px; min-width: 34px; } select.unit-select { width: auto; min-width: 88px; min-height: 44px; padding: 6px 36px 6px 8px; font-size: 14px; flex: none; } /* flex: none: satirda kuculup "C…" olmaz */
+.mr-input { display: flex; align-items: center; gap: 6px; flex: 1 1 150px; min-width: 0; } .mr-input .meter-input { flex: 1 1 auto; width: 100%; min-width: 72px; max-width: 190px; padding-inline: 8px; font-size: 15px; font-variant-numeric: tabular-nums; text-align: right; } /* maxlength 14: 14 hane eksiksiz gorunur */ .unit { color: var(--text-2); font-size: 13px; min-width: 34px; } select.unit-select { width: auto; min-width: 88px; min-height: 44px; padding: 6px 36px 6px 8px; font-size: 14px; flex: none; } /* flex: none: satirda kuculup "C…" olmaz */
 .lang-pick { margin-top: 18px; max-width: 320px; margin-inline: auto; text-align: start; }
 .keyrow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; font-weight: 600; } .keyrow > span { overflow-wrap: break-word; } .keyrow .stepper { justify-self: end; } /* sayac satiri gibi sabit iki satir: ustte ad (tam genislik, de bilesik sozcuk bolunmez), altta sagda sayac; her dilde ayni */ .stepper { display: flex; align-items: center; gap: 6px; } .stepval { min-width: 38px; text-align: center; font-size: 22px; font-weight: 800; }
 .signtiles { display: grid; gap: 12px; margin-top: 12px; } @media (min-width: 640px) { .signtiles { grid-template-columns: 1fr 1fr; } }
@@ -226,7 +226,7 @@ dialog.dlg { border: 1px solid var(--edge-hi); border-radius: 22px; background: 
 dialog.dlg.wide { width: min(820px, calc(100vw - 24px)); } dialog.dlg::backdrop { background: var(--scrim); backdrop-filter: blur(4px); }
 .dlg-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 14px 6px 20px; } .dlg-body { padding: 8px 20px 12px; overflow: auto; max-height: calc(100vh - 190px); }
 .dlg-foot { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; padding: 8px 20px 18px; } .grab { display: none; }
-@media (max-width: 599px) { dialog.dlg.sheet { margin: auto 0 0; width: 100%; max-width: 100%; border-radius: 22px 22px 0 0; } .grab { display: block; width: 44px; height: 5px; border-radius: 9px; background: var(--edge-hi); margin: 8px auto 0; } }
+@media (max-width: 599px) { dialog.dlg.sheet { margin: auto 0 0; width: 100vw; max-width: 100vw; border-radius: 22px 22px 0 0; } .grab { display: block; width: 44px; height: 5px; border-radius: 9px; background: var(--edge-hi); margin: 8px auto 0; } }
 .kindgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; } @media (min-width: 560px) { .kindgrid { grid-template-columns: repeat(3, 1fr); } }
 .kind { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 84px; border-radius: 16px; border: 1px solid var(--edge); background: var(--glass-2); color: var(--text-1); font: inherit; font-weight: 700; cursor: pointer; } .kind:hover { border-color: var(--accent); } .kind svg { color: var(--accent-text); }
 .sign-wrap { position: relative; margin-bottom: 12px; } .sign-canvas { width: 100%; aspect-ratio: 720 / 280; background: #fff; border-radius: 14px; touch-action: none; border: 2px dashed #b8c4dc; display: block; cursor: crosshair; }
