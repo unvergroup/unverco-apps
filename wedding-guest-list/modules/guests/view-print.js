@@ -9,7 +9,7 @@
 import { button, field, h, nextId, select } from "../../core/ui.js";
 import { needsFileDelivery, printDocument } from "../../core/print.js";
 import { deliverPdf, layoutToPdf } from "../../core/canvas-doc.js";
-import { liveMealId, PLAN_DEFAULTS } from "./logic/schema.js";
+import { liveMealId, PLAN_DEFAULTS, signTitleShown, signTitleStored } from "./logic/schema.js";
 import { resolveCard } from "./logic/cardlayout.js";
 import { catererSheet, missingMeals } from "./logic/counts.js";
 import { optionsOf, snapshotOf } from "./logic/printdiff.js";
@@ -64,6 +64,8 @@ export async function renderPrint(root, env, params = {}) {
   const { ctx, t, store, edition } = env;
   let data = await loadData(store);
   let plan = await loadPlan(store);
+  // The stored title stays the English default until the user types their own; the sign shows (and the field starts with) the current language's wording.
+  const titleOf = () => signTitleShown(plan.signTitle, t("guests.print.signTitle.default"));
   const attending = () => data.guests.some((g) => g.rsvp === "yes");
   const seated = () => signGroupsOf(data.guests, data.tables).length > 0;
   const S = {
@@ -127,7 +129,7 @@ export async function renderPrint(root, env, params = {}) {
   function signOutput() {
     const groups = signGroupsOf(data.guests, data.tables);
     const names = groups.reduce((n, g) => n + g.entries.length, 0);
-    const base = { title: plan.signTitle, couple: plan.coupleNames, date: plan.eventDate, groups, tableLabel, unnamed, demoText };
+    const base = { title: titleOf(), couple: plan.coupleNames, date: plan.eventDate, groups, tableLabel, unnamed, demoText };
     const measuring = (size) => {
       const el = buildSign({ ...base, size });
       printRoot.replaceChildren(el);
@@ -306,7 +308,7 @@ export async function renderPrint(root, env, params = {}) {
     const locale = ctx.i18n.locale;
     const off = { x: plan.offX100, y: plan.offY100 };
     if (S.output === "sign" && kind === "main") {
-      const o = { size: plan.signSize, title: plan.signTitle, couple: plan.coupleNames, date: plan.eventDate, groups: signGroupsOf(data.guests, data.tables),
+      const o = { size: plan.signSize, title: titleOf(), couple: plan.coupleNames, date: plan.eventDate, groups: signGroupsOf(data.guests, data.tables),
         tableLabel, unnamed, demoText, body: S.signFit?.body ?? 18, cols: S.signFit?.cols ?? 3 };
       return (measure) => fitSign(o, measure);
     }
@@ -416,11 +418,12 @@ export async function renderPrint(root, env, params = {}) {
         input.setError(problem);
         if (problem) S.invalid.add(key); else S.invalid.delete(key);
         if (problem) { syncButtons(); return; }
-        save({ [f]: text });
+        // Typing the current language's default wording back keeps the title "default" (it follows the language again).
+        save({ [f]: f === "signTitle" ? signTitleStored(text, t("guests.print.signTitle.default")) : text });
       });
     };
     const len = (s) => Array.from(s).length;
-    const title = field({ label: t("guests.print.signTitle"), value: plan.signTitle, autocomplete: "off" });
+    const title = field({ label: t("guests.print.signTitle"), value: titleOf(), autocomplete: "off" });
     validate("title", title, "signTitle", (s) => (s.trim() === "" ? t("guests.print.signTitle.empty") : len(s) > 40 ? t("guests.print.signTitle.long") : ""));
     const couple = field({ label: t("guests.print.couple"), value: plan.coupleNames, autocomplete: "off" });
     validate("couple", couple, "coupleNames", (s) => (len(s) > 60 ? t("guests.print.couple.long") : ""));

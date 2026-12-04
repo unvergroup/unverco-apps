@@ -1,4 +1,5 @@
 import { notePointer, pointerQuiet } from "./safe.js";
+import { applyStackRoles } from "./table-roles.js";
 // Kucuk arayuz yardimcilari. Kullanici verisi YALNIZ textContent / metin dugumu ile yazilir.
 // Bu dosyada HTML metni olarak yorumlanan hicbir yol yoktur; h() bu tur ozellikleri reddeder.
 
@@ -171,6 +172,19 @@ export function table({ caption, columns, rows, footer }) {
     )
   );
 }
+// Tablo kabina sigmiyorsa satirlar karta doner (.is-stacked, app.css): kelime ortasindan bolunme, kesik sutun ve gizli dugme olmaz.
+// ResizeObserver yerlesimden sonra, boyamadan once calisir; sinif gecici kaldirilip yeniden olculur.
+export function fitTable(wrap) {
+  const fit = () => {
+    wrap.classList.remove("is-stacked");
+    const stacked = wrap.clientWidth > 0 && wrap.scrollWidth > wrap.clientWidth + 1;
+    if (stacked) wrap.classList.add("is-stacked");
+    applyStackRoles(wrap, stacked); // kart gorunumunde tablo anlamini yitirir: ekran okuyucu icin ARIA rolleri
+  };
+  if (typeof ResizeObserver === "function") new ResizeObserver(fit).observe(wrap);
+  wrap.fitTable = fit;
+  return wrap;
+}
 const cellClass = (c) => [c.align === "num" ? "num" : "", c.narrowHide ? "narrow-hide" : "", c.actions ? "actions-col" : "", c.nowrap ? "nowrap" : ""].filter(Boolean).join(" ");
 
 export function emptyState({ title, text }) {
@@ -297,8 +311,15 @@ function pointerOrigin() {
 
 // The control the person just pressed (it may be redrawn a moment later: then its row / form neighbours are kept clear instead).
 let lastPressed = null;
+let lastPressedField = ""; // id of an input beside the pressed control ("" = none)
 if (typeof document !== "undefined") {
-  document.addEventListener("click", (e) => { lastPressed = e.target && e.target.closest ? e.target.closest("button, a, summary, [role=button]") : null; }, true);
+  document.addEventListener("click", (e) => {
+    lastPressed = e.target && e.target.closest ? e.target.closest("button, a, summary, [role=button]") : null;
+    // The press may redraw the whole view (the button is then a new node): remember the id of the field beside it to find the row again.
+    const grp = lastPressed ? lastPressed.closest(GROUP) : null;
+    const fld = grp ? grp.querySelector("input[id], select[id], textarea[id]") : null;
+    lastPressedField = fld ? fld.id : "";
+  }, true);
 }
 const GROUP = "form, .row, .field, .nudge, .chip";
 let clearQueued = false;
@@ -307,7 +328,8 @@ function keepClear() {
   if (!region || !region.children.length) return;
   const g = region.getBoundingClientRect();
   let need = 0;
-  for (const el of [document.activeElement, lastPressed]) {
+  const pressed = lastPressed && lastPressed.isConnected ? lastPressed : (lastPressedField ? document.getElementById(lastPressedField) : null);
+  for (const el of [document.activeElement, pressed]) {
     if (!el || el === document.body || !el.isConnected || region.contains(el)) continue;
     const box = el.closest ? el.closest(GROUP) : null;
     for (const node of box && box.getBoundingClientRect().height <= 200 ? [el, box] : [el]) {
@@ -355,6 +377,12 @@ function dropQuietToasts() {
   if (!region) return;
   for (const c of [...region.children]) if (c.dataset.kind === "success" || c.dataset.kind === "info") c.remove();
   syncToastSpace(region);
+}
+
+// The view or the language changed: any open window (<dialog>) closes (as a cancel) so none stays open in the old view / old language.
+export function closeAllDialogs() {
+  if (typeof document === "undefined") return;
+  for (const d of [...document.querySelectorAll("dialog[open]")]) d.close("cancel");
 }
 
 // The view changed: success / info notifications are done with; errors stay until they are closed.

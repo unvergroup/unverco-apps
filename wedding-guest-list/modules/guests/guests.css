@@ -312,7 +312,8 @@
 .stack-bottom { margin-bottom: var(--space-4); }
 .records > li { min-width: 0; max-width: 100%; }
 .record-group { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.records .btn { max-width: 100%; height: auto; white-space: normal; overflow-wrap: anywhere; text-align: start; padding-block: var(--space-1); }
+/* Kayit dugmesi tek satir (<= 48 px): uzun metin sonda "..." ile kisalir (ad once gorunur, grup ikincil); tam metin title ve aria-label'da. */
+.records .btn { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: start; }
 .checklist > li { min-width: 0; }
 .checklist h3 { flex-wrap: nowrap; align-items: baseline; } /* K3 tur 3: no wrap, the badge is a flex item beside the title and never drops to its own line */
 .checklist .check-title { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
@@ -356,3 +357,42 @@
 .steps { margin: 0; padding-left: 1.25rem; }
 .steps li + li { margin-top: var(--space-2); }
 .dialog-help { max-width: min(36rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); overflow: auto; }
+
+/* 1.1.1: satir dugmeleri (Edit / Delete) hicbir dilde ikinci satira kirilmaz (fr 768 px "Supprimer"): sutun dugmeye gore genisler */
+.data-table .actions-col .btn { white-space: nowrap; }
+
+/* 1.1.1 G1: Misafirler tablosu. Kisa deger hucreleri kelime ortasindan bolunmez (genel overflow-wrap:anywhere kok neden: sutun en kucuk genisligini
+   harf harf dusuruyordu); ad ve grup hucreleri yalniz tek basina sigmayan uzun sozcukte bolunur (break-word en kucuk genislige katilmaz sayilmaz:
+   kelime tam genislikte tutulur). Kabina sigmayan tablo karta doner (.is-stacked, core/ui.js fitTable). */
+.guest-table td { overflow-wrap: normal; }
+.guest-table td:nth-child(-n+2) { overflow-wrap: break-word; }
+.guest-table td * { overflow-wrap: inherit; } /* :lang(zh) { overflow-wrap:anywhere } alt ogelere dogrudan uygulanir ve en kucuk genisligi dusurur */
+:lang(zh) .guest-table td, :lang(zh) .guest-table td * { word-break: keep-all; } /* Cince terimler (三文鱼) harf grubu ortasindan bolunmez */
+@media (min-width: 561px) {
+  .table-wrap.is-stacked .data-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .table-wrap.is-stacked .data-table, .table-wrap.is-stacked .data-table tbody, .table-wrap.is-stacked .data-table tr, .table-wrap.is-stacked .data-table td { display: block; width: 100%; }
+  .table-wrap.is-stacked .data-table tr { border-bottom: 2px solid var(--border); padding: var(--space-2) 0; }
+  .table-wrap.is-stacked .data-table td { display: flex; flex-direction: column; align-items: stretch; gap: 0; border: 0; padding: var(--space-1) var(--space-3); }
+  .table-wrap.is-stacked .data-table td::before { content: attr(data-label); font-weight: 600; color: var(--muted); font-size: var(--fs-s); white-space: nowrap; }
+  .table-wrap.is-stacked .data-table td.actions-col::before, .table-wrap.is-stacked .guest-table td:first-child::before { content: none; }
+  .table-wrap.is-stacked .data-table td.cell-empty { display: none; }
+  .table-wrap.is-stacked .data-table td.nowrap { white-space: normal; }
+}
+
+/* 1.1.1 K5: Yemek secenekleri satiri. Ad + sayi tek blok (sayi alta dusmez), Yeniden adlandir / Sil birlikte ve daralmaz (flex:none);
+   sigmazsa iki dugme BIRLIKTE alt satira gecer. */
+.chip-meal { display: flex; align-items: center; gap: var(--space-2); flex: 1 1 auto; } /* auto taban: once dugmeler alta gecer, ad satirda bolunmez */
+.chip-meal .meal { min-width: 0; }
+.chip-count { flex: none; white-space: nowrap; }
+.chip-actions { display: flex; flex: none; flex-wrap: nowrap; gap: var(--space-2); margin-inline-start: auto; }
+.chip-actions .btn { flex: none; white-space: nowrap; }
+
+/* 1.1.1 K4: planlayici alt sekmeleri dar ekranda (345-360 px, es / fr / tr) tam sigsin: yan bosluk kisilir, son sekme kesilmez */
+@media (max-width: 560px) {
+  .planner-tabs .tab { padding: 0 var(--space-2); min-width: 0; }
+  .planner-tabs.tabs { gap: 0; }
+}
+/* Yemek secenekleri satiri: her genislikte ayni yerlesim (ad ustte, dugmeler altta); ayirici cizgi dugmeye degmez (Y-1). */
+.chip-stack { flex-direction: column; align-items: stretch; gap: var(--space-1); padding-block: var(--space-2); }
+.chip-stack .chip-name { flex: none; min-width: 0; }
+.chip-stack .chip-actions { margin-inline-start: 0; }

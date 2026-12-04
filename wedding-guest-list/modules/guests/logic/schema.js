@@ -35,6 +35,10 @@ export const PLAN_DEFAULTS = Object.freeze({
   signTitle: "Find Your Seat", coupleNames: "", eventDate: "", signSize: "18x24", signColumns: "auto", paper: "letter",
   cardPreset: "tent-3.5x2-letter4", offX100: 0, offY100: 0, showMealOnCards: false, keepParties: true,
 });
+// The sign title: the stored value stays the English default until the user types their own; what is shown / printed is then the wording of the
+// current language (`localDefault`). A custom title is kept as typed. Typing the current language's default back stores the default again.
+export const signTitleShown = (stored, localDefault) => (stored === PLAN_DEFAULTS.signTitle ? localDefault : stored);
+export const signTitleStored = (typed, localDefault) => (typed === localDefault ? PLAN_DEFAULTS.signTitle : typed);
 const CARD_PRESETS = ["tent-3.5x2-letter4", "diy-tent-letter4", "custom"];
 const CUSTOM_DEFAULTS = Object.freeze({
   paper: "letter", w100: 8890, h100: 10160, cols: 2, rows: 2, left100: 1905, top100: 3810, gapX100: 0, gapY100: 0, tent: true,

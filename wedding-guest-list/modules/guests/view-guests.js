@@ -1,6 +1,6 @@
 // Guests view (U2): count strip, meal options, "Attending, no meal", guest table (add / edit / delete, filter), sample data.
 // The import wizard (view-import.js) takes over this view while it is open. Text: messages.js. User text only via h() / textContent.
-import { button, confirmDialog, field, h, nextId, select } from "../../core/ui.js";
+import { button, confirmDialog, field, fitTable, h, nextId, select } from "../../core/ui.js";
 import { counts, missingMeals } from "./logic/counts.js";
 import { clampField } from "./logic/normalize.js";
 import { liveMealId, liveTableId } from "./logic/schema.js";
@@ -300,10 +300,11 @@ export async function renderGuests(root, env, params = {}) {
       queueMicrotask(() => f.input.focus());
       return h("li", { class: "chip" }, h("div", { class: "grow" }, f.element), save, sm(button({ label: t("common.cancel"), onClick: stop })));
     }
-    return h("li", { class: "chip" },
-      h("span", { class: "chip-name" }, mealWithMark(m), " ", h("span", { class: "muted", text: `${t("list.dotShort")}${used}` })),
-      keyed(sm(button({ label: t("guests.meal.rename"), ariaLabel: t("guests.meal.renameAria", { label: m.label }), onClick: () => { S.renaming = m.id; draw(); } })), `rename:${m.id}`),
-      keyed(sm(button({ label: t("common.delete"), ariaLabel: t("guests.meal.deleteAria", { label: m.label }), onClick: (e) => deleteMeal(m, e) })), `del-meal:${m.id}`));
+    return h("li", { class: "chip chip-stack" },
+      h("span", { class: "chip-name chip-meal" }, mealWithMark(m), h("span", { class: "muted chip-count", text: `${t("list.dotShort")}${used}` })),
+      h("span", { class: "chip-actions" },
+        keyed(sm(button({ label: t("guests.meal.rename"), ariaLabel: t("guests.meal.renameAria", { label: m.label }), onClick: () => { S.renaming = m.id; draw(); } })), `rename:${m.id}`),
+        keyed(sm(button({ label: t("common.delete"), ariaLabel: t("guests.meal.deleteAria", { label: m.label }), onClick: (e) => deleteMeal(m, e) })), `del-meal:${m.id}`)));
   }
 
   function mealsCard() {
@@ -374,10 +375,10 @@ export async function renderGuests(root, env, params = {}) {
     });
     S.target = null;
     const caption = t("guests.table.caption", { filter: t(`guests.filter.name.${S.filter}`), n: shown.length });
-    return h("div", { class: "table-wrap" }, h("table", { class: "data-table guest-table" },
+    return fitTable(h("div", { class: "table-wrap" }, h("table", { class: "data-table guest-table" },
       h("caption", { text: caption }),
       h("thead", {}, h("tr", {}, ["name", "party", "rsvp", "meal", "age", "table"].map((c) => h("th", { scope: "col", class: c === "party" || c === "age" ? "narrow-hide" : "", text: t(`guests.col.${c}`) })), h("th", { scope: "col" }, h("span", { class: "visually-hidden", text: t("guests.col.actions") })))),
-      h("tbody", {}, rows)));
+      h("tbody", {}, rows))));
   }
 
   function draw(focus) {

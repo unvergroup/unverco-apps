@@ -86,6 +86,7 @@ export async function renderCheck(root, env) {
     const goButton = (r) => {
       const b = button({ label: r.label, ariaLabel: t("guests.check.go", { label: r.label }), onClick: r.go });
       b.classList.add("btn-sm");
+      b.title = r.label; // one line with "..." when long (guests.css .records .btn): the full text stays in title and aria-label
       return b;
     };
     const item = (c) => {

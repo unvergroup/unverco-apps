@@ -25,8 +25,15 @@ const HAN_ONLY = /^\p{Script=Han}+$/u;
 
 // How a guest's name is written on screen and on paper. Han names run family name first and unspaced ("张" + "伟" -> "张伟"),
 // everything else is "first last". The fields keep their meaning (first = given name, last = family name); only the display differs.
+// A guest without a name is saved as "(unnamed guest)" (schema.js UNNAMED_GUEST); on screen and on paper it shows in the interface language
+// (setUnnamedLabel, set when the Planner draws). The saved value stays as it is.
+const RAW_UNNAMED = "(unnamed guest)";
+let unnamedLabel = RAW_UNNAMED;
+export function setUnnamedLabel(text) { unnamedLabel = String(text || RAW_UNNAMED); }
+
 export function displayName(first, last) {
   const f = String(first ?? "").trim(), l = String(last ?? "").trim();
+  if (f === RAW_UNNAMED && l === "") return unnamedLabel;
   if (f && l && HAN_ONLY.test(f) && HAN_ONLY.test(l)) return l + f;
   return [f, l].filter(Boolean).join(" ");
 }
