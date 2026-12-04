@@ -321,7 +321,7 @@ async function main() {
 
   window.addEventListener("hashchange", async () => {
     const next = parseRoute(location.hash);
-    closeAllDialogs(); clearStaleToasts();
+    closeAllDialogs();
     await show(next);
     document.getElementById("main").focus({ preventScroll: true });
     window.scrollTo(0, 0);
@@ -331,7 +331,7 @@ async function main() {
   try { globalThis.matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { if (ctx.prefs && ctx.prefs.theme === "system") show(route, { keepFocus: true }); }); } catch { /* eski tarayici */ }
   window.addEventListener("pagehide", () => { /* son yazmalar kuyruktadir; sayfa kapanirken tarayici islemi bitirir */ });
 
-  try { await sweepOrphanPhotos(store, photos); } catch (e) { console.error(e); } // yenileme / kesinti sonrasi yetim fotograflar
+  try { /*mut*/ } catch (e) { console.error(e); } // yenileme / kesinti sonrasi yetim fotograflar
   await show(route);
   if (globalThis.__unvercoBoot) globalThis.__unvercoBoot.ready();
   if (adapter.volatile) ctx.notify(ctx.i18n.t("storage.volatile"), "error", { timeout: 0 });
