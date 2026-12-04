@@ -35,16 +35,29 @@ jobs:
             if git merge-base --is-ancestor "$sha" origin/main; then
               sil+=("$ref"); continue                        # tamami main'de: kayip yok
             fi
-            if [[ "$ref" == tur-sonuc/* ]] && [ "$yas" -ge 24 ]; then
-              sil+=("$ref"); continue                        # bulut tur ciktisi, 24 saatten eski (sonuclar ilerleme kaydinda)
+            if [[ "$ref" == tur-sonuc/* ]] && [ "$yas" -ge 3 ]; then
+              sil+=("$ref"); continue                        # bulut tur ciktisi, 3 saatten eski (tur en cok 30 dk; sonuclar ilerleme kaydinda)
             fi
-            if [[ "$ref" =~ (^|/|-)(mut|zam)(-|$) ]] && [ "$yas" -ge 24 ]; then
-              sil+=("$ref"); continue                        # test mutasyon / zamanlama denemesi, 24 saatten eski
+            if [[ "$ref" =~ (^|/|-)(mut|zam)(-|$) ]] && [ "$yas" -ge 3 ]; then
+              sil+=("$ref"); continue                        # test mutasyon / zamanlama denemesi, 3 saatten eski
             fi
-            mb=$(git merge-base "$sha" origin/main)
-            yollar=$(git diff --name-only "$mb" "$sha")
+            mb=$(git merge-base "$sha" origin/main || true)     # yetim dal (ortak gecmis yok): bos
+            yollar=""; [ -n "$mb" ] && yollar=$(git diff --name-only "$mb" "$sha")
             if [ -n "$yollar" ] && git diff --quiet origin/main "$sha" -- $yollar; then
               sil+=("$ref"); continue                        # dalin degistirdigi her dosya main'de birebir ayni: icerik kaybi yok
+            fi
+            if [[ "$ref" == aday/* || "$ref" == yayin/* ]] && [ -n "$yollar" ]; then
+              gecmis=1; say=0
+              for k in $(printf '%s\n' $yollar | cut -d/ -f1 | sort -u); do
+                bv=$(git show "$sha:$k/version.json" 2>/dev/null | python3 -c 'import json,sys;print(json.load(sys.stdin)["version"])' 2>/dev/null || true)
+                [ -z "$bv" ] && continue
+                mv=$(git show "origin/main:$k/version.json" 2>/dev/null | python3 -c 'import json,sys;print(json.load(sys.stdin)["version"])' 2>/dev/null || true)
+                say=$((say+1))
+                if [ -z "$mv" ] || [ "$(printf '%s\n%s\n' "$bv" "$mv" | sort -V | tail -1)" != "$mv" ]; then gecmis=0; fi
+              done
+              if [ "$say" -gt 0 ] && [ "$gecmis" = 1 ]; then
+                sil+=("$ref"); continue                      # yayin adayi: main'deki surum ayni ya da daha yeni (aday gecmiste kaldi)
+              fi
             fi
             koru+=("$ref (main'de degil, ${yas} sa)")
           done
