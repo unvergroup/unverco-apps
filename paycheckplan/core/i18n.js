@@ -160,7 +160,8 @@ export function createI18n({ lang = "en", locale, currency, extra = {}, messages
   const formatCurrency = (minor, cur = currency) => {
     if (typeof minor !== "number" || !Number.isFinite(minor)) return "";
     const digits = currencyDigits(cur);
-    const n = Math.round(minor) / 10 ** digits;
+    const r = Math.round(minor);
+    const n = (r === 0 ? 0 : r) / 10 ** digits; // -0 ve -0.4 -> 0: "-$0.00" (eksi sifir) cikmaz
     const fr = { minimumFractionDigits: digits, maximumFractionDigits: digits };
     try {
       return isolate(new Intl.NumberFormat(intl, { style: "currency", currency: cur, ...fr }).format(n));
