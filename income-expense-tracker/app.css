@@ -420,7 +420,7 @@ h3 { letter-spacing: -.012em; }
 .screen-head h2 { margin: 0; font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2rem); }
 .biz-chip { margin: 0; padding: 2px var(--space-3); border: 1px solid var(--border); border-radius: 999px; font-weight: 600; max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .action-row { margin-block-end: var(--space-4); }
-.action-row .btn { flex: 1 1 10rem; }
+.action-row .btn { flex: 1 1 auto; } /* icerigi kadar; sigmayan dugme alt satira iner, metin 2 satira kirilmaz */
 .year-row { margin-block-end: var(--space-3); }
 .year-row > .field { flex: 0 1 12rem; }
 .is-income { color: var(--income); }
@@ -686,3 +686,6 @@ input[type="date"], input[type="time"], input[type="month"], input[type="week"],
 .qrtext { flex: 1 1 12rem; min-inline-size: 0; overflow-wrap: anywhere; }
 .qrscan { font-weight: 650; margin-block-end: var(--space-2); }
 .qraddr { font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
+
+/* 1.1.1: yazdirma belgesi (#print-root) ekranda HIC gorunmez; yalniz yazdirirken print.css gosterir. window.print() hemen donerse / afterprint gelmezse belge sayfanin altinda kalip yatay tasma yaratiyordu (360 px). */
+#print-root { display: none; }

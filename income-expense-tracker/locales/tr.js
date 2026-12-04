@@ -171,7 +171,7 @@ export default {
   "csv.signed": "Net (giderler eksi)",
   "csv.business": "İş",
 
-  "import.button": "Banka CSV'si içe aktar",
+  "import.button": "Banka CSV'si yükle",
   "import.title": "Banka ekstresi içe aktar (CSV)",
   "import.intro": "İnternet bankandan CSV ekstresi indir, sonra burada seç. Tarihin, açıklamanın ve tutarın hangi sütunlarda olduğunu sen belirlersin.",
   "import.privacy": "Dosya yalnızca bu cihazda okunur. Hiçbir şey yüklenmez.",
@@ -330,7 +330,7 @@ export default {
   "set.unit": "Mesafe birimi",
   "set.printing": "Yazdırma",
   "set.paper": "Kâğıt boyutu",
-  "set.paper.letter": "US Letter",
+  "set.paper.letter": "ABD Mektup (Letter)",
   "set.paper.a4": "A4",
   "set.brandMark": "Yazdırılan raporların altında küçük bir UNVERCO satırı göster",
   "set.brandMarkHint": "Varsayılan olarak kapalı. Raporlarda yalnızca işletme adın yer alır.",

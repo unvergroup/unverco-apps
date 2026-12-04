@@ -5,8 +5,8 @@ export default Object.freeze({
   demoLimits: Object.freeze({}),
   storagePrefix: "unvercoiet",
   fileSlug: "income-expense-tracker", // indirilen dosya adlarinda kullanilir (CSV, yedek, PDF); appId ic kimliktir
-  version: "1.1.0",
-  released: "2026-12-03", // surumun yayin tarihi (dist-web/version.json "date"; ayni girdi -> ayni bayt)
+  version: "1.1.1",
+  released: "2026-12-04", // surumun yayin tarihi (dist-web/version.json "date"; ayni girdi -> ayni bayt)
   schemaVersion: 1,
   preview: false,
   updateApp: "income-expense-tracker", // version.json "app" alani

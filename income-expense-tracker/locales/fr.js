@@ -84,7 +84,7 @@ export default {
   "dash.emptyTitle": "Commencez par une première saisie",
   "dash.emptyText": "Ajoutez une recette quand vous êtes payé et une dépense quand vous payez. Ou chargez des données d'exemple pour découvrir l'app.",
 
-  "sample.load": "Charger des données d'exemple",
+  "sample.load": "Charger un jeu d'exemple",
   "sample.hint": "Les données d'exemple sont inventées. Vous pourrez les retirer d'un geste.",
   "sample.loaded": "Données d'exemple chargées : {n} saisies.",
   "sample.remove": "Retirer les données d'exemple",
@@ -310,8 +310,8 @@ export default {
   "cat.intro": "Renommez une catégorie, masquez celles que vous n'utilisez pas ou ajoutez les vôtres. Des noms simples, pas des cases fiscales.",
   "cat.group.income": "Catégories de recettes",
   "cat.group.expense": "Catégories de dépenses",
-  "cat.add.income": "Ajouter une catégorie de recettes",
-  "cat.add.expense": "Ajouter une catégorie de dépenses",
+  "cat.add.income": "Ajouter une catégorie",
+  "cat.add.expense": "Ajouter une catégorie",
   "cat.name": "Nom de la catégorie",
   "cat.rename": "Renommer la catégorie",
   "cat.renameShort": "Renommer",
@@ -373,7 +373,7 @@ export default {
   "license.warranty": "L'app est fournie telle quelle. Vérifiez vos chiffres ; vous êtes responsable de vos registres et déclarations.",
   "about.trademarks": "UNVERCO est une marque déposée. Les autres noms appartiennent à leurs propriétaires.",
 
-  "backup.download": "Télécharger une sauvegarde",
+  "backup.download": "Exporter la sauvegarde",
   "backup.done": "Sauvegarde téléchargée.",
   "backup.never": "Vous n'avez pas encore sauvegardé. Téléchargez une sauvegarde pour ne jamais perdre vos données.",
   "backup.reminder": "Votre dernière sauvegarde date du {when}. Il est temps d'en faire une nouvelle.",

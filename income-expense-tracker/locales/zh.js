@@ -330,7 +330,7 @@ export default {
   "set.unit": "距离单位",
   "set.printing": "打印",
   "set.paper": "纸张大小",
-  "set.paper.letter": "US Letter",
+  "set.paper.letter": "美国信纸 (Letter)",
   "set.paper.a4": "A4",
   "set.brandMark": "在打印报表底部显示一行小小的 UNVERCO",
   "set.brandMarkHint": "默认关闭。你的报表只带有你的经营名称。",
