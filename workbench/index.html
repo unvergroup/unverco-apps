@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-V92cUk1bCuWSzsOVbvPfyl0hDdxp1IwXGMWE4b8lal8='; style-src 'sha256-E4phJg7YyJ0ANzS2ASMmPUSEE086Rdk3raoWwVGmIX8='; font-src data:; img-src 'self' data: blob:; connect-src https://unvergroup.github.io/unverco-apps/workbench/version.json; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tLCKJthiUII8F06PW90yS2G+3H4PyzTJHZqbyJ6lUn4='; style-src 'sha256-b+TURIBNTsD9MdxdyvfESUCiqabN6F9Em3V8tVkaTp8='; font-src data:; img-src 'self' data: blob:; connect-src https://unvergroup.github.io/unverco-apps/workbench/version.json; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
   <meta name="robots" content="noindex, nofollow">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -182,6 +182,7 @@ body:has(.home-hero) { --content: 72rem; }
 .tab { min-block-size: var(--tap); min-inline-size: var(--tap); padding: 0 var(--space-4); background: none; border: 0; border-block-end: 3px solid transparent; color: var(--muted); font: inherit; font-weight: 550; cursor: pointer; white-space: nowrap; border-radius: var(--r-s) var(--r-s) 0 0; }
 .tab { flex: none; }
 @media (max-width: 560px) { .tab { padding-inline: .625rem; } }
+@media (max-width: 430px) { .tabs { gap: 0; } .tab { padding-inline: .4rem; font-size: .875rem; } }
 .tab:hover { color: var(--text); background: var(--surface-2); }
 .tab[aria-selected="true"] { color: var(--text); border-block-end-color: var(--tool, var(--primary)); font-weight: 700; }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-l); padding: var(--space-4) var(--space-5); margin-block-end: var(--space-4); box-shadow: var(--shadow-1); }
@@ -249,7 +250,7 @@ p > .badge { white-space: normal; overflow-wrap: break-word; }
 .stat { position: relative; display: flex; flex-direction: column; gap: var(--space-1); min-inline-size: 0; padding: var(--space-3) var(--space-4); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-l); box-shadow: var(--shadow-1); overflow: hidden; }
 .stat::before { content: ""; position: absolute; inset-block-start: 0; inset-inline: 0; block-size: 3px; background: var(--tool, var(--primary)); opacity: .85; }
 .stat-label { color: var(--muted); font-size: .8125rem; font-weight: 600; line-height: 1.3; }
-.stat-value { font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; font-variant-numeric: tabular-nums lining-nums; overflow-wrap: anywhere; }
+.stat-value { font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; overflow-wrap: normal; }
 .stat-grid > .stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
 @media (min-width: 640px) {
   .stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); }
@@ -266,7 +267,45 @@ p > .badge { white-space: normal; overflow-wrap: break-word; }
 .data-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .data-table th, .data-table .nowrap, .row > .nowrap { white-space: nowrap; overflow-wrap: normal; }
 .data-table td > .btn { min-block-size: 38px; padding-block: var(--space-1); }
+.data-table th, .data-table td { overflow-wrap: break-word; }
+.data-table td .btn { white-space: nowrap; hyphens: manual; overflow-wrap: normal; }
 .data-table tfoot th, .data-table tfoot td { background: var(--surface-2); font-weight: 650; border-block-start: 1px solid var(--border); }
+.deals-table td.deal-brand { min-inline-size: 8rem; overflow-wrap: break-word; }
+.deals-table td .btn { white-space: nowrap; hyphens: manual; overflow-wrap: normal; }
+.deals-table th, .deals-table td { padding-inline: var(--space-2); }
+.deals-table td.deal-status select { max-inline-size: 11rem; }
+.deals-table .deal-actions { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-1); }
+@media (max-width: 1099px) {
+  .data-table.deals-table thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .data-table.deals-table, .data-table.deals-table tbody, .data-table.deals-table tr, .data-table.deals-table td { display: block; inline-size: 100%; }
+  .data-table.deals-table tr { border-block-end: 1px solid var(--border); padding: var(--space-2) 0; }
+  .data-table.deals-table tbody tr:last-child { border-block-end: 0; }
+  .data-table.deals-table tbody tr:hover > * { background: none; }
+  .data-table.deals-table td { display: flex; flex-direction: column; align-items: stretch; gap: 0; border: 0; padding: var(--space-1) var(--space-4); text-align: start; white-space: normal; }
+  .data-table.deals-table td::before { content: attr(data-label); font-weight: 600; color: var(--muted); font-size: var(--fs-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .data-table.deals-table td.num { text-align: start; }
+  .data-table.deals-table td.cell-empty { display: none; }
+  .deals-table .deal-actions { flex-direction: row; flex-wrap: wrap; }
+  .deals-table td.deal-brand { min-inline-size: 0; }
+}
+.table-wrap.is-stacked .data-table thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+.table-wrap.is-stacked .data-table, .table-wrap.is-stacked .data-table tbody, .table-wrap.is-stacked .data-table tfoot, .table-wrap.is-stacked .data-table tr, .table-wrap.is-stacked .data-table td { display: block; inline-size: 100%; }
+.table-wrap.is-stacked .data-table tr { border-block-end: 1px solid var(--border); padding: var(--space-2) 0; }
+.table-wrap.is-stacked .data-table tbody tr:last-child { border-block-end: 0; }
+.table-wrap.is-stacked .data-table tbody tr:hover > * { background: none; }
+.table-wrap.is-stacked .data-table td { display: flex; flex-direction: column; align-items: stretch; gap: 0; border: 0; padding: var(--space-1) var(--space-4); text-align: start; }
+.table-wrap.is-stacked .data-table td::before { content: attr(data-label); font-weight: 600; color: var(--muted); font-size: var(--fs-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.table-wrap.is-stacked .data-table td.actions-col::before { content: none; }
+.table-wrap.is-stacked .data-table td.num { text-align: start; }
+.table-wrap.is-stacked .data-table td.nowrap, .table-wrap.is-stacked .data-table th, .table-wrap.is-stacked .data-table th.nowrap { white-space: normal; }
+.table-wrap.is-stacked .data-table thead { display: block; }
+.table-wrap.is-stacked .data-table thead tr { display: block; padding: 0; }
+.table-wrap.is-stacked .data-table thead th { display: block; padding: 0; border: 0; }
+.table-wrap.is-stacked .data-table tfoot th { display: block; padding: var(--space-1) var(--space-4); }
+.table-wrap.is-stacked .data-table tfoot td:empty { display: none; }
+.table-wrap.is-stacked .data-table td.cell-empty { display: none; }
+.table-wrap.is-stacked .data-table td.actions-col::before { content: none; }
+.table-wrap.is-stacked .data-table td .row, .table-wrap.is-stacked .data-table .deal-actions { flex-direction: row; flex-wrap: wrap; }
 .empty { text-align: center; padding: var(--space-6) var(--space-5); background: var(--surface); border: 1.5px dashed var(--border-strong); border-radius: var(--r-l); }
 .empty::before {
   content: ""; display: block; inline-size: 3rem; block-size: 3rem; margin: 0 auto var(--space-3); border-radius: 12px;
@@ -412,7 +451,7 @@ html { scroll-padding-bottom: var(--toast-space, 0px); }
 .doc-contact p { margin: 0; color: var(--muted); font-size: var(--fs-s); line-height: 1.5; }
 .doc-num { white-space: nowrap; overflow-wrap: normal; }
 .data-table td.nowrap .btn { white-space: nowrap; overflow-wrap: normal; }
-.doc-title { font-family: var(--font-display); font-size: 1.375rem; font-weight: 650; margin: 0 0 var(--space-3); font-variant-numeric: lining-nums; }
+.doc-title { font-family: var(--font-display); font-size: 1.375rem; font-weight: 650; margin: 0 0 var(--space-3); font-variant-numeric: lining-nums; overflow-wrap: normal; }
 .doc-body h3 { margin: var(--space-5) 0 var(--space-2); font-size: .8125rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .doc-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--space-2) var(--space-5); margin: 0 0 var(--space-5); font-size: var(--fs-s); }
 .doc-meta p { margin: 0; }
@@ -474,10 +513,10 @@ td.week-cell { vertical-align: top; }
 .week-cell .week-add:hover:not(:disabled) { background: var(--surface-2); border-color: var(--border-strong); color: var(--text); }
 .week-cell .btn.week-flag, .week-flag { border-color: var(--warn); background: var(--warn-bg); color: var(--warn-text); font-weight: 700; box-shadow: inset 3px 0 0 var(--warn); }
 .week-flag:hover:not(:disabled) { background: var(--warn-bg); }
-.week-grid .data-table th[scope="row"] { white-space: nowrap; background: var(--surface-2); font-size: .875rem; line-height: 1.35; }
+.week-grid .data-table th[scope="row"] { white-space: normal; overflow-wrap: anywhere; min-inline-size: 7rem; max-inline-size: 11rem; background: var(--surface-2); font-size: .875rem; line-height: 1.35; }
 .week-grid .data-table tbody tr:hover > * { background: none; }
 .week-grid .data-table tbody tr:hover > th[scope="row"] { background: var(--surface-2); }
-@media (max-width: 560px) {
+@media (max-width: 899px) {
   div.week-cell .btn { inline-size: auto; flex: 1 1 auto; }
 }
 @media (max-width: 560px) {
@@ -509,6 +548,7 @@ td.week-cell { min-inline-size: 5.5rem; }
 .doc-landscape .doc-table td { font-size: .75rem; white-space: nowrap; }
 .doc-landscape .doc-table thead th { text-transform: none; letter-spacing: 0; font-size: .75rem; }
 @media (max-width: 560px) { .doc-landscape .doc-table td { white-space: normal; } }
+@media screen { .doc-preview .doc-landscape .doc-table { min-inline-size: 60rem; } .doc-preview .doc-landscape .doc-table th { white-space: normal; } }
 [dir="rtl"] :is(.doc-contact, .doc-meta, .doc-notes) p { unicode-bidi: plaintext; text-align: right; }
 @media (max-width: 430px) {
   .app-header { padding-inline: .625rem; }
@@ -521,9 +561,9 @@ td.week-cell { min-inline-size: 5.5rem; }
   [dir="rtl"] .app-header .lang-select { padding-inline: .5rem 1.5rem; background-position: 8px 52%, 13px 52%; }
 }
 #home-btn[hidden] ~ h1 { flex: 1 0 auto; }
+@media (max-width: 340px) { .doc-table th, .doc-table th.num { overflow-wrap: anywhere; } }
 @media (max-width: 360px) {
   .doc-preview, .doc-preview.card { padding-inline: .5rem; }
-  .doc-table th, .doc-table th.num { overflow-wrap: anywhere; }
   .doc-table { font-size: .6875rem; }
   .doc-table th, .doc-table td { padding: .25rem .2rem; }
   .doc-table thead th { font-size: .5625rem; }
@@ -561,6 +601,14 @@ input[type="date"], input[type="time"], input[type="month"], input[type="week"],
 .qrscan { margin: 0 0 var(--space-2); font-weight: 600; }
 .qrtext p.small { margin: 0 0 var(--space-1); }
 .qraddr { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; unicode-bidi: isolate; direction: ltr; display: inline-block; }
+:lang(zh) :is(.stat-label, .stat-value, .badge, .btn, .tab, .week-grid th, .week-grid td, .doc-table th, .data-table th, .doc-title, .li-total, dt) { word-break: keep-all; overflow-wrap: break-word; }
+.tpl-list { list-style: none; margin: 0; padding: 0; }
+.tpl-item { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-2); border-block-end: 1px solid var(--border); }
+.tpl-item:last-child { border-block-end: 0; }
+.tpl-text { flex: 1 1 auto; min-inline-size: 0; overflow-wrap: break-word; }
+.tpl-item .btn { flex: none; }
+h1, h2, h3 { overflow-wrap: break-word; }
+.module-root > h2:first-child > .h2-text { min-inline-size: 0; }
 
 @media print {
 @page { size: auto; margin: 0; }
@@ -700,6 +748,7 @@ const __default = {
   "demo.badge": "النسخة التجريبية: {count} من {limit}",
   "demo.limit": "تسمح النسخة التجريبية بما يصل إلى {limit} إدخالات هنا. يمكنك مع ذلك تصدير بياناتك. النسخة الكاملة بلا حد.",
   "pwa.install": "إضافة إلى الشاشة الرئيسية",
+  "pwa.installBody": "افتح هذا التطبيق من الشاشة الرئيسية مثل أي تطبيق آخر.",
   "pwa.installIos": "على iPhone أو iPad: اضغط على زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».",
   "pwa.updateAvailable": "يتوفر إصدار جديد.",
   "pwa.refresh": "تحديث",
@@ -769,6 +818,7 @@ const __default = {
   "lineitems.nameRequired": "أدخل وصفًا.",
   "lineitems.qtyInvalid": "أدخل كمية أكبر من صفر.",
   "lineitems.priceInvalid": "أدخل سعرًا صالحًا.",
+  "lineitems.tooLarge": "المبلغ كبير جدًا",
   "lineitems.taxInvalid": "أدخل نسبة ضريبة من 0 إلى 100.",
   "lineitems.noLines": "أضف بندًا واحدًا على الأقل.",
 
@@ -1513,6 +1563,7 @@ const __default = {
   "demo.badge": "Demo: {count} von {limit} verwendet",
   "demo.limit": "Die Demo erlaubt hier bis zu {limit} Einträge. Ihre Daten können Sie weiterhin exportieren. Die Vollversion hat keine Begrenzung.",
   "pwa.install": "Zum Startbildschirm",
+  "pwa.installBody": "Öffnen Sie diese App wie jede andere direkt vom Startbildschirm.",
   "pwa.installIos": "Auf dem iPhone oder iPad: Tippen Sie auf „Teilen“ und dann auf „Zum Home-Bildschirm“.",
   "pwa.updateAvailable": "Eine neue Version ist verfügbar.",
   "pwa.refresh": "Aktualisieren",
@@ -1533,7 +1584,7 @@ const __default = {
   "settings.theme.dark": "Dunkel",
   "settings.data": "Ihre Daten",
   "settings.backup": "Daten sichern",
-  "settings.restore": "Aus Sicherung wiederherstellen",
+  "settings.restore": "Sicherung einspielen",
   "settings.deleteAll": "Alle Daten löschen",
   "settings.deleteTitle": "Alle Daten löschen?",
   "settings.deleteText": "Alles, was in dieser App auf diesem Gerät gespeichert ist, wird gelöscht. Das lässt sich nicht rückgängig machen.",
@@ -1566,7 +1617,7 @@ const __default = {
   "print.button": "Drucken / Als PDF speichern",
   "print.error": "Das Drucken konnte nicht gestartet werden. Bitte versuchen Sie es erneut.",
   "print.standaloneTitle": "Drucken aus der Home-Bildschirm-App",
-  "print.standaloneBody": "Die Home-Bildschirm-App des iPhone kann das Druckfenster nicht öffnen (eine iOS-Grenze). So drucken Sie: Wählen Sie in den Einstellungen „Daten sichern“, öffnen Sie dieselbe Adresse in Safari, wählen Sie „Aus Sicherung wiederherstellen“ und drucken Sie dort.",
+  "print.standaloneBody": "Die Home-Bildschirm-App des iPhone kann das Druckfenster nicht öffnen (eine iOS-Grenze). So drucken Sie: Wählen Sie in den Einstellungen „Daten sichern“, öffnen Sie dieselbe Adresse in Safari, wählen Sie „Sicherung einspielen“ und drucken Sie dort.",
 
   "lineitems.group": "Position {n}",
   "lineitems.name": "Beschreibung",
@@ -1582,6 +1633,7 @@ const __default = {
   "lineitems.nameRequired": "Geben Sie eine Beschreibung ein.",
   "lineitems.qtyInvalid": "Geben Sie eine Menge über null ein.",
   "lineitems.priceInvalid": "Geben Sie einen gültigen Preis ein.",
+  "lineitems.tooLarge": "Betrag zu groß",
   "lineitems.taxInvalid": "Geben Sie einen Steuersatz von 0 bis 100 ein.",
   "lineitems.noLines": "Fügen Sie mindestens eine Position hinzu.",
 
@@ -1737,7 +1789,7 @@ const __default = {
   "quotes.newQuote": "Neues Angebot",
   "quotes.newInvoice": "Neue Rechnung",
   "quotes.clients": "Kunden",
-  "quotes.exportCsv": "CSV laden",
+  "quotes.exportCsv": "CSV exportieren",
   "quotes.back": "Zurück zur Liste",
 
   "quotes.filter.type": "Art",
@@ -2326,6 +2378,7 @@ const __default = {
   "demo.badge": "Demo: {count} of {limit} used",
   "demo.limit": "The demo allows up to {limit} entries here. You can still export your data. The full version has no limit.",
   "pwa.install": "Add to home screen",
+  "pwa.installBody": "Open this app like any other app from your home screen.",
   "pwa.installIos": "On iPhone or iPad: tap the Share button, then “Add to Home Screen”.",
   "pwa.updateAvailable": "A new version is available.",
   "pwa.refresh": "Refresh",
@@ -2395,6 +2448,7 @@ const __default = {
   "lineitems.nameRequired": "Enter a description.",
   "lineitems.qtyInvalid": "Enter a quantity above zero.",
   "lineitems.priceInvalid": "Enter a valid price.",
+  "lineitems.tooLarge": "Amount too large",
   "lineitems.taxInvalid": "Enter a tax rate from 0 to 100.",
   "lineitems.noLines": "Add at least one line.",
 
@@ -3139,6 +3193,7 @@ const __default = {
   "demo.badge": "Demo: {count} de {limit} usados",
   "demo.limit": "La demo permite hasta {limit} registros aquí. Aún puede exportar sus datos. La versión completa no tiene límite.",
   "pwa.install": "Agregar a la pantalla de inicio",
+  "pwa.installBody": "Abra esta aplicación desde su pantalla de inicio, como cualquier otra.",
   "pwa.installIos": "En iPhone o iPad: toque el botón Compartir y luego “Agregar a pantalla de inicio”.",
   "pwa.updateAvailable": "Hay una nueva versión disponible.",
   "pwa.refresh": "Actualizar",
@@ -3208,6 +3263,7 @@ const __default = {
   "lineitems.nameRequired": "Ingrese una descripción.",
   "lineitems.qtyInvalid": "Ingrese una cantidad mayor que cero.",
   "lineitems.priceInvalid": "Ingrese un precio válido.",
+  "lineitems.tooLarge": "Importe demasiado grande",
   "lineitems.taxInvalid": "Ingrese una tasa de impuesto de 0 a 100.",
   "lineitems.noLines": "Agregue al menos una línea.",
 
@@ -3952,6 +4008,7 @@ const __default = {
   "demo.badge": "Démo : {count} sur {limit} utilisés",
   "demo.limit": "La démo autorise jusqu’à {limit} entrées ici. Vous pouvez toujours exporter vos données. La version complète est sans limite.",
   "pwa.install": "Ajouter à l’écran d’accueil",
+  "pwa.installBody": "Ouvrez cette application depuis votre écran d’accueil, comme n’importe quelle autre.",
   "pwa.installIos": "Sur iPhone ou iPad : touchez le bouton Partager, puis « Sur l’écran d’accueil ».",
   "pwa.updateAvailable": "Une nouvelle version est disponible.",
   "pwa.refresh": "Actualiser",
@@ -3973,7 +4030,7 @@ const __default = {
   "settings.data": "Vos données",
   "settings.backup": "Sauvegarder les données",
   "settings.restore": "Restaurer une sauvegarde",
-  "settings.deleteAll": "Supprimer toutes les données",
+  "settings.deleteAll": "Effacer les données",
   "settings.deleteTitle": "Supprimer toutes les données ?",
   "settings.deleteText": "Tout ce qui est enregistré dans cette application sur cet appareil sera effacé. Cette action est irréversible.",
   "settings.deleted": "Toutes les données ont été supprimées.",
@@ -4021,6 +4078,7 @@ const __default = {
   "lineitems.nameRequired": "Saisissez une désignation.",
   "lineitems.qtyInvalid": "Saisissez une quantité supérieure à zéro.",
   "lineitems.priceInvalid": "Saisissez un prix valide.",
+  "lineitems.tooLarge": "Montant trop élevé",
   "lineitems.taxInvalid": "Saisissez un taux de taxe entre 0 et 100.",
   "lineitems.noLines": "Ajoutez au moins une ligne.",
 
@@ -4551,7 +4609,7 @@ const __default = {
 
   "shifts.preview.title": "Aperçu avant impression",
   "shifts.preview.schedule": "Planning hebdomadaire",
-  "shifts.preview.manager": "Synthèse pour le responsable",
+  "shifts.preview.manager": "Synthèse responsable",
 
   "shifts.doc.schedule": "Planning hebdomadaire",
   "shifts.doc.manager": "Synthèse pour le responsable : planning hebdomadaire et coût de personnel",
@@ -4765,6 +4823,7 @@ const __default = {
   "demo.badge": "डेमो: {limit} में से {count} इस्तेमाल हुए",
   "demo.limit": "डेमो में यहाँ अधिकतम {limit} प्रविष्टियाँ हो सकती हैं। आप अपना डेटा फिर भी एक्सपोर्ट कर सकते हैं। पूरे संस्करण में कोई सीमा नहीं है।",
   "pwa.install": "होम स्क्रीन पर जोड़ें",
+  "pwa.installBody": "इस ऐप को होम स्क्रीन से किसी भी दूसरे ऐप की तरह खोलें।",
   "pwa.installIos": "iPhone या iPad पर: शेयर बटन दबाएँ, फिर “Add to Home Screen” चुनें।",
   "pwa.updateAvailable": "नया संस्करण उपलब्ध है।",
   "pwa.refresh": "रीफ़्रेश करें",
@@ -4834,6 +4893,7 @@ const __default = {
   "lineitems.nameRequired": "विवरण लिखें।",
   "lineitems.qtyInvalid": "शून्य से ज़्यादा मात्रा लिखें।",
   "lineitems.priceInvalid": "सही मूल्य लिखें।",
+  "lineitems.tooLarge": "राशि बहुत बड़ी है",
   "lineitems.taxInvalid": "0 से 100 के बीच कर दर लिखें।",
   "lineitems.noLines": "कम से कम एक पंक्ति जोड़ें।",
 
@@ -5578,6 +5638,7 @@ const __default = {
   "demo.badge": "デモ版: {count}/{limit}件を使用中",
   "demo.limit": "デモ版では、ここに登録できるのは{limit}件までです。データの書き出しは引き続きご利用いただけます。製品版には件数の上限はありません。",
   "pwa.install": "ホーム画面に追加",
+  "pwa.installBody": "ホーム画面から、ほかのアプリと同じようにこのアプリを開けます。",
   "pwa.installIos": "iPhoneまたはiPadでは、共有ボタンをタップし、「ホーム画面に追加」を選んでください。",
   "pwa.updateAvailable": "新しいバージョンがあります。",
   "pwa.refresh": "更新",
@@ -5647,6 +5708,7 @@ const __default = {
   "lineitems.nameRequired": "品名を入力してください。",
   "lineitems.qtyInvalid": "0より大きい数量を入力してください。",
   "lineitems.priceInvalid": "有効な価格を入力してください。",
+  "lineitems.tooLarge": "金額が大きすぎます",
   "lineitems.taxInvalid": "税率を0から100の範囲で入力してください。",
   "lineitems.noLines": "少なくとも1行追加してください。",
 
@@ -6391,6 +6453,7 @@ const __default = {
   "demo.badge": "Demonstração: {count} de {limit} usados",
   "demo.limit": "A demonstração permite até {limit} registros aqui. Você ainda pode exportar seus dados. A versão completa não tem limite.",
   "pwa.install": "Adicionar à tela inicial",
+  "pwa.installBody": "Abra este aplicativo direto da tela inicial, como qualquer outro.",
   "pwa.installIos": "No iPhone ou iPad: toque no botão Compartilhar e depois em “Adicionar à Tela de Início”.",
   "pwa.updateAvailable": "Há uma nova versão disponível.",
   "pwa.refresh": "Atualizar",
@@ -6460,6 +6523,7 @@ const __default = {
   "lineitems.nameRequired": "Informe uma descrição.",
   "lineitems.qtyInvalid": "Informe uma quantidade maior que zero.",
   "lineitems.priceInvalid": "Informe um preço válido.",
+  "lineitems.tooLarge": "Valor muito grande",
   "lineitems.taxInvalid": "Informe uma alíquota de 0 a 100.",
   "lineitems.noLines": "Adicione pelo menos um item.",
 
@@ -7204,6 +7268,7 @@ const __default = {
   "demo.badge": "Demo: {limit} kayıttan {count} tanesi kullanıldı",
   "demo.limit": "Demo sürümü burada en çok {limit} kayda izin verir. Verilerinizi yine de dışa aktarabilirsiniz. Tam sürümde sınır yoktur.",
   "pwa.install": "Ana ekrana ekle",
+  "pwa.installBody": "Bu uygulamayı ana ekranınızdan, diğer uygulamalar gibi açın.",
   "pwa.installIos": "iPhone veya iPad'de: Paylaş düğmesine, ardından “Ana Ekrana Ekle”ye dokunun.",
   "pwa.updateAvailable": "Yeni bir sürüm var.",
   "pwa.refresh": "Yenile",
@@ -7273,6 +7338,7 @@ const __default = {
   "lineitems.nameRequired": "Bir açıklama yazın.",
   "lineitems.qtyInvalid": "Sıfırdan büyük bir miktar girin.",
   "lineitems.priceInvalid": "Geçerli bir fiyat girin.",
+  "lineitems.tooLarge": "Tutar çok büyük",
   "lineitems.taxInvalid": "0 ile 100 arasında bir vergi oranı girin.",
   "lineitems.noLines": "En az bir satır ekleyin.",
 
@@ -7908,7 +7974,7 @@ const __default = {
 
   "settings.licenses": "Lisanslar / Hakkında",
   "settings.licenseToolTitle": "Bu araç",
-  "settings.licenseToolText": "Uygulamayı kendi işiniz için kullanın; uygulama dosyasının kendisini yeniden satamaz, paylaşamaz ya da dağıtamazsınız. Olduğu gibi (\"as is\") sunulur.",
+  "settings.licenseToolText": "Uygulamayı kendi işiniz için kullanın; uygulama dosyasının kendisini yeniden satamaz, paylaşamaz ya da dağıtamazsınız. Olduğu gibi sunulur.",
   "settings.licenseFontTitle": "Lora yazı tipi",
   "settings.licenseFontText": "Lora yazı tipi SIL Open Font License kapsamında pakete dahildir.",
   "settings.licenseFull": "Lisansların tam metinleri LICENSES.txt dosyasındadır.",
@@ -8017,6 +8083,7 @@ const __default = {
   "demo.badge": "演示版：已用 {count} / {limit}",
   "demo.limit": "演示版在此最多允许 {limit} 条记录。您仍然可以导出数据。完整版没有限制。",
   "pwa.install": "添加到主屏幕",
+  "pwa.installBody": "像其他应用一样，从主屏幕打开此应用。",
   "pwa.installIos": "在 iPhone 或 iPad 上：点按“分享”按钮，然后选择“添加到主屏幕”。",
   "pwa.updateAvailable": "有新版本可用。",
   "pwa.refresh": "刷新",
@@ -8086,6 +8153,7 @@ const __default = {
   "lineitems.nameRequired": "请输入项目说明。",
   "lineitems.qtyInvalid": "请输入大于零的数量。",
   "lineitems.priceInvalid": "请输入有效的价格。",
+  "lineitems.tooLarge": "金额过大",
   "lineitems.taxInvalid": "请输入 0 到 100 之间的税率。",
   "lineitems.noLines": "请至少添加一行。",
 
@@ -8784,8 +8852,8 @@ const __default = Object.freeze({
   mode: "full",
   demoLimits: Object.freeze({}),
   storagePrefix: "unv-wb",
-  version: "1.4.0",
-  released: "2026-12-03",
+  version: "1.4.1",
+  released: "2026-12-04",
   schemaVersion: 1,
   links: Object.freeze({
     wb: Object.freeze({ app: "workbench", shortUrl: "app.unverco.com/workbench", updateUrl: "https://unvergroup.github.io/unverco-apps/workbench/version.json" }),
@@ -10236,8 +10304,17 @@ const __default = {
 return { default: __default };
 })();
 __m["core/line-items.js"] = (function () {
-const { mulQty, percentOf } = __m["core/money.js"];
+const { moneyDigits, mulQty, percentOf } = __m["core/money.js"];
 const { normalizeNumber, parseMoneyText } = __m["core/number-input.js"];
+
+const MAX_AMOUNT_MINOR = 10 ** 12;
+const MAX_QTY = 10 ** 6;
+
+function amountTooLarge(input, opts, limitMinor = MAX_AMOUNT_MINOR) {
+  const s = normalizeNumber(String(input ?? ""), opts?.decimal);
+  if (s === null || s.startsWith("-")) return false;
+  return Number(s) * 10 ** moneyDigits() > limitMinor;
+}
 
 const plain = (input, opts) => normalizeNumber(String(input ?? ""), opts?.decimal);
 
@@ -10288,18 +10365,32 @@ function calcTotals(items) {
 
 function readLine({ name, qty, price, tax }, opts) {
   const item = { name: String(name ?? "").trim(), qty: parseQty(qty, opts), unitMinor: parseMoneyText(price, opts), taxRate: parseTaxRate(tax, opts) };
+  const big = {
+    qty: Number.isNaN(item.qty) ? (parseQtyBig(qty, opts)) : item.qty > MAX_QTY,
+    price: Number.isNaN(item.unitMinor) ? amountTooLarge(price, opts) : item.unitMinor > MAX_AMOUNT_MINOR,
+    line: false,
+  };
+  if (!big.qty && !big.price && !Number.isNaN(item.qty) && !Number.isNaN(item.unitMinor)) {
+    const net = mulQty(item.unitMinor, item.qty);
+    big.line = Number.isNaN(net) || net > MAX_AMOUNT_MINOR;
+  }
   const errors = {
     name: item.name === "",
-    qty: Number.isNaN(item.qty),
-    price: Number.isNaN(item.unitMinor),
+    qty: Number.isNaN(item.qty) || big.qty,
+    price: Number.isNaN(item.unitMinor) || big.price || big.line,
     tax: item.taxRate !== null && Number.isNaN(item.taxRate),
   };
-  return { item, errors, ok: !Object.values(errors).some(Boolean) };
+  return { item, errors, tooLarge: big, ok: !Object.values(errors).some(Boolean) };
+}
+
+function parseQtyBig(input, opts) {
+  const s = plain(input, opts);
+  return s !== null && /^(\d+\.?\d*|\.\d+)$/.test(s) && Number(s) > MAX_QTY;
 }
 
 const isBlankLine = ({ name, qty, price }) => [name, qty, price].every((v) => String(v ?? "").trim() === "");
 
-return { parseQty, parseTaxRate, lineNetMinor, lineTaxMinor, calcTotals, readLine, isBlankLine };
+return { MAX_AMOUNT_MINOR, MAX_QTY, amountTooLarge, parseQty, parseTaxRate, lineNetMinor, lineTaxMinor, calcTotals, readLine, isBlankLine };
 })();
 __m["modules/quotes/logic.js"] = (function () {
 const { addDays, compareIso, isIsoDate } = __m["core/dates.js"];
@@ -10342,7 +10433,7 @@ function parseDiscount(kind, input, opts) {
   if (kind === "amount") {
     if (s === "") return { kind, value: 0 };
     const v = parseMoneyText(s, opts);
-    return Number.isNaN(v) || v < 0 ? null : { kind, value: v };
+    return Number.isNaN(v) || v < 0 || v > MAX_MINOR ? null : { kind, value: v };
   }
   const p = parseDepositPercent(s, opts);
   return Number.isNaN(p) ? null : { kind: "percent", value: p };
@@ -10987,13 +11078,14 @@ function createI18n({ lang = "en", locale, currency, extra = {}, messages } = {}
 
   const formatNumber = (n, opts = {}) => {
     if (typeof n !== "number" || !Number.isFinite(n)) return "";
-    return isolate(new Intl.NumberFormat(intl, opts).format(n));
+    return isolate(new Intl.NumberFormat(intl, opts).format(n === 0 ? 0 : n));
   };
 
   const formatCurrency = (minor, cur = currency) => {
     if (typeof minor !== "number" || !Number.isFinite(minor)) return "";
     const digits = currencyDigits(cur);
-    const n = Math.round(minor) / 10 ** digits;
+    const r = Math.round(minor);
+    const n = (r === 0 ? 0 : r) / 10 ** digits;
     const fr = { minimumFractionDigits: digits, maximumFractionDigits: digits };
     try {
       return isolate(new Intl.NumberFormat(intl, { style: "currency", currency: cur, ...fr }).format(n));
@@ -11004,7 +11096,7 @@ function createI18n({ lang = "en", locale, currency, extra = {}, messages } = {}
 
   const formatPercent = (n, opts = {}) => {
     if (typeof n !== "number" || !Number.isFinite(n)) return "";
-    return isolate(new Intl.NumberFormat(intl, { style: "percent", maximumFractionDigits: 2, ...opts }).format(n / 100));
+    return isolate(new Intl.NumberFormat(intl, { style: "percent", maximumFractionDigits: 2, ...opts }).format((n === 0 ? 0 : n) / 100));
   };
 
   const formatDate = (value, opts = { dateStyle: "medium" }) => {
@@ -11233,10 +11325,27 @@ function installClickGuard(doc = typeof document !== "undefined" ? document : nu
 
 return { QUIET_MS, NEAR_PX, controlKey, decide, installClickGuard };
 })();
+__m["core/table-roles.js"] = (function () {
+const ROLES = { table: "table", caption: "caption", thead: "rowgroup", tbody: "rowgroup", tfoot: "rowgroup", tr: "row", td: "cell" };
+
+function applyStackRoles(wrap, on) {
+  const tbl = wrap.querySelector("table");
+  if (!tbl) return;
+  for (const el of [tbl, ...tbl.querySelectorAll("caption, thead, tbody, tfoot, tr, th, td")]) {
+    const tag = el.tagName.toLowerCase();
+    const role = tag === "th" ? (el.closest("thead") ? "columnheader" : "rowheader") : ROLES[tag];
+    if (on) el.setAttribute("role", role);
+    else if (el.getAttribute("role") === role) el.removeAttribute("role");
+  }
+}
+
+return { applyStackRoles };
+})();
 __m["core/ui.js"] = (function () {
 
 const { installClickGuard } = __m["core/click-guard.js"];
 const { notePointer, pointerQuiet } = __m["core/safe.js"];
+const { applyStackRoles } = __m["core/table-roles.js"];
 
 installClickGuard();
 
@@ -11277,6 +11386,22 @@ function append(el, children) {
 
 let uid = 0;
 const nextId = (p = "id") => `${p}-${++uid}`;
+
+const openDialogs = new Set();
+function trackDialog(dlg) {
+  openDialogs.add(dlg);
+  dlg.addEventListener("close", () => openDialogs.delete(dlg));
+  return dlg;
+}
+function closeAllDialogs() {
+  const list = [...openDialogs];
+  for (const dlg of list) {
+    openDialogs.delete(dlg);
+    try { dlg.close("cancel"); } catch { }
+    dlg.remove();
+  }
+  return list.length;
+}
 
 function button({ label, variant = "secondary", type = "button", onClick, ariaLabel, disabled, id, exportAction = false, icon } = {}) {
   return h("button", {
@@ -11355,6 +11480,17 @@ function revealFirstError(root) {
   return Boolean(el);
 }
 
+function statValue(text, tag = "span") {
+  const el = h(tag, { class: "stat-value", text });
+  const fit = () => {
+    el.style.fontSize = "";
+    let size = parseFloat(getComputedStyle(el).fontSize);
+    while (el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1 && size > 10) { size -= 1; el.style.fontSize = `${size}px`; }
+  };
+  if (typeof requestAnimationFrame === "function") requestAnimationFrame(fit);
+  return el;
+}
+
 function field({ label, type = "text", value = "", required = false, hint, multiline = false, ...attrs }) {
   const id = nextId("f");
   const input = multiline
@@ -11404,7 +11540,7 @@ function table({ caption, columns, rows, footer }) {
       })
     )
   );
-  return h(
+  return fitTable(h(
     "div",
     { class: "table-wrap" },
     h(
@@ -11415,7 +11551,19 @@ function table({ caption, columns, rows, footer }) {
       h("tbody", {}, body),
       footer ? h("tfoot", {}, footer) : null
     )
-  );
+  ));
+}
+
+function fitTable(wrap) {
+  const fit = () => {
+    wrap.classList.remove("is-stacked");
+    const stacked = wrap.clientWidth > 0 && wrap.scrollWidth > wrap.clientWidth + 1;
+    if (stacked) wrap.classList.add("is-stacked");
+    applyStackRoles(wrap, stacked);
+  };
+  if (typeof ResizeObserver === "function") new ResizeObserver(fit).observe(wrap);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  return wrap;
 }
 const cellClass = (c) => [c.align === "num" ? "num" : "", c.narrowHide ? "narrow-hide" : "", c.actions ? "actions-col" : "", c.nowrap ? "nowrap" : ""].filter(Boolean).join(" ");
 
@@ -11423,7 +11571,11 @@ function emptyState({ title, text }) {
   return h("div", { class: "empty" }, h("h3", { text: title }), text ? h("p", { text }) : null);
 }
 
-function confirmDialog({ title, message, confirmLabel, cancelLabel, danger = false, checkbox, checkbox2, notes = [] }) {
+function confirmDialog({ title, message, confirmLabel, cancelLabel, danger = false, checkbox, checkbox2, notes = [], keepUnder = false }) {
+  const under = [...openDialogs].filter((d) => d.open);
+  const hash = location.hash;
+  const lang = document.documentElement.lang;
+  for (const d of under) { d.dataset.suspended = "1"; d.close(); }
   return new Promise((resolve) => {
     const titleId = nextId("dt");
     const onPointer = (e) => { if (pointerQuiet(e)) e.preventDefault(); else notePointer(e); };
@@ -11452,11 +11604,17 @@ function confirmDialog({ title, message, confirmLabel, cancelLabel, danger = fal
         )
       )
     );
+    trackDialog(dlg);
     dlg.addEventListener("close", () => {
       const confirmed = dlg.returnValue === "ok";
       const checked = box ? box.checked : false;
       const checked2 = box2 ? box2.checked : false;
       dlg.remove();
+      for (const d of under) {
+        delete d.dataset.suspended;
+        if (!d.isConnected) continue;
+        if ((!confirmed || keepUnder) && location.hash === hash && document.documentElement.lang === lang) { trackDialog(d); d.showModal(); } else d.remove();
+      }
       resolve({ confirmed, checked, checked2 });
     });
     document.body.append(dlg);
@@ -11523,7 +11681,7 @@ function toast(message, { kind = "info", ms, closeLabel = "Close" } = {}) {
   return el;
 }
 
-return { isSafeUrl, h, nextId, button, createTabs, focusFirstInvalid, revealFirstError, field, select, table, emptyState, confirmDialog, clearToasts, toast };
+return { isSafeUrl, h, nextId, trackDialog, closeAllDialogs, button, createTabs, focusFirstInvalid, revealFirstError, statValue, field, select, table, fitTable, emptyState, confirmDialog, clearToasts, toast };
 })();
 __m["core/home.js"] = (function () {
 const { todayIso } = __m["core/dates.js"];
@@ -13437,7 +13595,7 @@ const { guardWrite } = __m["core/safe.js"];
 const { downloadText } = __m["core/files.js"];
 const { todayIso } = __m["core/dates.js"];
 const { numberField } = __m["core/number-field.js"];
-const { button, emptyState, field, focusFirstInvalid, h, select, table } = __m["core/ui.js"];
+const { button, emptyState, field, focusFirstInvalid, h, select, statValue, table } = __m["core/ui.js"];
 const { CHANNELS, showsPresetNote, wholesaleLine, applyPreset, presetCurrencyMismatch, buildCsv, calc, emptyProduct, parseProductInput, productToRaw } = __m["modules/pricing/logic.js"];
 const { buildPrintDocument } = __m["modules/pricing/print.js"];
 const { LIMITS } = __m["core/limits.js"];
@@ -13732,7 +13890,7 @@ const __default = {
     }
 
     function stat(label, value) {
-      return h("div", { class: "stat" }, h("span", { class: "stat-label", text: label }), h("span", { class: "stat-value", text: value }));
+      return h("div", { class: "stat" }, h("span", { class: "stat-label", text: label }), statValue(value));
     }
 
     function renderResults(product, r, hasInvalid) {
@@ -13810,6 +13968,25 @@ function createLineItemsEditor({ ctx, items = [], showTax = false, showSums = tr
 
   const parsedAll = () => rows.filter((r) => !isBlankLine(raw(r))).map((r) => readLine(raw(r), opts));
 
+  const rowIssues = (r) => {
+    const v = raw(r);
+    const p = readLine(v, opts);
+    const e = p.errors;
+    return {
+      name: e.name ? "lineitems.nameRequired" : "",
+      qty: e.qty ? (p.tooLarge.qty ? "lineitems.tooLarge" : "lineitems.qtyInvalid") : "",
+      price: e.price ? (p.tooLarge.price || p.tooLarge.line ? "lineitems.tooLarge" : "lineitems.priceInvalid") : "",
+      tax: e.tax ? "lineitems.taxInvalid" : "",
+    };
+  };
+  const fieldsOf = (r) => ({ name: r.name, qty: r.qty, price: r.price, tax: r.tax });
+  const recheck = (r) => {
+    const issues = rowIssues(r);
+    for (const [k, f] of Object.entries(fieldsOf(r))) {
+      if (f && f.input.getAttribute("aria-invalid") === "true") f.setError(issues[k] && !isBlankLine(raw(r)) ? t(issues[k]) : "");
+    }
+  };
+
   const totals = () => calcTotals(parsedAll().filter((p) => p.ok).map((p) => p.item));
 
   const paint = () => {
@@ -13851,7 +14028,7 @@ function createLineItemsEditor({ ctx, items = [], showTax = false, showSums = tr
       )
     );
     r.el = el;
-    for (const f of [r.name, r.qty, r.price, r.tax]) if (f) f.input.addEventListener("input", paint);
+    for (const f of [r.name, r.qty, r.price, r.tax]) if (f) f.input.addEventListener("input", () => { recheck(r); paint(); });
     rows.push(r);
     list.append(el);
     if (focus) r.name.input.focus();
@@ -13893,17 +14070,15 @@ function createLineItemsEditor({ ctx, items = [], showTax = false, showSums = tr
       let first = null;
       const out = [];
       for (const r of rows) {
-        const v = raw(r);
-        const blank = isBlankLine(v);
-        const p = readLine(v, opts);
-        const fail = (f, key, bad) => {
-          f.setError(!blank && bad ? t(key) : "");
-          if (!blank && bad) { ok = false; first = first ?? f.input; }
-        };
-        fail(r.name, "lineitems.nameRequired", p.errors.name);
-        fail(r.qty, "lineitems.qtyInvalid", p.errors.qty);
-        fail(r.price, "lineitems.priceInvalid", p.errors.price);
-        if (r.tax) fail(r.tax, "lineitems.taxInvalid", p.errors.tax);
+        const blank = isBlankLine(raw(r));
+        const p = readLine(raw(r), opts);
+        const issues = rowIssues(r);
+        for (const [k, f] of Object.entries(fieldsOf(r))) {
+          if (!f) continue;
+          const bad = !blank && issues[k];
+          f.setError(bad ? t(issues[k]) : "");
+          if (bad) { ok = false; first = first ?? f.input; }
+        }
         if (!blank && p.ok) out.push(p.item);
       }
       if (ok && !out.length) {
@@ -14015,14 +14190,14 @@ __m["modules/quotes/index.js"] = (function () {
 const { compareIso, isIsoDate, todayIso } = __m["core/dates.js"];
 const { downloadText } = __m["core/files.js"];
 const { createLineItemsEditor } = __m["core/line-items-editor.js"];
-const { isBlankLine, readLine } = __m["core/line-items.js"];
+const { amountTooLarge, isBlankLine, readLine } = __m["core/line-items.js"];
 const { numberField } = __m["core/number-field.js"];
 const { localizeNumber } = __m["core/number-input.js"];
 const { buildPrintHeader } = __m["core/print.js"];
 const { EditionLimitError } = __m["core/edition.js"];
 const { guardWrite } = __m["core/safe.js"];
 const { StoreError, newRecordId } = __m["core/store.js"];
-const { button, emptyState, field, focusFirstInvalid, h, select, table } = __m["core/ui.js"];
+const { button, emptyState, field, focusFirstInvalid, h, select, statValue, table } = __m["core/ui.js"];
 const { DOC_TYPES, INVOICE_STATUSES, QUOTE_STATUSES, calcDocument, convertInList, defaultDueDate, docStatus, docsToCsv, duplicateDoc, filterDocs, NUMBER_PREFIX, parseDepositPercent, parseDiscount, summarize, validatePayment } = __m["modules/quotes/logic.js"];
 
 
@@ -14052,7 +14227,7 @@ const __default = {
 
     const guard = guardWrite((e) => ctx.fail(e));
     const badge = (status) => h("span", { class: `badge ${BADGE[status] ?? "badge-muted"}`, text: t(`quotes.status.${status}`) });
-    const statLine = (label, value) => h("div", { class: "stat" }, h("span", { class: "stat-label", text: label }), h("strong", { class: "stat-value", text: value }));
+    const statLine = (label, value) => h("div", { class: "stat" }, h("span", { class: "stat-label", text: label }), statValue(value, "strong"));
     const go = (view, extra = {}) => { Object.assign(state, { view }, extra); return render(true); };
     const focusHeading = () => { const el = root.querySelector("h2"); if (el) { el.tabIndex = -1; el.focus(); } };
 
@@ -14260,6 +14435,15 @@ const __default = {
       };
       ed = createLineItemsEditor({ ctx, items: existing?.items ?? [], showTax: true, showSums: false, onChange: paintLive });
       for (const el of [discKind.input, discVal.input, deposit.input]) { el.addEventListener("input", paintLive); el.addEventListener("change", paintLive); }
+      const recheckDiscDeposit = () => {
+        if (discVal.input.getAttribute("aria-invalid") === "true") {
+          const blank = discVal.input.value.trim() === "";
+          if (blank || parseDiscount(discKind.input.value, discVal.input.value, opts)) discVal.setError("");
+          else discVal.setError(t(discKind.input.value === "amount" && amountTooLarge(discVal.input.value, opts) ? "lineitems.tooLarge" : "quotes.form.discountInvalid"));
+        }
+        if (deposit.input.getAttribute("aria-invalid") === "true" && !Number.isNaN(parseDepositPercent(deposit.input.value, opts))) deposit.setError("");
+      };
+      for (const el of [discKind.input, discVal.input, deposit.input]) { el.addEventListener("input", recheckDiscDeposit); el.addEventListener("change", recheckDiscDeposit); }
       paintLive();
 
       const saveBtn = button({ label: t("quotes.form.save"), variant: "primary", type: "submit" });
@@ -14276,7 +14460,7 @@ const __default = {
         if (!isIsoDate(due.input.value)) bad(due, "quotes.form.dateInvalid");
         else if (isIsoDate(date.input.value) && compareIso(due.input.value, date.input.value) < 0) bad(due, "quotes.form.dueBefore");
         const discount = parseDiscount(discKind.input.value, discVal.input.value, opts);
-        if (!discount) bad(discVal, "quotes.form.discountInvalid");
+        if (!discount) bad(discVal, discKind.input.value === "amount" && amountTooLarge(discVal.input.value, opts) ? "lineitems.tooLarge" : "quotes.form.discountInvalid");
         const pct = parseDepositPercent(deposit.input.value, opts);
         if (Number.isNaN(pct)) bad(deposit, "quotes.form.depositInvalid");
         if (!ok) { if (lines.ok && !client) { clientSel.input.focus(); } else focusFirstInvalid(root); return; }
@@ -14409,7 +14593,7 @@ const __default = {
         button({ label: t("common.delete"), variant: "danger", onClick: remove }),
       ];
       return [
-        h("h2", {}, typeLabel(ctx, doc.type), " ", h("span", { class: "doc-num", text: doc.number ?? "" })),
+        h("h2", {}, h("span", { class: "h2-text" }, typeLabel(ctx, doc.type), " ", h("span", { class: "doc-num", text: doc.number ?? "" }))),
         button({ label: t("quotes.back"), icon: "back", onClick: () => go("home") }),
         h("p", {}, badge(status), source ? ` ${t("quotes.detail.fromQuote", { number: source.number })}` : ""),
         hasBusiness ? null : h("p", { class: "banner", text: t("quotes.noBusiness") }),
@@ -14599,7 +14783,7 @@ const { todayIso } = __m["core/dates.js"];
 const { formatMinorPlain, negatedAmount } = __m["core/money.js"];
 const { numberField } = __m["core/number-field.js"];
 const { localizeNumber } = __m["core/number-input.js"];
-const { button, createTabs, emptyState, field, focusFirstInvalid, h, select } = __m["core/ui.js"];
+const { button, createTabs, emptyState, field, fitTable, focusFirstInvalid, h, select, statValue } = __m["core/ui.js"];
 const { DEFAULT_SURCHARGES, STATUSES, calcDeal, cpmSpread, dealsToCsv, dueDate, filterDeals, isOverdue, paidDateFor, parseCount, parseFee, parsePercent, pipeline, rateCpms } = __m["modules/ratecard/logic.js"];
 const { buildPrintHeader } = __m["core/print.js"];
 const { buildPrintDocument, printBusiness } = __m["modules/ratecard/print.js"];
@@ -14710,11 +14894,11 @@ const __default = {
       }, `rate-save:${editing?.id ?? "new"}`);
       const rows = cpms.map(({ rate, cpmMinor }) =>
         h("tr", {},
-          h("td", { text: rate.name }),
-          h("td", { text: platforms.find((x) => x.id === rate.platformId)?.name ?? "" }),
-          h("td", { class: "num", text: formatCurrency(rate.feeMinor) }),
-          h("td", { class: "num", text: cpmMinor === null ? t("ratecard.rates.cpmNone") : t("ratecard.rates.cpmValue", { amount: formatCurrency(cpmMinor) }) }),
-          h("td", {}, h("div", { class: "row" },
+          h("td", { "data-label": t("ratecard.rates.name"), text: rate.name }),
+          h("td", { "data-label": t("ratecard.rates.platform"), text: platforms.find((x) => x.id === rate.platformId)?.name ?? "" }),
+          h("td", { class: "num", "data-label": t("ratecard.rates.fee"), text: formatCurrency(rate.feeMinor) }),
+          h("td", { class: "num", "data-label": t("ratecard.rates.cpm"), text: cpmMinor === null ? t("ratecard.rates.cpmNone") : t("ratecard.rates.cpmValue", { amount: formatCurrency(cpmMinor) }) }),
+          h("td", { class: "actions-col" }, h("div", { class: "row" },
             button({ label: t("common.edit"), onClick: () => { st.rateEditId = rate.id; redraw(); } }),
             button({ label: t("common.delete"), variant: "danger", onClick: guard(async () => {
               if (!(await ctx.confirm({ title: t("ratecard.rates.deleteTitle"), message: t("ratecard.rates.deleteText"), confirmLabel: t("common.delete"), danger: true }))) return;
@@ -14722,10 +14906,10 @@ const __default = {
               await redraw();
             }, `rate-delete:${rate.id}`) })))));
       const table = data.rates.length
-        ? h("div", { class: "table-wrap" }, h("table", { class: "data-table" },
+        ? fitTable(h("div", { class: "table-wrap" }, h("table", { class: "data-table rates-table" },
             h("caption", { text: t("ratecard.rates.title") }),
             h("thead", {}, h("tr", {}, ...["name", "platform", "fee", "cpm"].map((k) => h("th", { scope: "col", class: k === "fee" || k === "cpm" ? "num" : "", text: t(`ratecard.rates.${k}`) })), h("th", { scope: "col", text: t("ratecard.deals.actions") }))),
-            h("tbody", {}, rows)))
+            h("tbody", {}, rows))))
         : emptyState({ title: t("ratecard.rates.empty"), text: t("ratecard.rates.emptyText") });
 
       const sur = surcharges(data.profile);
@@ -14871,7 +15055,7 @@ const __default = {
         return previewBox(data, deal);
       }
       const pl = pipeline(data.deals, today);
-      const stat = (label, minor, extra) => h("div", { class: "stat" }, h("span", { class: "stat-label", text: label }), h("span", { class: "stat-value", text: formatCurrency(minor) }), extra);
+      const stat = (label, minor, extra) => h("div", { class: "stat" }, h("span", { class: "stat-label", text: label }), statValue(formatCurrency(minor)), extra);
       const stats = h("div", { class: "stat-grid" },
         stat(t("ratecard.stat.negotiating"), pl.negotiatingMinor),
         stat(t("ratecard.stat.signed"), pl.signedMinor),
@@ -14885,12 +15069,12 @@ const __default = {
         const sel = h("select", { "aria-label": t("ratecard.deals.statusFor", { brand: d.brand }), on: { change: () => writeStatus(d, sel.value) } }, STATUSES.map((s) => h("option", { value: s, selected: s === d.status, text: t(`ratecard.status.${s}`) })));
         return h("tr", {},
           h("td", { class: "nowrap", "data-label": t("ratecard.deals.number"), text: d.number }),
-          h("td", { "data-label": t("ratecard.deals.brand"), text: d.brand }),
+          h("td", { class: "deal-brand", "data-label": t("ratecard.deals.brand"), text: d.brand }),
           h("td", { class: "num nowrap", "data-label": t("ratecard.deals.total"), text: formatCurrency(calcDeal(d).totalMinor) }),
           h("td", { class: "nowrap", "data-label": t("ratecard.deals.delivery"), text: d.deliveryDate ? formatDate(d.deliveryDate) : "" }),
           h("td", { class: "nowrap", "data-label": t("ratecard.deals.due"), text: due ? formatDate(due) : "" }),
-          h("td", { "data-label": t("ratecard.deals.status") }, h("span", { class: badgeClass(d), text: isOverdue(d, today) ? t("ratecard.deals.overdue") : t(`ratecard.status.${d.status}`) }), " ", sel),
-          h("td", { "data-label": t("ratecard.deals.actions") }, h("div", { class: "row" },
+          h("td", { class: "deal-status", "data-label": t("ratecard.deals.status") }, h("span", { class: badgeClass(d), text: isOverdue(d, today) ? t("ratecard.deals.overdue") : t(`ratecard.status.${d.status}`) }), " ", sel),
+          h("td", { class: "deal-actions-cell", "data-label": t("ratecard.deals.actions") }, h("div", { class: "deal-actions" },
             button({ label: t("ratecard.deals.preview"), onClick: () => { st.view = "preview"; st.previewId = d.id; redraw(); } }),
             button({ label: t("common.edit"), onClick: () => { st.view = "form"; st.editId = d.id; redraw(); } }),
             button({ label: t("common.delete"), variant: "danger", onClick: guard(async () => {
@@ -14899,10 +15083,10 @@ const __default = {
               await redraw();
             }, `deal-delete:${d.id}`) }))));
       });
-      const table = h("div", { class: "table-wrap" }, h("table", { class: "data-table" },
+      const table = fitTable(h("div", { class: "table-wrap" }, h("table", { class: "data-table deals-table" },
         h("caption", { text: t("ratecard.deals.title") }),
         h("thead", {}, h("tr", {}, ...["number", "brand", "total", "delivery", "due", "status", "actions"].map((k) => h("th", { scope: "col", class: k === "total" ? "num" : "", text: t(`ratecard.deals.${k}`) })))),
-        h("tbody", {}, rows)));
+        h("tbody", {}, rows))));
       const csv = () => downloadText(t("ratecard.deals.csvName"), dealsToCsv(shown, ["ratecard.deals.number", "ratecard.doc.date", "ratecard.deals.brand", "ratecard.form.contact", "ratecard.deals.status", "ratecard.calc.base", "ratecard.sur.title", "quotes.totals.discount", "ratecard.deals.total", "ratecard.deals.delivery", "ratecard.deals.due", "ratecard.col.paymentDays", "ratecard.col.paidDate", "ratecard.form.notes"].map((k) => t(k)), csvOpts), "text/csv");
       return h("div", { class: "stack" }, stats,
         h("div", { class: "toolbar" }, button({ label: t("ratecard.deals.new"), variant: "primary", onClick: () => { st.view = "form"; st.editId = null; redraw(); } }),
@@ -15011,7 +15195,6 @@ function buildPrintDocument(ctx, data = {}) {
   const table = h("table", { class: "doc-table" }, h("thead", {}, head), h("tbody", {}, body), foot ? h("tfoot", {}, foot) : null);
   table.style.setProperty("width", "100%");
   table.style.setProperty("table-layout", "fixed");
-  table.style.setProperty("min-width", "640px");
   const widths = manager ? ["14%", ...dates.map(() => "9.5%"), "8%", "11.5%"] : ["14%", ...dates.map(() => "10%"), "8%"];
   [...head.children].forEach((th, i) => th.style.setProperty("width", widths[i]));
 
@@ -15040,7 +15223,7 @@ return { hoursText, buildPrintDocument, buildPreview };
 })();
 __m["modules/shifts/index.js"] = (function () {
 const { guardWrite, serialWrite } = __m["core/safe.js"];
-const { button, emptyState, field, h, nextId, revealFirstError, select } = __m["core/ui.js"];
+const { button, emptyState, field, h, nextId, revealFirstError, select, statValue, trackDialog } = __m["core/ui.js"];
 const { addDays, startOfWeek, todayIso, weekDates } = __m["core/dates.js"];
 const { downloadText } = __m["core/files.js"];
 const { numberField } = __m["core/number-field.js"];
@@ -15056,7 +15239,7 @@ const STAFF = "shifts_staff";
 const ENTRIES = "shifts_entries";
 const TEMPLATES = "shifts_templates";
 const SETTINGS = "shifts_settings";
-const NARROW = "(max-width: 560px)";
+const NARROW = "(max-width: 899px)";
 
 const __default = {
   id: "shifts",
@@ -15116,11 +15299,14 @@ const __default = {
         h("div", { class: "dialog-actions" }, extra, button({ label: t("common.cancel"), onClick: () => dlg.close() }), saveLabel ? h("button", { type: "submit", class: "btn btn-primary", text: saveLabel }) : null)
       );
       dlg.append(form);
-      dlg.addEventListener("close", () => dlg.remove());
+      dlg.addEventListener("close", () => { if (!dlg.dataset.suspended) dlg.remove(); });
+      trackDialog(dlg);
       document.body.append(dlg);
       dlg.showModal();
       return dlg;
     }
+
+    const confirmOver = (_dlg, opts, { keepOpen = false } = {}) => ctx.confirm({ ...opts, keepUnder: keepOpen });
 
     function shiftDialog({ entry, staffId, date }) {
       const editing = !!entry;
@@ -15163,7 +15349,7 @@ const __default = {
         }, () => `copy:${entry.id}:${copyDate.input.value}`) });
         body = [...body, h("div", { class: "row" }, copyDate.element, copyBtn)];
         extra.push(button({ label: t("common.delete"), variant: "danger", onClick: guard(async () => {
-          const ok = await ctx.confirm({ title: t("shifts.shift.deleteConfirm"), message: t("shifts.shift.deleteMessage", { name: nameOf(entry.staffId), day: dayLabel(entry.date), time: timeLabel(entry) }), danger: true });
+          const ok = await confirmOver(dlg, { title: t("shifts.shift.deleteConfirm"), message: t("shifts.shift.deleteMessage", { name: nameOf(entry.staffId), day: dayLabel(entry.date), time: timeLabel(entry) }), danger: true });
           if (!ok) return;
           await ctx.store.remove(ENTRIES, entry.id);
           dlg.close(); dlg.remove();
@@ -15206,7 +15392,7 @@ const __default = {
       if (editing) {
         extra.push(button({ label: t("common.delete"), variant: "danger", onClick: guard(async () => {
           const mine = state.entries.filter((e) => e.staffId === person.id);
-          const ok = await ctx.confirm({ title: t("shifts.staff.deleteTitle", { name: person.name }), message: mine.length ? t("shifts.staff.deleteMessage", { n: mine.length }) : t("shifts.staff.deleteMessageNone"), danger: true });
+          const ok = await confirmOver(dlg, { title: t("shifts.staff.deleteTitle", { name: person.name }), message: mine.length ? t("shifts.staff.deleteMessage", { n: mine.length }) : t("shifts.staff.deleteMessageNone"), danger: true });
           if (!ok) return;
           for (const x of mine) await ctx.store.remove(ENTRIES, x.id);
           await ctx.store.remove(STAFF, person.id);
@@ -15237,11 +15423,11 @@ const __default = {
     }
 
     function templatesDialog() {
-      const list = h("ul", { class: "stack" });
+      const list = h("ul", { class: "stack tpl-list" });
       const paint = () => {
         list.replaceChildren(...(state.templates.length
-          ? state.templates.map((x) => h("li", { class: "row" }, h("span", { text: t("shifts.tpl.item", { name: x.name, start: x.start, end: x.end, min: x.breakMin }) }), button({ label: t("common.delete"), variant: "danger", onClick: guard(async () => {
-            if (!(await ctx.confirm({ title: t("shifts.tpl.deleteTitle"), message: t("shifts.tpl.deleteText", { name: x.name }), danger: true }))) return;
+          ? state.templates.map((x) => h("li", { class: "tpl-item" }, h("span", { class: "tpl-text", text: t("shifts.tpl.item", { name: x.name, start: x.start, end: x.end, min: x.breakMin }) }), button({ label: t("common.delete"), variant: "danger", onClick: guard(async () => {
+            if (!(await confirmOver(dlg, { title: t("shifts.tpl.deleteTitle"), message: t("shifts.tpl.deleteText", { name: x.name }), danger: true }, { keepOpen: true }))) return;
             await ctx.store.remove(TEMPLATES, x.id); await load(); paint();
           }, `tpl-delete:${x.id}`) })))
           : [h("li", { class: "muted", text: t("shifts.tpl.empty") })]));
@@ -15266,7 +15452,7 @@ const __default = {
         paint();
         ctx.notify(t("shifts.tpl.saved"), "success");
       }, () => `tpl-add:${name.input.value.trim()}`) });
-      modal({ title: t("shifts.tpl.title"), body: [list, name.element, h("div", { class: "row time-row" }, start.element, end.element, brk.element), err, add], saveLabel: null });
+      const dlg = modal({ title: t("shifts.tpl.title"), body: [list, name.element, h("div", { class: "row time-row" }, start.element, end.element, brk.element), err, add], saveLabel: null });
     }
 
     const copyLastWeek = guard(async () => {
@@ -15394,7 +15580,7 @@ const __default = {
       const hasStaff = state.staff.length > 0;
       const topName = sum.top ? ctx.i18n.join([nameOf(sum.top.staffId), hoursText(ctx, sum.top.minutes)]) : t("shifts.stat.none");
       const anyRate = state.staff.some((s) => Number.isInteger(s.rateMinor));
-      const stat = (label, value) => h("div", { class: "stat" }, h("span", { class: "stat-label", text: label }), h("span", { class: "stat-value", text: value }));
+      const stat = (label, value) => h("div", { class: "stat" }, h("span", { class: "stat-label", text: label }), statValue(value));
       const week = (d) => { state.anchor = d; render(); };
       root.replaceChildren(
         h("h2", { text: t("shifts.title") }),
@@ -15487,7 +15673,7 @@ const { errorKey } = __m["core/safe.js"];
 const { restoreNow } = __m["core/data-actions.js"];
 const { routeFromHash } = __m["core/route.js"];
 const { createSync } = __m["core/sync.js"];
-const { button, clearToasts, confirmDialog, h, toast } = __m["core/ui.js"];
+const { button, clearToasts, closeAllDialogs, confirmDialog, h, toast } = __m["core/ui.js"];
 const { modules } = __m["modules/registry.js"];
 
 const slugOf = (text) => String(text ?? "").normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "document";
@@ -15525,6 +15711,13 @@ async function main() {
   let unmount = null;
   let reload = null;
   let shown = 0;
+  let barView = null;
+  let bar = null;
+  const repaintBar = () => {
+    if (!bar || !barView) return;
+    const [text, ...actions] = barView(ctx.i18n.t);
+    bar.replaceChildren(h("div", { class: "banner row", role: "status" }, h("span", { text }), ...actions));
+  };
   let volatile = false;
 
   const build = (settings) => {
@@ -15552,13 +15745,14 @@ async function main() {
         ctx.notify(ctx.i18n.t(errorKey(err)), "error");
         if (err && err.code === "stale_currency") reconcileCurrency().then((changed) => (changed ? show(route) : undefined)).catch(console.error);
       },
-      confirm: async ({ title, message, confirmLabel, danger = false }) => {
+      confirm: async ({ title, message, confirmLabel, danger = false, keepUnder = false }) => {
         const { confirmed } = await confirmDialog({
           title,
           message,
           confirmLabel: confirmLabel ?? ctx.i18n.t("common.delete"),
           cancelLabel: ctx.i18n.t("common.cancel"),
           danger,
+          keepUnder,
         });
         return confirmed;
       },
@@ -15613,7 +15807,10 @@ async function main() {
         }
         const saved = saveSettings(ls, settingsKey, next);
         build(saved);
+        clearToasts();
+        closeAllDialogs();
         paintChrome();
+        repaintBar();
         await show(route);
         if (focusId) document.getElementById(focusId)?.focus();
       },
@@ -15796,6 +15993,7 @@ async function main() {
     const next = routeFromHash(location.hash, ids);
     if (next === route) return;
     clearToasts();
+    closeAllDialogs();
     await show(next);
     const a = document.activeElement;
     if (!a || a === document.body || panel.contains(a) || a.hidden || a.closest("[hidden]")) panel.focus({ preventScroll: true });
@@ -15805,22 +16003,20 @@ async function main() {
   await show(route);
   if (adapter.takeCorrupted && adapter.takeCorrupted().length) ctx.notify(ctx.i18n.t("storage.corrupt"), "error");
 
-  const bar = document.getElementById("pwa-bar");
-  const say = (text, ...actions) => bar.replaceChildren(h("div", { class: "banner row", role: "status" }, h("span", { text }), ...actions));
+  bar = document.getElementById("pwa-bar");
+  const say = (render) => { barView = render; repaintBar(); };
+  const clearBar = () => { barView = null; bar.replaceChildren(); };
   if (config.preview === true) return;
   const pwa = initPwa({
     onUpdate: () => {
-      const { t } = ctx.i18n;
-      say(t("pwa.updateAvailable"), button({ label: t("pwa.refresh"), variant: "primary", onClick: () => pwa.applyUpdate() }), button({ label: t("pwa.dismiss"), onClick: () => bar.replaceChildren() }));
+      say((t) => [t("pwa.updateAvailable"), button({ label: t("pwa.refresh"), variant: "primary", onClick: () => pwa.applyUpdate() }), button({ label: t("pwa.dismiss"), onClick: clearBar })]);
     },
     onInstallAvailable: () => {
-      const { t } = ctx.i18n;
-      say(t("pwa.install"), button({ label: t("pwa.install"), variant: "primary", onClick: async () => { await pwa.promptInstall(); bar.replaceChildren(); } }), button({ label: t("pwa.dismiss"), onClick: () => bar.replaceChildren() }));
+      say((t) => [t("pwa.installBody"), button({ label: t("pwa.install"), variant: "primary", onClick: async () => { await pwa.promptInstall(); clearBar(); } }), button({ label: t("pwa.dismiss"), onClick: clearBar })]);
     },
   });
   if (pwa.ios && !pwa.standalone) {
-    const { t } = ctx.i18n;
-    say(t("pwa.installIos"), button({ label: t("pwa.dismiss"), onClick: () => bar.replaceChildren() }));
+    say((t) => [t("pwa.installIos"), button({ label: t("pwa.dismiss"), onClick: clearBar })]);
   }
 }
 
