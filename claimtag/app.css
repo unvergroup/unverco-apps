@@ -366,3 +366,5 @@ input[type="date"], input[type="time"], input[type="month"], input[type="week"],
 
 /* Tablo / kart ici islem dugmeleri (Entfernen, Retirer, Quitar): kisa tek sozcuk, harf bolunmez, tek satir */
 .actions-col .btn, .data-table td .btn { white-space: nowrap; hyphens: none; padding-inline: var(--space-2); }
+/* Dar telefonda (<= 400 px) dugme yazisi biraz kucuk: uzun diller (de, fr, es) tek satirda kalir */
+@media (max-width: 400px) { .btn { font-size: .9375rem; padding-inline: .75rem; } }
