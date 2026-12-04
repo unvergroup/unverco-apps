@@ -3,6 +3,8 @@ name: qa-android
 # Standart ubuntu-latest runner (herkese acik depoda ucretsiz); larger runner KULLANILMAZ.
 on:
   push:
+    # Aday ve tur sonucu dallari elle tetiklenen Kasif/tur/telefon testleriyle sinanir; her push'ta agir kosu kuyrugu tikiyordu (4 Ara).
+    branches-ignore: ['aday/**', 'tur-sonuc/**']
     paths:
       - 'app-tester/**'
       - 'autolog/**'
