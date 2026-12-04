@@ -44,12 +44,12 @@ export async function mountHome(ctx, root, { state }) {
       const pr = reportProgress(r);
       return h("a", { class: "reportrow", href: `#/report/${r.id}`, id: `report-${r.id}` },
         ring(pr.pct, { i18n: ctx.i18n, size: 46, stroke: 5 }),
-        h("div", { class: "rr-main" }, h("div", { class: "rr-top" }, typeBadge(t, r.type), h("b", { text: formatReportDate(r.date, ctx.i18n.locale) })), h("span", { class: "muted", text: glueNum(t("home.rowMeta", { done: pr.done, total: pr.total, rooms: tn(ctx.i18n, "count.room", pr.rooms) })) + (pr.issues ? ` · ${tpair(ctx.i18n, "print.issue1", "print.issuesN", pr.issues)}` : "") })),
+        h("div", { class: "rr-main" }, h("div", { class: "rr-top" }, typeBadge(t, r.type), h("b", { text: formatReportDate(r.date, ctx.i18n.locale) })), h("span", { class: "muted", text: glueNum(t("home.rowMeta", { done: pr.done, total: pr.total, rooms: tn(ctx.i18n, "count.room", pr.rooms) })) + (pr.issues ? `\u00A0· ${tpair(ctx.i18n, "print.issue1", "print.issuesN", pr.issues)}` : "") })),
         icon("right", { size: 18 }));
     }) : [h("p", { class: "muted", text: t("home.noReports") })];
     list.append(h("article", { class: "propcard glass", id: `prop-${p.id}` },
       h("header", {}, h("div", { class: "pc-icon", "aria-hidden": "true" }, icon("building", { size: 22 })),
-        h("div", { class: "pc-title" }, h("h2", { text: glueNum(p.name) }), h("p", { class: "muted", text: [glueNum(p.address ?? ""), p.unit ? keepTogether(t("home.unit", { unit: p.unit })) : ""].filter(Boolean).join(" · ") || t("home.noAddress") })),
+        h("div", { class: "pc-title" }, h("h2", { text: glueNum(p.name) }), h("p", { class: "muted", text: [glueNum(p.address ?? ""), p.unit ? keepTogether(t("home.unit", { unit: p.unit })) : ""].filter(Boolean).join("\u00A0· ") || t("home.noAddress") })),
         h("div", { class: "pc-tools" },
           btn({ icon: "pencil", cls: "iconbtn", ariaLabel: t("home.editProperty"), id: `edit-${p.id}`, onClick: async () => { if (await openPropertyDialog(ctx, p)) ctx.refresh(); } }),
           btn({ icon: "trash", cls: "iconbtn", ariaLabel: t("home.deleteProperty"), id: `del-${p.id}`, onClick: async () => {
