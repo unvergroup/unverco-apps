@@ -367,7 +367,7 @@ export default {
   "settings.privacy": "隐私：你的记录只保存在这台设备上。没有账号、没有云端、没有跟踪，也没有 AI。“检查更新”只读取一个很小的版本号，不会发送任何关于你的信息。",
   "settings.privacyFile": "你是以文件方式打开应用的：浏览器只会在这台设备上保存此文件的数据。请经常备份。",
 
-  "license.copyright": "Copyright (c) 2026 UNVERCO. All rights reserved.",
+  "license.copyright": "版权所有 (c) 2026 UNVERCO。保留所有权利。",
   "license.grant": "购买后，你可以在自己的设备上为自己的业务使用本应用。",
   "license.resale": "你不得转售、分享或公开发布应用文件。",
   "license.warranty": "本应用按现状提供。请核对你的数字；你需要对自己的记录和申报负责。",

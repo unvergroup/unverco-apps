@@ -367,7 +367,7 @@ export default {
   "settings.privacy": "Gizlilik: kayıtların bu cihazda kalır. Hesap, bulut, izleme ve yapay zekâ yok. “Güncellemeleri denetle” yalnızca küçük bir sürüm numarasını okur; senin hakkında hiçbir şey gönderilmez.",
   "settings.privacyFile": "Uygulamayı dosya olarak açtın: tarayıcın bu dosyanın verilerini yalnızca bu cihazda tutar. Sık sık yedek al.",
 
-  "license.copyright": "Copyright (c) 2026 UNVERCO. All rights reserved.",
+  "license.copyright": "Telif hakkı (c) 2026 UNVERCO. Tüm hakları saklıdır.",
   "license.grant": "Satın alman, bu uygulamayı kendi işletmelerin için kendi cihazlarında kullanmana izin verir.",
   "license.resale": "Uygulama dosyasını yeniden satamaz, paylaşamaz ya da yayımlayamazsın.",
   "license.warranty": "Uygulama olduğu gibi sunulur. Rakamlarını kontrol et; kayıtlarından ve beyanlarından sen sorumlusun.",

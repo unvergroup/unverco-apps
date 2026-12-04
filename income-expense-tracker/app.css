@@ -689,3 +689,29 @@ input[type="date"], input[type="time"], input[type="month"], input[type="week"],
 
 /* 1.1.1: yazdirma belgesi (#print-root) ekranda HIC gorunmez; yalniz yazdirirken print.css gosterir. window.print() hemen donerse / afterprint gelmezse belge sayfanin altinda kalip yatay tasma yaratiyordu (360 px). */
 #print-root { display: none; }
+
+/* ===== 1.1.1 duzelt turu: 360 px duzenleri ===== */
+/* Toplam seridi: dar ekranda tek sutun (tutarlar ust uste binmez, etiket solda tutar sagda) */
+@media (max-width: 479px) {
+  .sum-strip { grid-template-columns: 1fr; gap: var(--space-2); }
+  .sum-strip > div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
+  .sum-strip dt { min-inline-size: 0; overflow-wrap: anywhere; }
+  .sum-strip dd { text-align: end; flex: none; font-size: 1.0625rem; }
+}
+/* Suzgecler: dar ekranda tek sutun (secim degeri ve uzun etiket kesilmez, hizalar bozulmaz) */
+@media (max-width: 479px) {
+  .filters { grid-template-columns: 1fr; }
+}
+/* CSV iceri aktarma tutar kipi: dar ekranda secenekler alt alta, tam genislik */
+@media (max-width: 639px) {
+  .segmented[data-name="import-mode"] .seg-row { flex-direction: column; }
+  .segmented[data-name="import-mode"] .seg + .seg { border-inline-start: 0; border-block-start: 1px solid var(--border-strong); }
+}
+/* Yardim: kapali/acik soru isareti (CSS cizimi ok) */
+.qa > summary { gap: var(--space-3); }
+.qa > summary::-webkit-details-marker { display: none; }
+.qa > summary::after { content: ""; flex: none; margin-inline-start: auto; inline-size: .55rem; block-size: .55rem; border-inline-end: 2px solid currentColor; border-block-end: 2px solid currentColor; transform: rotate(45deg); transition: transform .15s; color: var(--muted); }
+.qa[open] > summary::after { transform: rotate(-135deg); }
+@media (prefers-reduced-motion: reduce) { .qa > summary::after { transition: none; } }
+/* Kategori adi ve aciklama satirlari kesilmez, sarar */
+.entry-cat, .entry-sub, .bar-label { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
