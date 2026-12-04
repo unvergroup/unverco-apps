@@ -251,7 +251,7 @@ export default {
   "doc.restLetter": "R",
   "rem.h": "Reminders",
   "rem.text": "Your phone's calendar will remind you. This app can't send notifications.",
-  "rem.btn": "Download calendar reminders (.ics)",
+  "rem.btn": "Download reminders (.ics)",
   "rem.how": "Set a reminder time on a habit (Habits > Edit), download the file and open it. Your calendar adds one repeating event per habit.",
   "rem.none": "No habit has a reminder time yet. Add one in Habits > Edit.",
   "rem.done": "Calendar file ready: {n} reminders.",

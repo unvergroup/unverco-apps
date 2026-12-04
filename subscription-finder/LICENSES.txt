@@ -1,4 +1,4 @@
-UNVERCO Subscription Finder 1.1.0 — licenses and third-party notices
+UNVERCO Subscription Finder 1.1.1 — licenses and third-party notices
 ==================================================
 
 Copyright (c) 2026 UNVERCO. All rights reserved.

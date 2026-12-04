@@ -9,6 +9,7 @@ import { isFreeSpend, periodBills } from "../logic/engine.js";
 import { payTimeline } from "../logic/schedule.js";
 import { reasonText } from "../print/plan.js";
 import { bar, dateChip, disclaimerNote, envIcon, envName, findEnv, hello, md, money, plainMoney, readMoney, wmd } from "./common.js";
+import { amountErrorKey } from "../logic/amount.js";
 import { fundSaved } from "../logic/engine.js";
 import { debtBalance, debtProgress } from "../logic/debts.js";
 import { openTxEdit } from "./txedit.js";
@@ -69,7 +70,7 @@ export async function mountToday(ctx, root, { state, result: res, today }) {
     const amt = field({ label: t("pay.amount"), id: "pay-amount", value: plainMoney(plan.amountMinor), attrs: { inputmode: "decimal", autocomplete: "off" } });
     const yes = btn({ label: t("pay.yes", { amount: money(ctx, plan.amountMinor) }), cls: "primary", id: "pay-yes", onClick: async () => {
       const v = readMoney(amt.input.value);
-      if (!(Number.isInteger(v) && v > 0)) { amt.setError(t("setup.err.amount")); return; }
+      const ak = amountErrorKey(amt.input.value, v); if (ak) { amt.setError(t(ak)); return; }
       try { await ctx.change(() => confirmPay(ctx.store, { payFor: res.nextPay, amountMinor: v, today }), t("pay.done")); ctx.refresh(); } catch (e) { ctx.fail(e); }
     } });
     amt.input.addEventListener("input", () => { const v = readMoney(amt.input.value); yes.querySelector("span").textContent = t("pay.yes", { amount: Number.isInteger(v) && v > 0 ? money(ctx, v) : "…" }); });
@@ -155,7 +156,7 @@ export async function mountToday(ctx, root, { state, result: res, today }) {
           try {
             await ctx.change(() => markBillPaid(ctx.store, o.bill.id, o.due, today), t("bills.paidToast", { name: o.bill.name }));
             ctx.refresh();
-          } catch (e) { ctx.fail(e); }
+          } catch (e) { if (e.code === "over_debt") ctx.notify(t("debt.err.over", { amount: money(ctx, e.balanceMinor ?? 0) }), "error"); else ctx.fail(e); }
         } } }, icon("check")));
     })) : h("p", { class: "listempty", text: t("today.noBills") })));
 

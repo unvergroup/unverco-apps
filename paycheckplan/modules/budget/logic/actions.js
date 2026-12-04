@@ -5,6 +5,7 @@ import { payTimeline } from "./schedule.js";
 import { balanceOf, fundSaved, fundShareAt } from "./engine.js";
 import { sampleData } from "./sample.js";
 import { diffDays } from "../../../core/dates.js";
+import { debtBalance } from "./debts.js";
 
 const ALL = ["payPlan", "transactions", "bills", "envelopes", "funds", "fundMoves", "debts", "prefs"];
 export const DEFAULT_PREFS = Object.freeze({ id: "prefs", theme: "dark", lang: "en", currency: "USD", locale: "en-US", paper: "letter", backupEveryDays: 7, lastBackupAt: "", lastImportAt: "", lastImportMap: null, recentEnvelopes: [], seeded: false });
@@ -77,6 +78,7 @@ export async function markBillPaid(store, billId, due, today) {
     if (!bill) throw new ValidationError("not_found", "Bill not found.");
     if (tx.list("transactions").some((t) => t.billId === billId && t.billDue === due)) return null; // ayni olusum iki kez odenmez
     const debt = tx.list("debts").find((d) => d.billId === billId); // bagli borc: ayni kayit borcun odemesidir (cift sayma yok)
+    if (debt) { const left = debtBalance(debt, tx.list("transactions")); if (bill.amountMinor > left) { const e = new ValidationError("over_debt", "That is more than is left on this debt."); e.balanceMinor = left; throw e; } } // borc odemesiyle ayni ust sinir (recordDebtPayment)
     return tx.add("transactions", assertTransaction({ date: today, type: "expense", amountMinor: bill.amountMinor, envelopeId: "", note: bill.name.slice(0, 120), source: "bill", billId, billDue: due, ...(debt ? { debtId: debt.id } : {}) }));
   });
 }
@@ -151,6 +153,8 @@ export async function recordDebtPayment(store, debtId, { amountMinor, date, link
   return store.transactMany(["transactions", "debts", "bills"], (tx) => {
     const debt = tx.get("debts", debtId);
     if (!debt) throw new ValidationError("not_found", "Debt not found.");
+    const left = debtBalance(debt, tx.list("transactions"));
+    if (amountMinor > left) { const e = new ValidationError("over_debt", "That is more than is left on this debt."); e.balanceMinor = left; throw e; } // kalan bakiyeyi asan odeme kaydedilmez
     const base = { date, type: "expense", amountMinor, envelopeId: "", note: debt.name.slice(0, 120), debtId };
     const bill = debt.billId && linkDue ? tx.get("bills", debt.billId) : null;
     const taken = bill && tx.list("transactions").some((t) => t.billId === bill.id && t.billDue === linkDue);

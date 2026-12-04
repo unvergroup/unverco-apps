@@ -128,6 +128,16 @@ export function parseMoneyLoose(input, { allowNegative = false } = {}) {
   return Number.isNaN(v) ? NaN : neg ? -v : v;
 }
 
+// "Cok buyuk" ayrimi: bicimi duzgun ama guvenli tamsayiyi asan pozitif tutar metni (parseMoneyLoose bunu NaN yapar; gecersiz harfli metinden ayirmak icin).
+// Tam kisim 14 ya da daha cok basamaksa (en kucuk birimde 2^53'u asar) true. "abc", "-5", "12,5" -> false.
+export function moneyTooBig(input) {
+  const s = String(input ?? "").trim().replace(/[\s  '$€£]/g, "").replace(/^\+/, "");
+  if (!/^[\d.,]+$/.test(s)) return false;
+  const m = /^(.*)[.,](\d{1,2})$/.exec(s); // sondaki 1-2 haneli ayrac ondaliktir
+  const intPart = (m ? m[1] : s).replace(/[.,]/g, "");
+  return intPart.replace(/^0+/, "").length >= 14;
+}
+
 // Hizli giris tus takimi: girilen metin ("1250" ya da fiziksel klavyeden "12.50" / "12,50") -> kurus.
 // Ayirici yoksa rakamlar kurustan dolar (ATM gibi: 1,2,5,0 -> 12,50). Ayirici varsa parseMoneyLoose. Bos -> 0.
 export function keypadToMinor(typed) {

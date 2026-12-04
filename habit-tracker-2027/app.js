@@ -7,7 +7,7 @@ import { createSync } from "./core/sync.js";
 import { initPwa, isIos } from "./core/pwa.js";
 import { errorKey } from "./core/safe.js";
 import { parseRoute, keyOf } from "./core/route.js";
-import { clearToasts, confirmDialog, h, toast } from "./core/ui.js";
+import { clearToasts, closeAllDialogs, closeDialog, confirmDialog, h, toast } from "./core/ui.js";
 import { icon } from "./core/icons.js";
 import { requestPrint } from "./core/print.js";
 import { createRepo } from "./modules/habits/logic/repo.js";
@@ -116,6 +116,8 @@ async function main() {
       await loadMessages(settings.lang);
       i18n = createI18n({ lang: settings.lang });
       if (i18n.lang !== before.lang) { try { await repo.relocalize(before.t, i18n.t); } catch (e) { console.error(e); } } // hazir alışkanlıklar yeni dilde görünsün
+      closeAllDialogs(); // acik pencere eski dilde kalmasin
+      clearToasts();
       applyTheme();
       await show(route);
       if (focusId) document.getElementById(focusId)?.focus();
@@ -143,8 +145,8 @@ async function main() {
           h("h2", { id: tid, text: t("upd.available") }),
           h("p", { id: "update-msg", text: r.kind === "available" ? t("upd.fileAvailable", { v: r.version }) : t("upd.swReady") }),
           h("div", { class: "dialog-actions" },
-            h("button", { type: "button", class: "btn", id: "update-later", text: t("common.close"), on: { click: () => dlg.close() } }),
-            r.kind === "sw-available" ? h("button", { type: "button", class: "btn btn--gold", id: "update-now", text: t("upd.now"), on: { click: () => { dlg.close(); r.apply(); } } }) : null));
+            h("button", { type: "button", class: "btn", id: "update-later", text: t("common.close"), on: { click: () => closeDialog(dlg) } }),
+            r.kind === "sw-available" ? h("button", { type: "button", class: "btn btn--gold", id: "update-now", text: t("upd.now"), on: { click: () => { closeDialog(dlg); r.apply(); } } }) : null));
         dlg.addEventListener("close", () => dlg.remove());
         document.body.append(dlg);
         dlg.showModal();
@@ -237,7 +239,7 @@ async function main() {
   window.addEventListener("hashchange", async () => {
     const next = parseRoute(location.hash);
     if (keyOf(next) === keyOf(route)) return;
-    for (const d of document.querySelectorAll("dialog[open]")) d.close();
+    closeAllDialogs();
     clearToasts();
     await show(next);
     const a = document.activeElement;

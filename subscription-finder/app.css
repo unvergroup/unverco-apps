@@ -22,6 +22,7 @@
   --glass-3: rgba(110, 150, 255, 0.18);
   --glass-edge: rgba(140, 180, 255, 0.20);
   --glass-edge-hi: rgba(190, 220, 255, 0.40);
+  --ctl-edge: rgba(190, 220, 255, 0.40); /* alan / secim kutusu kenarligi (WCAG 1.4.11: >= 3:1) */
   --glass-blur: 22px;
   --scrim: rgba(2, 4, 16, 0.74);
 
@@ -80,6 +81,7 @@
   --glass-3: rgba(20, 50, 140, 0.10);
   --glass-edge: rgba(20, 50, 140, 0.14);
   --glass-edge-hi: rgba(255, 255, 255, 0.95);
+  --ctl-edge: #6b7a99; /* beyaz kart ve acik zeminde >= 3,6:1 (glass-edge-hi beyazdi, gorunmuyordu) */
   --scrim: rgba(8, 16, 46, 0.45);
 
   --text-1: #0b1533;
@@ -373,7 +375,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .sidebar nav a { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border-radius: 14px; color: var(--text-2); font-weight: 600; font-size: 15px; margin-bottom: 4px; }
   .sidebar nav a[aria-current="page"] { background: var(--glass-3); color: var(--text-1); box-shadow: inset 0 1px 0 var(--glass-edge-hi), inset 3px 0 0 var(--mint); }
   .sidebar nav a[aria-current="page"] svg { color: var(--mint); filter: drop-shadow(0 0 6px var(--mint)); }
-  .sidebar .add { margin: 10px 0; width: 100%; min-height: 50px; }
+  .sidebar .add { margin: 10px 0; width: 100%; min-height: 48px; }
   .sidebar .foot { margin-top: auto; padding: 12px; border-radius: 16px; background: var(--glass-2); border: 1px solid var(--glass-edge); font-size: 13px; color: var(--text-2); }
   .sidebar .foot b { color: var(--text-1); display: block; font-size: 14px; }
   .main { margin-left: calc(var(--sidebar) + 32px); padding: 22px 32px 40px 8px; max-width: none; }
@@ -469,7 +471,7 @@ input, select, textarea { font: inherit; color: var(--text-1); }
 .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
 .field label { font-size: 14px; font-weight: 600; color: var(--text-1); }
 .field input, .field select, .search input {
-  min-height: var(--tap); padding: 10px 12px; border-radius: 12px; background: var(--glass-2); border: 1px solid var(--glass-edge-hi); color: var(--text-1); width: 100%;
+  min-height: var(--tap); padding: 10px 12px; border-radius: 12px; background: var(--glass-2); border: 1px solid var(--ctl-edge); color: var(--text-1); width: 100%;
 }
 .field select option { background: var(--bg-2); color: var(--text-1); }
 .field input[aria-invalid="true"] { border-color: var(--coral); }
@@ -595,6 +597,7 @@ dialog.dlg.wide { width: min(780px, calc(100vw - 24px)); }
   .sidebar .brand { padding: 4px 0 14px; justify-content: center; }
   .sidebar nav a { justify-content: center; padding: 0; width: 56px; }
   .sidebar nav a span, .sidebar .add span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .sidebar .add span { display: none; } /* simge seridi: ad aria-label'da (app.js), gorunmez metin satir sayimina girmez */
   .sidebar .add { width: 56px; padding: 0; }
   .ring { width: 236px; height: 236px; }
   .ring .big { font-size: 46px; }
@@ -690,6 +693,7 @@ img.logo-lg { height: 56px; width: auto; display: block; }
   .sidebar .brand > div { display: block; }
   .sidebar .brand > div > span { display: none; }
   .sidebar .brand .brandlogo { width: 76px; height: auto; }
+  .sidebar .brand .tagline { display: none; } /* 100 px seritte slogan 3-4 satira sariyordu */
 }
 /* Activity gun kartlari: tutar kart kenarina yapismaz */
 ul.list.card { padding: 2px 16px; }
@@ -996,7 +1000,7 @@ dialog[open] { display: block; }
 @media (min-width: 760px) { .sf-points { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .sf-points li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; font-size: 14px; color: var(--text-1); }
 .sf-points svg { color: var(--mint); flex: none; width: 22px; height: 22px; }
-textarea { width: 100%; min-height: 120px; padding: 10px 12px; border-radius: 12px; background: var(--glass-2); border: 1px solid var(--glass-edge-hi); color: var(--text-1); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
+textarea { width: 100%; min-height: 120px; padding: 10px 12px; border-radius: 12px; background: var(--glass-2); border: 1px solid var(--ctl-edge); color: var(--text-1); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
 .sf-file { margin-bottom: 12px; }
 .sf-file.bad { border-color: var(--coral-edge); }
 .sf-file-head { display: flex; align-items: center; gap: 12px; }
@@ -1100,30 +1104,36 @@ label.check { overflow-wrap: anywhere; }
 .sf-card { container-type: inline-size; }
 .sf-decbtn span { overflow-wrap: break-word; word-break: normal; hyphens: none; text-align: center; line-height: 1.15; max-width: 100%; } /* break-word: yalniz dugmeden uzun sozcuk (sozde dil) kirilir; dogal sozcuk butun kalir */
 @container (max-width: 420px) {
-  .sf-decbtn { flex-direction: column; gap: 2px; padding: 6px 4px; font-size: 13.5px; }
-  .sf-decbtn svg { width: 16px; height: 16px; }
+  .sf-decbtn { flex-wrap: nowrap; gap: 3px; padding: 6px 1px; font-size: 12px; } /* simge + yazi TEK satir (de 345 "Kündigen" simge ustte 2 satirdi) */
+  .sf-decbtn svg { width: 14px; height: 14px; flex: none; }
 }
 /* .tag.paid, yaklasan ekranindaki yuvarlak .paid dugmesinin 44 px genisligini aliyordu ("Posi/ble" ve "Pos/sibl/e" kirilmasinin kok nedeni). */
 .sf-tags .tag, .sf-tags .tag.paid { width: auto; height: auto; flex: none; border-radius: var(--r-pill); border-width: 1px; display: inline-flex; place-items: initial;
   white-space: nowrap; overflow-wrap: normal; word-break: normal; overflow: hidden; max-width: 100%; }
 /* Satici adi: en cok iki satir, sozcuk butun; sigmayan kisim "…" ile kisalir (tam ad dugmenin title'inda ve ayrinti penceresinde). */
 .sf-name { overflow-wrap: normal; word-break: normal; min-width: 0; max-width: 100%; }
-.sf-nm { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; word-break: normal; hyphens: none; }
+.sf-nm { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; overflow-wrap: break-word; word-break: normal; hyphens: none; }
 .sf-sub { overflow-wrap: normal; }
 /* Dar kart: ust bilgi ızgaraya gecer; alt satir (siklik, son / sonraki odeme) ad ve tutarin ALTINDA iki sutun boyunca uzanir,
    boylece "Zuletzt am 28. Nov." / "Vierteljährlich" kesilmeden sigar. Ad en cok iki satir, tutar sagda. */
 @container (max-width: 420px) {
-  .sf-top { display: grid; grid-template-columns: 44px minmax(88px, 1fr) auto; column-gap: 12px; row-gap: 4px; align-items: start; }
-  .sf-top > .sf-badge { grid-row: 1 / span 2; }
+  /* Flex + wrap: ad en az en uzun sozcuk kadar (124 px, DejaVu 14 px "StreamFlix.com" 123) olur; tutar yanina sigmazsa (buyuk tutar) ad ezilmez, tutar alt satira, saga iner. */
+  .sf-dec { gap: 6px; }
+  .sf-top { display: flex; flex-wrap: wrap; column-gap: 8px; row-gap: 4px; align-items: flex-start; }
+  .sf-top > .sf-badge { order: 0; }
   .sf-top > .sf-main { display: contents; }
-  .sf-top .sf-name { grid-column: 2; grid-row: 1; align-self: center; justify-self: start; }
-  .sf-top > .sf-amt { grid-column: 3; grid-row: 1; max-width: none; }
-  .sf-top > .sf-amt b { font-size: 20px; }
+  .sf-top .sf-name { order: 1; flex: 1 1 124px; min-width: 124px; max-width: calc(100% - 52px); align-self: flex-start; min-height: 44px; display: flex; align-items: center; text-align: start; }
+  /* Tutar sutunu EN KUCUK icerik genisligi (min-content) kadar: yillik satir ("185,88 $US par an") iki satira ("185,88 $US" / "par an") iner,
+     boylece normal tutar her dilde adin yaninda kalir; yalniz gercekten buyuk tutar alta iner. overflow-wrap:anywhere min-content'i tek harfe indirirdi: break-word. */
+  .sf-top > .sf-amt { order: 2; flex: 0 0 auto; width: min-content; max-width: 100%; margin-inline-start: auto; }
+  .sf-top > .sf-amt small > span { overflow-wrap: break-word; }
+  .sf-top > .sf-amt .sf-amtu { white-space: nowrap; }
+  .sf-top > .sf-amt b { font-size: 16px; }
   /* Birim ("/ Monat") ve yillik tutar ("221.400,00 $ pro Jahr") alt alta: sutun en genis parca kadar olur, ad sutunu ezilmez. */
   .sf-top > .sf-amt small { display: grid; justify-items: end; }
   .sf-top > .sf-amt .sf-amts { display: none; }
-  .sf-top .sf-name { font-size: 16px; }
-  .sf-top .sf-sub { grid-column: 2 / 4; grid-row: 2; min-width: 0; }
+  .sf-top .sf-name { font-size: 14px; }
+  .sf-top .sf-sub { order: 3; flex: 1 1 calc(100% - 52px); margin-inline-start: 52px; min-width: 0; }
 }
 /* Paylasim penceresi, dar telefon (gorsel denetim 2 Ara 2026): de/fr dugmeleri tek satira sigmazsa iki satira iner; satirlar tam
    genislik (esit), tek satirdaysa ikisi birlikte satiri doldurur. Dugme pencere disina tasmaz. */

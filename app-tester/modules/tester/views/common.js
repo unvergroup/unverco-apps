@@ -13,8 +13,13 @@ export function verdictBadge(t, verdict, { big = false } = {}) {
   return h("div", { class: `verdict verdict-${VERDICT_CLASS[verdict]}${big ? " verdict-big" : ""}`, "data-verdict": verdict }, icon(VERDICT_ICON[verdict], { size: big ? 36 : 20 }), h("span", { class: "verdict-text", text: t(VERDICT_KEY[verdict]) }));
 }
 
-export function counts(t, summary) {
-  const item = (key, n, cls) => h("div", { class: `count count-${cls}` }, h("b", { text: String(n) }), h("span", { text: t(key) }));
+/** fmt: yerel sayi bicimi (i18n.formatNumber). Uzun degerler (999.999.999) sigsin diye yazi boyutu uzunluga gore kademelenir (count-md / count-sm). */
+export function counts(t, summary, fmt = String) {
+  const item = (key, n, cls) => {
+    const txt = fmt(n);
+    const size = txt.length >= 12 ? " count-sm" : txt.length >= 8 ? " count-md" : "";
+    return h("div", { class: `count count-${cls}${size}` }, h("b", { text: txt }), h("span", { text: t(key) }));
+  };
   return h("div", { class: "counts", role: "group", "aria-label": t("home.latest") }, item("count.passed", summary.passed, "passed"), item("count.failed", summary.failed, "failed"), item("count.warnings", summary.warnings, "warn"), item("count.skipped", summary.skipped, "skip"));
 }
 

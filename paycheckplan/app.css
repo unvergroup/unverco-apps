@@ -245,7 +245,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* Döküm */
 .math { width: 100%; margin-top: 4px; border-top: 1px solid var(--glass-edge); padding-top: 8px; text-align: left; }
 .math .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 4px; font-size: 15px; color: var(--text-2); }
-.math .row .amt { color: var(--text-1); font-weight: 600; }
+.math .row .amt { color: var(--text-1); font-weight: 600; white-space: nowrap; flex: none; } /* tutar (eksi isareti dahil) hicbir zaman bolunmez */
 .math .row.minus .amt { color: var(--text-1); }
 .math .row.res .amt { color: var(--gold-text); }
 .math .row.total { border-top: 1px dashed var(--glass-edge); margin-top: 4px; padding-top: 10px; color: var(--text-1); font-weight: 650; }
@@ -354,7 +354,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .hint { font-size: 13px; color: var(--text-2); text-align: center; margin: 4px 0 0; }
 .hint b { color: var(--gold-text); }
 .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.key { height: 54px; border-radius: 16px; font-size: 24px; font-weight: 600; background: var(--glass-2); border: 1px solid var(--glass-edge); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+.key { height: 48px; border-radius: 16px; font-size: 24px; font-weight: 600; background: var(--glass-2); border: 1px solid var(--glass-edge); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
 .key.fn { font-size: 15px; color: var(--text-2); display: flex; align-items: center; justify-content: center; gap: 6px; }
 .metaline { display: flex; justify-content: center; gap: 10px; margin-bottom: 4px; }
 
@@ -371,7 +371,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .sidebar nav a { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border-radius: 14px; color: var(--text-2); font-weight: 600; font-size: 15px; margin-bottom: 4px; }
   .sidebar nav a[aria-current="page"] { background: var(--glass-3); color: var(--text-1); box-shadow: inset 0 1px 0 var(--glass-edge-hi), inset 3px 0 0 var(--mint); }
   .sidebar nav a[aria-current="page"] svg { color: var(--mint); filter: drop-shadow(0 0 6px var(--mint)); }
-  .sidebar .add { margin: 10px 0; width: 100%; min-height: 50px; }
+  .sidebar .add { margin: 10px 0; width: 100%; height: 46px; min-height: 46px; }
   .sidebar .foot { margin-top: auto; padding: 12px; border-radius: 16px; background: var(--glass-2); border: 1px solid var(--glass-edge); font-size: 13px; color: var(--text-2); }
   .sidebar .foot b { color: var(--text-1); display: block; font-size: 14px; }
   .main { margin-left: calc(var(--sidebar) + 32px); padding: 22px 32px 40px 8px; max-width: none; }
@@ -593,6 +593,7 @@ dialog.dlg.wide { width: min(780px, calc(100vw - 24px)); }
   .sidebar .brand { padding: 4px 0 14px; justify-content: center; }
   .sidebar nav a { justify-content: center; padding: 0; width: 56px; }
   .sidebar nav a span, .sidebar .add span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .sidebar .add span { font-size: 0; width: 0; height: 0; } /* gorunmez etiket olcumde ikinci satir sayilmasin; erisilebilir ad kalir */
   .sidebar .add { width: 56px; padding: 0; }
   .ring { width: 236px; height: 236px; }
   .ring .big { font-size: 46px; }
@@ -901,11 +902,11 @@ dialog[open] { display: block; }
 @media (min-width: 768px) { .hello.with-action { padding-right: 112px; } } /* masaustu: ust sagdaki guncelle + Ayarlar ile ortusmez */
 
 /* ---- Yardim (soru-cevap) ve telefon QR karti (1.1: kural 32, kisa adres) ---- */
-.qa { border: 1px solid var(--glass-edge); border-radius: 14px; background: var(--glass-1); margin: 10px 0; }
+details.qa { border: 1px solid var(--glass-edge); border-radius: 14px; background: var(--glass-1); margin: 10px 0; }
 .qa > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; font-weight: 700; min-height: 44px; }
 .qa > summary::-webkit-details-marker { display: none; }
 .qa > summary > span { min-width: 0; overflow-wrap: anywhere; }
-.qa > summary .qa-chev { flex: none; transition: transform .2s; } .qa[open] > summary .qa-chev { transform: rotate(180deg); }
+.qa > summary .qa-chev { flex: none; transition: transform .2s; } details.qa[open] > summary .qa-chev { transform: rotate(180deg); }
 .qa-a { padding: 0 14px 12px; color: var(--text-2); overflow-wrap: anywhere; } .qa-a p + p, .qa-a p + .qrcard { margin-top: 8px; }
 .qa-a .steps { margin: 0; padding-inline-start: 22px; display: grid; gap: 6px; }
 .qrcard { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
@@ -917,3 +918,23 @@ dialog[open] { display: block; }
 .help-open { margin-top: 10px; }
 .qa-a p { margin: 0; }
 .qa-a p + p, .qa-a p + .qrcard { margin-top: 8px; }
+
+/* ---- 2.1.1 duzeltme turu (denetim sonrasi) ---- */
+/* K5: Ana sayfa "Hedefler ve borclar": ad kelime ortasindan bolunmez; tutar sigmazsa alta iner */
+.gsum .gs-top { flex-wrap: wrap; row-gap: 2px; }
+.gsum .gs-top b { flex: 1 1 auto; min-width: 0; overflow-wrap: normal; word-break: normal; hyphens: none; }
+.gsum .gs-top .amt { flex: 0 0 auto; margin-inline-start: auto; }
+/* K7: baslik kelime ortasindan bolunmez; dar ekranda eylem dugmesi basligin altina gecer */
+.hello h1 { overflow-wrap: normal; word-break: normal; hyphens: manual; }
+@media (max-width: 480px) {
+  .hello.with-action { grid-template-columns: minmax(0, 1fr); }
+  .hello.with-action > .hello-act { grid-column: 1; grid-row: auto; order: 9; justify-self: start; margin-top: 10px; }
+}
+/* Y: 768-1023 px dar yan serit: uzun slogan serit disina tasar, gizlenir */
+@media (min-width: 768px) and (max-width: 1023px) { .sidebar .brand .tagline { display: none; } }
+/* Y: tema dugmesinde simge ile yazi arasi bosluk */
+.seg button { display: inline-flex; align-items: center; gap: 8px; }
+/* Y: dar ekranda pencere alt dugmeleri sigmazsa tek tek tam satir olur ("Annuler" tek basina sag kenara kalmaz) */
+@media (max-width: 480px) { .dlg-foot .btn { flex: 1 1 auto; } }
+/* Kurulum alt dugmeleri (ornek veri, yedekten geri yukle): 320 px'te uzun etiket sarar, tasmaz */
+.setup-foot .btn { white-space: normal; max-width: 100%; text-align: center; }
