@@ -45,7 +45,7 @@ export default {
   "rep.keys": "Keys and remotes", "rep.keysHint": "How many were handed over.", "rep.fewer": "One fewer: {name}", "rep.more": "One more: {name}",
   "rep.signatures": "Signatures", "rep.signHint": "Tenant and landlord can sign on this screen.",
   "rep.pdf": "PDF report", "rep.pdfHint": "Cover page, room tables, photos with timestamps, meters, signatures and a report fingerprint.",
-  "rep.printPdf": "Print / Save PDF", "rep.downloadPdf": "Download PDF", "rep.compare": "Compare move-in and move-out", "rep.startMoveOut": "Start a move-out report from this one",
+  "rep.printPdf": "Print / Save PDF", "rep.downloadPdf": "Download PDF", "rep.compare": "Compare both reports", "rep.startMoveOut": "Start a move-out report from this one",
   "rep.delete": "Delete report", "rep.deleteMsg": "Delete this report with all its photos? This cannot be undone.", "rep.deleted": "Report deleted",
   "room.add": "Add room", "room.addTitle": "Add a room", "room.addHint": "Pick a room type. Bedrooms and bathrooms can be added more than once.", "room.limit": "That is the maximum number of rooms.",
   "room.notFound": "That room was not found.", "room.backToReport": "Back to report", "room.rename": "Rename", "room.name": "Room name", "room.nameRequired": "Enter a room name.",
