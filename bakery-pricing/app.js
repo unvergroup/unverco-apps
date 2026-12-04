@@ -20,7 +20,7 @@ import { renderHelp } from "./core/help-screen.js";
 import { errorKey } from "./core/safe.js";
 import { createSync } from "./core/sync.js";
 import { keyOf, parseRoute } from "./core/route.js";
-import { applyBrand, button, clearToasts, confirmDialog, h, toast } from "./core/ui.js";
+import { applyBrand, button, clearToasts, closeAllDialogs, confirmDialog, h, toast } from "./core/ui.js";
 import { todayIso } from "./core/dates.js";
 import { mountOrders } from "./modules/bakery/views/orders.js";
 import { mountRecipes } from "./modules/bakery/views/recipes.js";
@@ -68,6 +68,7 @@ async function main() {
   let shown = 0; // hizli gezinmede eski cizim yeniyi ezmesin
   let volatile = false; // depolama calismiyor: veri yalniz bu oturumda bellekte
   let backupDismissed = false; // "Later": yalniz bu oturum
+  let ready = false; // depo + isletme + tercihler hazir olana kadar ekran cizilmez (acilista dil degisirse ekranlar bos depoya dokunmasin)
 
   const build = (settings) => {
     const old = ctx;
@@ -167,19 +168,26 @@ async function main() {
         }
         const langChanged = clean.lang !== ctx.settings.lang;
         const saved = saveSettings(ls, settingsKey, next);
+        closeAllDialogs(); // acik pencere eski dilde/bicimde kalmasin (ayar degisince iptal sayilir)
+        { const pr = document.getElementById("print-root"); if (pr) pr.replaceChildren(); document.body.classList.remove("printing"); delete document.body.dataset.paper; } // yazdirma onizlemesinden kalan belge eski dilde kalmasin
         build(saved);
-        // Hazir icerik dil degisince yerellesir (kural 28): kayitli ORNEK kayitlarin adlari yeni dile cevrilir; kullanicinin kendi kayitlarina dokunulmaz.
-        if (langChanged && ctx.store) {
-          try {
-            const dicts = await loadAllMessages();
-            await relocalizeSamples(ctx.store, { t: ctx.i18n.t, dicts });
-            const biz = await ctx.business.get();
-            const sameBiz = dicts.some((d) => d["sample.business"] === biz.name);
-            if (biz.name && sameBiz && biz.name !== ctx.i18n.t("sample.business")) await ctx.business.save({ ...biz, name: ctx.i18n.t("sample.business") });
-          } catch (e) { console.error(e); }
-        }
+        // Once yeni dilde BOYA (kabuk + ekran): ornek icerigin yerellestirilmesi tum dilleri yukler ve yavas olabilir; o sirada
+        // sabit metinler (atlama baglantisi, baslik, alt menu, yardim dugmesi, ayar yardim metinleri) eski dilde kalmasin.
         paintChrome();
         await show(route);
+        // Hazir icerik dil degisince yerellesir (kural 28): kayitli ORNEK kayitlarin adlari yeni dile cevrilir; kullanicinin kendi kayitlarina dokunulmaz.
+        // Isletme adi yalniz ornek metinle birebir ayniysa degisir (kullanicinin kendi yazdigi ad korunur).
+        if (langChanged && ctx.store && ctx.business) {
+          try {
+            const dicts = await loadAllMessages();
+            const mine = shown;
+            let changed = await relocalizeSamples(ctx.store, { t: ctx.i18n.t, dicts });
+            const biz = await ctx.business.get();
+            const sameBiz = dicts.some((d) => d["sample.business"] === biz.name);
+            if (biz.name && sameBiz && biz.name !== ctx.i18n.t("sample.business")) { await ctx.business.save({ ...biz, name: ctx.i18n.t("sample.business") }); changed = 1; }
+            if (changed && mine === shown) { paintChrome(); await show(route); }
+          } catch (e) { console.error(e); }
+        }
         if (focusId) document.getElementById(focusId)?.focus();
       },
     };
@@ -191,7 +199,7 @@ async function main() {
   // ---- sabit kabuk: baslik, dil secici, alt gezinme ----
   const langSel = document.getElementById("lang-select");
   for (const l of LANGS) langSel.append(h("option", { value: l, lang: l, text: LANG_NAMES[l] })); // her dil kendi adiyla
-  langSel.onchange = () => ctx.updateSettings(applyLanguage(ctx.settings, langSel.value)); // para birimi DEGISMEZ
+  langSel.onchange = () => { if (ctx) ctx.updateSettings(applyLanguage(ctx.settings, langSel.value)); else langSel.value = loadSettings(ls, settingsKey).lang; }; // ctx kurulmadan (acilista) secim yok sayilir // para birimi DEGISMEZ
   const nav = document.getElementById("main-nav");
 
   const paintChrome = () => {
@@ -296,7 +304,9 @@ async function main() {
   };
 
   const show = async (to) => {
+    if (!ready) { route = to; return; } // ilk cizimi main() sonunda yapar
     const mine = ++shown;
+    if (keyOf(to) !== keyOf(route)) closeAllDialogs(); // baska ekrana gecerken acik pencereler iptal sayilip kapanir
     route = to;
     reload = null;
     panel.dataset.screen = to.name;
@@ -414,6 +424,7 @@ async function main() {
     window.scrollTo(0, 0);
   });
 
+  ready = true;
   await show(route);
   if (adapter.takeCorrupted && adapter.takeCorrupted().length) ctx.notify(ctx.i18n.t("storage.corrupt"), "error");
 

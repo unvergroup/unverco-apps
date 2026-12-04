@@ -7,7 +7,7 @@ import { checkOrder, cleanRecord, LIMITS, STATUSES } from "../logic/schema.js";
 import { customers, lineTotal, nextStatus, orderCost, orderTotals, suggestedDeposit, upcoming } from "../logic/orders.js";
 import { orderDoc } from "../print/docs.js";
 import { labels, printDoc } from "../print/screens.js";
-import { emptyBox, errText, loadAll, moneyField, numberField, openForm, openModal, printButton, selectField, statusChip } from "./common.js";
+import { confirmFromDetail, emptyBox, errText, loadAll, moneyField, numberField, openForm, openModal, printButton, selectField, statusChip } from "./common.js";
 
 const FILTERS = ["upcoming", "inquiry", "done", "all"];
 
@@ -69,7 +69,10 @@ export async function openOrderForm(ctx, order = null, data = null) {
   function totals() {
     const v = readAll();
     const okItems = v.items.filter((i) => i.qty > 0 && Number.isSafeInteger(i.unitPriceMinor));
-    const tt = orderTotals({ ...v, status: "confirmed", items: okItems, deliveryFeeMinor: Number.isSafeInteger(v.deliveryFeeMinor) ? v.deliveryFeeMinor : 0, discountMinor: Number.isSafeInteger(v.discountMinor) ? v.discountMinor : 0, depositMinor: Number.isSafeInteger(v.depositMinor) ? v.depositMinor : 0 });
+    // Gecersiz (harf, eksi) kalem ozette yok sayilir ve alan hata gosterir; kaydetme de reddeder.
+    const okMoney = (x) => (Number.isSafeInteger(x) && x >= 0 ? x : 0);
+    for (const [f, val] of [[fee, v.deliveryFeeMinor], [disc, v.discountMinor], [deposit, v.depositMinor]]) f.setError(val === null || (Number.isSafeInteger(val) && val >= 0) ? "" : t("msg.range"));
+    const tt = orderTotals({ ...v, status: "confirmed", items: okItems, deliveryFeeMinor: okMoney(v.deliveryFeeMinor), discountMinor: okMoney(v.discountMinor), depositMinor: okMoney(v.depositMinor) });
     const f = ctx.money.format;
     put(sum, h("table", { class: "rc-totals" }, h("tbody", {},
       h("tr", { class: "is-total" }, h("td", { text: t("doc.total") }), h("td", { class: "num", id: "ord-total", text: f(tt.totalMinor) })),
@@ -135,6 +138,7 @@ export async function openOrderDetail(ctx, id, onChange) {
   const L = labels(ctx);
   const today = todayIso();
   const setStatus = async (s) => { await ctx.store.update("orders", o.id, { status: s }); ctx.notify(t("order.statusSet", { status: t(`status.${s}`) }), "success"); m.close(); await onChange?.(); };
+  const reopen = () => openOrderDetail(ctx, id, onChange);
   const next = nextStatus(o.status);
   const row = (k, v, strong, rid) => h("tr", { class: strong ? "is-total" : undefined, id: rid }, h("td", { text: k }), h("td", { class: "num", text: v }));
   const money = [row(t("doc.subtotal"), f(tt.itemsMinor))];
@@ -157,9 +161,9 @@ export async function openOrderDetail(ctx, id, onChange) {
         printButton(ctx, { id: "det-print-invoice", label: t("order.print.invoice"), onClick: () => printDoc(ctx, orderDoc(L, o, "invoice", { prefs: data.prefs, today })) })),
       h("div", { class: "row" },
         button({ id: "det-edit", label: t("common.edit"), glyph: "edit", onClick: async () => { m.close(); if (await openOrderForm(ctx, o)) await onChange?.(); } }),
-        o.status !== "cancelled" && o.status !== "paid" ? button({ id: "det-cancel", label: t("order.cancel"), onClick: async () => { if (await ctx.confirm({ title: t("order.cancelTitle"), message: t("order.cancelText"), confirmLabel: t("order.cancel") })) await setStatus("cancelled"); } }) : null,
+        o.status !== "cancelled" && o.status !== "paid" ? button({ id: "det-cancel", label: t("order.cancel"), onClick: async () => { if (await confirmFromDetail(ctx, m, reopen, { title: t("order.cancelTitle"), message: t("order.cancelText"), confirmLabel: t("order.cancel") })) await setStatus("cancelled"); } }) : null,
         button({ id: "det-delete", label: t("common.delete"), glyph: "trash", variant: "danger", onClick: async () => {
-          if (!(await ctx.confirm({ title: t("order.deleteTitle"), message: t("order.deleteText", { serial: o.serial }) }))) return;
+          if (!(await confirmFromDetail(ctx, m, reopen, { title: t("order.deleteTitle"), message: t("order.deleteText", { serial: o.serial }) }))) return;
           await ctx.store.remove("orders", o.id); m.close(); ctx.notify(t("common.deleted"), "success"); await onChange?.();
         } }))),
   ] });

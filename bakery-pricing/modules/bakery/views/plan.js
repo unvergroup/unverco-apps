@@ -42,7 +42,7 @@ export async function mountPlan(ctx, root, param) {
         { key: "need", label: t("plan.need"), align: "num", render: (r) => qtyText(ctx, r.need, r.unit) },
         { key: "pk", label: t("plan.packages"), align: "num", render: (r) => t("plan.pkgOf", { n: r.packages, size: qtyText(ctx, r.ingredient.pkgQty, r.ingredient.pkgUnit) }) },
         { key: "cost", label: t("plan.buyCost"), align: "num", render: (r) => ctx.money.format(r.buyMinor) },
-      ], rows: sh.rows }), h("p", { class: "total-line", id: "plan-buy-total", text: `${t("plan.buyTotal")}: ${ctx.money.format(sh.rows.reduce((s, r) => s + r.buyMinor, 0))}` }));
+      ], rows: sh.rows }), h("p", { class: "total-line", id: "plan-buy-total", text: ctx.i18n.colon(t("plan.buyTotal"), ctx.money.format(sh.rows.reduce((s, r) => s + r.buyMinor, 0))) }));
     } else add(shop, h("p", { class: "muted", text: t("plan.noShopping") }));
     if (sh.missing.length) add(shop, h("p", { class: "banner banner-warn", id: "plan-missing", text: t("plan.missingNote", { n: sh.missing.length }) }));
     if (sh.unknownItems) add(shop, h("p", { class: "field-hint", text: t("plan.unknownNote", { n: sh.unknownItems }) }));

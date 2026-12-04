@@ -672,7 +672,8 @@ h3 { letter-spacing: -.012em; }
 /* Ayirici kil cizgi UNVERCO ile alicinin markasi arasina konur; ayirici LOGONUN kutusuna girmez
    (box-sizing: border-box oldugundan dolgu / kenarlik max-inline-size'i yiyip logoyu daraltirdi). */
 @media (min-width: 560px) {
-  .header-actions { padding-inline-end: var(--space-3); border-inline-end: 1px solid var(--border); }
+  /* cizgi yalniz logo varken (logo gizliyken bos cizgi kalmaz) */
+  .header-actions:has(~ .brand-logo:not([hidden])) { padding-inline-end: var(--space-3); border-inline-end: 1px solid var(--border); }
   .brand-logo { margin-inline-start: var(--space-3); }
 }
 /* Dar ekranda baslik satiri sarabilir: logo o zaman ikinci satirin SAGINDA kalir (kose kurali bozulmaz),
@@ -838,6 +839,12 @@ h3 { letter-spacing: -.012em; }
 .total-line { text-align: end; font-weight: 750; color: var(--heading); }
 .center-row { justify-content: center; }
 .btn-ghost, .data-table td > .btn { min-block-size: var(--tap); }
+/* 1.1.1: tablo hucresindeki dugme (orn. fr "Supprimer") 3 satira kirilmaz; yer darsa ad sutunu sarilir */
+.data-table td > .btn { white-space: nowrap; hyphens: manual; }
+/* 1.1.1: tablo hucresinde kelime ortasindan bolunmez (body'deki overflow-wrap:anywhere en kucuk genisligi 1 harfe indiriyordu) */
+.data-table th, .data-table td { overflow-wrap: break-word; word-break: normal; }
+/* 1.1.1: orta genislikte (tablet) sutun araligi daralir; nowrap Sil dugmesi tabloyu yatay kaydirmaya itmesin */
+@media (max-width: 900px) { .data-table th, .data-table td { padding-inline: var(--space-2); } .data-table td > .btn { padding-inline: var(--space-2); } }
 .skip-link { min-block-size: var(--tap); display: inline-flex; align-items: center; }
 /* 1.0.1: buyuk tutarlarda kart istatistikleri yapismasin (genis sutun + aralik + sarma) */
 .item-stats { grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr)); column-gap: var(--space-4); row-gap: var(--space-2); }
@@ -890,3 +897,7 @@ input[type="date"], input[type="time"], input[type="month"], input[type="week"],
 .qrtext { flex: 1 1 200px; min-inline-size: 0; } .qrtext p + p { margin-block-start: 6px; } .qrscan { font-weight: 700; }
 .qraddr { font-weight: 700; color: var(--heading); user-select: all; -webkit-user-select: all; overflow-wrap: anywhere; }
 .small { font-size: var(--fs-s); }
+
+/* 1.1.1 (Kasif 13): dar ekranda etkin sekme kalinlasip kisalmasin (fr "Reglages" tam gorunur); 14: bos kartta ipucu ile dugmeler arasi bosluk */
+@media (max-width: 719px) { .nav-link { flex: 1 1 auto; } .nav-link[aria-current="page"] { font-weight: 600; } }
+.empty .row { margin-block-start: var(--space-3); }
