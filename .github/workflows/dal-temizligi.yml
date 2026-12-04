@@ -1,0 +1,50 @@
+name: dal-temizligi
+# Murat'in 4 Ara 2026 onayi: eski / gereksiz dallar silinir, yeni temiz surumler korunur.
+# Varsayilan "liste": hicbir sey silmez, silinecekleri ve korunanlari yazar. Silme yalniz "SIL" secilince.
+on:
+  workflow_dispatch:
+    inputs:
+      kip:
+        description: "liste = yalniz goster (silmez) | SIL = listedekileri sil"
+        type: choice
+        options: [liste, SIL]
+        default: liste
+permissions:
+  contents: write
+jobs:
+  temizle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Dallari sec ve (istenirse) sil
+        env:
+          KIP: ${{ inputs.kip }}
+        run: |
+          set -euo pipefail
+          git fetch -q origin '+refs/heads/*:refs/remotes/origin/*'
+          sil=(); koru=()
+          simdi=$(date +%s)
+          for ref in $(git for-each-ref --format='%(refname:strip=3)' refs/remotes/origin/); do
+            [ "$ref" = HEAD ] && continue
+            sha=$(git rev-parse "origin/$ref"); yas=$(( (simdi - $(git log -1 --format=%ct "$sha")) / 3600 ))
+            case "$ref" in
+              main|gh-pages) koru+=("$ref (korunan dal)"); continue;;
+            esac
+            if git merge-base --is-ancestor "$sha" origin/main; then
+              sil+=("$ref"); continue                        # tamami main'de: kayip yok
+            fi
+            if [[ "$ref" == tur-sonuc/* ]] && [ "$yas" -ge 24 ]; then
+              sil+=("$ref"); continue                        # bulut tur ciktisi, 24 saatten eski (sonuclar ilerleme kaydinda)
+            fi
+            koru+=("$ref (main'de degil, ${yas} sa)")
+          done
+          echo "### Silinecek (${#sil[@]})"; printf '  %s\n' "${sil[@]}"
+          echo "### Korunan (${#koru[@]})"; printf '  %s\n' "${koru[@]}"
+          { echo "### Kip: $KIP"; echo "Silinecek: ${#sil[@]} / Korunan: ${#koru[@]}"; echo '```'; printf 'KORU %s\n' "${koru[@]}"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$KIP" = SIL ]; then
+            for b in "${sil[@]}"; do git push -q origin --delete "$b" && echo "silindi $b"; done
+          else
+            echo "liste kipi: hicbir dal silinmedi"
+          fi
