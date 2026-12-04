@@ -1,0 +1,7 @@
+BASE http://localhost:8741/move-report/
+wk-iphone-new-0 report_ms 9759
+wk-iphone-old-0 report_ms 3122
+wk-iphone-new-1 report_ms 2566
+wk-iphone-old-1 report_ms 2602
+chromium-x6-new report_ms 3986
+chromium-x6-old report_ms 4107
