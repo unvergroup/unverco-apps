@@ -1,0 +1,60 @@
+name: qa-tur
+# Alıcı gözüyle elle tur (kural 33 b) betiklerini bulutta koşar; yerel makine 2 çekirdek ve sıra doluyken kullanılır.
+# Betik aday dalında durur (örn. _tur/pet-1.4.1/tur.py). Ortam değişkenleri: BASE (sunulan uygulamanın adresi), CIKTI (görüntü klasörü).
+# Sonuç (ekran görüntüleri + günlük) "tur-sonuc/<etiket>" dalına yazılır; artefakt indirilemeyen ortamlarda git ile çekilir.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "betik ve uygulamanın bulunduğu dal (örn. aday/pet-1.4.1)"
+        required: true
+      site:
+        description: "sunulacak uygulama klasörü (örn. pet-business-tracker)"
+        required: true
+      betik:
+        description: "depo içindeki Python tur betiği (örn. _tur/pet-1.4.1/tur.py)"
+        required: true
+      etiket:
+        description: "sonuç dalı eki (örn. pet-1.4.1-1) -> tur-sonuc/<etiket>"
+        required: true
+permissions:
+  contents: write
+jobs:
+  tur:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Playwright kur
+        run: pip install --quiet playwright==1.49.1 && python -m playwright install --with-deps chromium
+      - name: Tur
+        env:
+          BASE: http://localhost:8741/${{ github.event.inputs.site }}/
+          CIKTI: ${{ runner.temp }}/tur
+          BETIK: ${{ github.event.inputs.betik }}
+        run: |
+          set -o pipefail
+          mkdir -p "$CIKTI"
+          python3 -m http.server 8741 --bind 127.0.0.1 >/dev/null 2>&1 &
+          sleep 2
+          cp "$BETIK" "$RUNNER_TEMP/tur.py"
+          ( cd "$RUNNER_TEMP" && timeout 1500 python3 -I tur.py ) 2>&1 | tee "$CIKTI/gunluk.txt"
+      - name: Sonucu tur-sonuc dalına yaz
+        if: always()
+        env:
+          ETIKET: ${{ github.event.inputs.etiket }}
+          CIKTI: ${{ runner.temp }}/tur
+        run: |
+          case "$ETIKET" in *[!A-Za-z0-9._-]*|'') echo "gecersiz etiket"; exit 1;; esac
+          D="$RUNNER_TEMP/sonuc"; mkdir -p "$D"; cd "$D"
+          git init -q && git checkout -q -b "tur-sonuc/$ETIKET"
+          cp -a "$CIKTI/." .
+          git -c user.name="qa-tur" -c user.email="qa-tur@users.noreply.github.com" add -A
+          git -c user.name="qa-tur" -c user.email="qa-tur@users.noreply.github.com" commit -q -m "tur sonucu $ETIKET"
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "tur-sonuc/$ETIKET"
+          echo "SONUC DALI: tur-sonuc/$ETIKET ($(ls | wc -l) dosya)"
