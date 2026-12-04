@@ -257,7 +257,7 @@ export default {
   "reports.about.pl": "Bir yıl: kategoriye göre gelir ve giderler, net sonuç ve ay ay tablo.",
   "reports.about.categories": "Bir yıl: her kategori, kayıtları ve ara toplamıyla.",
   "reports.about.mileage": "Bir yıl: her yolculuk, tarih, amaç ve mesafeyle, kendi sayfasında.",
-  "report.print": "Yazdır / PDF",
+  "report.print": "Yazdır ya da PDF olarak kaydet",
   "report.printHint": "iPhone'da rapor, Paylaş sayfasında PDF olarak açılır: Yazdır'ı, Dosyalar'a Kaydet'i seç ya da muhasebecine gönder.",
   "report.printMileage": "Kilometre kaydını yazdır",
   "report.mileageCsv": "Kilometre CSV'sini aç",
@@ -367,7 +367,7 @@ export default {
   "settings.privacy": "Gizlilik: kayıtların bu cihazda kalır. Hesap, bulut, izleme ve yapay zekâ yok. “Güncellemeleri denetle” yalnızca küçük bir sürüm numarasını okur; senin hakkında hiçbir şey gönderilmez.",
   "settings.privacyFile": "Uygulamayı dosya olarak açtın: tarayıcın bu dosyanın verilerini yalnızca bu cihazda tutar. Sık sık yedek al.",
 
-  "license.copyright": "Telif hakkı (c) 2026 UNVERCO. Tüm hakları saklıdır.",
+  "license.copyright": "Copyright (c) 2026 UNVERCO. All rights reserved.",
   "license.grant": "Satın alman, bu uygulamayı kendi işletmelerin için kendi cihazlarında kullanmana izin verir.",
   "license.resale": "Uygulama dosyasını yeniden satamaz, paylaşamaz ya da yayımlayamazsın.",
   "license.warranty": "Uygulama olduğu gibi sunulur. Rakamlarını kontrol et; kayıtlarından ve beyanlarından sen sorumlusun.",
