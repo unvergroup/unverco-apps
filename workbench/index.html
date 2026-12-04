@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-V92cUk1bCuWSzsOVbvPfyl0hDdxp1IwXGMWE4b8lal8='; style-src 'sha256-E4phJg7YyJ0ANzS2ASMmPUSEE086Rdk3raoWwVGmIX8='; font-src data:; img-src 'self' data: blob:; connect-src https://unvergroup.github.io/unverco-apps/workbench/version.json; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cmXX+ARPu3vVhTY57nrFVJbYyMewD2lu7PR4Se5UgKU='; style-src 'sha256-E4phJg7YyJ0ANzS2ASMmPUSEE086Rdk3raoWwVGmIX8='; font-src data:; img-src 'self' data: blob:; connect-src https://unvergroup.github.io/unverco-apps/workbench/version.json; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
   <meta name="robots" content="noindex, nofollow">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -1533,7 +1533,7 @@ const __default = {
   "settings.theme.dark": "Dunkel",
   "settings.data": "Ihre Daten",
   "settings.backup": "Daten sichern",
-  "settings.restore": "Aus Sicherung wiederherstellen",
+  "settings.restore": "Sicherung einspielen",
   "settings.deleteAll": "Alle Daten löschen",
   "settings.deleteTitle": "Alle Daten löschen?",
   "settings.deleteText": "Alles, was in dieser App auf diesem Gerät gespeichert ist, wird gelöscht. Das lässt sich nicht rückgängig machen.",
@@ -1566,7 +1566,7 @@ const __default = {
   "print.button": "Drucken / Als PDF speichern",
   "print.error": "Das Drucken konnte nicht gestartet werden. Bitte versuchen Sie es erneut.",
   "print.standaloneTitle": "Drucken aus der Home-Bildschirm-App",
-  "print.standaloneBody": "Die Home-Bildschirm-App des iPhone kann das Druckfenster nicht öffnen (eine iOS-Grenze). So drucken Sie: Wählen Sie in den Einstellungen „Daten sichern“, öffnen Sie dieselbe Adresse in Safari, wählen Sie „Aus Sicherung wiederherstellen“ und drucken Sie dort.",
+  "print.standaloneBody": "Die Home-Bildschirm-App des iPhone kann das Druckfenster nicht öffnen (eine iOS-Grenze). So drucken Sie: Wählen Sie in den Einstellungen „Daten sichern“, öffnen Sie dieselbe Adresse in Safari, wählen Sie „Sicherung einspielen“ und drucken Sie dort.",
 
   "lineitems.group": "Position {n}",
   "lineitems.name": "Beschreibung",
@@ -8784,8 +8784,8 @@ const __default = Object.freeze({
   mode: "full",
   demoLimits: Object.freeze({}),
   storagePrefix: "unv-wb",
-  version: "1.4.0",
-  released: "2026-12-03",
+  version: "1.4.1",
+  released: "2026-12-04",
   schemaVersion: 1,
   links: Object.freeze({
     wb: Object.freeze({ app: "workbench", shortUrl: "app.unverco.com/workbench", updateUrl: "https://unvergroup.github.io/unverco-apps/workbench/version.json" }),
@@ -10987,13 +10987,14 @@ function createI18n({ lang = "en", locale, currency, extra = {}, messages } = {}
 
   const formatNumber = (n, opts = {}) => {
     if (typeof n !== "number" || !Number.isFinite(n)) return "";
-    return isolate(new Intl.NumberFormat(intl, opts).format(n));
+    return isolate(new Intl.NumberFormat(intl, opts).format(n === 0 ? 0 : n));
   };
 
   const formatCurrency = (minor, cur = currency) => {
     if (typeof minor !== "number" || !Number.isFinite(minor)) return "";
     const digits = currencyDigits(cur);
-    const n = Math.round(minor) / 10 ** digits;
+    const r = Math.round(minor);
+    const n = (r === 0 ? 0 : r) / 10 ** digits;
     const fr = { minimumFractionDigits: digits, maximumFractionDigits: digits };
     try {
       return isolate(new Intl.NumberFormat(intl, { style: "currency", currency: cur, ...fr }).format(n));
@@ -11004,7 +11005,7 @@ function createI18n({ lang = "en", locale, currency, extra = {}, messages } = {}
 
   const formatPercent = (n, opts = {}) => {
     if (typeof n !== "number" || !Number.isFinite(n)) return "";
-    return isolate(new Intl.NumberFormat(intl, { style: "percent", maximumFractionDigits: 2, ...opts }).format(n / 100));
+    return isolate(new Intl.NumberFormat(intl, { style: "percent", maximumFractionDigits: 2, ...opts }).format((n === 0 ? 0 : n) / 100));
   };
 
   const formatDate = (value, opts = { dateStyle: "medium" }) => {
@@ -11278,6 +11279,22 @@ function append(el, children) {
 let uid = 0;
 const nextId = (p = "id") => `${p}-${++uid}`;
 
+const openDialogs = new Set();
+function trackDialog(dlg) {
+  openDialogs.add(dlg);
+  dlg.addEventListener("close", () => openDialogs.delete(dlg));
+  return dlg;
+}
+function closeAllDialogs() {
+  const list = [...openDialogs];
+  for (const dlg of list) {
+    openDialogs.delete(dlg);
+    try { dlg.close("cancel"); } catch { }
+    dlg.remove();
+  }
+  return list.length;
+}
+
 function button({ label, variant = "secondary", type = "button", onClick, ariaLabel, disabled, id, exportAction = false, icon } = {}) {
   return h("button", {
     id,
@@ -11452,6 +11469,7 @@ function confirmDialog({ title, message, confirmLabel, cancelLabel, danger = fal
         )
       )
     );
+    trackDialog(dlg);
     dlg.addEventListener("close", () => {
       const confirmed = dlg.returnValue === "ok";
       const checked = box ? box.checked : false;
@@ -11523,7 +11541,7 @@ function toast(message, { kind = "info", ms, closeLabel = "Close" } = {}) {
   return el;
 }
 
-return { isSafeUrl, h, nextId, button, createTabs, focusFirstInvalid, revealFirstError, field, select, table, emptyState, confirmDialog, clearToasts, toast };
+return { isSafeUrl, h, nextId, trackDialog, closeAllDialogs, button, createTabs, focusFirstInvalid, revealFirstError, field, select, table, emptyState, confirmDialog, clearToasts, toast };
 })();
 __m["core/home.js"] = (function () {
 const { todayIso } = __m["core/dates.js"];
@@ -15040,7 +15058,7 @@ return { hoursText, buildPrintDocument, buildPreview };
 })();
 __m["modules/shifts/index.js"] = (function () {
 const { guardWrite, serialWrite } = __m["core/safe.js"];
-const { button, emptyState, field, h, nextId, revealFirstError, select } = __m["core/ui.js"];
+const { button, emptyState, field, h, nextId, revealFirstError, select, trackDialog } = __m["core/ui.js"];
 const { addDays, startOfWeek, todayIso, weekDates } = __m["core/dates.js"];
 const { downloadText } = __m["core/files.js"];
 const { numberField } = __m["core/number-field.js"];
@@ -15116,10 +15134,22 @@ const __default = {
         h("div", { class: "dialog-actions" }, extra, button({ label: t("common.cancel"), onClick: () => dlg.close() }), saveLabel ? h("button", { type: "submit", class: "btn btn-primary", text: saveLabel }) : null)
       );
       dlg.append(form);
-      dlg.addEventListener("close", () => dlg.remove());
+      dlg.addEventListener("close", () => { if (!dlg.dataset.suspended) dlg.remove(); });
+      trackDialog(dlg);
       document.body.append(dlg);
       dlg.showModal();
       return dlg;
+    }
+
+    async function confirmOver(dlg, opts, { keepOpen = false } = {}) {
+      const hash = location.hash;
+      dlg.dataset.suspended = "1";
+      dlg.close();
+      let ok = false;
+      try { ok = await ctx.confirm(opts); } finally { delete dlg.dataset.suspended; }
+      if (location.hash !== hash) { dlg.remove(); return false; }
+      if ((!ok || keepOpen) && dlg.isConnected) { trackDialog(dlg); dlg.showModal(); }
+      return ok;
     }
 
     function shiftDialog({ entry, staffId, date }) {
@@ -15163,7 +15193,7 @@ const __default = {
         }, () => `copy:${entry.id}:${copyDate.input.value}`) });
         body = [...body, h("div", { class: "row" }, copyDate.element, copyBtn)];
         extra.push(button({ label: t("common.delete"), variant: "danger", onClick: guard(async () => {
-          const ok = await ctx.confirm({ title: t("shifts.shift.deleteConfirm"), message: t("shifts.shift.deleteMessage", { name: nameOf(entry.staffId), day: dayLabel(entry.date), time: timeLabel(entry) }), danger: true });
+          const ok = await confirmOver(dlg, { title: t("shifts.shift.deleteConfirm"), message: t("shifts.shift.deleteMessage", { name: nameOf(entry.staffId), day: dayLabel(entry.date), time: timeLabel(entry) }), danger: true });
           if (!ok) return;
           await ctx.store.remove(ENTRIES, entry.id);
           dlg.close(); dlg.remove();
@@ -15206,7 +15236,7 @@ const __default = {
       if (editing) {
         extra.push(button({ label: t("common.delete"), variant: "danger", onClick: guard(async () => {
           const mine = state.entries.filter((e) => e.staffId === person.id);
-          const ok = await ctx.confirm({ title: t("shifts.staff.deleteTitle", { name: person.name }), message: mine.length ? t("shifts.staff.deleteMessage", { n: mine.length }) : t("shifts.staff.deleteMessageNone"), danger: true });
+          const ok = await confirmOver(dlg, { title: t("shifts.staff.deleteTitle", { name: person.name }), message: mine.length ? t("shifts.staff.deleteMessage", { n: mine.length }) : t("shifts.staff.deleteMessageNone"), danger: true });
           if (!ok) return;
           for (const x of mine) await ctx.store.remove(ENTRIES, x.id);
           await ctx.store.remove(STAFF, person.id);
@@ -15241,7 +15271,7 @@ const __default = {
       const paint = () => {
         list.replaceChildren(...(state.templates.length
           ? state.templates.map((x) => h("li", { class: "row" }, h("span", { text: t("shifts.tpl.item", { name: x.name, start: x.start, end: x.end, min: x.breakMin }) }), button({ label: t("common.delete"), variant: "danger", onClick: guard(async () => {
-            if (!(await ctx.confirm({ title: t("shifts.tpl.deleteTitle"), message: t("shifts.tpl.deleteText", { name: x.name }), danger: true }))) return;
+            if (!(await confirmOver(dlg, { title: t("shifts.tpl.deleteTitle"), message: t("shifts.tpl.deleteText", { name: x.name }), danger: true }, { keepOpen: true }))) return;
             await ctx.store.remove(TEMPLATES, x.id); await load(); paint();
           }, `tpl-delete:${x.id}`) })))
           : [h("li", { class: "muted", text: t("shifts.tpl.empty") })]));
@@ -15266,7 +15296,7 @@ const __default = {
         paint();
         ctx.notify(t("shifts.tpl.saved"), "success");
       }, () => `tpl-add:${name.input.value.trim()}`) });
-      modal({ title: t("shifts.tpl.title"), body: [list, name.element, h("div", { class: "row time-row" }, start.element, end.element, brk.element), err, add], saveLabel: null });
+      const dlg = modal({ title: t("shifts.tpl.title"), body: [list, name.element, h("div", { class: "row time-row" }, start.element, end.element, brk.element), err, add], saveLabel: null });
     }
 
     const copyLastWeek = guard(async () => {
@@ -15487,7 +15517,7 @@ const { errorKey } = __m["core/safe.js"];
 const { restoreNow } = __m["core/data-actions.js"];
 const { routeFromHash } = __m["core/route.js"];
 const { createSync } = __m["core/sync.js"];
-const { button, clearToasts, confirmDialog, h, toast } = __m["core/ui.js"];
+const { button, clearToasts, closeAllDialogs, confirmDialog, h, toast } = __m["core/ui.js"];
 const { modules } = __m["modules/registry.js"];
 
 const slugOf = (text) => String(text ?? "").normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "document";
@@ -15525,6 +15555,13 @@ async function main() {
   let unmount = null;
   let reload = null;
   let shown = 0;
+  let barView = null;
+  let bar = null;
+  const repaintBar = () => {
+    if (!bar || !barView) return;
+    const [text, ...actions] = barView(ctx.i18n.t);
+    bar.replaceChildren(h("div", { class: "banner row", role: "status" }, h("span", { text }), ...actions));
+  };
   let volatile = false;
 
   const build = (settings) => {
@@ -15613,7 +15650,10 @@ async function main() {
         }
         const saved = saveSettings(ls, settingsKey, next);
         build(saved);
+        clearToasts();
+        closeAllDialogs();
         paintChrome();
+        repaintBar();
         await show(route);
         if (focusId) document.getElementById(focusId)?.focus();
       },
@@ -15796,6 +15836,7 @@ async function main() {
     const next = routeFromHash(location.hash, ids);
     if (next === route) return;
     clearToasts();
+    closeAllDialogs();
     await show(next);
     const a = document.activeElement;
     if (!a || a === document.body || panel.contains(a) || a.hidden || a.closest("[hidden]")) panel.focus({ preventScroll: true });
@@ -15805,22 +15846,20 @@ async function main() {
   await show(route);
   if (adapter.takeCorrupted && adapter.takeCorrupted().length) ctx.notify(ctx.i18n.t("storage.corrupt"), "error");
 
-  const bar = document.getElementById("pwa-bar");
-  const say = (text, ...actions) => bar.replaceChildren(h("div", { class: "banner row", role: "status" }, h("span", { text }), ...actions));
+  bar = document.getElementById("pwa-bar");
+  const say = (render) => { barView = render; repaintBar(); };
+  const clearBar = () => { barView = null; bar.replaceChildren(); };
   if (config.preview === true) return;
   const pwa = initPwa({
     onUpdate: () => {
-      const { t } = ctx.i18n;
-      say(t("pwa.updateAvailable"), button({ label: t("pwa.refresh"), variant: "primary", onClick: () => pwa.applyUpdate() }), button({ label: t("pwa.dismiss"), onClick: () => bar.replaceChildren() }));
+      say((t) => [t("pwa.updateAvailable"), button({ label: t("pwa.refresh"), variant: "primary", onClick: () => pwa.applyUpdate() }), button({ label: t("pwa.dismiss"), onClick: clearBar })]);
     },
     onInstallAvailable: () => {
-      const { t } = ctx.i18n;
-      say(t("pwa.install"), button({ label: t("pwa.install"), variant: "primary", onClick: async () => { await pwa.promptInstall(); bar.replaceChildren(); } }), button({ label: t("pwa.dismiss"), onClick: () => bar.replaceChildren() }));
+      say((t) => [t("pwa.install"), button({ label: t("pwa.install"), variant: "primary", onClick: async () => { await pwa.promptInstall(); clearBar(); } }), button({ label: t("pwa.dismiss"), onClick: clearBar })]);
     },
   });
   if (pwa.ios && !pwa.standalone) {
-    const { t } = ctx.i18n;
-    say(t("pwa.installIos"), button({ label: t("pwa.dismiss"), onClick: () => bar.replaceChildren() }));
+    say((t) => [t("pwa.installIos"), button({ label: t("pwa.dismiss"), onClick: clearBar })]);
   }
 }
 
