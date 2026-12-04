@@ -123,6 +123,7 @@ async function main() {
         }
         const saved = saveSettings(ls, settingsKey, next);
         build(saved);
+        document.getElementById("print-root")?.replaceChildren(); // onceki dilde hazirlanmis yazdirma govdesi yeni dilde kalmasin
         closeAllDialogs(); // acik pencere eski dilde kalmasin (iptal sayilir)
         clearToasts(); // eski dildeki bildirimler yeni dilde kalmasin
         paintChrome();

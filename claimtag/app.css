@@ -132,7 +132,7 @@ body:has(.home-hero) { --content: 72rem; }
 .tab { flex: none; } /* kisalmasin: sigmazsa sekme cubugu kendi icinde kayar */
 @media (max-width: 560px) { .tab { padding-inline: .625rem; } }
 .tabs.tabs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: var(--space-1); overflow-x: visible; }
-.tabs-grid .tab { flex: initial; min-inline-size: 0; padding: .375rem .25rem; white-space: normal; text-align: center; font-size: .875rem; line-height: 1.2; overflow-wrap: anywhere; hyphens: auto; }
+.tabs-grid .tab { flex: initial; min-inline-size: 0; box-sizing: border-box; padding: .25rem .25rem; white-space: normal; text-align: center; font-size: .875rem; line-height: 1.2; overflow-wrap: anywhere; hyphens: auto; }
 .tab:hover { color: var(--text); background: var(--surface-2); }
 .tab[aria-selected="true"] { color: var(--text); border-block-end-color: var(--tool, var(--primary)); font-weight: 700; }
 
@@ -363,3 +363,6 @@ input[type="date"], input[type="time"], input[type="month"], input[type="week"],
 .qrtext p + p { margin-block-start: var(--space-2); }
 .qrscan { font-weight: 700; }
 .qraddr { font-weight: 700; color: var(--text); user-select: all; -webkit-user-select: all; overflow-wrap: anywhere; }
+
+/* Tablo / kart ici islem dugmeleri (Entfernen, Retirer, Quitar): kisa tek sozcuk, harf bolunmez, tek satir */
+.actions-col .btn, .data-table td .btn { white-space: nowrap; hyphens: none; }
