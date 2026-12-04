@@ -172,12 +172,22 @@ html:lang(zh) { text-wrap: pretty; }
 .roomcard.add { align-items: center; justify-content: center; border: 2px dashed var(--edge); background: transparent; cursor: pointer; font: inherit; color: var(--accent-text); box-shadow: none; }
 .meterrow, .keyrow { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--edge); flex-wrap: wrap; }
 .meterrow:first-of-type { margin-top: 10px; } .mr-icon { color: var(--accent-text); } .meterrow label { font-weight: 650; flex: 1 1 0; min-width: 0; overflow-wrap: break-word; }
-/* Sayac satiri her genislikte ve 6 dilde AYNI iki satirdir: 1) simge + ad + birim, 2) okuma (14 hane eksiksiz sigar) + foto + kamera.
-   .mr-input "contents": okuma ve birim ayri ogeler olarak satira dizilir; ::before satir sonunu zorlar. */
-.meterrow::before { content: ""; order: 3; flex: 0 0 100%; height: 0; margin-top: -10px; }
-.mr-input { display: contents; } .mr-input .unit, .mr-input select.unit-select { order: 2; }
-.meterrow .thumb, .meterrow .iconbtn { order: 4; }
-.mr-input .meter-input { order: 4; flex: 1 1 162px; width: auto; min-width: 162px; max-width: none; padding-inline: 4px; font-size: 15px; font-variant-numeric: tabular-nums; text-align: right; } /* maxlength 14: 14 hane eksiksiz gorunur (alan >= 162 px) */ .unit { color: var(--text-2); font-size: 13px; min-width: 34px; } select.unit-select { width: auto; min-width: 88px; min-height: 44px; padding: 6px 36px 6px 8px; font-size: 14px; flex: none; } /* flex: none: satirda kuculup "C…" olmaz */
+/* Sayac satiri. DAR (< 680 px, telefon): her dilde AYNI iki satir: 1) simge + ad + birim, 2) okuma (14 hane sigar, >= 162 px) + foto + kamera
+   (hepsi birden tek satira sigmaz; birim ustte, okuma + foto + kamera altta). GENIS (>= 680 px, 768 / 1280): tek satir, DOM sirasi = gorsel sira =
+   sekme sirasi: simge, ad, okuma (en cok 280 px), birim (okumanin hemen yaninda), foto, kamera. .mr-input "contents": ogeler satirin kendi ogesidir.
+   Dar duzende report.js birimi okumadan ONCE dizer (gorsel sira = sekme sirasi); genis duzende sonra. */
+.mr-input { display: contents; }
+.mr-input .meter-input { flex: 1 1 162px; width: auto; min-width: 162px; max-width: none; padding-inline: 4px; font-size: 15px; font-variant-numeric: tabular-nums; text-align: right; }
+@media (max-width: 679px) {
+  .meterrow::before { content: ""; order: 3; flex: 0 0 100%; height: 0; margin-top: -10px; }
+  .mr-input .unit, .mr-input select.unit-select { order: 2; }
+  .meterrow .thumb, .meterrow .iconbtn, .mr-input .meter-input { order: 4; }
+}
+@media (min-width: 680px) {
+  .meterrow label { flex: 1 1 110px; min-width: 110px; }
+  .mr-input .meter-input { flex: 0 1 220px; max-width: 280px; }
+}
+/* maxlength 14: 14 hane eksiksiz gorunur (alan >= 162 px) */ .unit { color: var(--text-2); font-size: 13px; min-width: 34px; } select.unit-select { width: auto; min-width: 88px; min-height: 44px; padding: 6px 36px 6px 8px; font-size: 14px; flex: none; } /* flex: none: satirda kuculup "C…" olmaz */
 .lang-pick { margin-top: 18px; max-width: 320px; margin-inline: auto; text-align: start; }
 .keyrow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; font-weight: 600; } .keyrow > span { overflow-wrap: break-word; } .keyrow .stepper { justify-self: end; } /* sayac satiri gibi sabit iki satir: ustte ad (tam genislik, de bilesik sozcuk bolunmez), altta sagda sayac; her dilde ayni */ .stepper { display: flex; align-items: center; gap: 6px; } .stepval { min-width: 38px; text-align: center; font-size: 22px; font-weight: 800; }
 .signtiles { display: grid; gap: 12px; margin-top: 12px; } @media (min-width: 640px) { .signtiles { grid-template-columns: 1fr 1fr; } }
