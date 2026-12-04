@@ -243,7 +243,7 @@ export default {
   "report.more": "+ {n} de plus (voir l'export CSV)",
   "report.empty": "Aucun abonnement pour l'instant.",
   "report.previewAlt": "Aperçu du rapport d'une page",
-  "report.print": "Imprimer / Enregistrer en PDF",
+  "report.print": "Imprimer / Exporter en PDF",
   "report.phoneHint": "Sur un téléphone, cela enregistre un PDF que vous pouvez imprimer ou partager.",
   "report.csv": "Télécharger le CSV",
   "report.csvDone": "CSV enregistré dans vos téléchargements.",

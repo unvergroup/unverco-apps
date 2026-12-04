@@ -373,7 +373,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .sidebar nav a { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border-radius: 14px; color: var(--text-2); font-weight: 600; font-size: 15px; margin-bottom: 4px; }
   .sidebar nav a[aria-current="page"] { background: var(--glass-3); color: var(--text-1); box-shadow: inset 0 1px 0 var(--glass-edge-hi), inset 3px 0 0 var(--mint); }
   .sidebar nav a[aria-current="page"] svg { color: var(--mint); filter: drop-shadow(0 0 6px var(--mint)); }
-  .sidebar .add { margin: 10px 0; width: 100%; min-height: 50px; }
+  .sidebar .add { margin: 10px 0; width: 100%; min-height: 48px; }
   .sidebar .foot { margin-top: auto; padding: 12px; border-radius: 16px; background: var(--glass-2); border: 1px solid var(--glass-edge); font-size: 13px; color: var(--text-2); }
   .sidebar .foot b { color: var(--text-1); display: block; font-size: 14px; }
   .main { margin-left: calc(var(--sidebar) + 32px); padding: 22px 32px 40px 8px; max-width: none; }
@@ -595,6 +595,7 @@ dialog.dlg.wide { width: min(780px, calc(100vw - 24px)); }
   .sidebar .brand { padding: 4px 0 14px; justify-content: center; }
   .sidebar nav a { justify-content: center; padding: 0; width: 56px; }
   .sidebar nav a span, .sidebar .add span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .sidebar .add span { display: none; } /* simge seridi: ad aria-label'da (app.js), gorunmez metin satir sayimina girmez */
   .sidebar .add { width: 56px; padding: 0; }
   .ring { width: 236px; height: 236px; }
   .ring .big { font-size: 46px; }
@@ -1100,7 +1101,7 @@ label.check { overflow-wrap: anywhere; }
 .sf-card { container-type: inline-size; }
 .sf-decbtn span { overflow-wrap: break-word; word-break: normal; hyphens: none; text-align: center; line-height: 1.15; max-width: 100%; } /* break-word: yalniz dugmeden uzun sozcuk (sozde dil) kirilir; dogal sozcuk butun kalir */
 @container (max-width: 420px) {
-  .sf-decbtn { flex-direction: column; gap: 2px; padding: 6px 4px; font-size: 13.5px; }
+  .sf-decbtn { flex-wrap: wrap; gap: 2px 4px; padding: 6px 4px; font-size: 13.5px; }
   .sf-decbtn svg { width: 16px; height: 16px; }
 }
 /* .tag.paid, yaklasan ekranindaki yuvarlak .paid dugmesinin 44 px genisligini aliyordu ("Posi/ble" ve "Pos/sibl/e" kirilmasinin kok nedeni). */
