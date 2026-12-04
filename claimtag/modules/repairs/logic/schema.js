@@ -7,7 +7,7 @@ import { serialKey } from "./imei.js";
 import { validatePhone } from "./phone.js";
 import { warrantyEnd } from "./aging.js";
 import { STATUSES, isReady, isClosed } from "./status.js";
-import { LINE_KINDS, LINE_LIMITS, MAX_MINOR, PART_TYPES, PAYMENT_KINDS, PAYMENT_METHODS, QTY_MAX, QTY_MIN, validateLine } from "./calc.js";
+import { isSystemDiagnosis, DIAGNOSIS_NAME_KEY, LINE_KINDS, LINE_LIMITS, MAX_MINOR, PART_TYPES, PAYMENT_KINDS, PAYMENT_METHODS, QTY_MAX, QTY_MIN, validateLine } from "./calc.js";
 
 export const COLLECTIONS = Object.freeze(["customers", "devices", "jobs"]);
 export const SOURCES = Object.freeze(["manual", "sample"]);
@@ -194,8 +194,9 @@ function cleanLine(raw, i, fx) {
   const id = typeof r.id === "string" && r.id && cpLen(r.id) <= LINE_LIMITS.id ? r.id : `l${i + 1}`;
   if (id !== r.id) fx.hit("lines");
   const hasCost = kind === "part" || kind === "other";
+  const sys = isSystemDiagnosis({ kind, name, nameKey: typeof r.nameKey === "string" ? r.nameKey : undefined });
   return {
-    id, kind, name,
+    id, kind, name, ...(sys ? { nameKey: DIAGNOSIS_NAME_KEY } : {}),
     qty: decimal(fx, "lines", r.qty, 3, QTY_MIN, QTY_MAX, 1),
     unitMinor: int(fx, "lines", r.unitMinor, 0, MAX_MINOR, 0),
     taxRate: decimal(fx, "lines", r.taxRate, 2, 0, 100, null),

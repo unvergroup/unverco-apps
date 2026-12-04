@@ -140,14 +140,15 @@ export function createI18n({ lang = "en", locale, currency, extra = {}, messages
 
   const formatNumber = (n, opts = {}) => {
     if (typeof n !== "number" || !Number.isFinite(n)) return "";
-    return isolate(new Intl.NumberFormat(intl, opts).format(n));
+    return isolate(new Intl.NumberFormat(intl, opts).format(n === 0 ? 0 : n)); // -0 -> 0
   };
 
   // minor: en kucuk birimin (kurus / cent / yen) TAMSAYISI. Kusurat basamagi para birimine gore (USD 2, JPY 0).
   const formatCurrency = (minor, cur = currency) => {
     if (typeof minor !== "number" || !Number.isFinite(minor)) return "";
     const digits = currencyDigits(cur);
-    const n = Math.round(minor) / 10 ** digits;
+    let n = Math.round(minor) / 10 ** digits;
+    if (n === 0) n = 0; // eksi sifir (-0) "-$0.00" yazmasin
     const fr = { minimumFractionDigits: digits, maximumFractionDigits: digits };
     try {
       return isolate(new Intl.NumberFormat(intl, { style: "currency", currency: cur, ...fr }).format(n));

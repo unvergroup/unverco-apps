@@ -173,7 +173,7 @@ export async function renderSettings(container, ctx) {
     usageLine.textContent = t("repairs.set.usage", { jobs: u.jobs, maxJobs: LIMITS.jobs, mb, maxMb: "10" });
     if (u.bytes >= SIZE_WARN_BYTES) usageLine.append(` ${t("repairs.limit.sizeNear", { mb, max: "10" })}`);
   }).catch(() => {});
-  const language = LANG_NAMES[s.lang];
+  const language = s.lang === "fr" || s.lang === "es" ? LANG_NAMES[s.lang].toLocaleLowerCase(s.lang) : LANG_NAMES[s.lang]; // fr/es cumle ici dil adi kucuk harfle ("par defaut : francais")
   const data = h("div", { class: "card stack", id: "set-data" },
     h("h3", { text: t("repairs.set.data") }),
     h("div", { class: "row" },

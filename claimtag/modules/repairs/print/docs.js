@@ -3,7 +3,7 @@
 // (core/canvas-doc.js layoutDoc). Kural: ic not, maliyet, kar, tedarikci, haber notu, gecmis HICBIR belgede yoktur.
 // Belge: { id, title, sections[] }; bolum turleri core/canvas-doc.js basinda: top, kv, text, list, grid, checks, fields, writelines, table, sign, strip, terms, small, pagebreak.
 import { AREAS, ACCESSORIES, TEST_KEYS } from "../logic/schema.js";
-import { calcJob } from "../logic/calc.js";
+import { calcJob, lineLabel } from "../logic/calc.js";
 import { lineNetMinor, lineTaxMinor } from "../../../core/line-items.js";
 import { deviceName } from "../logic/templates.js";
 
@@ -16,7 +16,7 @@ export const lastFour = (customer) => {
 };
 const deviceTitle = (ctx, device) => deviceName(device, Object.fromEntries(TYPES.map((k) => [k, ctx.i18n.t(`repairs.type.${k}`)])), ctx.i18n.t("repairs.type.fallback"));
 const rows = (list) => list.filter(([, v]) => v !== "" && v !== null && v !== undefined);
-const partName = (t, l) => (l.kind === "part" && l.partType !== "unspecified" ? `${l.name} (${t(`repairs.part.${l.partType}`)})` : l.name);
+const partName = (t, l) => (l.kind === "part" && l.partType !== "unspecified" ? `${lineLabel(t, l)} (${t(`repairs.part.${l.partType}`)})` : lineLabel(t, l));
 const blankKv = (t, keys) => ({ kind: "fields", rows: keys.map((k) => t(k)) });
 
 function intakeCopy(ctx, { data, ct, shop, blank }) {
