@@ -7,6 +7,9 @@ import { setDecision } from "../data.js";
 import { badge, disclaimerNote, emptyState, etsyButton, freqUnit, isDemo, md, money, yearLine } from "./common.js";
 import { mountDropzone } from "./import.js";
 import { openDetail, openShare } from "./dialogs.js";
+import { ios7Band } from "../../refund/views/band.js";
+import { loadRr } from "../../refund/data.js";
+import { statusTag, rrStatusCard } from "../../refund/views/proof.js";
 
 const FILTERS = ["all", "flagged", "undecided", "cancel"];
 let filter = "all";
@@ -32,6 +35,7 @@ function tagsFor(ctx, s) {
 const subLine = (parts) => h("div", { class: "sf-sub" }, parts.map((p, i) => [i ? " · " : null, h("span", { class: "sf-part", text: p })]));
 
 function card(ctx, s, onDecide, locked) {
+  const rrCase = s.rrCase ?? null;
   const { t } = ctx.i18n;
   if (locked) {
     return h("article", { class: "sf-card glass sf-locked", "aria-label": t("demo.lockedCard") },
@@ -53,6 +57,10 @@ function card(ctx, s, onDecide, locked) {
     h("div", { class: "sf-tags" }, tagsFor(ctx, s)),
     h("div", { class: "sf-dec", role: "group", "aria-label": t("card.decide", { name: s.name }) }, DEC.map(([d, ic]) =>
       h("button", { type: "button", class: `sf-decbtn dec-${d}`, "data-dec": d, "aria-pressed": String(s.decision === d), on: { click: () => onDecide(s, s.decision === d ? "" : d) } }, icon(ic, { size: 18 }), h("span", { text: t(`dec.${d}`) })))));
+  // Refund Ready girisi (yalniz tam surum): karar Cancel iken "Keep proof"; dosya varsa durum etiketi dosyaya gider. Karar satiri 3 dugme kalir.
+  if (!isDemo(ctx)) el.append(h("div", { class: "rr-entry" },
+    h("a", { class: "btn sm rr-keep", href: `#/record/${encodeURIComponent(s.key)}`, hidden: s.decision !== "cancel" }, icon("shield-check", { size: 16 }), h("span", { text: t("rr.entry.keepProofShort") })),
+    rrCase ? h("a", { class: "rr-state", href: `#/case/${encodeURIComponent(rrCase.id)}` }, statusTag(ctx, rrCase)) : null));
   return el;
 }
 
@@ -60,7 +68,8 @@ export async function mountFound(ctx, root, { state }) {
   const { t } = ctx.i18n;
   ctx.setActions();
   if (!state.hasData) { await mountDropzone(ctx, root, { hero: true }); return; }
-  const subs = state.subs.map((s) => ({ ...s }));
+  const rr = isDemo(ctx) ? null : await loadRr(ctx.store, ctx.today());
+  const subs = state.subs.map((s) => ({ ...s, rrCase: rr ? rr.cases.find((c) => c.subKey === s.key) ?? null : null }));
   const live = () => subs.filter((s) => !s.lapsed);
   const decisions = () => Object.fromEntries(subs.filter((s) => s.decision).map((s) => [s.key, s.decision]));
 
@@ -82,7 +91,9 @@ export async function mountFound(ctx, root, { state }) {
     h("div", { class: "btnrow" },
       btn({ label: t("hero.share"), cls: "primary", icon: "share", id: "share-open", onClick: () => openShare(ctx, { subs: live(), summary: summarize(subs, decisions()) }) }),
       h("a", { class: "btn ghost", href: "#/import", id: "hero-add" }, icon("upload"), t("hero.addStatement"))));
+  if (rr && rr.cases.length) { const band = ios7Band(ctx); if (band) root.append(band); }
   root.append(hero);
+  if (rr) root.append(rrStatusCard(ctx, rr, ctx.today())); // Refund Ready durum karti SF ozetinin altinda (prototip 01)
 
   const paint = (animate = true) => {
     const sum = summarize(subs, decisions());
@@ -113,6 +124,8 @@ export async function mountFound(ctx, root, { state }) {
       if (el) {
         el.className = `sf-card glass${dec ? ` d-${dec}` : ""}${s.lapsed ? " sf-lapsed" : ""}`;
         el.querySelectorAll("[data-dec]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.dec === dec)));
+        const keep = el.querySelector(".rr-keep");
+        if (keep) keep.hidden = dec !== "cancel";
       }
       paint(true); drawChips();
       if (filter !== "all" && !matches(s, filter)) drawList();

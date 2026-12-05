@@ -2,7 +2,7 @@
 import { h, btn, openDialog } from "../../../core/ui.js";
 import { icon } from "../../../core/icons.js";
 import { decodeStatement, importCsv, MAX_FILE_BYTES } from "../csv.js";
-import { addTransactions, loadSample } from "../data.js";
+import { addTransactions } from "../data.js";
 import { hello, glueNum } from "./common.js";
 import { parserDateOptions } from "../../../core/i18n.js";
 
@@ -49,7 +49,7 @@ export async function mountDropzone(ctx, root, { hero = false } = {}) {
     h("div", { class: "btnrow center" },
       btn({ label: t("import.choose"), cls: "primary", icon: "file", id: "choose-file", onClick: () => input.click() }),
       btn({ label: t("import.paste"), icon: "paste", id: "paste-toggle", onClick: () => { const p = document.getElementById("paste-box"); p.hidden = !p.hidden; if (!p.hidden) document.getElementById("paste-text").focus(); } }),
-      btn({ label: t("start.sample"), icon: "sparkle", id: "load-sample", onClick: async () => { try { await ctx.change(() => loadSample(ctx.store, ctx.today()), t("start.sampleLoaded")); clearPending(); ctx.navigate("found"); } catch (e) { ctx.fail(e); } } })),
+      btn({ label: t("start.sample"), icon: "sparkle", id: "load-sample", onClick: async () => { try { await ctx.change(() => ctx.loadSample(), t("start.sampleLoaded")); clearPending(); ctx.navigate("found"); } catch (e) { ctx.fail(e); } } })),
     input);
   ["dragenter", "dragover"].forEach((ev) => zone.addEventListener(ev, (e) => { e.preventDefault(); zone.classList.add("over"); }));
   ["dragleave", "drop"].forEach((ev) => zone.addEventListener(ev, (e) => { e.preventDefault(); zone.classList.remove("over"); }));

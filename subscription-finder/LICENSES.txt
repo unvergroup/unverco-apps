@@ -1,4 +1,4 @@
-UNVERCO Subscription Finder 1.1.1 — licenses and third-party notices
+UNVERCO Subscription Finder 1.2.0 — licenses and third-party notices
 ==================================================
 
 Copyright (c) 2026 UNVERCO. All rights reserved.
@@ -8,7 +8,7 @@ No fonts, scripts or images are loaded from the internet. The app uses system fo
 
 Icons: Lucide (lucide-static 1.81.0), embedded as inline SVG paths in core/icons.js.
 
-Lucide icons (icons inside the app; the app icon itself is an original UNVERCO 3D render)
+Lucide icons (icons inside the app). The app icon is an original UNVERCO design.
 ISC License
 
 Copyright (c) 2026 Lucide Icons and Contributors

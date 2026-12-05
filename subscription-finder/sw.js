@@ -1,7 +1,7 @@
 // Subscription Finder cevrimdisi onbellek. Surum config.js ile ayni olmali (tests/files.test.mjs denetler).
 // Strateji: once onbellek; yoksa ag; yalniz ayni kaynak GET istekleri. Uygulama hicbir yere veri gondermez.
 const PRODUCT = "unverco-subscription-finder";
-const VERSION = "1.1.1";
+const VERSION = "1.2.0";
 const CACHE = PRODUCT + "-v" + VERSION;
 const PRECACHE = [
   "./",
@@ -19,10 +19,12 @@ const PRECACHE = [
   "core/i18n.js",
   "core/icons.js",
   "core/money.js",
+  "core/palette.js",
   "core/pdf.js",
   "core/print.js",
   "core/pwa.js",
   "core/sanitize.js",
+  "core/sha256.js",
   "core/share.js",
   "core/store.js",
   "core/sync.js",
@@ -59,6 +61,27 @@ const PRECACHE = [
   "modules/finder/views/report.js",
   "modules/finder/views/settings.js",
   "modules/finder/views/upcoming.js",
+  "modules/refund/chain.js",
+  "modules/refund/data.js",
+  "modules/refund/defaults.js",
+  "modules/refund/dispute-model.js",
+  "modules/refund/dispute-paint.js",
+  "modules/refund/engine.js",
+  "modules/refund/format.js",
+  "modules/refund/ics.js",
+  "modules/refund/image-tools.js",
+  "modules/refund/letters.js",
+  "modules/refund/migrate.js",
+  "modules/refund/png.js",
+  "modules/refund/proof-store.js",
+  "modules/refund/refund.css",
+  "modules/refund/sample.js",
+  "modules/refund/views/band.js",
+  "modules/refund/views/case.js",
+  "modules/refund/views/dialogs.js",
+  "modules/refund/views/dispute.js",
+  "modules/refund/views/proof.js",
+  "modules/refund/views/record.js",
 ];
 
 self.addEventListener("install", (event) => {

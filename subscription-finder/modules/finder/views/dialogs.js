@@ -22,6 +22,10 @@ export function openDetail(ctx, s) {
     const [pre, post = ""] = t("detail.next", { date: "\u0000" }).split("\u0000");
     d.body.append(h("p", { id: "detail-next" }, pre, h("span", { class: "sf-part", text: formatDate(s.nextDate, { dateStyle: "long" }) }), post));
   }
+  // Refund Ready girisleri (yalniz tam surum): iptali kaydet ya da mevcut dosyayi ac. Pencere once kapanir (kural 33).
+  if (!isDemo(ctx)) d.foot.append(...[ // DOM append(null) "null" metni yazar (Kasif #8): bos oge listeye girmez
+    btn({ label: t("rr.entry.keepProof"), icon: "shield", id: "rr-detail-cancel", onClick: () => { d.close(); ctx.navigate(`record/${encodeURIComponent(s.key)}`); } }),
+    s.rrCase ? btn({ label: t("rr.entry.openFile"), icon: "file", id: "rr-detail-open", onClick: () => { d.close(); ctx.navigate(`case/${encodeURIComponent(s.rrCase.id)}`); } }) : null].filter(Boolean));
   const cb = field({ label: t("detail.cancelBy"), id: "detail-cancelby", type: "date", value: s.cancelBy || "", hint: t("detail.cancelByHint") });
   d.body.append(cb.el);
   d.foot.append(btn({ label: t("common.save"), cls: "primary", id: "detail-save", onClick: async () => {

@@ -82,3 +82,19 @@ export const weekDates = (iso, weekStartsOn = 0) => {
 };
 
 export const isWeekend = (iso) => weekday(iso) >= 5;
+
+// Anlik zamanin (ISO, "...Z") GUNU, kaydin saat diliminde (tz). Duz gun metni ("YYYY-MM-DD") oldugu gibi doner.
+// recordedAt.slice(0, 10) UTC gunudur: New York aksami ertesi gun gorunuyordu (5 Ara 2026, AS9 video bulgusu).
+export function dayInZone(iso, tz) {
+  const s = String(iso ?? "");
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const d = new Date(s);
+  if (Number.isNaN(d.getTime())) return s.slice(0, 10);
+  try {
+    const p = new Intl.DateTimeFormat("en-CA", { timeZone: tz || undefined, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(d);
+    const g = (k) => p.find((x) => x.type === k).value;
+    return `${g("year")}-${g("month")}-${g("day")}`;
+  } catch {
+    return todayIso(d);
+  }
+}

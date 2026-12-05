@@ -307,7 +307,7 @@ export function analyzeGroup(rows, { annualHint = false } = {}) {
 /**
  * Tum satirlardan abonelik listesi. opts: { ignored: Set<anahtar>, today: ISO } -> { subs, dataEnd, ignoredCount }
  * Her abonelik: { key, name, interval, amountMinor, yearlyMinor, monthlyMinor, lastDate, nextDate, firstDate, count, confidence,
- *                 flags, charges: [{date, amountMinor}], lapsed, hits }
+ *                 flags, charges: [{date, amountMinor, id}] (id: txns kaydi kimligi; Refund Ready adayi), lapsed, hits }
  */
 export function detectSubscriptions(rows, { ignored = new Set(), today = null } = {}) {
   const clean = rows.filter((r) => r && parseIso(r.date) && Number.isInteger(r.amountMinor) && r.amountMinor >= 0);
@@ -357,7 +357,7 @@ export function detectSubscriptions(rows, { ignored = new Set(), today = null } 
     subs.push({
       key, legacyKeys: [...legacyOf.get(key)].sort(), name, interval: a.interval, amountMinor: a.amountMinor, yearlyMinor: yearlyOf(a.amountMinor, a.interval), monthlyMinor: monthlyOf(a.amountMinor, a.interval),
       firstDate: a.chain[0].date, lastDate: last.date, nextDate: lapsed ? "" : nextDate, count: a.chain.length, confidence: a.confidence, flags: a.flags,
-      charges: a.chain.map((r) => ({ date: r.date, amountMinor: r.amountMinor })), extra: a.dups.map((d) => ({ date: d.second.date, amountMinor: d.second.amountMinor })), lapsed, source: "detected",
+      charges: a.chain.map((r) => ({ date: r.date, amountMinor: r.amountMinor, id: r.id })), extra: a.dups.map((d) => ({ date: d.second.date, amountMinor: d.second.amountMinor })), lapsed, source: "detected",
     });
   }
   subs.sort((x, y) => y.yearlyMinor - x.yearlyMinor || (x.name < y.name ? -1 : 1));
