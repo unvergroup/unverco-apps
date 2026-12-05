@@ -29,6 +29,12 @@ import { createProofStore, createIdbBackend, filesSupported, referencedShas } fr
 import { imageTools } from "./modules/refund/image-tools.js";
 import { loadRrSample, removeRrSample, markRrSampleWanted, rrSamplePending } from "./modules/refund/sample.js";
 
+// Suren cok adimli yazma sayaci (yalniz okunur isaret; davranisi degistirmez). Kasif ve e2e olcumu islem bitince alir.
+const busy = async (fn) => {
+  globalThis.__kasifBekleyen = (globalThis.__kasifBekleyen || 0) + 1;
+  try { return await fn(); } finally { globalThis.__kasifBekleyen = Math.max(0, (globalThis.__kasifBekleyen || 1) - 1); }
+};
+
 // Masaustu yan menu: Found, Upcoming, Add statement, Report, Settings (+ Add subscription). Telefon alt menu: Found · Upcoming · (+) · Import · Report.
 const NAV = [
   { id: "found", icon: "search", key: "nav.found" },
@@ -101,7 +107,8 @@ async function main() {
     quickAdd: () => openManual(ctx),
     // Ornek veri: SF ornegi + (tam surumde) Refund Ready ornek dosyalari birlikte; kaldirinca ikisi birlikte gider.
     // Isaret SF orneginden ONCE yazilir: arada yenileme olursa acilis RR ornegini tamamlar (Kasif 47471951040).
-    loadSample: async () => { if (ctx.proofStore) await markRrSampleWanted(store, new Date().toISOString()); await loadSample(store, ctx.today()); if (ctx.proofStore) await loadRrSample(store, ctx.today(), { proofStore: ctx.proofStore }); },
+    // __kasifBekleyen: suren cok adimli yazma (Kasif "sakin" bekler; olcumu islem bitince alir, Kasif 47475784504).
+    loadSample: () => busy(async () => { if (ctx.proofStore) await markRrSampleWanted(store, new Date().toISOString()); await loadSample(store, ctx.today()); if (ctx.proofStore) await loadRrSample(store, ctx.today(), { proofStore: ctx.proofStore }); }),
     removeSample: async () => { await removeSampleData(store); if (ctx.proofStore) await removeRrSample(store, { proofStore: ctx.proofStore }); },
     // Yardim (kural 32): baslangic, sonuc ve Ayarlar ekranlarindan acilir.
     openHelp: () => openHelp(ctx),
@@ -221,7 +228,8 @@ async function main() {
     }
   };
 
-  const show = async (to, { keepFocus = false } = {}) => {
+  const show = (to, opts) => busy(() => showNow(to, opts)); // cizim suruyorken __kasifBekleyen > 0 (Kasif/e2e olcumu cizim bitince)
+  const showNow = async (to, { keepFocus = false } = {}) => {
     const mine = ++shown;
     if (to.name !== route.name || to.param !== route.param) { closeAllDialogs(); screen.replaceChildren(); } // baska ekrana gecerken acik pencereler kapanir (kural 33); eski ekran yeni ekrana karisip kalmaz
     route = to;
@@ -283,7 +291,7 @@ async function main() {
   if (globalThis.__unvercoBoot) globalThis.__unvercoBoot.ready();
   // Yarida kalmis ornek yukleme once tamamlanir, SONRA yetim supurme (dosyalari atifli hale gelir; Kasif 47471951040).
   if (proofStore && await rrSamplePending(store)) {
-    try { const r = await loadRrSample(store, ctx.today(), { proofStore }); if (r.added && !document.querySelector("dialog[open]")) await show(route, { keepFocus: true }); } catch (e) { console.error(e); }
+    try { const r = await busy(() => loadRrSample(store, ctx.today(), { proofStore })); if (r.added && !document.querySelector("dialog[open]")) await show(route, { keepFocus: true }); } catch (e) { console.error(e); }
   }
   ctx.sweep(); // acilis supurmesi (yarim kalmis yazma, onceki oturumun silinen dosyalari; karar 14g)
   if (adapter.volatile) ctx.notify(ctx.i18n.t("storage.volatile"), "error");
