@@ -754,7 +754,7 @@ export default {
   "rr.doc.refund": "Refund",
   "rr.doc.tl.lastCharge": "Last charge",
   "rr.doc.tl.cancelled": "Cancelled",
-  "rr.doc.tl.firstNoCharge": "No charge expected from",
+  "rr.doc.tl.firstNoCharge": "No charge expected from this date",
   "rr.doc.tl.checkDay": "Statement check day",
   "rr.doc.tl.charge": "Charge",
   "rr.doc.tl.refund": "Refund",

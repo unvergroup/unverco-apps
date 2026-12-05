@@ -132,8 +132,9 @@ export async function mountRecord(ctx, root, { today, param }) {
       ctx.navigate(`case/${out.caseId}`);
     } catch (err) {
       save.disabled = false; save.removeAttribute("aria-busy");
-      if (err && err.code === "future") f.when.setError(t("rr.record.future"));
-      else if (err && (err.code === "full_number" || err.code === "bad_card")) f.card.setError(t("rr.field.cardLast4Error"));
+      // AS8 B2: kaydetmede donen hata da alana yazilir VE odak o alana gider (telefonda hata gorunur alana gelir).
+      if (err && err.code === "future") { f.when.setError(t("rr.record.future")); f.when.input.focus(); }
+      else if (err && (err.code === "full_number" || err.code === "bad_card")) { f.card.setError(t("rr.field.cardLast4Error")); f.card.input.focus(); }
       else ctx.fail(err);
     }
   });
