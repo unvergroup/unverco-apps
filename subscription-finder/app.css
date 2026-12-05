@@ -1243,7 +1243,7 @@ label.check { overflow-wrap: break-word; }
 
 /* Refund Ready (1.2.0, prototip 01 1280): YALNIZ Found ekrani, >= 1024 px. Solda SF ozeti + filtre + liste, sagda Refund Ready durum karti (yapiskan).
    Telefon / tablet duzeni degismez; kart yoksa (demo) kural uygulanmaz. Sol sutun dar oldugu icin abonelik kartlari tek sutun. */
-@media (min-width: 1024px) {
+@media (min-width: 1200px) { /* 5 Ara: 1024'te yan kart ~280 px, de "Nachweismappe öffnen" 2 satir (Kasif bulgu 1) */
   .stage:has(> #rr-found-card) { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); column-gap: 18px; align-items: start; }
   .stage:has(> #rr-found-card) > * { grid-column: 1; min-width: 0; }
   .stage:has(> #rr-found-card) > #rr-found-card { grid-column: 2; grid-row: 1 / span 30; position: sticky; top: 16px; margin-top: 58px; }

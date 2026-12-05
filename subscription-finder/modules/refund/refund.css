@@ -459,7 +459,8 @@ dialog#help-dlg[open] { display: flex; flex-direction: column; overflow: hidden;
 .rr-cols { display: flex; flex-direction: column; }
 .rr-cols > .rr-col { display: contents; }
 .rr-o1 { order: 1; } .rr-o2 { order: 2; } .rr-o3 { order: 3; } .rr-o4 { order: 4; } .rr-o5 { order: 5; } .rr-o6 { order: 6; } .rr-o7 { order: 7; } .rr-o8 { order: 8; } .rr-o9 { order: 9; }
-@media (min-width: 1024px) {
+/* Iki sutun 1200 px ve ustunde (5 Ara, Kasif + K5: 1024'te yan sutun ~254 px, de/es dugmeleri 2 satir). 768-1199 tek sutun. */
+@media (min-width: 1200px) {
   .rr-pagehead h1 { font-size: 34px; }
   .rr-cols { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 0 18px; align-items: start; }
   .rr-cols.rr-even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }

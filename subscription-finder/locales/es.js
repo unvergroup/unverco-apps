@@ -663,7 +663,7 @@ export default {
   "rr.home.needAction.one": "{n} requiere atención",
   "rr.home.priority": "{name} te cobró {amount} después de que cancelaras",
   "rr.home.priorityText": "Abre el expediente de pruebas para ver qué puedes hacer a continuación.",
-  "rr.empty.try": "Pruébalo con datos de ejemplo",
+  "rr.empty.try": "Probar con un ejemplo",
   "rr.empty.art": "Un escudo con una marca de verificación delante de dos documentos",
   "rr.empty.lead": "Marca una suscripción como «Cancelar» en la pantalla «Encontradas» y toca «Guardar pruebas». Refund Ready guarda la fecha, el canal y tus pruebas, y te muestra el día para revisar tu extracto.",
   "rr.empty.how1": "Encuentra tus suscripciones",
