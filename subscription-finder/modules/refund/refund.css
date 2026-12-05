@@ -8,9 +8,14 @@
 .rr-eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-xs); font-weight: 750; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-text); }
 .rr-eyebrow svg { width: 14px; height: 14px; }
 .rr-pagehead { margin: 4px 2px 18px; }
-.rr-pagehead h1 { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 760; letter-spacing: -.02em; line-height: 1.12; margin: 4px 0 0; overflow-wrap: anywhere; }
-.rr-pagehead p { color: var(--text-2); font-size: var(--fs-sm); margin: 4px 0 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; text-align: start; }
-.rr-pagehead p svg { width: 14px; height: 14px; color: var(--gold-text); }
+/* Sozcuk bolme (#36, #45, karar 14m): `overflow-wrap: anywhere` ve `word-break: break-all` YASAK (stil testi). Dar ekranda yazi kuculmez ve
+   sozcuk / tarih / alan adi ortasindan bolunmez; DUZEN degisir (satir sarar, rozetler alt satira, kutular tek sutun). Kullanici verisi
+   (abonelik adi, onay numarasi, yapistirilan metin, parmak izi) icin son care `overflow-wrap: break-word`: yalniz tek sozcuk tum satirdan
+   uzunsa kirar ve min-content'i kucultmez (izgara sutunu metni harf harf sikistiramaz). */
+.rr-pagehead h1 { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 760; letter-spacing: -.02em; line-height: 1.12; margin: 4px 0 0; overflow-wrap: break-word; }
+.rr-pagehead p { color: var(--text-2); font-size: var(--fs-sm); margin: 4px 0 0; display: flex; align-items: flex-start; gap: 6px; text-align: start; }
+.rr-pagehead p > span { min-width: 0; }
+.rr-pagehead p svg { width: 14px; height: 14px; color: var(--gold-text); flex: none; margin-top: .2em; } /* C2: simge satirdan kopmaz */
 .rr-stack { display: flex; flex-direction: column; }
 .rr-stack > * { min-width: 0; }
 
@@ -35,7 +40,7 @@
   color: var(--gold-text); background: var(--glass-3); box-shadow: inset 0 0 0 1px var(--gold-edge), 0 6px 16px -8px var(--gold-lo); }
 
 /* ---------- Dugmeler (SF .btn uzerine) ---------- */
-.rr-btn { position: relative; overflow: hidden; white-space: normal; overflow-wrap: anywhere; line-height: 1.2; text-align: center; font-weight: 680;
+.rr-btn { position: relative; overflow: hidden; white-space: normal; overflow-wrap: break-word; line-height: 1.2; text-align: center; font-weight: 680;
   transition: transform var(--dur-1) var(--ease-out), background var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out); }
 .rr-btn:active { transform: scale(.98); }
 .rr-btn svg { width: 16px; height: 16px; flex: none; }
@@ -48,13 +53,13 @@
 .btn.rr-sec:hover { background: var(--glass-3); border-color: var(--glass-edge-hi); }
 .btn.rr-danger { color: var(--coral); border: 1px solid var(--coral-edge); background: var(--coral-soft); }
 .rr-btnrow { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-.rr-btnrow > .btn { flex: 1 1 150px; }
+.rr-btnrow > .btn { flex: 1 1 auto; } /* esas boy = tek satir genisligi: sigmayan dugme sikismaz, alt satira iner (Kasif degismez 5) */
 
 /* ---------- Rozetler: simge + metin + renk (renk tek basina anlam tasimaz) ---------- */
 .rr-badge { display: inline-flex; align-items: center; gap: 5px; min-height: 26px; padding: 3px 10px 3px 8px; border-radius: var(--r-pill); border: 1px solid;
-  font-size: var(--fs-xs); font-weight: 720; letter-spacing: .01em; line-height: 1.2; white-space: normal; overflow-wrap: normal; word-break: normal; max-width: 100%; text-align: start; }
+  font-size: var(--fs-xs); font-weight: 720; letter-spacing: .01em; line-height: 1.2; white-space: normal; overflow-wrap: break-word; word-break: keep-all; max-width: 100%; text-align: start; }
+/* keep-all: zh rozeti (再次扣款) harf harf dikey dizilmez; Latin metin yalniz bosluklarda sarar. Metin rozetin icinde kalir (min-width auto). */
 .rr-badge svg { width: 14px; height: 14px; stroke-width: 2.2; flex: none; }
-.rr-badge > span { min-width: 0; }
 .rr-b-ok    { color: var(--rr-ok-text);    background: var(--rr-ok-soft);    border-color: var(--rr-ok-edge); }
 .rr-b-alert { color: var(--rr-alert-text); background: var(--rr-alert-soft); border-color: var(--rr-alert-edge); }
 .rr-b-due   { color: var(--rr-due-text);   background: var(--rr-due-soft);   border-color: var(--rr-due-edge); }
@@ -93,7 +98,7 @@
 .rr-counters.rr-rows { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .rr-counters.rr-rows .rr-counter { display: grid; grid-template-columns: 34px auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 10px 14px; }
 .rr-counters.rr-rows .rr-counter b { font-size: 24px; min-width: 1.2ch; }
-.rr-counters.rr-rows .rr-counter .rr-counter-l { font-size: 14px; overflow-wrap: anywhere; word-break: normal; }
+.rr-counters.rr-rows .rr-counter .rr-counter-l { font-size: 14px; overflow-wrap: break-word; word-break: normal; }
 
 /* Oncelik kutusu (en acil dosya) ve "siradaki kontrol" satiri */
 .rr-priority { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; padding: 14px; border-radius: var(--r-md); margin-top: 12px; background: var(--rr-alert-soft); border: 1px solid var(--rr-alert-edge); }
@@ -101,7 +106,7 @@
 .rr-priority .rr-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: var(--rr-alert); background: var(--rr-alert-soft); box-shadow: 0 0 0 1px var(--rr-alert-edge); }
 .rr-priority.rr-p-due .rr-ic { color: var(--rr-due); background: var(--rr-due-soft); box-shadow: 0 0 0 1px var(--rr-due-edge); }
 .rr-priority > div { min-width: 0; }
-.rr-priority b { display: block; font-weight: 720; line-height: 1.3; overflow-wrap: anywhere; }
+.rr-priority b { display: block; font-weight: 720; line-height: 1.3; overflow-wrap: break-word; }
 .rr-priority p { color: var(--text-2); font-size: 14px; margin: 2px 0 0; text-align: start; }
 .rr-priority .rr-btnrow { grid-column: 1 / -1; margin-top: 2px; }
 .rr-nextcheck { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; color: var(--text-2); font-size: 14px; text-align: start; }
@@ -117,7 +122,7 @@
 .rr-pfile { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 16px; border-radius: var(--r-lg); color: inherit; text-decoration: none; min-width: 0; }
 .rr-pfile:hover { border-color: var(--glass-edge-hi); }
 .rr-pfile .rr-tx { min-width: 0; display: grid; gap: 4px; }
-.rr-pfile .rr-tx b { font-size: 16px; font-weight: 720; line-height: 1.25; overflow-wrap: anywhere; }
+.rr-pfile .rr-tx b { font-size: 16px; font-weight: 720; line-height: 1.25; overflow-wrap: break-word; }
 .rr-pfile .rr-tx small { color: var(--text-2); font-size: 13.5px; line-height: 1.35; }
 .rr-amt { text-align: right; font-weight: 760; font-size: 16px; }
 .rr-amt small { display: block; color: var(--text-2); font-weight: 600; font-size: 12.5px; }
@@ -135,15 +140,16 @@
 
 /* Satir listesi (Next checks, Recent activity, Check day, Charges) */
 .rr-rows { display: grid; margin: 0; padding: 0; list-style: none; }
-.rr-rowi { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 56px; padding: 8px 0; border-top: 1px solid var(--glass-edge); }
+/* Satir: simge solda sabit; metin ve sag deger (tarih / rozet / tutar) ayni satirda, sigmazsa sag deger metnin ALTINA iner (C3, E2). */
+.rr-rowi { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 56px; padding: 8px 0 8px 48px; border-top: 1px solid var(--glass-edge); }
 .rr-rowi:first-child { border-top: 0; }
-.rr-rowi .rr-ic { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: var(--glass-2); border: 1px solid var(--glass-edge); color: var(--gold-text); }
+.rr-rowi .rr-ic { position: absolute; left: 0; top: 50%; margin-top: -18px; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: var(--glass-2); border: 1px solid var(--glass-edge); color: var(--gold-text); }
 .rr-rowi .rr-ic svg { width: 16px; height: 16px; }
-.rr-rowi .rr-tx { min-width: 0; }
-.rr-rowi .rr-tx b { display: block; font-weight: 680; font-size: 15px; line-height: 1.25; overflow-wrap: anywhere; }
+.rr-rowi .rr-tx { flex: 1 1 9em; max-width: 100%; } /* en az en uzun sozcugu kadar (min-width auto, satirla sinirli): sigmazsa sag deger alta iner */
+.rr-rowi .rr-tx b { display: block; font-weight: 680; font-size: 15px; line-height: 1.25; overflow-wrap: break-word; }
 .rr-rowi .rr-tx small { display: block; color: var(--text-2); font-size: 13px; }
 .rr-rowi .rr-tx .rr-badge { margin-top: 3px; }
-.rr-when { text-align: right; font-size: 13px; color: var(--text-2); font-weight: 600; }
+.rr-when { flex: 0 1 auto; margin-left: auto; max-width: 100%; text-align: right; font-size: 13px; color: var(--text-2); font-weight: 600; }
 .rr-when b { display: block; color: var(--text-1); font-size: 14px; }
 .rr-rowi.rr-unexpected .rr-ic { color: var(--rr-alert); }
 
@@ -181,9 +187,11 @@
 .rr-empty-art .rr-bigtick { fill: none; stroke: var(--rr-paper); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 80; stroke-dashoffset: 0; animation: rr-drawbig var(--dur-4) var(--ease-out) 300ms 1 both; }
 
 /* ---------- Iptal kaydi formu (03) ---------- */
-.rr-prefilled { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 14px; border-radius: var(--r-md); background: var(--glass-2); border: 1px solid var(--glass-edge); margin-bottom: 14px; }
-.rr-prefilled > div { min-width: 0; }
-.rr-prefilled b { display: block; overflow-wrap: anywhere; }
+.rr-prefilled { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 12px 14px; border-radius: var(--r-md); background: var(--glass-2); border: 1px solid var(--glass-edge); margin-bottom: 14px; }
+.rr-prefilled > .rr-tile { flex: none; }
+.rr-prefilled > div:not(.rr-amt) { flex: 1 1 8em; max-width: 100%; }
+.rr-prefilled > .rr-amt { margin-left: auto; } /* ad + tutar sigmazsa tutar sag alta iner (ad bolunmez) */
+.rr-prefilled b { display: block; overflow-wrap: break-word; }
 .rr-prefilled small { color: var(--text-2); font-size: 13px; display: block; }
 .rr-steps { display: grid; gap: 14px; align-content: start; min-width: 0; }
 .rr-step { padding: 18px; margin: 0; min-width: 0; }
@@ -198,10 +206,12 @@
   background-position: calc(100% - 20px) 21px, calc(100% - 14px) 21px; background-size: 6px 6px; background-repeat: no-repeat; }
 .rr-step .field .field-hint { font-size: 12.5px; color: var(--text-3); }
 .rr-field-l { font-size: 14px; font-weight: 600; color: var(--text-1); margin: 4px 0 8px; }
-.rr-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 132px), 1fr)); gap: 8px; margin-bottom: 16px; }
-.rr-chip { min-height: var(--tap); display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 14px; border: 1px solid var(--glass-edge); background: var(--glass-1); font-size: 14px; font-weight: 640; text-align: start; line-height: 1.2; min-width: 0; color: var(--text-1); }
+/* Kanal karolari: her karo once kendi tek satir genisligini alir, satiri doldurmak icin buyur; sigmayan alt satira iner (karo iki satira kirilmaz,
+   komsu karo 48 px'i asmaz: Kasif bulgu 3, 6). */
+.rr-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.rr-chip { flex: 1 1 auto; min-height: var(--tap); display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 14px; border: 1px solid var(--glass-edge); background: var(--glass-1); font-size: 14px; font-weight: 640; text-align: start; line-height: 1.2; min-width: 0; color: var(--text-1); }
 .rr-chip svg { color: var(--text-2); width: 16px; height: 16px; flex: none; }
-.rr-chip span { min-width: 0; overflow-wrap: anywhere; }
+.rr-chip span { min-width: 0; overflow-wrap: break-word; }
 .rr-chip[aria-pressed="true"] { border-color: var(--rr-ok); background: var(--rr-ok-soft); box-shadow: inset 0 0 0 1px var(--rr-ok); }
 .rr-chip[aria-pressed="true"] svg { color: var(--rr-ok-text); }
 .rr-check { display: flex; gap: 12px; align-items: center; min-height: var(--tap); font-size: 15px; margin-bottom: 8px; }
@@ -230,7 +240,8 @@
 /* Kaydet cubugu formun sonunda (yapiskan DEGIL): yapiskan olunca alttaki bildirim (toast) dugmeyi ortuyordu (e2e C11; ekranlar.md §3'ten bilincli sapma). */
 .rr-formfoot { position: relative; display: flex; gap: 10px; padding: 12px; border-radius: var(--r-lg); margin-top: 0;
   background: linear-gradient(180deg, var(--bg-2), var(--bg-1)); border: 1px solid var(--glass-edge-hi); box-shadow: var(--shadow-1); }
-.rr-formfoot .btn { flex: 1 1 0; min-width: 0; }
+.rr-formfoot { flex-wrap: wrap; }
+.rr-formfoot .btn { flex: 1 1 auto; min-width: 0; } /* C6: "Save cancellation" kendi tek satir genisligini alir; sigmazsa alt satira iner */
 .rr-sel-backing { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); opacity: 0; pointer-events: none; }
 .rr-sel-backing > select { flex: none; height: 48px; min-height: 48px; }
 
@@ -247,11 +258,11 @@
 .rr-charge { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; margin-top: 16px; padding: 14px 16px; border-radius: var(--r-md); background: var(--glass-2); border: 1px solid var(--glass-edge); list-style: none; }
 .rr-charge .rr-big { font-family: var(--font-display); font-size: 28px; font-weight: 800; color: var(--rr-alert-text); text-align: right; grid-row: span 2; align-self: center; }
 .rr-charge b { font-weight: 700; }
-.rr-charge small { color: var(--text-2); font-size: 13.5px; overflow-wrap: anywhere; }
+.rr-charge small { color: var(--text-2); font-size: 13.5px; overflow-wrap: break-word; }
 .rr-cands { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .rr-gap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 14px; }
 .rr-gap > div { padding: 9px 8px; border-radius: 12px; background: var(--glass-1); border: 1px solid var(--glass-edge); min-width: 0; }
-.rr-gap small { display: block; font-size: 11px; letter-spacing: .03em; overflow-wrap: normal; word-break: normal; hyphens: auto; text-transform: uppercase; color: var(--text-2); font-weight: 700; line-height: 1.25; }
+.rr-gap small { display: block; font-size: 11px; letter-spacing: .03em; overflow-wrap: normal; word-break: normal; hyphens: manual; text-transform: uppercase; color: var(--text-2); font-weight: 700; line-height: 1.25; }
 .rr-gap b { font-size: 14.5px; }
 .rr-gap .rr-c-ok b { color: var(--rr-ok-text); }
 .rr-gap .rr-c-alert b { color: var(--rr-alert-text); }
@@ -267,11 +278,13 @@
 
 /* Kontrol listesi (Your proof so far / Before you build) */
 .rr-checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.rr-checklist li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 44px; padding: 2px 0; }
-.rr-checklist li > div { min-width: 0; }
-.rr-checklist b { display: block; font-size: 15px; font-weight: 680; line-height: 1.3; overflow-wrap: anywhere; }
+/* Satir: durum simgesi solda sabit; metin + "Add" dugmesi ayni satirda, sigmazsa dugme metnin ALTINA iner (metin sikismaz; E1, E2). */
+.rr-checklist li { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 44px; padding: 2px 0 2px 36px; }
+.rr-checklist li > div { flex: 1 1 11em; max-width: 100%; }
+.rr-checklist li > .btn { margin-left: auto; }
+.rr-checklist b { display: block; font-size: 15px; font-weight: 680; line-height: 1.3; overflow-wrap: break-word; }
 .rr-checklist small { display: block; color: var(--text-2); font-size: 13px; }
-.rr-checklist .rr-st { display: grid; place-items: center; }
+.rr-checklist .rr-st { position: absolute; left: 0; top: 0; width: 26px; height: 44px; display: grid; place-items: center; }
 .rr-checklist .rr-st svg { width: 20px; height: 20px; }
 .rr-checklist .rr-st-ok { color: var(--rr-ok); }
 .rr-checklist .rr-st-no { color: var(--rr-muted); }
@@ -290,10 +303,11 @@
 .rr-casehead .rr-tile { width: 52px; height: 52px; font-size: 22px; }
 .rr-casehead .rr-amt { font-family: var(--font-display); font-size: 24px; font-weight: 800; }
 .rr-casehead .rr-amt small { font-family: var(--font); }
-.rr-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 8px; margin-top: 14px; }
-.rr-facts > div { padding: 10px 12px; border-radius: 12px; background: var(--glass-2); border: 1px solid var(--glass-edge); min-width: 0; }
-.rr-facts small { display: block; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); font-weight: 700; overflow-wrap: anywhere; }
-.rr-facts b { font-size: 14.5px; overflow-wrap: anywhere; }
+/* Bilgi kutulari: en az en uzun sozcugu kadar genis (min-width auto); sigmayan alt satira iner ve satiri doldurur. */
+.rr-facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.rr-facts > div { flex: 1 1 140px; padding: 10px 12px; border-radius: 12px; background: var(--glass-2); border: 1px solid var(--glass-edge); max-width: 100%; }
+.rr-facts small { display: block; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); font-weight: 700; }
+.rr-facts b { font-size: 14.5px; overflow-wrap: break-word; }
 .rr-integrity { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: center; padding: 12px 14px; border-radius: var(--r-md); margin-top: 12px; background: var(--rr-ok-soft); border: 1px solid var(--rr-ok-edge); }
 .rr-integrity > div { min-width: 0; }
 .rr-integrity .rr-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: var(--rr-ok); background: var(--rr-ok-soft); box-shadow: 0 0 0 1px var(--rr-ok-edge); filter: var(--rr-shield-glow); }
@@ -320,17 +334,24 @@
 .rr-ev.rr-ev-alert { border-color: var(--rr-alert-edge); background: var(--rr-alert-soft); }
 .rr-ev.rr-ev-pending { border-style: dashed; background: transparent; }
 .rr-ev .rr-d { display: block; font-size: 12.5px; font-weight: 700; color: var(--text-2); letter-spacing: .02em; text-transform: uppercase; }
-.rr-ev b { display: block; font-size: 15px; line-height: 1.3; margin-top: 2px; overflow-wrap: anywhere; }
-.rr-ev p { font-size: 13.5px; color: var(--text-2); margin: 2px 0 0; text-align: start; overflow-wrap: anywhere; }
+.rr-ev b { display: block; font-size: 15px; line-height: 1.3; margin-top: 2px; overflow-wrap: break-word; }
+.rr-ev p { font-size: 13.5px; color: var(--text-2); margin: 2px 0 0; text-align: start; overflow-wrap: break-word; }
 .rr-ev .rr-badge { margin-top: 6px; }
 .rr-tl > li.rr-changed .rr-ev { border-color: var(--rr-alert-edge); }
+/* 320 px: zaman cizelgesi kutusu en uzun Almanca bilesigi ("Kundigungsbedingungen") tek satirda tasir; dugum sutunu ve ic bosluk daralir, yazi kuculmez. */
+@media (max-width: 359px) {
+  .rr-tl::before { left: 13px; }
+  .rr-tl > li { grid-template-columns: 28px minmax(0, 1fr); gap: 8px; }
+  .rr-node { width: 28px; height: 28px; }
+  .rr-ev { padding: 10px 10px 12px; }
+}
 .rr-tl > li.voided .rr-ev b, .rr-tl > li[data-voided] .rr-ev b { text-decoration: line-through; color: var(--text-2); }
 
 /* Kanitlar */
 .rr-proofs { list-style: none; margin: 0 0 4px; padding: 0; display: grid; gap: 10px; }
 .rr-proofs li { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; align-items: center; min-width: 0; }
 .rr-proofs li.voided .rr-proof-main > b { text-decoration: line-through; color: var(--text-2); }
-.rr-proof-main { min-width: 0; overflow-wrap: anywhere; }
+.rr-proof-main { min-width: 0; overflow-wrap: break-word; }
 .rr-proof-main > b { display: block; font-size: 14.5px; }
 .rr-proof-main > small { display: block; color: var(--text-2); font-size: 12.5px; }
 .rr-void-note { margin: 4px 0 0; color: var(--rr-due-text); font-size: 13px; }
@@ -345,21 +366,24 @@
 .rr-thumb .rr-lines i:nth-child(4) { top: 35px; }
 .rr-thumb .rr-lines i:nth-child(5) { top: 43px; right: 24px; }
 /* Kanit onizleme penceresi: iki TAM parmak izi (ayrinti) */
-.rr-fp { overflow-wrap: anywhere; font-size: 12px; color: var(--text-2); }
+.rr-fp { overflow-wrap: break-word; font-size: 12px; color: var(--text-2); }
 .rr-fp dd { margin: 0 0 8px; font-family: var(--font-mono); }
-.rr-hash { display: block; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: 11px; color: var(--text-2); }
-.rr-text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 4px 0 0; font: inherit; font-size: 13px; color: var(--text-2); }
+.rr-hash { display: block; overflow-wrap: break-word; font-family: var(--font-mono); font-size: 11px; color: var(--text-2); }
+.rr-text { white-space: pre-wrap; overflow-wrap: break-word; margin: 4px 0 0; font: inherit; font-size: 13px; color: var(--text-2); }
 .rr-preview-img { max-width: 100%; height: auto; display: block; border-radius: var(--r-md); }
-.rr-acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 8px; }
-.rr-acts .btn { justify-content: flex-start; font-size: 14px; }
+/* Eylemler: her dugme tek satir genisligiyle baslar, satiri doldurur; sigmayan alt satira iner (de 1280 dar sagda iki satir yoktu: C6, Kasif 5). */
+.rr-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.rr-acts .btn { flex: 1 1 auto; justify-content: flex-start; font-size: 14px; }
 #rr-note { width: 100%; min-height: 96px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--ctl-edge); background: var(--glass-2); color: var(--text-1); font: inherit; font-size: 16px; resize: vertical; }
 .rr-back { margin: 4px 0 0; }
 
 /* ---------- Itiraz dosyasi (06) ---------- */
-.rr-cand { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 12px; border-radius: var(--r-md); background: var(--glass-2); border: 1px solid var(--glass-edge); min-height: var(--tap); }
+.rr-cand { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; padding: 12px; border-radius: var(--r-md); background: var(--glass-2); border: 1px solid var(--glass-edge); min-height: var(--tap); }
+.rr-cand > input { flex: none; }
+.rr-cand > .rr-camt { margin-left: auto; } /* tarih + tutar sigmazsa tutar sag alta iner */
 .rr-cand.rr-c-unexpected { border-color: var(--rr-alert-edge); }
 .rr-cand input { width: 22px; height: 22px; accent-color: var(--rr-ok); }
-.rr-cand > span { min-width: 0; }
+.rr-cand > span:not(.rr-camt) { flex: 1 1 8em; max-width: calc(100% - 32px); }
 .rr-cand b { display: block; font-size: 15px; }
 .rr-cand small { color: var(--text-2); font-size: 13px; }
 .rr-cand .rr-camt { font-weight: 800; }
@@ -378,7 +402,47 @@
 .rr-textbox > summary { min-height: var(--tap); display: inline-flex; align-items: center; color: var(--rr-ok-text); font-weight: 650; font-size: 13.5px; cursor: pointer; }
 .rr-question { margin-top: 12px; font-weight: 650; color: var(--text-1); }
 .rr-letterbox > summary { min-height: var(--tap); display: flex; align-items: center; gap: 8px; color: var(--rr-ok-text); font-weight: 650; cursor: pointer; }
-.rr-letter { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 14px; margin: 8px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--glass-1); border: 1px solid var(--glass-edge); }
+.rr-letter { white-space: pre-wrap; overflow-wrap: break-word; font: inherit; font-size: 14px; margin: 8px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--glass-1); border: 1px solid var(--glass-edge); }
+
+/* ---------- Dar kutularda duzen degisir (yazi kuculmez, sozcuk bolunmez; #36, #45, E2, C3) ---------- */
+/* Dosya basligi: kutu darsa rozetler harf karosu + tutar satirinin ALTINA iner (tutarla ust uste binmez). */
+.rr-casehead { container-type: inline-size; }
+@container (max-width: 559px) {
+  .rr-casehead .rr-top { grid-template-columns: 52px minmax(0, 1fr); row-gap: 12px; }
+  .rr-casehead .rr-top > .rr-amt { grid-column: 2; grid-row: 1; justify-self: end; }
+  .rr-casehead .rr-top > .rr-tx { grid-column: 1 / -1; grid-row: 2; }
+  .rr-casehead .rr-integrity .btn { grid-column: 1 / -1; } /* "Verify integrity" tam satirda: simge sutununun yanina sikismaz */
+}
+/* Uc tarih kutusu (iptal / ilk beklenmeyen gun / cekim): dar panelde tek sutun, etiket solda tarih sagda. */
+.rr-alertpanel { container-type: inline-size; }
+@media (max-width: 389px) { .rr-alertpanel { padding-left: 14px; padding-right: 14px; } } /* de 360: "Zur Nachweismappe hinzufugen" tek satira sigar */
+@container (max-width: 400px) {
+  .rr-gap { grid-template-columns: minmax(0, 1fr); }
+  .rr-gap > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+  .rr-gap > div > small { flex: 1 1 9em; }
+  .rr-gap > div > b { margin-left: auto; }
+}
+/* Cok dar panelde (320 px) bulunan cekim: tarih ustte, buyuk tutar altinda (zh tarihi tutarla sikismaz). */
+@container (max-width: 300px) {
+  .rr-charge { grid-template-columns: minmax(0, 1fr); }
+  .rr-charge .rr-big { grid-row: auto; text-align: start; }
+}
+/* Canli kontrol gunu onizlemesi (kayit formu): dar kutuda dikey zaman cizgisi (nokta solda, etiket + tarih sagda). */
+.rr-livepreview { container-type: inline-size; }
+@container (max-width: 420px) {
+  .rr-lp-row { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .rr-lp-row::before { left: 15px; right: auto; top: 16px; bottom: 16px; width: 2px; height: auto; }
+  .rr-lp { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 12px; align-items: center; text-align: start; }
+  .rr-lp .rr-dot { grid-row: span 2; margin: 0; }
+}
+/* zh: kisa tarih / deger metinleri (2026年11月10日, 11月13日) Han karakterleri arasindan kirilmaz. */
+:lang(zh) .rr-proof-main > small, :lang(zh) .rr-checklist small, :lang(zh) .rr-when, :lang(zh) .rr-gap b, :lang(zh) .rr-lp b, :lang(zh) .rr-facts b, :lang(zh) .rr-ev .rr-d, :lang(zh) .rr-charge > b, :lang(zh) .rr-cand b, :lang(zh) #rr-check-day { word-break: keep-all; }
+
+/* Yardim penceresi (C1, #38): Refund Ready bolumunden acilinca pencere BASA acilir (baslik + Kapat ve Done gorunur);
+   bolume kaydirma yalniz govdede olur (help.js). */
+dialog#help-dlg[open] { display: flex; flex-direction: column; overflow: hidden; }
+#help-dlg > .grab, #help-dlg > .dlg-head, #help-dlg > .dlg-foot { flex: none; }
+#help-dlg > .dlg-body { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; }
 
 /* ---------- Eski/yan parcalar ---------- */
 .rr-entry { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }

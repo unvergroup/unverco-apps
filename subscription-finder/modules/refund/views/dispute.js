@@ -121,18 +121,17 @@ export async function mountDispute(ctx, root, { today, param }) {
     const filename = disputeFileName(c, today);
     return { bytes, filename, model: b.model };
   };
-  const afterPdf = async ({ bytes, model }, how) => {
-    await recordDispute(ctx.store, c.id, { createdAt: new Date().toISOString(), pdfSha256: await sha256Hex(bytes), chainHead: model.chainHead, letterType, lang: lang.input.value, pages: built.count, chargeSeqs: [...picked].join(","), how });
-    ctx.notify(t("rr.dispute.created"));
-  };
+  // Itiraz kaydi PDF teslim edilmeden ONCE yazilir (karar 14i, matris #44): dosya verilip kayit eksik kalmaz.
+  const record = async ({ bytes, model }, how) => recordDispute(ctx.store, c.id, { createdAt: new Date().toISOString(), pdfSha256: await sha256Hex(bytes), chainHead: model.chainHead, letterType, lang: lang.input.value, pages: built.count, chargeSeqs: [...picked].join(","), how });
   const deliver = (how) => async (e) => {
     const b = e?.currentTarget;
     if (b) { b.disabled = true; b.setAttribute("aria-busy", "true"); }
     try {
       const out = await makePdf();
       if (!out) return;
+      await record(out, how);
       const r = await deliverPdf({ bytes: out.bytes, filename: out.filename, title: out.model.title });
-      if (r !== "cancelled") await afterPdf(out, how);
+      if (r !== "cancelled") ctx.notify(t("rr.dispute.created"));
     } catch (err) { ctx.fail(err); } finally { if (b) { b.disabled = false; b.removeAttribute("aria-busy"); } }
   };
   const copy = async () => {
@@ -155,7 +154,9 @@ export async function mountDispute(ctx, root, { today, param }) {
           btn({ label: t("rr.dispute.pdf"), cls: "rr-gold rr-btn", icon: "file-down", id: "rr-d-pdf", onClick: deliver("pdf") }),
           btn({ label: t("rr.dispute.share"), cls: "rr-sec rr-btn", icon: "share", id: "rr-d-share", onClick: deliver("share") }),
           btn({ label: t("rr.dispute.copy"), cls: "rr-sec rr-btn", icon: "copy", id: "rr-d-copy", onClick: copy }),
-          btn({ label: t("rr.dispute.txt"), cls: "rr-sec rr-btn", icon: "download", id: "rr-d-txt", onClick: txt })), status))),
+          btn({ label: t("rr.dispute.txt"), cls: "rr-sec rr-btn", icon: "download", id: "rr-d-txt", onClick: txt })), status,
+        // Aliciya not (letter.closing): mektubun DISINDA, arayuz dilinde; kopyalanan metne / .txt / PDF'e girmez (karar 14b).
+        h("p", { class: "note rr-d-closing", id: "rr-d-closing", text: t("letter.closing") })))),
     h("div", { class: "rr-col" }, h("section", { class: "rr-paperwrap rr-reveal rr-o4", "aria-labelledby": "rr-d-pv-h" },
       h("h2", { class: "rr-h2", id: "rr-d-pv-h" }, h("span", { text: t("rr.dispute.preview") }), pageInfo), preview,
       h("details", { class: "rr-letterbox" }, h("summary", { text: t("rr.pdf.letter") }), letterBox)))),

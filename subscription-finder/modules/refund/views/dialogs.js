@@ -4,7 +4,8 @@ import { isIsoDate } from "../../../core/dates.js";
 import { sha256Hex } from "../../../core/sha256.js";
 import { plainMoney, readMoney } from "../../finder/views/common.js";
 import { addCharge, addEvidence, voidRecord, updateCaseDetails, ROLES, BILLED_BY, checkCardLast4 } from "../data.js";
-import { FILE_ACCEPT, ProofError, filesSupported } from "../proof-store.js";
+import { FILE_ACCEPT, MAX_PDF_BYTES, MAX_TOTAL_BYTES, ProofError, checkSize, detectType, filesSupported } from "../proof-store.js";
+import { formatSize } from "../dispute-paint.js";
 
 /** Refund Ready penceresi: once acik tum pencereler kapanir (tek pencere), sonra yenisi acilir; kapaninca odak acan dugmeye doner (#38). */
 export function openRrDialog(ctx, opts) {
@@ -28,6 +29,13 @@ export async function confirmFromDetail(ctx, detail, reopen, opts) {
 }
 
 const roleOptions = (t) => ROLES.map((r) => ({ value: r, label: t(`rr.proof.role.${r}`) }));
+/** Dosya hatasi metni: gercek sinir ({limit}); depo doluysa kullanilan yer (F4). */
+export function proofErrorText(t, e) {
+  if (e.code === "too_large") return t("rr.proof.tooLargeLimit", { limit: `${Math.round((e.limitBytes ?? MAX_PDF_BYTES) / (1024 * 1024))} MB` });
+  if (e.code === "too_many_pixels") return t("rr.proof.tooManyPixels");
+  if (e.code === "storage_full") return t("rr.proof.storageFullUsed", { used: formatSize(e.usedBytes ?? 0), limit: formatSize(e.limitBytes ?? MAX_TOTAL_BYTES) });
+  return t("rr.proof.badType");
+}
 
 /** Kanit ekle (#rr-proof-dlg). Gorsel/PDF dosyasi ya da yapistirilan metin. */
 export function openProofDialog(ctx, rr, c, { role: role0 = "confirmation" } = {}) {
@@ -49,6 +57,8 @@ export function openProofDialog(ctx, rr, c, { role: role0 = "confirmation" } = {
     dup.textContent = ""; fileErr.textContent = ""; chosen = null;
     const f = file.input.files && file.input.files[0];
     if (!f) return;
+    // Boyut ONCE (guvenlik cilasi 4): tur yalniz bas baytlarindan, sinir File.size ile; buyuk dosya hic okunmaz.
+    try { checkSize(detectType(new Uint8Array(await f.slice(0, 64).arrayBuffer())), f.size); } catch (e) { fileErr.textContent = proofErrorText(t, e); return; }
     const bytes = new Uint8Array(await f.arrayBuffer());
     chosen = { bytes, name: f.name, mime: f.type };
     const sha = await sha256Hex(bytes);
@@ -78,7 +88,7 @@ export function openProofDialog(ctx, rr, c, { role: role0 = "confirmation" } = {
       d.close(); ctx.refresh();
     } catch (e) {
       save.disabled = false;
-      if (e instanceof ProofError) fileErr.textContent = t(e.code === "too_large" ? "rr.proof.tooLarge" : e.code === "storage_full" ? "rr.proof.storageFull" : "rr.proof.badType");
+      if (e instanceof ProofError) fileErr.textContent = proofErrorText(t, e);
       else if (e && e.code === "text_too_long") textErr.textContent = t("rr.proof.textTooLong");
       else ctx.fail(e);
     }
@@ -97,7 +107,7 @@ export async function openPreviewDialog(ctx, rr, c, rec) {
     const url = URL.createObjectURL(new Blob([rec0.bytes], { type: rec0.mime }));
     const img = h("img", { class: "rr-preview-img", src: url, alt });
     img.addEventListener("load", () => setTimeout(() => URL.revokeObjectURL(url), 5000));
-    img.addEventListener("error", () => { img.replaceWith(h("p", { class: "note", text: t("rr.proof.cannotPreview") })); });
+    img.addEventListener("error", () => { URL.revokeObjectURL(url); img.replaceWith(h("p", { class: "note", text: t("rr.proof.cannotPreview") })); });
     d.body.append(img);
   } else if (rec.type === "text") d.body.append(h("pre", { class: "rr-text", text: rec.text }));
   else d.body.append(h("p", { class: "note", text: t("rr.proof.cannotPreview") }));

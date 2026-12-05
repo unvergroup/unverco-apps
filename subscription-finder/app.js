@@ -25,7 +25,7 @@ import { mountCase } from "./modules/refund/views/case.js";
 import { mountRecord } from "./modules/refund/views/record.js";
 import { mountDispute } from "./modules/refund/views/dispute.js";
 import { migrateToV2 } from "./modules/refund/migrate.js";
-import { createProofStore, createIdbBackend, filesSupported } from "./modules/refund/proof-store.js";
+import { createProofStore, createIdbBackend, filesSupported, referencedShas } from "./modules/refund/proof-store.js";
 import { imageTools } from "./modules/refund/image-tools.js";
 import { loadRrSample, removeRrSample } from "./modules/refund/sample.js";
 
@@ -71,6 +71,10 @@ async function main() {
   const banners = document.getElementById("banners");
   let route = parseRoute(location.hash, gate);
   let keepUndo = false; // islemin kendi yonlendirmesi (Delete all -> found, geri yukle -> found) Undo bildirimini korur
+  const UNDO_MS = 6000;
+  const undoSnaps = new Set(); // acik Geri al anlik goruntuleri { snap, at, timer }
+  // Geri al suresi bitti: goruntu birakilir, onun atif yaptigi ama artik hicbir kaydin atif yapmadigi dosyalar silinir.
+  const expireUndo = (u) => { clearTimeout(u.timer); if (!undoSnaps.delete(u)) return; ctx.sweep({ released: referencedShas(u.snap.rrChain), since: u.at }); };
   let shown = 0;
 
   const ctx = {
@@ -105,15 +109,31 @@ async function main() {
     markNot: async (key, name) => { try { await ctx.change(() => markNotSubscription(store, key, name), ctx.i18n.t("detail.hiddenDone", { name })); ctx.refresh(); } catch (e) { ctx.fail(e); } },
     unhide: async (key, name) => { try { await ctx.change(() => unhide(store, key), ctx.i18n.t("hidden.restored", { name })); ctx.refresh(); } catch (e) { ctx.fail(e); } },
     // Veri degistiren her islem: once tum verinin anlik goruntusu, sonra islem, sonra "Geri al"li bildirim (tek atomik geri yukleme).
-    change: async (fn, message) => {
+    // Dosya baytlari anlik goruntude degildir: acik Geri al goruntusunun atif yaptigi dosyalar supurulmez; Geri al suresi bitince
+    // birakilan dosyalar silinir (karar 14f/g). sweep: true -> islemden sonra yetim supurme (deleteCase, geri yukleme, Remove sample).
+    change: async (fn, message, { sweep = false } = {}) => {
       const snap = await store.exportAll();
-      const out = await fn();
+      const mine = { snap, at: new Date().toISOString(), timer: 0 };
+      undoSnaps.add(mine);
+      let out;
+      try { out = await fn(); } catch (e) { undoSnaps.delete(mine); throw e; }
       const msg = typeof message === "function" ? message(out) : message;
       document.getElementById("undo-last")?.closest(".toast")?.remove(); // yalniz SON degisiklik geri alinir (eski anlik goruntu yeni isi silmesin)
-      ctx.notify(msg || ctx.i18n.t("done.saved"), "info", { timeout: 6000, action: { label: ctx.i18n.t("common.undo"), id: "undo-last", run: async () => {
-        try { await store.importAll(snap); ctx.notify(ctx.i18n.t("common.undone")); await show(route, { keepFocus: true }); } catch (e) { ctx.fail(e); }
+      for (const u of [...undoSnaps]) if (u !== mine) expireUndo(u);
+      mine.timer = setTimeout(() => expireUndo(mine), UNDO_MS + 500); // bildirim kapandiktan SONRA (Geri al artik tiklanamaz)
+      ctx.notify(msg || ctx.i18n.t("done.saved"), "info", { timeout: UNDO_MS, action: { label: ctx.i18n.t("common.undo"), id: "undo-last", run: async () => {
+        clearTimeout(mine.timer);
+        try { await store.importAll(snap); ctx.notify(ctx.i18n.t("common.undone")); await show(route, { keepFocus: true }); } catch (e) { ctx.fail(e); } finally { undoSnaps.delete(mine); }
       } } });
+      if (sweep) await ctx.sweep();
       return out;
+    },
+    // Yetim supurme (spec §7.3, karar 14g): atif = kayitlar + acik Geri al goruntuleri; kayitlar okunamazsa null (hicbir sey silinmez).
+    sweep: async ({ released = null, since = null } = {}) => {
+      if (!proofStore) return { removed: 0 };
+      let referenced = null;
+      try { referenced = referencedShas(await store.list("rrChain"), [...undoSnaps].map((u) => u.snap.rrChain)); } catch { referenced = null; }
+      try { return await proofStore.sweepOrphans({ referenced, released, since }); } catch (e) { console.error(e); return { removed: 0 }; }
     },
     // Tek yazdirma kapisi: belge modeli (report.js) cagirandan gelir, core/print.js cizer ve teslim eder.
     print: async (model, paperOverride) => {
@@ -144,7 +164,6 @@ async function main() {
 
   const paintChrome = (st) => {
     const { t } = ctx.i18n;
-    document.documentElement.lang = ctx.i18n.lang;
     document.title = `${t("app.name")}`;
     document.querySelector(".skip-link").textContent = t("nav.skip");
     // Alt gezinme KISA etiket kullanir; erisilebilir ad her zaman tam addir.
@@ -162,10 +181,13 @@ async function main() {
   /** Ekranin sag ust eylemleri (telefonda marka yaninda). */
   // Kalici standart (28 Kasim 2026): HER ekranda, kurulum dahil, her genislikte iki dugme: guncelleme denetimi ve Ayarlar disligi
   // (kural 19: telefonda Ayarlar ve dil tek dokunusta). Ekranin kendi dugmeleri bunlarin soluna gelir.
+  // Ekran cizilirken (show) ust cubuk BEKLETILIR ve ekranla AYNI anda degisir: dil degisiminde eski dil ile yeni dil karismaz (Kasif #5).
+  let pendingTop = null;
   ctx.setActions = (...nodes) => {
     const upd = h("button", { type: "button", class: "iconbtn", id: "top-update", "aria-label": ctx.i18n.t("upd.check"), title: ctx.i18n.t("upd.check"), on: { click: () => ctx.checkUpdate() } }, icon("refresh"));
     const gear = h("a", { class: "iconbtn", href: "#/settings", id: "top-settings", "aria-label": ctx.i18n.t("nav.settings"), title: ctx.i18n.t("nav.settings"), "aria-current": route.name === "settings" ? "page" : undefined }, icon("settings"));
-    topbar.replaceChildren(brand("top"), h("div", { class: "actions" }, ...nodes.filter((n) => n && n.id !== "top-settings"), upd, gear));
+    const kids = [brand("top"), h("div", { class: "actions" }, ...nodes.filter((n) => n && n.id !== "top-settings"), upd, gear)];
+    if (pendingTop) pendingTop.kids = kids; else topbar.replaceChildren(...kids);
   };
 
   // Guncelleme denetimi: barindirilan surumde servis calisani, indirilen dosyada version.json (yalniz config.updateUrl). Veri silinmez.
@@ -214,17 +236,25 @@ async function main() {
     const theme = p.theme === "system" ? (globalThis.matchMedia && globalThis.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : p.theme;
     document.documentElement.dataset.theme = theme;
     const focusId = keepFocus && document.activeElement ? document.activeElement.id : "";
-    paintChrome(st);
+    // Dil (html lang), kenar/alt gezinme, ust cubuk ve ekran TEK adimda degisir: yeni ekran hazir olana kadar eski dil ve eski ekran
+    // birlikte kalir (Kasif #5: lang "en" iken ekranda Turkce alt yazi gorunuyordu).
+    const top = { kids: null };
+    pendingTop = top;
     ctx.setActions();
-    banners.replaceChildren();
+    const bannersNext = h("div");
     const stage = h("div", { class: "stage" });
     try {
-      await SCREENS[route.name](ctx, stage, { state: st, today, param: route.param, banners });
+      await SCREENS[route.name](ctx, stage, { state: st, today, param: route.param, banners: bannersNext });
     } catch (e) {
       console.error(e);
       stage.replaceChildren(h("p", { class: "banner-card glass", role: "alert", text: ctx.i18n.t("err.load") }));
     }
+    if (pendingTop === top) pendingTop = null;
     if (mine !== shown) return;
+    document.documentElement.lang = ctx.i18n.lang;
+    paintChrome(st);
+    topbar.replaceChildren(...top.kids);
+    banners.replaceChildren(...bannersNext.childNodes);
     screen.replaceChildren(stage);
     if (focusId && document.getElementById(focusId)) document.getElementById(focusId).focus({ preventScroll: true });
   };
@@ -250,6 +280,7 @@ async function main() {
   globalThis.addEventListener("focus", dayCheck);
   await show(route);
   if (globalThis.__unvercoBoot) globalThis.__unvercoBoot.ready();
+  ctx.sweep(); // acilis supurmesi (yarim kalmis yazma, onceki oturumun silinen dosyalari; karar 14g)
   if (adapter.volatile) ctx.notify(ctx.i18n.t("storage.volatile"), "error");
   // Tek dosya paketi (paketleyici config'e "edition" ekler) servis calisani kaydetmez: yaninda sw.js yoktur, http'de de sessizce atlanir.
   if (!config.edition) {

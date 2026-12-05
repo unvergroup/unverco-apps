@@ -5,7 +5,9 @@ import { sha256Hex } from "../../core/sha256.js";
 export const MAX_PDF_BYTES = 5 * 1024 * 1024;
 export const MAX_IMAGE_BYTES = 25 * 1024 * 1024; // kaynak gorsel (kucultulmeden once)
 export const MAX_TOTAL_BYTES = 40 * 1024 * 1024;
+export const MAX_HEIC_BYTES = 10 * 1024 * 1024;
 export const MAX_EDGE = 1600;
+export const MAX_PIXELS = 50_000_000; // cozumleme oncesi ust sinir (sikistirma bombasi; guvenlik cilasi 5)
 export const ORPHAN_GRACE_MS = 10 * 60 * 1000;
 export const FILE_ACCEPT = "image/jpeg,image/png,image/webp,image/heic,application/pdf";
 
@@ -29,6 +31,23 @@ export function detectType(b) {
 const MIME_OF = { pdf: ["application/pdf"], png: ["image/png"], jpeg: ["image/jpeg", "image/jpg"], webp: ["image/webp"], heic: ["image/heic", "image/heif", ""] };
 const asBytes = (x) => (x instanceof Uint8Array ? x : new Uint8Array(x));
 const toMs = (t) => (typeof t === "number" ? t : Date.parse(t));
+const mimeOk = (type, mime) => Boolean(type) && MIME_OF[type].includes(String(mime ?? "").toLowerCase());
+/** Sihirli bayt turu bildirilen mime ile eslesiyor mu (yedekten gelen dosyalar icin; SVG / metin / ZIP hicbir zaman). */
+export const fileMatchesMime = (bytes, mime) => mimeOk(detectType(asBytes(bytes)), mime);
+
+/** Ture gore boyut siniri (bayt): PDF 5 MB, HEIC 10 MB, diger gorseller 25 MB (kucultulmeden once). */
+export const sizeLimitFor = (type) => (type === "pdf" ? MAX_PDF_BYTES : type === "heic" ? MAX_HEIC_BYTES : MAX_IMAGE_BYTES);
+/** Boyut denetimi: dosya TAM okunmadan once (yalniz bas baytlari + File.size) cagrilabilir. Hata gercek siniri tasir (limitBytes). */
+export function checkSize(type, size) {
+  const limitBytes = sizeLimitFor(type);
+  if (size > limitBytes) throw new ProofError("too_large", `File is larger than ${limitBytes / (1024 * 1024)} MB`, { limitBytes });
+}
+/** Kayitlarin (rrChain) ve Geri al anlik goruntulerinin atif yaptigi saklanan dosyalar (yetim supurme icin). */
+export function referencedShas(chain, snapshots = []) {
+  const out = new Set();
+  for (const list of [chain, ...snapshots]) for (const r of list ?? []) if (r && r.storedSha256) out.add(r.storedSha256);
+  return out;
+}
 
 export const filesSupported = (adapter) => Boolean(adapter && adapter.kind === "indexedDB" && !adapter.volatile);
 export const textProofSupported = () => true;
@@ -58,6 +77,8 @@ export function createIdbBackend(indexedDB, name) {
     kind: "indexedDB",
     get: (k) => run("readonly", (s) => s.get(k)),
     put: (k, v) => run("readwrite", (s) => s.put(v, k)),
+    // Tek islemde birden cok yazma (ornek veri: ya hepsi ya hicbiri; O2).
+    putMany: (entries) => run("readwrite", (s) => { let last = null; for (const [k, v] of entries) last = s.put(v, k); return last; }),
     delete: (k) => run("readwrite", (s) => s.delete(k)),
     keys: () => run("readonly", (s) => s.getAllKeys()),
     // "Delete all data": veritabaninin kendisi silinir (G3).
@@ -65,38 +86,55 @@ export function createIdbBackend(indexedDB, name) {
   };
 }
 
-export function createProofStore({ backend, now = () => Date.now(), imageTools = {} } = {}) {
+export function createProofStore({ backend, now = () => new Date().toISOString(), imageTools = {} } = {}) {
   const keep = async (sha, rec) => backend.put(sha, rec);
   async function usage() {
     let bytes = 0, count = 0;
     for (const k of await backend.keys()) { const r = await backend.get(k); if (r) { bytes += r.bytes.length; count++; } }
     return { bytes, count };
   }
-  async function store(data, mime, { sample = false, originalSha256, embeddable }) {
+  const full = (u, extra) => { if (u.bytes + extra > MAX_TOTAL_BYTES) throw new ProofError("storage_full", "Proof storage is full.", { usedBytes: u.bytes, limitBytes: MAX_TOTAL_BYTES }); };
+  // defer: yazmaz, { pending: [sha, kayit] } doner (ornek veri hepsini tek islemde yazar: commit). Mevcut dosyada addedAt tazelenir
+  // (yetim supurme ile yeniden ekleme yarisi; karar 14g); kullanici ekliyorsa ornek isareti kalkar.
+  async function store(data, mime, { sample = false, originalSha256, embeddable, defer = false }) {
     const storedSha256 = await sha256Hex(data);
-    if (await backend.get(storedSha256)) return { originalSha256: originalSha256 ?? storedSha256, storedSha256, embeddable, mime, bytes: data.length, existed: true };
-    const u = await usage();
-    if (u.bytes + data.length > MAX_TOTAL_BYTES) throw new ProofError("storage_full", "Proof storage is full.", { usedBytes: u.bytes, limitBytes: MAX_TOTAL_BYTES });
-    await keep(storedSha256, { bytes: data, mime, addedAt: now(), ...(sample ? { sample: true } : {}) });
-    return { originalSha256: originalSha256 ?? storedSha256, storedSha256, embeddable, mime, bytes: data.length };
+    const meta = { originalSha256: originalSha256 ?? storedSha256, storedSha256, embeddable, mime, bytes: data.length };
+    const had = await backend.get(storedSha256);
+    if (had) {
+      const { sample: wasSample, ...rest } = had;
+      const rec = { ...rest, addedAt: now(), ...(sample && wasSample ? { sample: true } : {}) };
+      if (defer) return { ...meta, existed: true, pending: [storedSha256, rec] };
+      await keep(storedSha256, rec);
+      return { ...meta, existed: true };
+    }
+    full(await usage(), data.length);
+    const rec = { bytes: data, mime, addedAt: now(), ...(sample ? { sample: true } : {}) };
+    if (defer) return { ...meta, pending: [storedSha256, rec] };
+    await keep(storedSha256, rec);
+    return meta;
+  }
+  /** Ertelenmis (defer) yazmalari TEK islemde yazar; toplam 40 MB yeniden denetlenir. */
+  async function commit(pendings) {
+    const fresh = [];
+    for (const p of pendings) if (p && !fresh.some(([k]) => k === p[0])) fresh.push(p);
+    let add = 0;
+    for (const [k, v] of fresh) if (!(await backend.get(k))) add += v.bytes.length;
+    full(await usage(), add);
+    if (typeof backend.putMany === "function") await backend.putMany(fresh);
+    else for (const [k, v] of fresh) await backend.put(k, v);
   }
   function check(b, mime) {
     const type = detectType(b);
-    if (!type || !MIME_OF[type].includes(String(mime ?? "").toLowerCase())) throw new ProofError("bad_type", "This file type is not supported.");
+    if (!mimeOk(type, mime)) throw new ProofError("bad_type", "This file type is not supported.");
     return type;
   }
   async function putFile(bytes, mime, fileName, opts = {}) {
     const b = asBytes(bytes);
     const type = check(b, mime);
-    if (type === "pdf") {
-      if (b.length > MAX_PDF_BYTES) throw new ProofError("too_large", "File is larger than 5 MB");
+    if (type === "pdf" || type === "heic") {
+      checkSize(type, b.length);
       const sha = await sha256Hex(b);
-      return { ...(await store(b, "application/pdf", { ...opts, originalSha256: sha, embeddable: false })), fileName };
-    }
-    if (type === "heic") {
-      if (b.length > MAX_PDF_BYTES * 2) throw new ProofError("too_large", "File is larger than 10 MB");
-      const sha = await sha256Hex(b);
-      return { ...(await store(b, "image/heic", { ...opts, originalSha256: sha, embeddable: false })), fileName };
+      return { ...(await store(b, type === "pdf" ? "application/pdf" : "image/heic", { ...opts, originalSha256: sha, embeddable: false })), fileName };
     }
     return putImage(b, mime, fileName, opts);
   }
@@ -105,11 +143,12 @@ export function createProofStore({ backend, now = () => Date.now(), imageTools =
     const b = asBytes(bytes);
     const type = check(b, mime);
     if (type === "pdf") return putFile(b, mime, fileName, opts);
-    if (b.length > MAX_IMAGE_BYTES) throw new ProofError("too_large", "File is larger than 25 MB");
+    if (type === "heic") return putFile(b, mime, fileName, opts);
+    checkSize(type, b.length);
     const originalSha256 = await sha256Hex(b);
-    if (type === "heic") return { ...(await store(b, "image/heic", { ...opts, originalSha256, embeddable: false })), fileName };
     try {
-      await imageTools.decodeSize(b, mime);
+      const d = await imageTools.decodeSize(b, mime);
+      if (d && Number(d.w) * Number(d.h) > MAX_PIXELS) throw new ProofError("too_many_pixels", "This image has too many pixels.", { limitPixels: MAX_PIXELS });
       const r = await imageTools.resize(b, mime, MAX_EDGE);
       return { ...(await store(r.bytes, r.mime || "image/jpeg", { ...opts, originalSha256, embeddable: true })), fileName };
     } catch (e) {
@@ -117,29 +156,36 @@ export function createProofStore({ backend, now = () => Date.now(), imageTools =
       return { ...(await store(b, String(mime).toLowerCase() === "image/jpg" ? "image/jpeg" : mime, { ...opts, originalSha256, embeddable: false })), fileName };
     }
   }
-  // Yedekten geri yukleme: bayt ile anahtar ayni SHA-256 olmak ZORUNDA.
+  // Yedekten geri yukleme: bayt ile anahtar ayni SHA-256 olmak ZORUNDA; sihirli bayt mime ile eslesmeli (SVG / metin / ZIP ret); tek dosya <= 40 MB.
   async function putVerified(sha, bytes, mime) {
     const b = asBytes(bytes);
+    if (b.length > MAX_TOTAL_BYTES || !mimeOk(detectType(b), mime)) throw new ProofError("files", "A proof file in this backup is not a supported file.");
     if ((await sha256Hex(b)) !== sha) throw new ProofError("files", "A proof file does not match its fingerprint.");
-    if (!(await backend.get(sha))) await keep(sha, { bytes: b, mime, addedAt: now() });
+    const had = await backend.get(sha);
+    await keep(sha, had ? { ...had, addedAt: now() } : { bytes: b, mime, addedAt: now() });
     return sha;
   }
-  // Yetim supurme: referenced = hicbir kaydin atif yapmadigi dosyalari bulmak icin kume (null = kayitlar okunamadi -> HICBIR sey silinmez).
-  async function sweepOrphans({ referenced, onlySample = false } = {}) {
+  // Yetim supurme: referenced = kayitlarin (ve acik Geri al anlik goruntulerinin) atif yaptigi dosyalar (null = kayitlar okunamadi -> HICBIR sey silinmez).
+  // Atifsiz dosya: 10 dk'dan eskiyse ya da ornek veriyse silinir. released + since: Geri al suresi biten degisikligin biraktigi dosyalar
+  // yasindan bagimsiz silinir; since'tan SONRA tazelenen (yeniden eklenen) dosya 10 dk kurali ile korunur (karar 14f/g).
+  async function sweepOrphans({ referenced, onlySample = false, released = null, since = null } = {}) {
     if (!referenced) return { removed: 0 };
     let removed = 0;
     const t = toMs(now());
+    const cut = since == null ? NaN : toMs(since);
     for (const k of await backend.keys()) {
       if (referenced.has(k)) continue;
       const r = await backend.get(k);
       if (!r) continue;
-      const old = t - toMs(r.addedAt) >= ORPHAN_GRACE_MS;
-      if (onlySample ? r.sample === true : old || r.sample === true) { await backend.delete(k); removed++; }
+      const added = toMs(r.addedAt);
+      const old = t - added >= ORPHAN_GRACE_MS;
+      const freed = Boolean(released && released.has(k)) && Number.isFinite(cut) && added <= cut;
+      if (onlySample ? r.sample === true : old || r.sample === true || freed) { await backend.delete(k); removed++; }
     }
     return { removed };
   }
   return {
-    putFile, putImage, putVerified, usage, sweepOrphans,
+    putFile, putImage, putVerified, usage, sweepOrphans, commit,
     get: (sha) => backend.get(sha), has: async (sha) => Boolean(await backend.get(sha)), keys: () => backend.keys(), remove: (sha) => backend.delete(sha),
     destroy: async () => { if (typeof backend.destroy === "function") await backend.destroy(); else for (const k of await backend.keys()) await backend.delete(k); },
   };

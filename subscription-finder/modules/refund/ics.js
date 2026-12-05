@@ -3,7 +3,8 @@
 import { addDays } from "../../core/dates.js";
 
 const CRLF = "\r\n";
-const esc = (s) => String(s ?? "").replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+// RFC 5545 3.3.11: ters bolu, noktali virgul, virgul kacislanir; CRLF, tek CR ve tek LF "\n" olur (ciplak CR satir acmaz).
+const esc = (s) => String(s ?? "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r\n|\r|\n/g, "\\n");
 const noUrl = (s) => String(s ?? "").replace(/\b(?:https?|ftp):\/\/\S*/gi, "").replace(/\bwww\.\S*/gi, "").replace(/mailto:\S*/gi, "").replace(/:\/\//g, "");
 const compact = (iso) => iso.replace(/-/g, "");
 const utcStamp = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");

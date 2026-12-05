@@ -24,8 +24,11 @@ export function disputeFileName(caseRec, todayIso) {
 }
 
 const CLS_KEY = { before: "before", same_day: "sameDay", after_review: "afterReview", unexpected: "unexpected" };
+// Gecersiz saat dilimi -> UTC; gecersiz tarih -> ham metin (RangeError belgeyi dusurmez; guvenlik cilasi 2).
 const fmtZone = (i18n, iso, timeZone) => {
-  const f = (tz) => new Intl.DateTimeFormat(intlLocaleFor(i18n.locale), { dateStyle: "long", timeStyle: "short", timeZone: tz }).format(new Date(iso));
+  const d = new Date(iso);
+  if (!Number.isFinite(d.getTime())) return String(iso ?? "");
+  const f = (tz) => new Intl.DateTimeFormat(intlLocaleFor(i18n.locale), { dateStyle: "long", timeStyle: "short", timeZone: tz }).format(d);
   try { return f(timeZone); } catch { return f("UTC"); }
 };
 
@@ -41,7 +44,7 @@ export function buildDisputeModel(state, i18n, opts = {}) {
   const evidence = sorted.filter((r) => r.kind === "evidence" && !voided.has(r.seq));
   const colon = t("punct.colon"), sep = t("list.sep");
   const proofHeader = (r) => t("rr.pdf.proofHeader", { n: r.seq, role: r.role, date: r.recordedAt, fp: String(r.storedSha256 ?? r.originalSha256 ?? "").slice(0, 12) });
-  const shown = (r) => t("rr.pdf.proofHeader", { n: r.seq, role: t(`rr.proof.role.${r.role}`), date: fmtZone(i18n, r.recordedAt, r.tz || "UTC"), fp: String(r.storedSha256 ?? r.originalSha256 ?? r.hash ?? "").slice(0, 12) });
+  const shown = (r) => t("rr.pdf.proofHeader", { n: r.seq, role: t(`rr.doc.role.${r.role}`), date: fmtZone(i18n, r.recordedAt, r.tz || "UTC"), fp: String(r.storedSha256 ?? r.originalSha256 ?? r.hash ?? "").slice(0, 12) });
   const item = (r) => ({ n: r.seq, header: proofHeader(r), shown: shown(r), type: r.type, role: r.role, fileName: r.fileName, text: r.text, mime: r.mime, storedSha256: r.storedSha256, embed: r.type === "image" && Boolean(r.storedSha256) && r.mime !== "image/heic",
     attach: r.type === "pdf" || (r.type === "image" && r.mime === "image/heic") ? t("rr.pdf.attachSeparately", { name: r.fileName ?? "" }) : null });
   const letter = buildLetter(i18n, { type: opts.letterType ?? "bank", caseRec, chain: sorted, charges, fields: { signer: opts.signer ?? prefs.signerName ?? "" } });
@@ -53,36 +56,38 @@ export function buildDisputeModel(state, i18n, opts = {}) {
   provided.notes = notes.some((n) => String(n.text ?? "").trim());
   const contents = [{ id: "letter", label: t("rr.pdf.letter"), provided: true }, ...ROLE_SECTIONS.map((id) => ({ id, label: t(`rr.pdf.${id}`), provided: provided[id] })),
     { id: "timeline", label: t("rr.pdf.timeline"), provided: true }, { id: "proofList", label: t("rr.pdf.proofList"), provided: true }, { id: "notes", label: t("rr.pdf.notes"), provided: provided.notes }, { id: "integrity", label: t("rr.pdf.integrity"), provided: true }];
+  const noConf = canc.noConfirmation === true && !String(canc.confirmationNumber ?? "").trim();
   const summary = [
-    [t("rr.case.title"), caseRec.name], [t("rr.field.descriptor"), caseRec.descriptor || t("rr.dispute.notProvided")], [t("rr.field.billedBy"), t(`rr.billedBy.${caseRec.billedBy ?? "direct"}`)], [t("rr.field.cardLast4"), caseRec.cardLast4 || t("rr.dispute.notProvided")],
-    [t("rr.tl.cancelled"), t("rr.pdf.localUtc", { local: fmtZone(i18n, canc.cancelledAt, canc.tz), utc: fmtZone(i18n, canc.cancelledAt, "UTC") })], [t("rr.record.channel"), t(`rr.channel.${canc.channel}`)], [t("rr.record.confirmation"), canc.confirmationNumber || t("rr.dispute.notProvided")],
+    [t("rr.doc.merchant"), caseRec.name], [t("rr.doc.descriptor"), caseRec.descriptor || t("rr.doc.notProvided")], [t("rr.doc.billedBy"), t(`rr.doc.billedBy.${caseRec.billedBy ?? "direct"}`)], [t("rr.doc.cardLast4"), caseRec.cardLast4 || t("rr.doc.notProvided")],
+    [t("rr.doc.cancelledAt"), t("rr.pdf.localUtc", { local: fmtZone(i18n, canc.cancelledAt, canc.tz), utc: fmtZone(i18n, canc.cancelledAt, "UTC") })], [t("rr.doc.channel"), t(`rr.doc.channel.${canc.channel}`)], [t("rr.doc.confirmation"), canc.confirmationNumber || t(noConf ? "rr.doc.noConfirmation" : "rr.doc.notProvided")],
   ];
   sections.push({ id: "cover", title: t("rr.pdf.cover"), summary, charges: charges.map((c) => ({ seq: c.seq, kind: c.kind, date: c.date, text: `${i18n.formatDate(c.date, { dateStyle: "long" })}${colon}${formatIn({ i18n }, c.amountMinor, c.currency)}`,
-    dateText: i18n.formatDate(c.date, { dateStyle: "medium" }), label: c.kind === "refund" ? t("rr.charge.kind.refund") : t(`rr.class.${CLS_KEY[c.cls] ?? "unexpected"}`), amount: `${c.kind === "refund" ? "−" : ""}${formatIn({ i18n }, c.amountMinor, c.currency)}` })),
+    dateText: i18n.formatDate(c.date, { dateStyle: "medium" }), label: c.kind === "refund" ? t("rr.doc.refund") : t(`rr.doc.class.${CLS_KEY[c.cls] ?? "unexpected"}`), amount: `${c.kind === "refund" ? "−" : ""}${formatIn({ i18n }, c.amountMinor, c.currency)}` })),
     net: Object.entries(net).map(([cur, m]) => formatIn({ i18n }, m, cur)).join(sep), currencies: Object.keys(net).join(" · "), contents, codeInfo: t("rr.pdf.codeInfo") });
   const signer = String(opts.signer ?? prefs.signerName ?? "").trim();
+  // letter.closing (aliciya not) PDF mektup sayfasina GIRMEZ (karar 14b); altbilgi rr.pdf.footer her sayfada kalir.
   sections.push({ id: "letter", title: t("rr.pdf.letter"), subject: letter.subject, text: letter.text, empty: letter.empty,
-    kicker: `${t("rr.pdf.letter")} · ${t(`rr.letterType.${opts.letterType ?? "bank"}`)}`, body: letter.body, signoff: t("letter.signoff"), signer: signer || BLANK, closing: t("letter.closing"),
+    kicker: `${t("rr.pdf.letter")} · ${t(`rr.doc.letterType.${opts.letterType ?? "bank"}`)}`, body: letter.body, signoff: t("letter.signoff"), signer: signer || BLANK,
     byline: [signer, caseRec.cardLast4 ? t("rr.pdf.cardEnding", { card: caseRec.cardLast4 }) : null].filter(Boolean).join(" · ") });
   for (const id of ROLE_SECTIONS) if (provided[id]) sections.push({ id, title: t(`rr.pdf.${id}`), items: byRole[id].map(item) });
   const tl = [];
-  if (caseRec.lastChargeDate) tl.push({ date: caseRec.lastChargeDate, label: t("rr.tl.lastCharge") });
-  tl.push({ date: cancelLocalDay(canc.cancelledAt, canc.tz), label: t("rr.tl.cancelled"), seq: canc.seq });
-  if (view.firstNoCharge) tl.push({ date: view.firstNoCharge, label: t("rr.tl.firstNoCharge") });
-  if (view.checkDate) tl.push({ date: view.checkDate, label: t("rr.tl.checkDay") });
-  for (const c of view.charges) tl.push({ date: c.date, label: `${t(c.kind === "refund" ? "rr.tl.refund" : "rr.tl.charge")}${sep}${formatIn({ i18n }, c.amountMinor, c.currency)}`, seq: c.seq, cls: c.cls });
-  for (const e of evidence) tl.push({ date: String(e.recordedAt).slice(0, 10), label: `${t("rr.tl.proofAdded")}${sep}${t(`rr.proof.role.${e.role}`)}`, seq: e.seq });
+  if (caseRec.lastChargeDate) tl.push({ date: caseRec.lastChargeDate, label: t("rr.doc.tl.lastCharge") });
+  tl.push({ date: cancelLocalDay(canc.cancelledAt, canc.tz), label: t("rr.doc.tl.cancelled"), seq: canc.seq });
+  if (view.firstNoCharge) tl.push({ date: view.firstNoCharge, label: t("rr.doc.tl.firstNoCharge") });
+  if (view.checkDate) tl.push({ date: view.checkDate, label: t("rr.doc.tl.checkDay") });
+  for (const c of view.charges) tl.push({ date: c.date, label: `${t(c.kind === "refund" ? "rr.doc.tl.refund" : "rr.doc.tl.charge")}${sep}${formatIn({ i18n }, c.amountMinor, c.currency)}`, seq: c.seq, cls: c.cls });
+  for (const e of evidence) tl.push({ date: String(e.recordedAt).slice(0, 10), label: `${t("rr.doc.tl.proofAdded")}${sep}${t(`rr.doc.role.${e.role}`)}`, seq: e.seq });
   tl.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (a.seq ?? 0) - (b.seq ?? 0)));
   sections.push({ id: "timeline", title: t("rr.pdf.timeline"), rows: tl.map((r) => ({ ...r, dateText: i18n.formatDate(r.date, { dateStyle: "medium" }), text: `${i18n.formatDate(r.date, { dateStyle: "medium" })}${colon}${r.label}` })) });
   const proofRows = evidence.map((r) => ({ n: r.seq, role: r.role, type: r.type, fileName: r.fileName, recordedAt: r.recordedAt, originalSha256: r.originalSha256, storedSha256: r.storedSha256, text: r.type === "text" ? r.text : undefined,
-    title: [`#${r.seq}`, t(`rr.proof.role.${r.role}`), t(`rr.proof.type.${r.type}`), r.fileName].filter(Boolean).join(" · "), when: fmtZone(i18n, r.recordedAt, r.tz || "UTC") }));
-  sections.push({ id: "proofList", title: t("rr.pdf.proofList"), rows: proofRows, labels: { chosen: t("rr.proof.fpChosen"), stored: t("rr.proof.fpStored") } });
+    title: [`#${r.seq}`, t(`rr.doc.role.${r.role}`), t(`rr.doc.type.${r.type}`), r.fileName].filter(Boolean).join(" · "), when: fmtZone(i18n, r.recordedAt, r.tz || "UTC") }));
+  sections.push({ id: "proofList", title: t("rr.pdf.proofList"), rows: proofRows, labels: { chosen: t("rr.doc.fpChosen"), stored: t("rr.doc.fpStored") } });
   if (provided.notes) sections.push({ id: "notes", title: t("rr.pdf.notes"), items: notes.filter((n) => String(n.text ?? "").trim()).map((n) => n.text) });
   const head = sorted[sorted.length - 1];
-  sections.push({ id: "integrity", title: t("rr.pdf.integrity"), chainHead: head?.hash ?? "", count: sorted.length, countText: i18n.tn ? i18n.tn("rr.case.records", sorted.length) : String(sorted.length), text: t("rr.pdf.integrityText") });
+  sections.push({ id: "integrity", title: t("rr.pdf.integrity"), chainHead: head?.hash ?? "", count: sorted.length, countText: i18n.tn ? i18n.tn("rr.doc.records", sorted.length) : String(sorted.length), text: t("rr.pdf.integrityText") });
   const model = { sections, proofList: proofRows, title: `${t("rr.name")}${colon}${caseRec.name}`, caseName: caseRec.name, chainHead: head?.hash ?? "", empty: letter.empty,
     footer: { footer: t("rr.pdf.footer"), prepared: t("rr.pdf.prepared"), pageText: (n, total) => t("rr.pdf.page", { n, total }) },
-    texts: { name: t("rr.name"), subtitle: t("rr.subtitle"), contents: t("rr.pdf.contents"), notProvided: t("rr.dispute.notProvided"), net: t("rr.dispute.select"), netAmount: t("rr.pdf.net"),
+    texts: { name: t("rr.name"), contents: t("rr.pdf.contents"), notProvided: t("rr.doc.notProvided"), net: t("rr.doc.disputed"), netAmount: t("rr.pdf.net"),
       kicker: t("rr.pdf.kicker"), byline: [t("rr.pdf.preparedOn", { date: i18n.formatDate(opts.today ?? "1970-01-01", { dateStyle: "medium" }) }), caseRec.cardLast4 ? t("rr.pdf.cardEnding", { card: caseRec.cardLast4 }) : null].filter(Boolean).join(" · "),
       section: (n) => t("rr.pdf.section", { n }), pages: (n) => (i18n.tn ? i18n.tn("rr.pdf.pages", n) : String(n)), pageRef: (n) => t("rr.pdf.pageRef", { n }) },
     lang: i18n.lang };
@@ -179,14 +184,16 @@ export function layoutDispute(model, paper, measure, { images = {} } = {}) {
       y += hgt + 18;
     };
     const ref = (id) => { const p = starts[id]; return p ? T.pageRef?.(p) ?? String(p) : "?"; };
-    let secNo = 0;
+    // Bolum numarasi = Icindekiler'deki sira (eksik bolum numara atlatir, kaydirmaz; gorsel denetim G1).
+    const contents = model.sections.find((x) => x.id === "cover")?.contents ?? [];
+    const numberOf = (id) => { const i = contents.findIndex((c) => c.id === id); return i >= 0 ? i + 1 : null; };
     const flowStarts = (id) => { startPage[id] = pages.length; };
 
     for (const s of model.sections) {
       if (s.id === "cover") {
         page(); band(T.kicker ?? model.texts?.name ?? "", model.caseName ?? "", T.byline ?? "");
         startPage.cover = pages.length;
-        heading(s.title, T.section?.(0) ?? "");
+        heading(s.title, ""); // Ozet numarasiz; bolum numaralari Icindekiler sirasindan (G1)
         const kw = Math.round(W * 0.36);
         for (const [k, v] of s.summary) row([{ text: k, x: M, w: kw - 20, weight: 600, color: "muted" }, { text: v, x: M + kw, w: W - kw }]);
         y += 26;
@@ -208,17 +215,16 @@ export function layoutDispute(model, paper, measure, { images = {} } = {}) {
         y += 22; note(s.codeInfo);
       } else if (s.id === "letter") {
         page(); band(s.kicker ?? s.title, s.subject ?? s.title, s.byline || "", 54);
-        startPage.letter = pages.length; secNo += 1;
+        startPage.letter = pages.length;
         const body = s.body ?? s.text;
         for (const para of String(body).split(/\n{2,}/)) { put(para, { size: 30, gap: 1.5 }); y += 22; }
         put(s.signoff ?? "", { size: 30, gap: 1.5 }); put(s.signer ?? "", { size: 30, gap: 1.5, weight: 600 }); y += 30;
-        if (s.closing) note(s.closing, { size: 27 });
       } else {
         // Akan bolumler: kanitlar, zaman cizelgesi, kanit listesi, notlar, butunluk. Ilki yeni sayfada baslar.
         if (!startPage.__flow) { page(); runningBand(); startPage.__flow = true; }
-        secNo += 1;
         flowStarts(s.id);
-        heading(s.title, T.section?.(secNo) ?? "", 260);
+        const no = numberOf(s.id);
+        heading(s.title, no ? T.section?.(no) ?? "" : "", 260);
         startPage[s.id] = pages.length; // baslik yeni sayfaya tasindiysa gercek baslangic
         if (s.id === "timeline") {
           const c1 = Math.round(W * 0.3);

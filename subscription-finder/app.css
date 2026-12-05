@@ -508,7 +508,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 [hidden] { display: none !important; }
 .skip-link { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--bg-2); color: var(--text-1); padding: 12px 14px; border-radius: 12px; }
 .skip-link:focus { top: 12px; }
-h1, h2, h3, p { overflow-wrap: anywhere; }
+h1, h2, h3, p { overflow-wrap: break-word; }
 input, select, textarea { font: inherit; color: var(--text-1); }
 
 /* Marka: uygulama simgesi + orijinal UNVERCO logosu (koyu cam pastil uzerinde; logo yeniden cizilmez, oran korunur) */
@@ -702,7 +702,7 @@ img.logo-lg { height: 56px; width: auto; display: block; }
 .bottomnav a span { font-size: 11.5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Uzun dillerde (es/fr/de/pt) 320 px: izgaralar icerikle genislemez, uzun dugme metni satira sarar */
 .envgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.env .left, .env .of, .env .top b { overflow-wrap: anywhere; }
+.env .left, .env .of, .env .top b { overflow-wrap: break-word; }
 .settings-grid { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 1000px) { .settings-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .btnrow .btn, .toolbar .btn, .row2 .btn, .dlg-foot .btn { white-space: normal; max-width: 100%; text-align: center; }
@@ -756,10 +756,10 @@ img.logo-lg { height: 56px; width: auto; display: block; }
   .env .top b { font-size: 13px; }
 }
 /* Kumbara adi ve dugmeleri kesilmez */
-.fund h3 .linklike { white-space: normal; overflow-wrap: anywhere; text-align: left; }
+.fund h3 .linklike { white-space: normal; overflow-wrap: break-word; text-align: left; }
 .fund .row2 { flex-wrap: wrap; }
 .fund .row2 .btn { flex: 1 1 auto; white-space: normal; }
-.btn span { overflow-wrap: anywhere; }
+.btn span { overflow-wrap: break-word; }
 /* Telefon ust cubugu: logo okunur (>= 76 px), uygulama adi gerekirse iki satira sarar */
 @media (max-width: 767px) {
   .topbar .brand { flex: 1 1 auto; }
@@ -801,6 +801,10 @@ ul.list.card { padding: 2px 16px; }
 .main { padding-top: max(12px, var(--sat)); padding-bottom: calc(var(--nav-h) + 40px + var(--sab)); padding-left: max(16px, var(--sal)); padding-right: max(16px, var(--sar)); }
 .bottomnav { bottom: calc(10px + var(--sab)); left: calc(10px + var(--sal)); right: calc(10px + var(--sar)); }
 #toast-region { bottom: calc(var(--nav-h) + 24px + var(--sab)); }
+/* Odak ortulmez (WCAG 2.4.11): sabit alt menu (10 px bosluk + --nav-h) ve yukari tasan FAB (34 px) ekranin altini orter.
+   Tarayici bir ogeyi gorunur yaparken (klavye odagi, scrollIntoView) bu payi birakir; genis ekranda alt menu yok, pay 0. */
+html { scroll-padding-bottom: calc(var(--nav-h) + 44px + var(--sab)); }
+@media (min-width: 768px) { html { scroll-padding-bottom: 0; } }
 .sheet { padding-bottom: calc(22px + var(--sab)); padding-left: max(18px, var(--sal)); padding-right: max(18px, var(--sar)); }
 /* Ortalanmis pencere guvenli alanin icinde ortalanir (durum cubugu altina uzanmaz) */
 dialog.dlg { top: var(--sat); right: var(--sar); bottom: var(--sab); left: var(--sal); max-height: calc(100vh - 24px - var(--sat) - var(--sab)); }
@@ -877,7 +881,7 @@ dialog[open] { display: block; }
 .nextpay .np-days { display: block; font-family: var(--font-display); font-size: 28px; line-height: 1.1; font-weight: 780; color: var(--on-hero); text-shadow: 0 0 18px var(--mint-edge); }
 .nextpay .np-date { margin: 10px 0 0; font-size: 15px; color: var(--on-hero-3); font-weight: 600; }
 .nextpay .np-amt { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--hero-line); display: flex; flex-direction: column; }
-.nextpay .np-amt .big { font-family: var(--font-display); font-size: 38px; font-weight: 780; line-height: 1.1; color: var(--on-hero); letter-spacing: -.01em; text-shadow: 0 0 22px var(--cyan-edge); overflow-wrap: anywhere; }
+.nextpay .np-amt .big { font-family: var(--font-display); font-size: 38px; font-weight: 780; line-height: 1.1; color: var(--on-hero); letter-spacing: -.01em; text-shadow: 0 0 22px var(--cyan-edge); overflow-wrap: break-word; }
 .nextpay .np-amt .np-ask { font-size: 18px; font-weight: 700; color: var(--on-hero); }
 .nextpay .np-amt small { font-size: 13px; color: var(--on-hero-2); }
 
@@ -924,7 +928,7 @@ dialog[open] { display: block; }
 .gcard { display: block; padding: 16px; margin-bottom: 12px; border-radius: var(--r-lg); }
 .gcard .gc-head { display: flex; align-items: center; gap: 10px; }
 .gcard .gc-head h3 { margin: 0; font-size: 17px; flex: 1 1 auto; min-width: 0; }
-.gcard .gc-head h3 .linklike { white-space: normal; overflow-wrap: anywhere; }
+.gcard .gc-head h3 .linklike { white-space: normal; overflow-wrap: break-word; }
 .gcard .gc-head .pct { font-weight: 750; font-size: 15px; color: var(--text-1); }
 .gcard .chipico.save { color: var(--mint); box-shadow: 0 0 14px -4px var(--mint-edge); }
 .gcard .chipico.debt { color: var(--violet-text); box-shadow: 0 0 14px -4px var(--cyan-edge); }
@@ -1091,7 +1095,7 @@ textarea { width: 100%; min-height: 120px; padding: 10px 12px; border-radius: 12
 .sf-file.bad { border-color: var(--coral-edge); }
 .sf-file-head { display: flex; align-items: center; gap: 12px; }
 .sf-file-head .tx { flex: 1; min-width: 0; }
-.sf-file-head .tx b { display: block; overflow-wrap: anywhere; }
+.sf-file-head .tx b { display: block; overflow-wrap: break-word; }
 .sf-file-head small { color: var(--text-2); font-size: 13px; }
 .sf-range { color: var(--text-2); font-size: 14px; margin: 10px 0 6px; }
 .sf-ask { display: flex; gap: 12px; padding: 12px; margin: 8px 0; border-radius: var(--r-md); background: var(--gold-soft); border: 1px solid var(--gold-edge); }
@@ -1100,7 +1104,7 @@ textarea { width: 100%; min-height: 120px; padding: 10px 12px; border-radius: 12
 .sf-ask .seg { margin: 0; }
 .sf-adv summary { min-height: var(--tap); display: flex; align-items: center; cursor: pointer; font-size: 14px; color: var(--text-2); }
 .sf-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
-.sf-table th, .sf-table td { text-align: left; padding: 7px 6px; border-top: 1px solid var(--glass-edge); overflow-wrap: anywhere; }
+.sf-table th, .sf-table td { text-align: left; padding: 7px 6px; border-top: 1px solid var(--glass-edge); overflow-wrap: break-word; }
 .sf-table th { color: var(--text-2); font-weight: 650; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; border-top: 0; }
 .sf-table td.num, .sf-table th:last-child { text-align: right; }
 .sticky-go { position: sticky; bottom: calc(var(--nav-h) + 22px); z-index: 5; padding: 10px; border-radius: var(--r-lg); background: var(--bg-2); border: 1px solid var(--glass-edge); margin-bottom: 14px; }
@@ -1143,35 +1147,43 @@ dialog.dlg h3 { margin: 12px 0 6px; font-size: 14px; color: var(--text-2); lette
 @media (min-width: 768px) { .stage > .sf-hero:first-child { margin-top: 58px; } }
 
 /* 6 dil (kural 28) ve dar ekran (kural 26, hata 51): izgara sutunlari minmax(0, 1fr); dugme / etiket / girdi kartinin icinde kalir, uzun metin kirilir */
-main .btn, dialog .btn { white-space: normal; max-width: 100%; text-align: center; min-width: 0; overflow-wrap: anywhere; }
-.sf-slash, .sf-year, .sf-eyebrow { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+main .btn, dialog .btn { white-space: normal; max-width: 100%; text-align: center; min-width: 0; overflow-wrap: break-word; }
+/* #45 (AS5): overflow-wrap:anywhere kalkti (min-content'i tek harfe indirip sozcukleri harf harf boluyordu). Yerine: esnek / izgara
+   cocugu kabina sigar (min-width 0, max-width 100%), yalniz satirdan uzun TEK sozcuk break-word ile kirilir; dogal sozcuk butun kalir. */
+main .btn > span, dialog .btn > span, .dlg-head > h2, .sf-pocket > p { min-width: 0; } /* yalniz sarabilen (white-space: normal) dugmeler; kenar cubugu nowrap dugmesi degismez */
+.sf-drop > h2, .sf-drop > .btnrow { max-width: 100%; }
+.sf-drop.hero > h2 { max-width: min(640px, 100%); }
+.sf-table { table-layout: fixed; } /* uc sutun: tarih ve tutar sabit, aciklama kalani alir; uzun hucre metni sutunu degil satiri kirar */
+.sf-table th:first-child { width: 7.5em; }
+.sf-table th:last-child { width: 7em; }
+.sf-slash, .sf-year, .sf-eyebrow { min-width: 0; max-width: 100%; overflow-wrap: break-word; }
 .sf-amt { flex: 0 1 auto; min-width: 0; max-width: 60%; }
 /* Gorsel denetim ENGEL 1 (2 Ara 2026; dar kartta ad sutunu en az 88 px): tutar rakamin ortasindan bolunuyordu (₺18.450,/00, 98.765,4/3 €). Tutar ve "tutar + birim"
    ("$59.99 a year", "yılda ₺540,00") bolunmez; yer acmak icin ad sutunu daralir (ad en cok iki satir, "…"). */
 .sf-amt b { white-space: nowrap; overflow-wrap: normal; word-break: normal; }
 .sf-amt small { overflow-wrap: normal; word-break: normal; }
-.sf-amt small > span { white-space: normal; overflow-wrap: anywhere; } /* tutar + yanindaki sozcuk U+00A0 ile bagli (glueAround); once diger bosluklarda kirilir, sigmayan tek sozcuk son care bolunur (tasma yok) */
+.sf-amt small > span { white-space: normal; overflow-wrap: break-word; } /* tutar + yanindaki sozcuk U+00A0 ile bagli (glueAround); once diger bosluklarda kirilir, sigmayan tek sozcuk son care bolunur (tasma yok) */
 .sf-upsum > * { min-width: 0; }
-.sf-upsum p { overflow-wrap: anywhere; text-align: right; }
+.sf-upsum p { overflow-wrap: break-word; text-align: right; }
 .sf-ask > div { flex: 1; min-width: 0; }
-.sf-name, .sf-sub, .item .tx, .item .tx small { overflow-wrap: anywhere; }
+.sf-name, .sf-sub, .item .tx, .item .tx small { overflow-wrap: break-word; }
 .seg button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; max-width: 100%; white-space: normal; text-align: center; }
 .seg button svg { flex: none; }
-.tag { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.tag { max-width: 100%; white-space: normal; overflow-wrap: break-word; }
 .field select, .field input, .field textarea { max-width: 100%; min-width: 0; }
-.sf-decbtn, .sf-decbtn span { min-width: 0; overflow-wrap: anywhere; }
-label.check { overflow-wrap: anywhere; }
+.sf-decbtn, .sf-decbtn span { min-width: 0; overflow-wrap: break-word; }
+label.check { overflow-wrap: break-word; }
 /* Cince (zh-Hans): Han metni her karakterden kirilabilir, kapanis isareti satir basina dusmez (line-break: strict); harf araligi yok; buyuk harf donusumu yok */
-:lang(zh) { line-break: strict; word-break: normal; overflow-wrap: anywhere; letter-spacing: 0; }
+:lang(zh) { line-break: strict; word-break: normal; overflow-wrap: break-word; letter-spacing: 0; }
 :lang(zh) h1, :lang(zh) h2, :lang(zh) h3, :lang(zh) small, :lang(zh) th, :lang(zh) .sf-upsum small, :lang(zh) dialog.dlg h3 { letter-spacing: 0; text-transform: none; }
 
 /* 1.1.0 Yardim (kural 32) ve telefonda ac karti (QR derleme aninda uretilir; beyaz zemin her temada okunur). */
 .qa { border: 1px solid var(--glass-edge); border-radius: 14px; background: var(--glass-1); margin: 10px 0; }
 .qa > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; font-weight: 700; min-height: 44px; }
 .qa > summary::-webkit-details-marker { display: none; }
-.qa > summary > span { min-width: 0; overflow-wrap: anywhere; }
+.qa > summary > span { min-width: 0; overflow-wrap: break-word; }
 .qa > summary svg { flex: none; transition: transform .2s; } .qa[open] > summary svg { transform: rotate(180deg); }
-.qa-a { padding: 0 14px 12px; color: var(--text-2); overflow-wrap: anywhere; } .qa-a p { margin: 0; } .qa-a p + p, .qa-a p + .qrcard { margin-top: 8px; }
+.qa-a { padding: 0 14px 12px; color: var(--text-2); overflow-wrap: break-word; } .qa-a p { margin: 0; } .qa-a p + p, .qa-a p + .qrcard { margin-top: 8px; }
 .qa-a .steps { margin: 0; padding-inline-start: 22px; display: grid; gap: 6px; }
 .qa-a .btn { max-width: 100%; white-space: normal; }
 #help-intro { margin: 0 0 6px; color: var(--text-2); }
@@ -1180,7 +1192,7 @@ label.check { overflow-wrap: anywhere; }
 .qrbox svg { display: block; width: 100%; height: 100%; }
 .qrtext { flex: 1 1 200px; min-width: 0; } .qrtext p { margin: 0; } .qrtext p + p { margin-top: 6px; } .qrscan { font-weight: 700; }
 .qrtext .muted { color: var(--text-2); } .qrtext .small { font-size: 13.5px; }
-.qraddr { font-weight: 700; color: var(--text-1); user-select: all; -webkit-user-select: all; overflow-wrap: anywhere; }
+.qraddr { font-weight: 700; color: var(--text-1); user-select: all; -webkit-user-select: all; overflow-wrap: break-word; }
 #found-helprow { margin-top: 18px; }
 /* Kart alt satiri ve detay tarihi: her parca ("下次12月7日", "Next Jan 7", tarih) satir icinde bolunmez; kirilma yalniz parcalar arasinda (zh cevirmen bulgusu). */
 .sf-part { white-space: nowrap; display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }

@@ -14,6 +14,12 @@ export const RR_COLLECTIONS = Object.freeze(["rrCases", "rrChain", "rrDisputes",
 export const DATA_COLLECTIONS = Object.freeze([...SF_COLLECTIONS, ...RR_COLLECTIONS]);
 export const RECORD_LIMITS = Object.freeze({ txns: 60000, decisions: 2000, manual: 500, ignored: 2000, prefs: 1, rrCases: 500, rrChain: 20000, rrDisputes: 2000, rrNotes: 500, rrPrefs: 1 });
 export const RR_CHAIN_KINDS = Object.freeze(["cancellation", "evidence", "charge", "refund", "void"]);
+// Refund Ready alan degerleri (tek kaynak; modules/refund/data.js buradan alir). Yedekten gelen kayit bunlarin disindaysa reddedilir.
+export const RR_CHANNELS = Object.freeze(["website", "app", "appStore", "googlePlay", "email", "phone", "chat", "inPerson", "other"]);
+export const RR_BILLED_BY = Object.freeze(["direct", "apple", "google", "paypal", "other"]);
+export const RR_ROLES = Object.freeze(["confirmation", "policy", "support", "statement", "other"]);
+export const RR_TYPES = Object.freeze(["image", "pdf", "text"]);
+export const RR_MIMES = Object.freeze(["image/jpeg", "image/png", "image/webp", "image/heic", "application/pdf"]);
 export const RR_TEXT_LIMITS = Object.freeze({ chainText: 5000, note: 2000, name: 80, descriptor: 80, confirmationNumber: 80, agentName: 80, reason: 200, fileName: 120 });
 export const DECISIONS = Object.freeze(["keep", "review", "cancel"]);
 export const INTERVAL_LIST = Object.freeze(["weekly", "biweekly", "monthly", "quarterly", "yearly"]);
@@ -25,7 +31,7 @@ export class SchemaError extends Error {
 const fail = (m) => { throw new SchemaError("invalid_file", m); };
 const text = (v, max) => stripInvisible(String(v ?? "")).slice(0, max);
 const isMinor = (n) => Number.isInteger(n) && n >= 0 && n <= MAX_AMOUNT_MINOR;
-const ID_RE = /^[\w:.-]{1,80}$/;
+export const ID_RE = /^[\w:.-]{1,80}$/;
 
 // paper / dateOrder "" = kullanici secmedi: arayuz dilinin varsayilani kullanilir (core/i18n.js paperFor, dateOrderFor).
 export const DEFAULT_PREFS = Object.freeze({ id: "prefs", theme: "dark", lang: "en", locale: "en-US", currency: "USD", dateOrder: "", privacy: true, paper: "", lastBackupAt: "", backupEveryDays: 14, sampleLoaded: false });
@@ -48,14 +54,25 @@ export function sanitizePrefs(p = {}) {
 const HEX64 = /^[0-9a-f]{64}$/;
 const len = (v, max) => v === undefined || v === null || (typeof v === "string" && v.length <= max);
 // Refund Ready kayitlari: DOGRULANIR, DEGISTIRILMEZ (ozet zinciri alan alan eslesmek zorunda; gecersizse yedek reddedilir).
+const isCur = (v) => /^[A-Z]{3}$/.test(String(v));
+const optDate = (v) => v === undefined || v === "" || isIsoDate(v);
+const optInt = (v) => v === undefined || Number.isInteger(v);
+const isTime = (v) => typeof v === "string" && v.length <= 40 && Number.isFinite(Date.parse(v));
 function checkRr(name, r) {
   if (name === "rrCases") {
-    if (!len(r.name, RR_TEXT_LIMITS.name) || !len(r.descriptor, RR_TEXT_LIMITS.descriptor) || !INTERVAL_LIST.includes(r.interval) || !/^[A-Z]{3}$/.test(String(r.currency)) || !isMinor(r.amountMinor) || typeof r.subKey !== "string" || r.subKey.length > 200) fail("Bad proof file.");
+    if (!len(r.name, RR_TEXT_LIMITS.name) || !len(r.descriptor, RR_TEXT_LIMITS.descriptor) || !INTERVAL_LIST.includes(r.interval) || !isCur(r.currency) || !isMinor(r.amountMinor) || typeof r.subKey !== "string" || r.subKey.length > 200) fail("Bad proof file.");
     if (r.cardLast4 !== undefined && r.cardLast4 !== "" && !/^\d{4}$/.test(String(r.cardLast4))) fail("Bad card digits.");
+    if ((r.billedBy !== undefined && !RR_BILLED_BY.includes(r.billedBy)) || !optDate(r.lastChargeDate) || !optDate(r.nextRenewalDate) || !optDate(r.trialEndDate)) fail("Bad proof file.");
   } else if (name === "rrChain") {
     if (!RR_CHAIN_KINDS.includes(r.kind) || !Number.isInteger(r.seq) || r.seq < 1 || typeof r.caseId !== "string" || !HEX64.test(String(r.hash)) || !HEX64.test(String(r.prevHash))) fail("Bad proof record.");
     if (!len(r.text, RR_TEXT_LIMITS.chainText) || !len(r.reason, RR_TEXT_LIMITS.reason) || !len(r.fileName, RR_TEXT_LIMITS.fileName) || !len(r.confirmationNumber, RR_TEXT_LIMITS.confirmationNumber) || !len(r.agentName, RR_TEXT_LIMITS.agentName) || !len(r.descriptor, RR_TEXT_LIMITS.descriptor)) fail("Proof text too long.");
     for (const k of ["originalSha256", "storedSha256"]) if (r[k] !== undefined && !HEX64.test(String(r[k]))) fail("Bad file fingerprint.");
+    // Ture ozgu alanlar (guvenlik cilasi 2): kayit DEGISTIRILMEZ (zincir ozeti), yalniz gecersizse reddedilir.
+    const ok = r.kind === "cancellation" ? isTime(r.cancelledAt) && RR_CHANNELS.includes(r.channel) && optDate(r.accessUntil)
+      : r.kind === "evidence" ? RR_ROLES.includes(r.role) && RR_TYPES.includes(r.type) && (r.mime === undefined || RR_MIMES.includes(r.mime)) && optDate(r.capturedOn)
+      : r.kind === "charge" || r.kind === "refund" ? isIsoDate(r.date) && isMinor(r.amountMinor) && isCur(r.currency) && optInt(r.refundOfSeq)
+      : Number.isInteger(r.targetSeq); // void
+    if (!ok || (r.tz !== undefined && !len(r.tz, 64))) fail("Bad proof record.");
   } else if (name === "rrNotes") {
     if (!len(r.text, RR_TEXT_LIMITS.note)) fail("Note too long.");
   } else if (name === "rrPrefs") {

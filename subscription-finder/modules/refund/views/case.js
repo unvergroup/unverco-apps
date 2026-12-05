@@ -34,10 +34,19 @@ function thumb(ctx, rec, alt, open) {
     const url = URL.createObjectURL(new Blob([f.bytes], { type: f.mime }));
     const img = h("img", { src: url, alt });
     img.addEventListener("load", () => setTimeout(() => URL.revokeObjectURL(url), 5000));
-    img.addEventListener("error", () => img.replaceWith(paperLines()));
+    img.addEventListener("error", () => { URL.revokeObjectURL(url); img.replaceWith(paperLines()); });
     holder.replaceChildren(img);
   }).catch(() => { /* yer tutucu kalir */ });
   return holder;
+}
+
+/** Kayit dosyaya atif yapiyor ama dosya bu cihazda yok (yedekte missingFiles ya da dosya deposu olmayan tarayici; karar 14f): "File missing". */
+function missingMark(ctx, sha) {
+  const el = h("p", { class: "field-error rr-file-missing", "data-missing": "1", text: ctx.i18n.t("rr.proof.fileMissing") });
+  if (!ctx.proofStore) return el;
+  el.hidden = true;
+  ctx.proofStore.has(sha).then((ok) => { if (!ok) el.hidden = false; else el.remove(); }).catch(() => { el.hidden = false; });
+  return el;
 }
 
 const card = (id, title, ...kids) => h("section", { class: "card glass rr-card rr-reveal", id, "aria-labelledby": `${id}-h` }, h("h2", { id: `${id}-h` }, title), ...kids);
@@ -200,6 +209,7 @@ export async function mountCase(ctx, root, { today, param }) {
       h("div", { class: "rr-proof-main" }, h("b", { text: t(PROOF_TITLE[r.role] ?? "rr.proof.role.other") }), h("small", { text: [r.fileName, t(`rr.proof.type.${r.type}`), t("rr.proof.addedOn", { date: md(String(r.recordedAt).slice(0, 10)) })].filter(Boolean).join(" · ") }),
         r.type === "text" ? h("details", { class: "rr-textbox" }, h("summary", { text: t("rr.proof.type.text") }), h("p", { class: "rr-text", text: r.text })) : null,
         r.type === "image" && r.mime === "image/heic" ? h("p", { class: "field-hint", text: t("rr.proof.cannotPreview") }) : null,
+        r.storedSha256 ? missingMark(ctx, r.storedSha256) : null,
         v ? h("p", { class: "rr-void-note", text: `${t("rr.tl.voided")}${t("punct.colon")}${v.reason}` }) : null));
   }));
   const proofCard = card("rr-proofcard", [h("span", { text: tn("rr.case.proofs", evidenceLive.length) }),
@@ -228,7 +238,7 @@ export async function mountCase(ctx, root, { today, param }) {
     c.status !== "resolved" ? btn({ label: t("rr.charge.markResolved"), cls: "rr-sec rr-btn", icon: "check-check", id: "rr-mark-resolved", onClick: async () => { try { await markResolved(ctx.store, c.id, true); ctx.refresh(); } catch (e) { ctx.fail(e); } } }) : null,
     btn({ label: t("rr.case.delete"), cls: "rr-danger rr-btn", icon: "trash", id: "rr-delete", onClick: async () => {
       if (!(await ctx.confirm({ title: t("rr.case.delete"), message: t("rr.case.deleteConfirm"), confirmLabel: t("common.delete") }))) return;
-      try { await ctx.change(() => deleteCase(ctx.store, c.id), t("rr.case.deleted")); ctx.navigate("proof"); } catch (e) { ctx.fail(e); }
+      try { await ctx.change(() => deleteCase(ctx.store, c.id), t("rr.case.deleted"), { sweep: true }); ctx.navigate("proof"); } catch (e) { ctx.fail(e); }
     } })));
   actions.classList.add("rr-o9");
 

@@ -1,15 +1,15 @@
-/* Eski tarayici korumasi. ES5, klasik betik (modul degil): uygulamadan ONCE yuklenir, ayristirmasi hicbir modern ozelligine bagli degildir.
-   1) Eksik tarayici ozelliklerini kucuk yedeklerle doldurur (structuredClone, replaceChildren, <dialog>).
-   2) Uygulama acilmazsa (modul yuklenemedi, baslangicta hata, zaman asimi) bos ekran yerine 6 dilde sade bir uyari gosterir.
-   Uygulama acilinca app.js __unvercoBoot.ready() cagirir; uyari kalkar. CSP script-src 'self' ile uyumlu: satir ici betik yok, stil CSSOM ile. */
+/* Old-browser guard. ES5 classic script (not a module): it loads BEFORE the app and parses without any modern syntax.
+   1) Fills in missing browser features with small fallbacks (structuredClone, replaceChildren, <dialog>).
+   2) If the app does not start (module failed to load, startup error, timeout) it shows a plain notice in 6 languages instead of a blank screen.
+   When the app is up, app.js calls __unvercoBoot.ready() and the notice is removed. Works with CSP script-src 'self': no inline script, styles via CSSOM. */
 (function (w, d) {
   "use strict";
 
-  // ---- 1. Yedekler (yalniz eksikse) ----
+  // ---- 1. Fallbacks (only when missing) ----
   function def(obj, name, fn) {
-    try { if (obj && typeof obj[name] !== "function") Object.defineProperty(obj, name, { value: fn, writable: true, configurable: true }); } catch (e) { /* yedek kurulamadi */ }
+    try { if (obj && typeof obj[name] !== "function") Object.defineProperty(obj, name, { value: fn, writable: true, configurable: true }); } catch (e) { /* fallback not installed */ }
   }
-  // Uygulama verisi yalniz duz JSON (metin, sayi, mantiksal, dizi, nesne); bu yuzden JSON gidis-donusu esdegerdir.
+  // App data is plain JSON only (text, numbers, booleans, arrays, objects), so a JSON round trip is equivalent.
   if (typeof w.structuredClone !== "function") {
     w.structuredClone = function (v) { return v === undefined ? v : JSON.parse(JSON.stringify(v)); };
   }
@@ -25,7 +25,7 @@
   def(w.Element && w.Element.prototype, "replaceChildren", replaceChildrenShim);
   def(w.Document && w.Document.prototype, "replaceChildren", replaceChildrenShim);
   def(w.DocumentFragment && w.DocumentFragment.prototype, "replaceChildren", replaceChildrenShim);
-  // <dialog>: iOS Safari 15.4 oncesinde yok (bilinmeyen eleman); open ozelligi ile ac / kapat.
+  // <dialog>: missing before iOS Safari 15.4 (unknown element); open and close through the open attribute.
   try {
     var probe = d.createElement("dialog");
     if (typeof probe.showModal !== "function" && w.HTMLUnknownElement) {
@@ -46,9 +46,9 @@
         this.dispatchEvent(ev);
       });
     }
-  } catch (e) { /* dialog yedegi kurulamadi */ }
+  } catch (e) { /* dialog fallback not installed */ }
 
-  // ---- 2. Bos ekran yerine uyari ----
+  // ---- 2. A notice instead of a blank screen ----
   var TEXT = {
     en: ["The app could not start", "This browser may be too old. Please update Chrome or Safari, then reload this page."],
     es: ["La aplicación no pudo iniciarse", "Es posible que este navegador sea demasiado antiguo. Actualiza Chrome o Safari y vuelve a cargar esta página."],
@@ -93,21 +93,21 @@
 
   w.__unvercoBoot = { ready: ready, fail: show };
 
-  // Betik yuklenemedi / soz dizimi hatasi / baslangicta hata: uygulama hazir olmadan gelen her sey uyari acar.
+  // Script failed to load, syntax error or startup error: anything that arrives before the app is ready shows the notice.
   w.addEventListener("error", function (e) {
     var tg = e && e.target;
-    if (tg && tg !== w && tg.tagName !== "SCRIPT") return; // gorsel vb. kaynak hatasi uygulamayi durdurmaz
+    if (tg && tg !== w && tg.tagName !== "SCRIPT") return; // an image or other resource error does not stop the app
     show();
   }, true);
   w.addEventListener("unhandledrejection", function () { show(); });
 
   function onReadyDom() {
-    // Modul desteklemeyen tarayici (Chrome 61 oncesi, iOS 10.3 oncesi): module betigi hic calismaz.
+    // Browser without module support (before Chrome 61, before iOS 10.3): the module script never runs.
     var mods = d.querySelectorAll('script[type="module"]');
     if (mods.length && !("noModule" in d.createElement("script"))) show();
   }
   if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", onReadyDom); else onReadyDom();
-  // Eski Chrome (ornek 69) modulde istege bagli zincir ve bos birlestirme ayristirma hatasini window 'error' olayina HIC iletmeyebilir; bu durumda tek yol zaman asimidir.
-  // 4 sn: normal acilis bundan cok kisadir; gec acilirsa ready() uyariyi kaldirir.
+  // Old Chrome (for example 69) may never report a module parse error (optional chaining, nullish coalescing) to window 'error'; then the timeout is the only signal.
+  // 4 s: a normal start is much shorter; if the app starts later, ready() removes the notice.
   w.setTimeout(function () { if (!done) show(); }, 4000);
 })(window, document);

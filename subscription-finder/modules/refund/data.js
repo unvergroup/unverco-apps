@@ -6,15 +6,15 @@ import { appendRecord } from "./chain.js";
 import { latestCancellation as latestCancellationOf, deriveCase, findCandidates, hasStatementBox, isLinked } from "./engine.js";
 import { loadState } from "../finder/data.js";
 import { DEFAULT_PREFS_RR } from "./defaults.js";
-import { INTERVAL_LIST, MAX_AMOUNT_MINOR, RECORD_LIMITS, RR_TEXT_LIMITS } from "../finder/schema.js";
+import { ID_RE, INTERVAL_LIST, MAX_AMOUNT_MINOR, RECORD_LIMITS, RR_BILLED_BY, RR_CHANNELS, RR_ROLES, RR_TEXT_LIMITS, RR_TYPES } from "../finder/schema.js";
 
 export class RrError extends Error {
   constructor(code, message) { super(message ?? code); this.name = "RrError"; this.code = code; }
 }
-export const CHANNELS = Object.freeze(["website", "app", "appStore", "googlePlay", "email", "phone", "chat", "inPerson", "other"]);
-export const BILLED_BY = Object.freeze(["direct", "apple", "google", "paypal", "other"]);
-export const ROLES = Object.freeze(["confirmation", "policy", "support", "statement", "other"]);
-export const TYPES = Object.freeze(["image", "pdf", "text"]);
+export const CHANNELS = RR_CHANNELS;
+export const BILLED_BY = RR_BILLED_BY;
+export const ROLES = RR_ROLES;
+export const TYPES = RR_TYPES;
 export const MAX_CHAIN_JSON = 8 * 1024 * 1024;
 const T = RR_TEXT_LIMITS;
 const clean = (v, max) => stripInvisible(String(v ?? "")).trim().slice(0, max);
@@ -83,6 +83,8 @@ const addChain = async (tx, caseId, draft, now, tz) => {
 
 /** Iptali kaydeder: dosya (yoksa), iptal kaydi, kanitlar, SF karari "cancel" TEK atomik yazmada. -> { caseId } */
 export async function recordCancellation(store, input, { now = nowIso } = {}) {
+  // subKey SF karar kaydinin id'si olur (yedekte ID_RE ile dogrulanir): gecersiz anahtar (URL'den gelebilir) yazilmaz (guvenlik cilasi 10).
+  if (!ID_RE.test(String(input.subKey ?? "")) || String(input.subKey).length > 200) throw new RrError("bad_key");
   const name = String(input.name ?? "").trim();
   if (!name || name.length > T.name) throw new RrError("bad_name");
   if (String(input.descriptor ?? "").length > T.descriptor) throw new RrError("bad_descriptor");

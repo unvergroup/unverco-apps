@@ -45,18 +45,19 @@ export async function renderDisputePages(model, paper, { proofStore } = {}) {
   const probe = document.createElement("canvas").getContext("2d");
   const measure = (t, f) => { probe.font = f; return probe.measureText(t).width; };
   const bitmaps = new Map();
-  for (const s of model.sections) for (const it of s.items ?? []) if (it && it.embed && !bitmaps.has(it.storedSha256)) bitmaps.set(it.storedSha256, await loadBitmap(proofStore, it.storedSha256));
-  const images = {};
-  for (const [sha, b] of bitmaps) if (b) images[sha] = { w: b.width, h: b.height };
-  const lay = layoutDispute(model, paper, measure, { images });
-  const pages = lay.pages.map((p) => {
-    const canvas = document.createElement("canvas");
-    canvas.width = lay.width; canvas.height = lay.height;
-    paintPage(canvas.getContext("2d"), p, lay.width, lay.height, bitmaps);
-    return canvas;
-  });
-  for (const b of bitmaps.values()) b?.close?.();
-  return { pages, count: pages.length };
+  try {
+    for (const s of model.sections) for (const it of s.items ?? []) if (it && it.embed && !bitmaps.has(it.storedSha256)) bitmaps.set(it.storedSha256, await loadBitmap(proofStore, it.storedSha256));
+    const images = {};
+    for (const [sha, b] of bitmaps) if (b) images[sha] = { w: b.width, h: b.height };
+    const lay = layoutDispute(model, paper, measure, { images });
+    const pages = lay.pages.map((p) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = lay.width; canvas.height = lay.height;
+      paintPage(canvas.getContext("2d"), p, lay.width, lay.height, bitmaps);
+      return canvas;
+    });
+    return { pages, count: pages.length };
+  } finally { for (const b of bitmaps.values()) b?.close?.(); } // hata yolunda da bellek birakilir (guvenlik cilasi 6)
 }
 
 export function pagesToPdf(pages, title = "") {

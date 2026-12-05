@@ -49,17 +49,22 @@ export function loadRrSample(store, todayIso, { proofStore }) {
     const st = await loadState(store, L);
     const sub = (k) => st.subs.find((s) => s.key === k);
     const X = addDays(L, -24), B = addMonths(addDays(L, -21), -1), A = addMonths(X, -1), S = addDays(L, -27);
-    const stored = [];
+    const stored = [], pending = [];
+    // Dosyalar once BELLEKTE hazirlanir (defer), sonra TEK islemde yazilir, kayitlar hemen ardindan (O2; Kasif #7: yarim yukleme yenilemede yetim birakmasin).
     const keep = async (lines, name, role) => {
-      const r = await proofStore.putImage(samplePng(lines), "image/png", name, { sample: true });
+      const r = await proofStore.putImage(samplePng(lines), "image/png", name, { sample: true, defer: true });
+      if (r.pending) pending.push(r.pending);
       if (!r.existed) stored.push(r.storedSha256);
       return { role, type: "image", fileName: name, mime: r.mime, originalSha256: r.originalSha256, storedSha256: r.storedSha256, bytes: r.bytes };
     };
     const made = [];
+    let committed = false;
     try {
       const policy = await keep(["CANCELLATION POLICY", "CANCEL ANY TIME", "BEFORE RENEWAL"], "sample-policy.png", "policy");
       const line = await keep(["STATEMENT LINE", "PIXELPASS GAMES", "14.99"], "sample-line.png", "statement");
       const conf = await keep(["CANCELLED IN THE APP", "SAFENET VPN", "ACCESS ENDS SOON"], "sample-confirmation.png", "confirmation");
+      if (pending.length) await proofStore.commit(pending);
+      committed = true;
       const tz = "America/New_York", at = (d) => `${d}T14:00:00Z`;
       const base = { currency: "USD", tz };
       const pp = await recordCancellation(store, { ...base, subKey: "pixelpassgames", name: ANCHOR.pixelpassgames, amountMinor: 1499, interval: "monthly", lastChargeDate: A, cancelledAt: at(addDays(A, 10)), channel: "website", confirmationNumber: "PP-20481", billedBy: "direct", source: "sample",
@@ -71,7 +76,7 @@ export function loadRrSample(store, todayIso, { proofStore }) {
       made.push((await recordCancellation(store, { ...base, subKey: "safenetvpn", name: ANCHOR.safenetvpn, amountMinor: 499, interval: "monthly", lastChargeDate: S, cancelledAt: at(addDays(L, -2)), channel: "app", billedBy: BILLED_BY[2], source: "sample", evidence: [conf] }, { now })).caseId);
     } catch (e) {
       for (const id of made) { try { await deleteCase(store, id); } catch { /* geri alma en iyi cabayla */ } }
-      for (const sha of stored) { try { await proofStore.remove(sha); } catch { /* yetim supurme alir */ } }
+      if (committed) for (const sha of stored) { try { await proofStore.remove(sha); } catch { /* yetim supurme alir */ } }
       throw e;
     }
     return { added: made.length };
@@ -82,15 +87,13 @@ export function loadRrSample(store, todayIso, { proofStore }) {
   return mine;
 }
 
-/** Yalniz source="sample" dosyalarini, zincirlerini ve baytlarini siler; kullanici dosyalari kalir (O3). */
+/** Yalniz source="sample" dosyalarini ve zincirlerini siler; kullanici dosyalari kalir (O3). Dosya BAYTLARI burada silinmez: islem geri
+ *  alinabilir (Undo); baytlar Geri al suresi bitince / sonraki acilista yetim supurmesiyle gider (karar 14f). proofStore yalniz uyumluluk icin. */
 export async function removeRrSample(store, { proofStore } = {}) {
+  void proofStore;
   const cases = (await store.list("rrCases")).filter((c) => c.source === "sample");
   if (!cases.length) return { removed: 0 };
   const ids = new Set(cases.map((c) => c.id));
-  const chain = await store.list("rrChain");
-  const mine = new Set(chain.filter((r) => ids.has(r.caseId) && r.storedSha256).map((r) => r.storedSha256));
   for (const id of ids) await deleteCase(store, id);
-  const left = new Set((await store.list("rrChain")).map((r) => r.storedSha256).filter(Boolean));
-  if (proofStore) for (const sha of mine) if (!left.has(sha)) await proofStore.remove(sha);
   return { removed: ids.size };
 }

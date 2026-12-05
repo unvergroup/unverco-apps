@@ -74,11 +74,18 @@ export function openHelp(ctx, section = "") {
   if (!isDemo(ctx)) {
     // Refund Ready bolumu: "Baslik\nGovde" metinleri; neyi YAPMADIGI listesi aynen.
     const part = (k) => { const [head, ...rest] = t(`help.rr.${k}`).split("\n"); return [h("h4", { text: head }), h("p", { text: rest.join("\n") })]; };
-    const rr = h("section", { class: "rr-help", id: "help-rr", "data-rr-section": "1" }, h("h3", { text: t("help.rr.title") }),
+    const rrHead = h("h3", { text: t("help.rr.title"), tabindex: "-1" });
+    const rr = h("section", { class: "rr-help", id: "help-rr", "data-rr-section": "1" }, rrHead,
       ["how", "get", "need", "data", "calendar", "codes", "legal", "unmatched"].flatMap(part),
       h("h4", { text: t("help.rr.isNot.title") }), h("ul", { id: "help-rr-isnot" }, [1, 2, 3, 4, 5, 6, 7].map((i) => h("li", { text: t(`help.rr.isNot.${i}`) }))));
     d.body.append(rr);
-    if (section === "rr") queueMicrotask(() => rr.scrollIntoView({ block: "start" }));
+    // C1 / #38: pencere basa acilir (baslik + Kapat gorunur); bolume yalniz govde kayar (scrollIntoView sayfayi ve pencereyi de kaydiriyordu),
+    // odak bolum basligina gider (gorunen ilk oge; gorunmeyen Kapat dugmesinde kalmaz).
+    if (section === "rr") queueMicrotask(() => {
+      d.body.scrollTop += rr.getBoundingClientRect().top - d.body.getBoundingClientRect().top;
+      d.dialog.scrollTop = 0;
+      rrHead.focus({ preventScroll: true });
+    });
   }
   d.foot.append(btn({ label: t("common.close"), cls: "primary", id: "help-done", onClick: () => d.close() }));
   return d;

@@ -4,6 +4,7 @@ import { parseBackup, BackupError, b64ToBytes } from "../../core/backup.js";
 import { newRecordId } from "../../core/store.js";
 import { sha256Hex } from "../../core/sha256.js";
 import { verifyChain } from "../refund/chain.js";
+import { fileMatchesMime, MAX_TOTAL_BYTES } from "../refund/proof-store.js";
 import { stripInvisible } from "../../core/sanitize.js";
 import { detectSubscriptions, summarize, monthlyOf, yearlyOf, rollForward, upcoming } from "./engine.js";
 import { dedupeRows, importCsv } from "./csv.js";
@@ -145,34 +146,53 @@ export async function removeSampleData(store) {
   await savePrefs(store, { sampleLoaded: false });
 }
 
-/** Yedekten geri yukleme: ONCE HEPSI dogrulanir (sagsama toplami, her zincir, her dosyanin SHA-256'si, atif butunlugu); sonra dosyalar, sonra kayitlar yazilir.
- *  Dogrulama basarisizsa mevcut veri ve dosya deposu degismez. */
-export async function restoreFromText(store, text, appId, now = new Date(), { proofStore } = {}) {
+/** Yedekten geri yukleme: ONCE HEPSI dogrulanir (sagsama toplami, her zincir, her dosyanin SHA-256'si + sihirli bayti, atif butunlugu); sonra dosyalar, sonra kayitlar yazilir.
+ *  Dogrulama basarisizsa mevcut veri ve dosya deposu degismez. Yalniz atifli dosyalar yazilir. Yedegin missingFiles listesindeki eksik dosya
+ *  kabul edilir (kanit "file missing" gorunur); listede olmayan eksik dosya reddedilir. Dosya deposu olmayan cihazda kayitlar alinir,
+ *  dosyalar yazilamaz (filesDropped; sonraki yedekte missingFiles olur). Karar 14f.
+ *  -> { records, missingFiles: [sha], filesDropped } */
+export async function restoreBackupText(store, text, appId, now = new Date(), { proofStore } = {}) {
   const parsed = parseBackup(text, { appId, schemaVersion: store.schemaVersion });
   const data = sanitizeBackupData(parsed.data);
   for (const k of Object.keys(data)) if (!(k in parsed.data)) delete data[k]; // yedekte olmayan koleksiyon eklenmez (sayilar yedekle birebir)
   if (data.prefs && data.prefs[0]) data.prefs = [{ ...data.prefs[0], id: "prefs", lastBackupAt: now.toISOString() }];
-  const decoded = await verifyRrBackup(data, parsed.files);
+  const { decoded, missing } = await verifyRrBackup(data, parsed.files, parsed.missingFiles);
   if (proofStore) for (const [sha, f] of decoded) await proofStore.putVerified(sha, f.bytes, f.mime);
   await store.importAll(data, { schemaVersion: parsed.schemaVersion });
-  return Object.values(data).reduce((n, l) => n + l.length, 0);
+  const dropped = proofStore ? [] : [...decoded.keys()];
+  return { records: Object.values(data).reduce((n, l) => n + l.length, 0), missingFiles: [...missing, ...dropped].sort(), filesDropped: dropped.length };
 }
+/** Geriye uyumlu: kayit sayisini doner. */
+export async function restoreFromText(store, text, appId, now = new Date(), opts = {}) { return (await restoreBackupText(store, text, appId, now, opts)).records; }
 
-async function verifyRrBackup(data, files) {
+// Dosya bicimi ve boyutu proof-store ile ayni kural (sihirli bayt <-> mime; toplam 40 MB).
+async function verifyRrBackup(data, files, missingFiles = []) {
   const chain = data.rrChain ?? [];
   const byCase = new Map();
   for (const r of chain) byCase.set(r.caseId, [...(byCase.get(r.caseId) ?? []), r]);
   for (const list of byCase.values()) if (!(await verifyChain(list.sort((a, b) => a.seq - b.seq))).ok) throw new BackupError("chain", "A proof file in this backup does not match its fingerprints.");
+  const wanted = new Set(chain.map((r) => r.storedSha256).filter(Boolean));
   const decoded = new Map();
+  let total = 0;
   for (const [sha, f] of Object.entries(files ?? {})) {
     if (!/^[0-9a-f]{64}$/.test(sha) || !f || typeof f.b64 !== "string" || typeof f.mime !== "string") throw new BackupError("files", "A proof file in this backup is damaged.");
+    if (!wanted.has(sha)) continue; // atifsiz dosya yazilmaz
     let bytes;
     try { bytes = b64ToBytes(f.b64); } catch { throw new BackupError("files", "A proof file in this backup is damaged."); }
     if ((await sha256Hex(bytes)) !== sha) throw new BackupError("files", "A proof file in this backup is damaged.");
+    if (!fileMatchesMime(bytes, f.mime)) throw new BackupError("files", "A proof file in this backup is not a supported file.");
+    total += bytes.length;
+    if (total > MAX_TOTAL_BYTES) throw new BackupError("files", "The proof files in this backup are larger than the app can store.");
     decoded.set(sha, { bytes, mime: f.mime });
   }
-  for (const r of chain) if (r.storedSha256 && !decoded.has(r.storedSha256)) throw new BackupError("files", "A proof file in this backup is missing.");
-  return decoded;
+  const listed = new Set(missingFiles);
+  const missing = new Set();
+  for (const sha of wanted) {
+    if (decoded.has(sha)) continue;
+    if (!listed.has(sha)) throw new BackupError("files", "A proof file in this backup is missing.");
+    missing.add(sha);
+  }
+  return { decoded, missing: [...missing] };
 }
 
 export const daysUntil = (today, iso) => (iso ? diffDays(today, iso) : null);

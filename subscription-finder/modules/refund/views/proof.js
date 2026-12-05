@@ -140,7 +140,7 @@ export function extraBadges(ctx, c) {
 export const lastUnexpected = (c) => c.charges.filter((x) => x.kind === "charge" && x.cls === "unexpected").sort((a, b) => (a.date < b.date ? 1 : -1))[0] ?? null;
 
 const md = (ctx, iso) => ctx.i18n.formatDate(iso, { month: "short", day: "numeric" });
-const rel = (ctx, today, iso) => { const n = daysBetween(today, iso); return n === 0 ? ctx.i18n.t("rr.next.today") : n > 0 ? ctx.i18n.tn("rr.next.inDays", n) : ctx.i18n.t("rr.status.checkDue"); };
+const rel = (ctx, today, iso) => { const n = daysBetween(today, iso); return n === 0 ? ctx.i18n.t("rr.next.today") : n === 1 ? ctx.i18n.t("up.tomorrow") : n > 0 ? ctx.i18n.tn("rr.next.inDays", n) : ctx.i18n.t("rr.status.checkDue"); };
 
 /** Found ekraninda SF ozetinin altindaki Refund Ready durum karti (01): kalkan, uc sayac, en acil dosya, siradaki kontrol. */
 export function rrStatusCard(ctx, rr, today) {

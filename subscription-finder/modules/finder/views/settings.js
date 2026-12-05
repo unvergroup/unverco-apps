@@ -2,9 +2,9 @@
 import { h, btn, field } from "../../../core/ui.js";
 import { icon } from "../../../core/icons.js";
 import { CURRENCIES, DATE_ORDERS, LANGS, LANG_NAMES, LOCALES, PAPERS_LIST, dateOrderFor, paperFor } from "../../../core/i18n.js";
-import { backupFileName, backupSizeBytes, exportBackupText, parseBackup } from "../../../core/backup.js";
+import { MAX_BACKUP_BYTES, backupFileName, backupSizeBytes, exportBackup, parseBackup } from "../../../core/backup.js";
 import { downloadText, pickTextFile } from "../../../core/files.js";
-import { ensureSeed, restoreFromText, savePrefs } from "../data.js";
+import { ensureSeed, restoreBackupText, savePrefs } from "../data.js";
 import { disclaimerNote, hello, isDemo } from "./common.js";
 import { phoneCard, showsPhone } from "./help.js";
 import { ios7Band } from "../../refund/views/band.js";
@@ -12,23 +12,36 @@ import { loadRr, saveRrPrefs } from "../../refund/data.js";
 import { formatSize } from "../../refund/dispute-paint.js";
 
 export async function backupNow(ctx) {
+  const { t, tn } = ctx.i18n;
   try {
-    const text = await exportBackupText(ctx.store, { appId: ctx.config.appId, proofStore: ctx.proofStore ?? undefined });
-    if (!downloadText(backupFileName(ctx.config.fileSlug, new Date()), text)) return false;
+    // Boyut siniri (karar 14h): uygulamanin geri yukleyemeyecegi yedek verilmez (MAX_BACKUP_BYTES, core/backup.js tek kaynak).
+    const r = await exportBackup(ctx.store, { appId: ctx.config.appId, proofStore: ctx.proofStore ?? undefined, maxBytes: MAX_BACKUP_BYTES });
+    if (!downloadText(backupFileName(ctx.config.fileSlug, new Date()), r.text)) return false;
     await savePrefs(ctx.store, { lastBackupAt: new Date().toISOString() });
-    ctx.notify(ctx.i18n.t("backup.done"));
+    ctx.notify(t("backup.done"));
+    // Atifli ama cihazda olmayan dosya sessizce atlanmaz: yedekte missingFiles + uyari (karar 14f).
+    if (r.missingFiles.length) ctx.notify(tn("rr.backup.missingWarn", r.missingFiles.length), "error");
     return true;
   } catch (e) { ctx.fail(e); return false; }
 }
 
 async function restore(ctx) {
-  const { t } = ctx.i18n;
-  const file = await pickTextFile(".json,application/json", 64 * 1024 * 1024);
+  const { t, tn } = ctx.i18n;
+  const file = await pickTextFile(".json,application/json", MAX_BACKUP_BYTES);
   if (!file) return;
   if (file.tooLarge) { ctx.notify(t("err.too_large"), "error"); return; }
   try { parseBackup(file.text, { appId: ctx.config.appId, schemaVersion: ctx.store.schemaVersion }); } catch (e) { ctx.fail(e); return; }
   if (!(await ctx.confirm({ title: t("set.restoreTitle"), message: t("set.restoreMsg"), confirmLabel: t("set.restore") }))) return;
-  try { await ctx.change(() => restoreFromText(ctx.store, file.text, ctx.config.appId, new Date(), { proofStore: ctx.proofStore ?? undefined }), t("set.restored")); ctx.navigate("found"); } catch (e) { ctx.fail(e); }
+  try {
+    const rep = await ctx.change(() => restoreBackupText(ctx.store, file.text, ctx.config.appId, new Date(), { proofStore: ctx.proofStore ?? undefined }), t("set.restored"), { sweep: true });
+    // Dosya deposu olmayan tarayici / yedekte eksik listelenmis dosya: kayitlar alindi, dosyalar "File missing" gorunur (karar 14f).
+    if (rep.filesDropped) ctx.notify(tn("rr.backup.filesDropped", rep.filesDropped), "error");
+    else if (rep.missingFiles.length) ctx.notify(tn("rr.backup.restoredMissing", rep.missingFiles.length), "error");
+    ctx.navigate("found");
+  } catch (e) {
+    if (e && (e.code === "files" || e.code === "chain")) ctx.notify(t("rr.backup.badFile"), "error");
+    else ctx.fail(e);
+  }
 }
 
 export function backupButtons(ctx) {
@@ -86,10 +99,11 @@ export async function mountSettings(ctx, root, { state }) {
   grid.append(card("set-data", t("set.data"), h("p", { text: t("set.dataHint") }), backupButtons(ctx), sizeNote, isDemo(ctx) ? null : ios7Band(ctx), every.el,
     h("div", { class: "btnrow" },
       btn({ label: t("set.loadSample"), icon: "sparkle", id: "set-sample", onClick: async () => { try { await ctx.change(() => ctx.loadSample(), t("start.sampleLoaded")); ctx.navigate("found"); } catch (e) { ctx.fail(e); } } }),
-      p.sampleLoaded ? btn({ label: t("set.removeSample"), icon: "trash", id: "set-sample-remove", onClick: async () => { try { await ctx.change(() => ctx.removeSample(), t("set.sampleRemoved")); ctx.refresh(); } catch (e) { ctx.fail(e); } } }) : null,
+      p.sampleLoaded ? btn({ label: t("set.removeSample"), icon: "trash", id: "set-sample-remove", onClick: async () => { try { await ctx.change(() => ctx.removeSample(), t("set.sampleRemoved"), { sweep: true }); ctx.refresh(); } catch (e) { ctx.fail(e); } } }) : null,
       btn({ label: t("set.deleteAll"), cls: "danger", icon: "trash", id: "set-delete-all", onClick: async () => {
         if (!(await ctx.confirm({ title: t("set.deleteAllTitle"), message: t("set.deleteAllMsg"), confirmLabel: t("set.deleteAll") }))) return;
-        try { await ctx.change(async () => { await ctx.store.clearAll(); if (ctx.proofStore) await ctx.proofStore.destroy(); await ensureSeed(ctx.store, { lang: p.lang, theme: p.theme, currency: p.currency, locale: p.locale, dateOrder: p.dateOrder, privacy: p.privacy, paper: p.paper }); }, t("done.deletedAll")); ctx.navigate("found"); } catch (e) { ctx.fail(e); }
+        // Kanit dosyasi baytlari burada SILINMEZ (Geri al geri getiremezdi; E1): Geri al suresi bitince yetim supurmesi siler (karar 14f).
+        try { await ctx.change(async () => { await ctx.store.clearAll(); await ensureSeed(ctx.store, { lang: p.lang, theme: p.theme, currency: p.currency, locale: p.locale, dateOrder: p.dateOrder, privacy: p.privacy, paper: p.paper }); }, t("done.deletedAll")); ctx.navigate("found"); } catch (e) { ctx.fail(e); }
       } }))));
 
   if (!isDemo(ctx)) {
