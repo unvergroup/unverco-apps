@@ -751,7 +751,7 @@ export default {
   "rr.doc.refund": "Reembolso",
   "rr.doc.tl.lastCharge": "Último cargo",
   "rr.doc.tl.cancelled": "Cancelación",
-  "rr.doc.tl.firstNoCharge": "Sin cargo previsto desde",
+  "rr.doc.tl.firstNoCharge": "Sin cargo previsto desde esta fecha",
   "rr.doc.tl.checkDay": "Día de revisión del extracto",
   "rr.doc.tl.charge": "Cargo",
   "rr.doc.tl.refund": "Reembolso",

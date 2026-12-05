@@ -752,7 +752,7 @@ export default {
   "rr.doc.refund": "Erstattung",
   "rr.doc.tl.lastCharge": "Letzte Abbuchung",
   "rr.doc.tl.cancelled": "Gekündigt",
-  "rr.doc.tl.firstNoCharge": "Keine Abbuchung erwartet ab",
+  "rr.doc.tl.firstNoCharge": "Ab diesem Tag keine Abbuchung erwartet",
   "rr.doc.tl.checkDay": "Prüftag für den Kontoauszug",
   "rr.doc.tl.charge": "Abbuchung",
   "rr.doc.tl.refund": "Erstattung",

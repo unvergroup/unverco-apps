@@ -127,12 +127,15 @@ export function statusTag(ctx, c) {
 
 const voidedSet = (chain) => new Set(chain.filter((r) => r.kind === "void").map((r) => r.targetSeq));
 const liveEvidence = (c) => { const v = voidedSet(c.chain); return c.chain.filter((r) => r.kind === "evidence" && !v.has(r.seq)); };
+// Kanit dosyasindaki kontrol listesinin dort turu (AS8 B1: rozet yalniz onay kanitiyla "hepsi eklendi" diyordu).
+const CHECKLIST_ROLES = ["confirmation", "policy", "support", "statement"];
 /** Ek rozetler: itiraz dosyasi hazir, kanit tamam (onay kaniti var) ya da onay yok. */
 export function extraBadges(ctx, c) {
   const { t } = ctx.i18n;
   const out = [];
   if (c.disputes.length) out.push(badge("file", "file-check", t("rr.badge.disputeReady"), { draw: true }));
-  if (liveEvidence(c).some((r) => r.role === "confirmation")) out.push(badge("ok", "shield-check", t("rr.badge.proofComplete"), { draw: true }));
+  const roles = new Set(liveEvidence(c).map((r) => r.role));
+  if (CHECKLIST_ROLES.every((k) => roles.has(k))) out.push(badge("ok", "shield-check", t("rr.badge.proofComplete"), { draw: true }));
   else if (c.cancellation?.noConfirmation) out.push(badge("muted", "circle-dashed", t("rr.record.noConfirmation")));
   return out;
 }

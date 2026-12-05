@@ -4,7 +4,7 @@ import { icon } from "../../../core/icons.js";
 import { animateNumber } from "../../../core/anim.js";
 import { summarize } from "../engine.js";
 import { setDecision } from "../data.js";
-import { badge, disclaimerNote, emptyState, etsyButton, freqUnit, isDemo, md, money, yearLine } from "./common.js";
+import { badge, disclaimerNote, emptyState, etsyButton, freqUnit, isDemo, md, mdSmart, money, yearLine } from "./common.js";
 import { mountDropzone } from "./import.js";
 import { openDetail, openShare } from "./dialogs.js";
 import { ios7Band } from "../../refund/views/band.js";
@@ -45,8 +45,8 @@ function card(ctx, s, onDecide, locked) {
       h("div", { class: "sf-lock" }, icon("lock"), h("p", { text: t("demo.locked") }), etsyButton(ctx, "btn primary sm")));
   }
   const sub = [t(`freq.${s.interval}`)];
-  if (s.lastDate) sub.push(t("card.last", { date: md(ctx, s.lastDate) }));
-  if (s.nextDate && !s.lapsed) sub.push(t("card.next", { date: md(ctx, s.nextDate) }));
+  if (s.lastDate) sub.push(t("card.last", { date: mdSmart(ctx, s.lastDate, s.interval) }));
+  if (s.nextDate && !s.lapsed) sub.push(t("card.next", { date: mdSmart(ctx, s.nextDate, s.interval) }));
   const el = h("article", { class: `sf-card glass${s.decision ? ` d-${s.decision}` : ""}${s.lapsed ? " sf-lapsed" : ""}`, "data-key": s.key, id: `card-${s.key.replace(/[^\w-]/g, "_")}` },
     h("div", { class: "sf-top" },
       badge(s.key, s.name),
