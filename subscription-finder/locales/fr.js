@@ -482,7 +482,7 @@ export default {
   "rr.case.timeline": "Chronologie",
   "rr.case.notes": "Remarques",
   "rr.case.edit": "Modifier les détails",
-  "rr.case.delete": "Supprimer le dossier de preuves",
+  "rr.case.delete": "Supprimer le dossier",
   "rr.case.deleteConfirm": "Supprimer ce dossier de preuves et tous ses enregistrements ? Vos abonnements et vos relevés ne sont pas modifiés.",
   "rr.case.deleted": "Dossier de preuves supprimé.",
   "rr.case.missingConfirmation": "Il manque la confirmation de résiliation. Ajoutez-la si vous en avez une.",
