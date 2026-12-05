@@ -1,6 +1,6 @@
 // Refund Ready pencereleri: kanit ekle, onizleme, cekim ekle, ayrintilari duzenle. Hepsi openRrDialog'tan gecer (tek pencere kurali: kural 33).
 import { h, btn, field, openDialog, closeAllDialogs } from "../../../core/ui.js";
-import { isIsoDate } from "../../../core/dates.js";
+import { isIsoDate, dayInZone } from "../../../core/dates.js";
 import { sha256Hex } from "../../../core/sha256.js";
 import { plainMoney, readMoney } from "../../finder/views/common.js";
 import { addCharge, addEvidence, voidRecord, updateCaseDetails, ROLES, BILLED_BY, checkCardLast4 } from "../data.js";
@@ -101,7 +101,7 @@ export async function openPreviewDialog(ctx, rr, c, rec) {
   const { t, formatDate } = ctx.i18n;
   const reopen = () => openPreviewDialog(ctx, rr, c, rec);
   const d = openRrDialog(ctx, { title: rec.fileName || t(`rr.proof.role.${rec.role}`), id: "rr-preview-dlg" });
-  const alt = t("rr.proof.alt", { role: t(`rr.proof.role.${rec.role}`), name: rec.fileName || t(`rr.proof.type.${rec.type}`), date: formatDate(String(rec.recordedAt).slice(0, 10), { dateStyle: "medium" }) });
+  const alt = t("rr.proof.alt", { role: t(`rr.proof.role.${rec.role}`), name: rec.fileName || t(`rr.proof.type.${rec.type}`), date: formatDate(dayInZone(rec.recordedAt, rec.tz), { dateStyle: "medium" }) });
   const rec0 = rec.storedSha256 && ctx.proofStore ? await ctx.proofStore.get(rec.storedSha256) : null;
   if (rec.type === "image" && rec0 && rec.mime !== "image/heic") {
     const url = URL.createObjectURL(new Blob([rec0.bytes], { type: rec0.mime }));

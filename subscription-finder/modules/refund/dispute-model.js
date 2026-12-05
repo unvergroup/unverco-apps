@@ -2,6 +2,7 @@
 // bos bolum sayfa acmaz. layoutDispute(model, paper, measure) sayfa islemleri (ops) uretir; cizimi core/print.js yapar (renkler core/palette.js).
 // Renk adlari burada yalniz ADDIR ("ink", "gold" ...); degerleri modules/refund/dispute-paint.js palette.js'ten okur.
 import { RrError } from "./data.js";
+import { dayInZone } from "../../core/dates.js";
 import { cancelLocalDay, deriveCase } from "./engine.js";
 import { buildLetter, BLANK } from "./letters.js";
 import { netByCurrency } from "./engine.js";
@@ -76,7 +77,7 @@ export function buildDisputeModel(state, i18n, opts = {}) {
   if (view.firstNoCharge) tl.push({ date: view.firstNoCharge, label: t("rr.doc.tl.firstNoCharge") });
   if (view.checkDate) tl.push({ date: view.checkDate, label: t("rr.doc.tl.checkDay") });
   for (const c of view.charges) tl.push({ date: c.date, label: `${t(c.kind === "refund" ? "rr.doc.tl.refund" : "rr.doc.tl.charge")}${sep}${formatIn({ i18n }, c.amountMinor, c.currency)}`, seq: c.seq, cls: c.cls });
-  for (const e of evidence) tl.push({ date: String(e.recordedAt).slice(0, 10), label: `${t("rr.doc.tl.proofAdded")}${sep}${t(`rr.doc.role.${e.role}`)}`, seq: e.seq });
+  for (const e of evidence) tl.push({ date: dayInZone(e.recordedAt, e.tz), label: `${t("rr.doc.tl.proofAdded")}${sep}${t(`rr.doc.role.${e.role}`)}`, seq: e.seq });
   tl.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (a.seq ?? 0) - (b.seq ?? 0)));
   sections.push({ id: "timeline", title: t("rr.pdf.timeline"), rows: tl.map((r) => ({ ...r, dateText: i18n.formatDate(r.date, { dateStyle: "medium" }), text: `${i18n.formatDate(r.date, { dateStyle: "medium" })}${colon}${r.label}` })) });
   const proofRows = evidence.map((r) => ({ n: r.seq, role: r.role, type: r.type, fileName: r.fileName, recordedAt: r.recordedAt, originalSha256: r.originalSha256, storedSha256: r.storedSha256, text: r.type === "text" ? r.text : undefined,

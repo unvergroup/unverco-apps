@@ -27,7 +27,7 @@ import { mountDispute } from "./modules/refund/views/dispute.js";
 import { migrateToV2 } from "./modules/refund/migrate.js";
 import { createProofStore, createIdbBackend, filesSupported, referencedShas } from "./modules/refund/proof-store.js";
 import { imageTools } from "./modules/refund/image-tools.js";
-import { loadRrSample, removeRrSample } from "./modules/refund/sample.js";
+import { loadRrSample, removeRrSample, markRrSampleWanted, rrSamplePending } from "./modules/refund/sample.js";
 
 // Masaustu yan menu: Found, Upcoming, Add statement, Report, Settings (+ Add subscription). Telefon alt menu: Found · Upcoming · (+) · Import · Report.
 const NAV = [
@@ -100,7 +100,8 @@ async function main() {
     setLang: (lang) => ctx.setPrefs(langPatch(ctx.prefs, lang)),
     quickAdd: () => openManual(ctx),
     // Ornek veri: SF ornegi + (tam surumde) Refund Ready ornek dosyalari birlikte; kaldirinca ikisi birlikte gider.
-    loadSample: async () => { await loadSample(store, ctx.today()); if (ctx.proofStore) await loadRrSample(store, ctx.today(), { proofStore: ctx.proofStore }); },
+    // Isaret SF orneginden ONCE yazilir: arada yenileme olursa acilis RR ornegini tamamlar (Kasif 47471951040).
+    loadSample: async () => { if (ctx.proofStore) await markRrSampleWanted(store, new Date().toISOString()); await loadSample(store, ctx.today()); if (ctx.proofStore) await loadRrSample(store, ctx.today(), { proofStore: ctx.proofStore }); },
     removeSample: async () => { await removeSampleData(store); if (ctx.proofStore) await removeRrSample(store, { proofStore: ctx.proofStore }); },
     // Yardim (kural 32): baslangic, sonuc ve Ayarlar ekranlarindan acilir.
     openHelp: () => openHelp(ctx),
@@ -280,6 +281,10 @@ async function main() {
   globalThis.addEventListener("focus", dayCheck);
   await show(route);
   if (globalThis.__unvercoBoot) globalThis.__unvercoBoot.ready();
+  // Yarida kalmis ornek yukleme once tamamlanir, SONRA yetim supurme (dosyalari atifli hale gelir; Kasif 47471951040).
+  if (proofStore && await rrSamplePending(store)) {
+    try { const r = await loadRrSample(store, ctx.today(), { proofStore }); if (r.added && !document.querySelector("dialog[open]")) await show(route, { keepFocus: true }); } catch (e) { console.error(e); }
+  }
   ctx.sweep(); // acilis supurmesi (yarim kalmis yazma, onceki oturumun silinen dosyalari; karar 14g)
   if (adapter.volatile) ctx.notify(ctx.i18n.t("storage.volatile"), "error");
   // Tek dosya paketi (paketleyici config'e "edition" ekler) servis calisani kaydetmez: yaninda sw.js yoktur, http'de de sessizce atlanir.

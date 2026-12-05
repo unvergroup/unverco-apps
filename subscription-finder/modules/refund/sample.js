@@ -42,9 +42,20 @@ export function samplePng(lines) {
 const ANCHOR = { pixelpassgames: "PixelPass Games", focusflowapp: "FocusFlow App", safenetvpn: "SafeNet VPN" };
 let running = null;
 
+// Yarida kalan ornek yukleme (5 Ara, Kasif 47471951040): dosyalar tek islemde, kayitlar ardindan yazilir; yavas cihazda arada
+// yenileme yarim ornek + yetim dosya birakiyordu. Is basinda meta'ya "rrSampleJob" yazilir, bitince silinir; acilista isaret
+// duruyorsa app.js isi TAMAMLAR (yalniz eksik ornek dosyalari olusturulur). Isaret yokken kullanicinin sildigi ornek dosya geri gelmez.
+const SAMPLE_SUBS = ["pixelpassgames", "focusflowapp", "safenetvpn"];
+export async function markRrSampleWanted(store, at) { await store.setExtra({ rrSampleJob: at }); }
+export async function rrSamplePending(store) { try { return Boolean((await store.getExtra())?.rrSampleJob); } catch { return false; } }
+
 export function loadRrSample(store, todayIso, { proofStore }) {
   const run = async () => {
-    if ((await store.list("rrCases")).some((c) => c.source === "sample")) return { added: 0 };
+    const have = new Set((await store.list("rrCases")).filter((c) => c.source === "sample").map((c) => c.subKey));
+    const job = await rrSamplePending(store);
+    if (!job && have.size) return { added: 0 };
+    if (SAMPLE_SUBS.every((k) => have.has(k))) { if (job) await store.setExtra({ rrSampleJob: null }); return { added: 0 }; }
+    if (!job) await markRrSampleWanted(store, `${todayIso}T12:00:00.000Z`);
     const L = todayIso, now = () => `${L}T12:00:00.000Z`;
     const st = await loadState(store, L);
     const sub = (k) => st.subs.find((s) => s.key === k);
@@ -60,25 +71,30 @@ export function loadRrSample(store, todayIso, { proofStore }) {
     const made = [];
     let committed = false;
     try {
-      const policy = await keep(["CANCELLATION POLICY", "CANCEL ANY TIME", "BEFORE RENEWAL"], "sample-policy.png", "policy");
-      const line = await keep(["STATEMENT LINE", "PIXELPASS GAMES", "14.99"], "sample-line.png", "statement");
-      const conf = await keep(["CANCELLED IN THE APP", "SAFENET VPN", "ACCESS ENDS SOON"], "sample-confirmation.png", "confirmation");
+      const needPP = !have.has("pixelpassgames"), needFF = !have.has("focusflowapp"), needSV = !have.has("safenetvpn");
+      const policy = needPP ? await keep(["CANCELLATION POLICY", "CANCEL ANY TIME", "BEFORE RENEWAL"], "sample-policy.png", "policy") : null;
+      const line = needPP ? await keep(["STATEMENT LINE", "PIXELPASS GAMES", "14.99"], "sample-line.png", "statement") : null;
+      const conf = needSV ? await keep(["CANCELLED IN THE APP", "SAFENET VPN", "ACCESS ENDS SOON"], "sample-confirmation.png", "confirmation") : null;
       if (pending.length) await proofStore.commit(pending);
       committed = true;
       const tz = "America/New_York", at = (d) => `${d}T14:00:00Z`;
       const base = { currency: "USD", tz };
+      if (needPP) {
       const pp = await recordCancellation(store, { ...base, subKey: "pixelpassgames", name: ANCHOR.pixelpassgames, amountMinor: 1499, interval: "monthly", lastChargeDate: A, cancelledAt: at(addDays(A, 10)), channel: "website", confirmationNumber: "PP-20481", billedBy: "direct", source: "sample",
         evidence: [{ role: "confirmation", type: "text", text: "Your PixelPass Games membership was cancelled. Confirmation PP-20481." }, policy, line] }, { now });
       made.push(pp.caseId);
       const hit = sub("pixelpassgames")?.charges.find((c) => c.date === X);
       if (hit) await addCharges(store, pp.caseId, { date: X, amountMinor: hit.amountMinor, currency: "USD", txnId: hit.id, source: "statement" }, { now });
-      made.push((await recordCancellation(store, { ...base, subKey: "focusflowapp", name: ANCHOR.focusflowapp, amountMinor: 899, interval: "monthly", lastChargeDate: B, cancelledAt: at(addDays(B, 14)), channel: "phone", noConfirmation: true, billedBy: "direct", source: "sample", evidence: [] }, { now })).caseId);
-      made.push((await recordCancellation(store, { ...base, subKey: "safenetvpn", name: ANCHOR.safenetvpn, amountMinor: 499, interval: "monthly", lastChargeDate: S, cancelledAt: at(addDays(L, -2)), channel: "app", billedBy: BILLED_BY[2], source: "sample", evidence: [conf] }, { now })).caseId);
+      }
+      if (needFF) made.push((await recordCancellation(store, { ...base, subKey: "focusflowapp", name: ANCHOR.focusflowapp, amountMinor: 899, interval: "monthly", lastChargeDate: B, cancelledAt: at(addDays(B, 14)), channel: "phone", noConfirmation: true, billedBy: "direct", source: "sample", evidence: [] }, { now })).caseId);
+      if (needSV) made.push((await recordCancellation(store, { ...base, subKey: "safenetvpn", name: ANCHOR.safenetvpn, amountMinor: 499, interval: "monthly", lastChargeDate: S, cancelledAt: at(addDays(L, -2)), channel: "app", billedBy: BILLED_BY[2], source: "sample", evidence: [conf] }, { now })).caseId);
     } catch (e) {
       for (const id of made) { try { await deleteCase(store, id); } catch { /* geri alma en iyi cabayla */ } }
       if (committed) for (const sha of stored) { try { await proofStore.remove(sha); } catch { /* yetim supurme alir */ } }
+      try { await store.setExtra({ rrSampleJob: null }); } catch { /* sonraki acilis yeniden dener */ }
       throw e;
     }
+    await store.setExtra({ rrSampleJob: null });
     return { added: made.length };
   };
   running = (running ?? Promise.resolve()).then(run, run); // kilit: es zamanli iki cagri sirayla calisir, ikincisi "zaten var" der
@@ -91,6 +107,7 @@ export function loadRrSample(store, todayIso, { proofStore }) {
  *  alinabilir (Undo); baytlar Geri al suresi bitince / sonraki acilista yetim supurmesiyle gider (karar 14f). proofStore yalniz uyumluluk icin. */
 export async function removeRrSample(store, { proofStore } = {}) {
   void proofStore;
+  if (await rrSamplePending(store)) await store.setExtra({ rrSampleJob: null }); // yarim yukleme acilista tamamlanmasin
   const cases = (await store.list("rrCases")).filter((c) => c.source === "sample");
   if (!cases.length) return { removed: 0 };
   const ids = new Set(cases.map((c) => c.id));

@@ -1,6 +1,7 @@
 // Dosya ekrani (#/case/<id>; prototip 04 + 05): iptal sonrasi cekim uyari paneli, altin cerceveli ozet (bilgi kutulari + butunluk),
 // "Your proof so far", kontrol gunu, gorsel zaman cizelgesi (dugumler + kisa parmak izi), kanitlar, cekimler, eylemler, notlar.
 import { h, btn } from "../../../core/ui.js";
+import { dayInZone } from "../../../core/dates.js";
 import { icon } from "../../../core/icons.js";
 import { downloadText } from "../../../core/files.js";
 import { LANG_NAMES } from "../../../core/i18n.js";
@@ -138,7 +139,7 @@ export async function mountCase(ctx, root, { today, param }) {
     const has = evidenceLive.filter((r) => r.role === role);
     const warn = role === "confirmation" && !has.length && canc?.noConfirmation;
     const st = has.length ? ["ok", "circle-check"] : warn ? ["warn", "circle-alert"] : ["no", "circle-dashed"];
-    const small = has.length ? t("rr.proof.addedOn", { date: md(String(has[has.length - 1].recordedAt).slice(0, 10)) }) : warn ? t("rr.record.noConfirmation") : t("rr.proof.notAdded");
+    const small = has.length ? t("rr.proof.addedOn", { date: md(dayInZone(has[has.length - 1].recordedAt, has[has.length - 1].tz)) }) : warn ? t("rr.record.noConfirmation") : t("rr.proof.notAdded");
     return h("li", { "data-role": role }, h("span", { class: `rr-st rr-st-${st[0]}`, "aria-hidden": "true" }, icon(st[1])),
       h("div", {}, h("b", { text: t(ROLE_TITLE[role]) }), h("small", { text: small })),
       has.length ? h("span") : btn({ label: t("rr.proof.add"), cls: "sm rr-sec rr-btn", attrs: { "data-add-role": role }, onClick: () => openProofDialog(ctx, rr, c, { role }) }));
@@ -177,13 +178,13 @@ export async function mountCase(ctx, root, { today, param }) {
     const v = voids.get(r.seq);
     const base = { seq: r.seq, kind: r.kind, hash: r.hash, voided: Boolean(v) };
     if (r.kind === "cancellation") tl.push({ ...base, date: cancelLocalDay(r.cancelledAt, r.tz), node: ["ok", "shield-check"], d: stamp(r.cancelledAt, r.tz), title: `${t("rr.tl.cancelled")} · ${t(`rr.channel.${r.channel}`)}`, text: r.confirmationNumber ? `${t("rr.record.confirmation")}${t("punct.colon")}${r.confirmationNumber}` : r.noConfirmation ? t("rr.record.noConfirmation") : "" });
-    else if (r.kind === "evidence") tl.push({ ...base, date: String(r.recordedAt).slice(0, 10), node: ["ok", r.type === "image" ? "image" : r.type === "pdf" ? "file-text" : "paperclip"], d: stamp(r.recordedAt, r.tz), title: `${t("rr.tl.proofAdded")} · ${t(`rr.proof.role.${r.role}`)}`, text: [t(`rr.proof.type.${r.type}`), r.fileName].filter(Boolean).join(" · "), void: v });
+    else if (r.kind === "evidence") tl.push({ ...base, date: dayInZone(r.recordedAt, r.tz), node: ["ok", r.type === "image" ? "image" : r.type === "pdf" ? "file-text" : "paperclip"], d: stamp(r.recordedAt, r.tz), title: `${t("rr.tl.proofAdded")} · ${t(`rr.proof.role.${r.role}`)}`, text: [t(`rr.proof.type.${r.type}`), r.fileName].filter(Boolean).join(" · "), void: v });
     else if (r.kind === "charge" || r.kind === "refund") {
       const ch = c.charges.find((x) => x.seq === r.seq);
       const cls = ch?.cls ?? "before";
       const alert = r.kind === "charge" && cls === "unexpected";
       tl.push({ ...base, date: r.date, node: [alert ? "alert" : "", alert ? "shield-alert" : "receipt"], alert, d: day(r.date), title: `${r.kind === "refund" ? t("rr.tl.refund") : t(`rr.class.${CLS_KEY[cls]}`)} · ${fmt(r.amountMinor, r.currency)}`, text: [r.descriptor, r.source === "statement" ? t("rr.charge.fromStatement") : null].filter(Boolean).join(" · ") });
-    } else if (r.kind === "void") tl.push({ ...base, date: String(r.recordedAt).slice(0, 10), node: ["muted", "circle-dashed"], d: stamp(r.recordedAt, r.tz), title: t("rr.tl.voided"), text: r.reason ?? "" });
+    } else if (r.kind === "void") tl.push({ ...base, date: dayInZone(r.recordedAt, r.tz), node: ["muted", "circle-dashed"], d: stamp(r.recordedAt, r.tz), title: t("rr.tl.voided"), text: r.reason ?? "" });
   }
   if (c.firstNoCharge) tl.push({ date: c.firstNoCharge, seq: 0, kind: "firstNoCharge", node: ["watch", "hourglass"], pending: true, d: day(c.firstNoCharge), title: t("rr.record.firstNoCharge") });
   if (c.checkDate) tl.push({ date: c.checkDate, seq: 0, kind: "checkDay", node: ["due", "calendar-check"], d: day(c.checkDate), title: t("rr.tl.checkDay") });
@@ -202,11 +203,11 @@ export async function mountCase(ctx, root, { today, param }) {
   // ---- Kanitlar ----
   const proofs = h("ul", { class: "rr-proofs", id: "rr-proofs" }, [...evidenceAll].reverse().map((r) => {
     const v = voids.get(r.seq);
-    const added = day(String(r.recordedAt).slice(0, 10));
+    const added = day(dayInZone(r.recordedAt, r.tz));
     const alt = t("rr.proof.alt", { role: t(`rr.proof.role.${r.role}`), name: r.fileName || t(`rr.proof.type.${r.type}`), date: added });
     return h("li", { "data-seq": String(r.seq), class: v ? "voided" : "", "data-voided": v ? "1" : undefined },
       thumb(ctx, r, alt, () => openPreviewDialog(ctx, rr, c, r)),
-      h("div", { class: "rr-proof-main" }, h("b", { text: t(PROOF_TITLE[r.role] ?? "rr.proof.role.other") }), h("small", { text: [r.fileName, t(`rr.proof.type.${r.type}`), t("rr.proof.addedOn", { date: md(String(r.recordedAt).slice(0, 10)) })].filter(Boolean).join(" · ") }),
+      h("div", { class: "rr-proof-main" }, h("b", { text: t(PROOF_TITLE[r.role] ?? "rr.proof.role.other") }), h("small", { text: [r.fileName, t(`rr.proof.type.${r.type}`), t("rr.proof.addedOn", { date: md(dayInZone(r.recordedAt, r.tz)) })].filter(Boolean).join(" · ") }),
         r.type === "text" ? h("details", { class: "rr-textbox" }, h("summary", { text: t("rr.proof.type.text") }), h("p", { class: "rr-text", text: r.text })) : null,
         r.type === "image" && r.mime === "image/heic" ? h("p", { class: "field-hint", text: t("rr.proof.cannotPreview") }) : null,
         r.storedSha256 ? missingMark(ctx, r.storedSha256) : null,

@@ -1,6 +1,7 @@
 // Itiraz dosyasi ekrani (#/dispute/<id>; prototip 06): "Before you build" kontrol listesi, itiraz edilecek cekimler, mektup (tur, dil, ad),
 // sayfa goruntusu onizlemesi (olceklenir), PDF / paylasim / kopyala / .txt.
 import { h, btn, field } from "../../../core/ui.js";
+import { dayInZone } from "../../../core/dates.js";
 import { icon } from "../../../core/icons.js";
 import { createI18n, loadMessages, LANGS, LANG_NAMES, LANG_DEFAULTS } from "../../../core/i18n.js";
 import { deliverPdf } from "../../../core/print.js";
@@ -46,7 +47,7 @@ export async function mountDispute(ctx, root, { today, param }) {
     const last = has[has.length - 1];
     return h("li", { "data-role": role }, h("span", { class: `rr-st rr-st-${has.length ? "ok" : "no"}`, "aria-hidden": "true" }, icon(has.length ? "circle-check" : "circle-dashed")),
       h("div", {}, h("b", { text: t(ROLE_TITLE[role]) }),
-        h("small", { text: has.length ? t("rr.proof.addedOn", { date: md(String(last.recordedAt).slice(0, 10)) }) : t("rr.proof.notAdded") }),
+        h("small", { text: has.length ? t("rr.proof.addedOn", { date: md(dayInZone(last.recordedAt, last.tz)) }) : t("rr.proof.notAdded") }),
         has.map((r) => h("div", { class: "rr-fprints", "data-seq": String(r.seq) },
           r.originalSha256 ? fp(r.originalSha256, { full: true, tip: `${t("rr.proof.fpChosen")}${t("punct.colon")}${r.originalSha256}` }) : null,
           r.storedSha256 ? fp(r.storedSha256, { full: true, tip: `${t("rr.proof.fpStored")}${t("punct.colon")}${r.storedSha256}` }) : null))),
