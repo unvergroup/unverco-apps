@@ -16,12 +16,13 @@ export class BackupError extends Error {
   constructor(code, message) {
     super(message);
     this.name = "BackupError";
-    this.code = code; // invalid_file | wrong_app | newer_schema | checksum | too_large | too_many | demo_limit
+    this.code = code; // invalid_file | wrong_app | newer_schema | checksum | too_large | too_many | demo_limit | chain | files | export_too_large
   }
 }
 
 // Geri yuklemede sinirlar (hizmet reddini onler): dosya boyutu ve koleksiyon basina kayit.
-export const MAX_BACKUP_BYTES = 10 * 1024 * 1024;
+// 64 MB: 40 MB kanit dosyasi x 4/3 (base64) + kayitlar (Refund Ready, spec §7.6).
+export const MAX_BACKUP_BYTES = 64 * 1024 * 1024;
 // Ust sinir tek kaynaktan (RECORD_LIMITS): uygulamanin alabildigi her yedek geri yuklenebilir (alma / geri yukleme simetrik).
 export const MAX_RECORDS_PER_COLLECTION = Math.max(...Object.values(RECORD_LIMITS));
 
@@ -66,24 +67,52 @@ export function checksum(data) {
   return h.toString(16).padStart(8, "0");
 }
 
-// Toplam uygulama kimligini, sema surumunu ve veriyi kapsar.
-export const backupChecksum = ({ app, schemaVersion, data, currency, lang }) =>
-  checksum({ app, schemaVersion, data, ...(currency !== undefined ? { currency } : {}), ...(lang !== undefined ? { lang } : {}) });
+// Toplam uygulama kimligini, sema surumunu ve veriyi kapsar. missingFiles (karar 14f) varsa o da kapsanir: elle silinirse / eklenirse yakalanir.
+export const backupChecksum = ({ app, schemaVersion, data, currency, lang, missingFiles }) =>
+  checksum({ app, schemaVersion, data, ...(currency !== undefined ? { currency } : {}), ...(lang !== undefined ? { lang } : {}), ...(missingFiles !== undefined ? { missingFiles } : {}) });
 
-export function createBackup({ appId = APP_ID, schemaVersion, data, currency, lang, now = () => new Date().toISOString() }) {
+export function createBackup({ appId = APP_ID, schemaVersion, data, currency, lang, missingFiles, now = () => new Date().toISOString() }) {
   const clean = JSON.parse(JSON.stringify(data));
+  const miss = missingFiles && missingFiles.length ? [...missingFiles] : undefined;
   return {
     app: appId, schemaVersion, exportedAt: now(),
-    ...(currency !== undefined ? { currency } : {}), ...(lang !== undefined ? { lang } : {}),
-    checksum: backupChecksum({ app: appId, schemaVersion, data: clean, currency, lang }), data: clean,
+    ...(currency !== undefined ? { currency } : {}), ...(lang !== undefined ? { lang } : {}), ...(miss ? { missingFiles: miss } : {}),
+    checksum: backupChecksum({ app: appId, schemaVersion, data: clean, currency, lang, missingFiles: miss }), data: clean,
   };
 }
 
+// Kanit dosyalari (Refund Ready): ust duzey `files` alani { "<storedSha256>": { mime, b64 } }. backupChecksum'in DISINDADIR; her dosyanin butunlugu
+// kendi SHA-256'siyla dogrulanir (verifyBackupFiles). bayt <-> base64 (parca parca: buyuk dosyada yigin tasmaz).
+export function bytesToB64(bytes) { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s); }
+export function b64ToBytes(b64) { const bin = atob(b64); const out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
+const asNow = (now) => (typeof now === "string" ? () => now : now);
+
 // currency / lang: yedegi alan cihazin ayarlari. Tutarlar o para birimindedir; yedekle birlikte tasinir.
-export async function exportBackupText(store, { appId = APP_ID, now, currency, lang } = {}) {
+// Kayitlarin (rrChain) atif yaptigi kanit dosyalari `files` alanina eklenir. Depoda OLMAYAN (ya da dosya deposu olmayan cihazda) atifli dosya
+// sessizce atlanmaz: `missingFiles` listesine yazilir (karar 14f); cagiran kullaniciyi uyarir. Boyut maxBytes'i (MAX_BACKUP_BYTES) asarsa
+// yedek URETILMEZ: BackupError("export_too_large") (karar 14h; uygulama kendi alamayacagi yedegi vermez).
+// -> { text, bytes, missingFiles }
+export async function exportBackup(store, { appId = APP_ID, now, currency, lang, proofStore, maxBytes = MAX_BACKUP_BYTES } = {}) {
   const data = await store.exportAll();
-  return JSON.stringify(createBackup({ appId, schemaVersion: store.schemaVersion, data, currency, lang, now }));
+  const files = {}, missing = new Set();
+  for (const r of data.rrChain ?? []) {
+    const sha = r.storedSha256;
+    if (!sha || files[sha] || missing.has(sha)) continue;
+    const f = proofStore ? await proofStore.get(sha) : null;
+    if (f) files[sha] = { mime: f.mime, b64: bytesToB64(f.bytes) };
+    else missing.add(sha);
+  }
+  const missingFiles = [...missing].sort();
+  const backup = createBackup({ appId, schemaVersion: store.schemaVersion, data, currency, lang, missingFiles, now: asNow(now) });
+  if (Object.keys(files).length) backup.files = files;
+  const text = JSON.stringify(backup);
+  const bytes = byteLength(text);
+  if (bytes > maxBytes) throw new BackupError("export_too_large", "This backup would be larger than the app can restore.");
+  return { text, bytes, missingFiles };
 }
+export async function exportBackupText(store, opts = {}) { return (await exportBackup(store, { maxBytes: Infinity, ...opts })).text; }
+/** Yedegin indirmeden ONCE gosterilecek boyutu (bayt; dosyalar dahil). */
+export async function backupSizeBytes(store, opts = {}) { return (await exportBackup(store, { ...opts, maxBytes: Infinity })).bytes; }
 
 // Dosya adi: "unverco-subscription-finder-backup-2026-11-27.json" (uygulama kimligi appId'den).
 export function backupFileName(appId = APP_ID, date = new Date(), suffix = "backup") {
@@ -94,7 +123,7 @@ export function backupFileName(appId = APP_ID, date = new Date(), suffix = "back
 export function parseBackup(text, { appId, schemaVersion }) {
   // Boyut once: metin uzunlugu bayttan kucuk olamaz; sinira yakinsa gercek bayt sayilir (dosya zaten okunmadan da elenir: files.js).
   if (typeof text === "string" && (text.length > MAX_BACKUP_BYTES || (text.length * 3 > MAX_BACKUP_BYTES && new TextEncoder().encode(text).length > MAX_BACKUP_BYTES))) {
-    throw new BackupError("too_large", "This backup file is too large (over 10 MB).");
+    throw new BackupError("too_large", "This backup file is too large (over 64 MB).");
   }
   let obj;
   try {
@@ -147,7 +176,11 @@ export function parseBackup(text, { appId, schemaVersion }) {
   } catch {
     throw new BackupError("invalid_file", "This file is not a valid backup. A collection name or a record is not valid.");
   }
-  return { data: obj.data, schemaVersion: obj.schemaVersion, exportedAt: obj.exportedAt, currency: obj.currency ?? null, lang: obj.lang ?? null };
+  const missingFiles = obj.missingFiles === undefined ? [] : obj.missingFiles;
+  if (!Array.isArray(missingFiles) || missingFiles.length > MAX_RECORDS_PER_COLLECTION || !missingFiles.every((x) => typeof x === "string" && /^[0-9a-f]{64}$/.test(x)) || new Set(missingFiles).size !== missingFiles.length) {
+    throw new BackupError("invalid_file", "This file is not a valid backup. Its list of missing files is not valid.");
+  }
+  return { data: obj.data, schemaVersion: obj.schemaVersion, exportedAt: obj.exportedAt, currency: obj.currency ?? null, lang: obj.lang ?? null, missingFiles, files: obj.files && typeof obj.files === "object" && !Array.isArray(obj.files) ? obj.files : {} };
 }
 
 // Dosyayi dogrular ve HICBIR sey yazmadan hazirlar: bilinen koleksiyonlar + modul semalari (prepare), demo siniri (limitFor).

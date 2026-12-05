@@ -4,6 +4,8 @@ import { icon } from "../../../core/icons.js";
 import { formatMinorPlain, parseMoneyLoose } from "../../../core/money.js";
 
 export const md = (ctx, iso) => (iso ? ctx.i18n.formatDate(iso, { month: "short", day: "numeric" }) : "");
+// AS8 B7: yillik aboneligin "Last Oct 24 · Next Oct 24" satiri belirsizdi. Yillikta ya da baska yilda olan tarihte yil yazilir.
+export const mdSmart = (ctx, iso, interval) => (!iso ? "" : interval === "yearly" || iso.slice(0, 4) !== ctx.today().slice(0, 4) ? ctx.i18n.formatDate(iso, { year: "numeric", month: "short", day: "numeric" }) : md(ctx, iso));
 export const wmd = (ctx, iso) => ctx.i18n.formatDate(iso, { weekday: "short", month: "short", day: "numeric" });
 export const money = (ctx, minor) => ctx.i18n.formatCurrency(minor);
 export const readMoney = (value) => parseMoneyLoose(value);

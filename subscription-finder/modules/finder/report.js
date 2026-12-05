@@ -2,11 +2,13 @@
 //   buildReportModel(state, i18n, today)  SAF: metinler ve satirlar (hesap engine.js'ten; ikinci formul yok)
 //   layoutReport(model, paper, measure, logo)  SAF: 200 dpi sayfada cizim komutlari; HER ZAMAN TEK SAYFA (fazla satir "+N more").
 // Cizim (canvas), PDF ve yazdirma core/print.js'tedir. Kagit her zaman beyaz.
+import { PALETTE } from "../../core/palette.js"; // renkler tek kaynaktan; rapor kagidi her zaman beyaz (murekkep dostu --doc-*)
 import { FAMILY, fitText, wrap } from "./share.js"; // CJK yazi tipi zinciri + Han satir kirma (kinsoku) tek kaynakta
 export const PAPERS = Object.freeze({ letter: { w: 1700, h: 2200 }, a4: { w: 1654, h: 2339 } });
 export const LIMIT_ROWS = 26;
 const M = 110;
-const INK = "#111111", MUTED = "#555555", RULE = "#c8c8c8", SOFT = "#f1f0f7", ACC = "#5b21b6", GOOD = "#04714e", WARN = "#9a3412";
+const D = PALETTE.print;
+const INK = D["--doc-ink"], MUTED = D["--doc-muted"], RULE = D["--doc-rule"], SOFT = D["--doc-tint"], ACC = D["--doc-navy"], GOOD = D["--doc-ok"], WARN = D["--doc-warn"];
 const font = (size, bold = false) => `${bold ? "700" : "400"} ${size}px ${FAMILY}`;
 
 export function buildReportModel(state, i18n, today) {
@@ -98,7 +100,7 @@ export function layoutReport(model, paper = "letter", measure, logo = null) {
 
 /** Komutlari 2B baglama cizer (tarayici). */
 export function paintReport(c2d, lay, image = null) {
-  c2d.fillStyle = "#ffffff";
+  c2d.fillStyle = D["--doc-paper"];
   c2d.fillRect(0, 0, lay.width, lay.height);
   c2d.textBaseline = "alphabetic";
   for (const op of lay.ops) {

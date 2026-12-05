@@ -5,9 +5,9 @@ export default Object.freeze({
   mode: "full",
   storagePrefix: "unverco-subscription-finder",
   fileSlug: "subscription-finder", // indirilen dosya adlarinda (CSV, yedek, PDF, kart)
-  version: "1.1.1",
-  released: "2026-12-02", // surumun yayin tarihi (dist-web/version.json "date"; ayni girdi -> ayni bayt)
-  schemaVersion: 1,
+  version: "1.2.0",
+  released: "2026-12-05", // surumun yayin tarihi (dist-web/version.json "date"; ayni girdi -> ayni bayt)
+  schemaVersion: 2,
   updateApp: "subscription-finder", // version.json "app" alani
   // Telefonda ac: kisa adres (Ayarlar, Yardim ve Start here PDF'inde yazili; QR bu adresi semasiyla birlikte tasir, scripts/qr-uret.py). Yonlendirme canlida.
   shortUrl: "app.unverco.com/subscriptions",

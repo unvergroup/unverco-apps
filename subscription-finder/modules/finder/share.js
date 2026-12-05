@@ -1,5 +1,7 @@
 // Paylasilabilir kart: 1080x1350 PNG. SAF yerlesim (cizim komutlari) + canvas'a boyama. Gizlilik modu ACIKKEN satici adlari kartta YOKTUR.
 // Ayrica tuval metninin ortak araclari (rapor da kullanir): yazi tipi zinciri (CJK sistem yazi tipleri dahil), satir kirma, sigdirma.
+import { PALETTE, ROLE } from "../../core/palette.js"; // renkler tek kaynaktan (tokens.css ile ayni degerler)
+const P = PALETTE.dark; // paylasim karti her zaman koyu
 export const CARD_W = 1080, CARD_H = 1350;
 // Kural 28: Cince glifler kutu cikmasin diye sistem CJK yazi tipleri zincirde (macOS/iOS, Windows, Android/Linux). Dis yazi tipi yuklenmez.
 export const FAMILY = "-apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Noto Sans CJK SC', 'Microsoft YaHei', 'Source Han Sans SC', 'WenQuanYi Micro Hei', sans-serif";
@@ -80,8 +82,8 @@ export function layoutShareCard(model, measure, vmeasure = guessV) {
   const one = (x, y, s, size, w, maxW, color, align = "left", extra = {}) => { const r = shrink(s, size, w, maxW, Math.round(size * 0.7)); text(x, y, r.text, font(r.size, w), color, align, extra); };
   ops.push({ t: "bg" });
   // Ust seri: marka
-  ops.push({ t: "pill", x: 84, y: 84, w: 468, h: 64, r: 32, fill: "rgba(255,255,255,0.10)", stroke: "rgba(255,255,255,0.22)" });
-  one(318, 127, model.brand, 28, 700, 468 - 40, "#f3eaff", "center");
+  ops.push({ t: "pill", x: 84, y: 84, w: 468, h: 64, r: 32, fill: P["--glass-2"], stroke: P["--glass-edge"] });
+  one(318, 127, model.brand, 28, 700, 468 - 40, P["--text-1"], "center");
   // Dikey yerlesim: alttaki liste (5 satici ya da 4 grup + not) altbilginin USTUNDE biter (tr bulgusu: 5. ad altbilgiye biniyordu).
   // Once genis duzen denenir; sigmazsa sikisik duzen, o da sigmazsa buyuk rakam kuculur. Liste altbilgi cizgisinden en az 44 px yukarida.
   const nNames = model.names && model.names.length ? Math.min(5, model.names.length) : 0;
@@ -101,54 +103,54 @@ export function layoutShareCard(model, measure, vmeasure = guessV) {
   if (endOf(L, bigSize) > FOOT_TOP) { L = LAYOUTS[1]; bigSize = Math.min(bigFit, L.max); }
   while (bigSize > 120 && endOf(L, bigSize) > FOOT_TOP) bigSize -= 4;
   // Baslik
-  one(540, L.hy, model.headline, 60, 600, 912, "#d9c8ff", "center");
+  one(540, L.hy, model.headline, 60, 600, 912, P["--text-2"], "center");
   const big = { size: bigSize, text: fitText(model.big, font(bigSize, 800), 900, measure) };
-  text(540, L.hy + L.a + bigSize * 0.78, big.text, font(bigSize, 800), "#ffffff", "center", { glow: "#b07cff", grad: true });
+  text(540, L.hy + L.a + bigSize * 0.78, big.text, font(bigSize, 800), P["--text-1"], "center", { glow: P["--neon"], grad: true });
   const unitY = L.hy + L.a + bigSize * 0.78 + uGap(bigSize);
-  text(540, unitY, unitFit.text, font(unitFit.size, 600), "#d9c8ff", "center");
+  text(540, unitY, unitFit.text, font(unitFit.size, 600), P["--text-2"], "center");
   // Istatistik kutulari
   let y = unitY + L.s;
   const n = model.stats.length, gap = 24, w = Math.floor((912 - gap * (n - 1)) / n), h = L.sh;
   model.stats.forEach((s, i) => {
     const x = 84 + i * (w + gap);
-    ops.push({ t: "pill", x, y, w, h, r: 36, fill: s.good ? "rgba(61,255,168,0.14)" : "rgba(255,255,255,0.09)", stroke: s.good ? "rgba(61,255,168,0.55)" : "rgba(255,255,255,0.20)" });
+    ops.push({ t: "pill", x, y, w, h, r: 36, fill: s.good ? P[ROLE.okSoft] : P["--glass-2"], stroke: s.good ? P[ROLE.okEdge] : P["--glass-edge"] });
     const vs = shrink(s.value, 64, 800, w - 36, 28);
-    text(x + w / 2, y + 88 - (190 - h) / 2, vs.text, font(vs.size, 800), s.good ? "#8dffd8" : "#ffffff", "center");
+    text(x + w / 2, y + 88 - (190 - h) / 2, vs.text, font(vs.size, 800), s.good ? P[ROLE.ok] : P["--text-1"], "center");
     const lf = font(26, 600);
     const lines = wrap(s.label, lf, w - 30, measure);
     const shown = lines.slice(0, 2);
     if (lines.length > 2) shown[1] = fitText(`${shown[1]}${/\s$/.test(shown[1]) ? "" : " "}${lines.slice(2).join(" ")}`, lf, w - 30, measure);
-    shown.forEach((ln, k) => text(x + w / 2, y + 132 - (190 - h) / 2 + k * 30, fitText(ln, lf, w - 30, measure), lf, "#cdbcf5", "center"));
+    shown.forEach((ln, k) => text(x + w / 2, y + 132 - (190 - h) / 2 + k * 30, fitText(ln, lf, w - 30, measure), lf, P["--text-2"], "center"));
   });
   y += h + L.l;
   // Satici listesi (yalniz gizlilik KAPALIyken) ya da gizlilik notu
   const rowText = (ry, label, amount) => {
     const af = font(34, 700), lf = font(34, 600);
     const amt = fitText(amount, af, 360, measure);
-    text(960, ry + 38, amt, af, "#e9ddff", "right");
-    text(168, ry + 38, fitText(label, lf, Math.min(560, 960 - 168 - measure(amt, af) - 24), measure), lf, "#ffffff");
+    text(960, ry + 38, amt, af, P["--text-1"], "right");
+    text(168, ry + 38, fitText(label, lf, Math.min(560, 960 - 168 - measure(amt, af) - 24), measure), lf, P["--text-1"]);
   };
   if (model.names && model.names.length) {
     model.names.slice(0, 5).forEach((r, i) => {
       const ry = y + i * 74;
-      ops.push({ t: "circle", x: 120, y: ry + 28, r: 26, fill: "rgba(176,124,255,0.35)" });
-      text(120, ry + 38, (Array.from(r.name)[0] || "?").toUpperCase(), font(30, 800), "#ffffff", "center");
+      ops.push({ t: "circle", x: 120, y: ry + 28, r: 26, fill: P["--cyan-edge"] });
+      text(120, ry + 38, (Array.from(r.name)[0] || "?").toUpperCase(), font(30, 800), P["--text-1"], "center");
       rowText(ry, r.name, r.amount);
     });
   } else {
     const gs = (model.groups || []).slice(0, 4);
     gs.forEach((g, i) => {
       const ry = y + i * 66;
-      ops.push({ t: "circle", x: 120, y: ry + 28, r: 26, fill: "rgba(176,124,255,0.35)" });
-      text(120, ry + 38, String(g.count), font(28, 800), "#ffffff", "center");
+      ops.push({ t: "circle", x: 120, y: ry + 28, r: 26, fill: P["--cyan-edge"] });
+      text(120, ry + 38, String(g.count), font(28, 800), P["--text-1"], "center");
       rowText(ry, g.label, g.amount);
     });
     if (model.hiddenNote && gs.length <= 3) {
       const nf = font(28, 500);
-      wrap(model.hiddenNote, nf, 912, measure).slice(0, 2).forEach((ln, k) => text(540, y + gs.length * 66 + 44 + k * 36, fitText(ln, nf, 912, measure), nf, "#b9a6e6", "center"));
+      wrap(model.hiddenNote, nf, 912, measure).slice(0, 2).forEach((ln, k) => text(540, y + gs.length * 66 + 44 + k * 36, fitText(ln, nf, 912, measure), nf, P["--text-3"], "center"));
     }
   }
-  one(540, CARD_H - 76, model.footer, 28, 600, 912, "#bba8ec", "center");
+  one(540, CARD_H - 76, model.footer, 28, 600, 912, P["--text-3"], "center");
   return { width: CARD_W, height: CARD_H, ops };
 }
 
@@ -157,10 +159,10 @@ export function paintShareCard(c, lay) {
   for (const op of lay.ops) {
     if (op.t === "bg") {
       const g = c.createLinearGradient(0, 0, lay.width, lay.height);
-      g.addColorStop(0, "#0a0620"); g.addColorStop(0.55, "#2a0f66"); g.addColorStop(1, "#7a1fb0");
+      g.addColorStop(0, P["--bg-0"]); g.addColorStop(0.55, P["--bg-1"]); g.addColorStop(1, P["--bg-2"]);
       c.fillStyle = g; c.fillRect(0, 0, lay.width, lay.height);
-      for (const [x, y, r, col] of [[900, 180, 520, "rgba(196,80,255,0.35)"], [120, 1200, 560, "rgba(0,200,255,0.20)"], [540, 620, 600, "rgba(176,124,255,0.20)"]]) {
-        const rg = c.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, col); rg.addColorStop(1, "rgba(0,0,0,0)");
+      for (const [x, y, r, col] of [[900, 180, 520, P["--glow-gold"]], [120, 1200, 560, P["--glow-teal"]], [540, 620, 600, P[ROLE.glowOk]]]) {
+        const rg = c.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, col); rg.addColorStop(1, "transparent");
         c.fillStyle = rg; c.fillRect(0, 0, lay.width, lay.height);
       }
     } else if (op.t === "pill") {
