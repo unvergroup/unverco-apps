@@ -1663,6 +1663,86 @@
       "offline": {
         "ready": "#panel > *"
       }
+    },
+    {
+      "id": "rf",
+      "name": "ResellFlow",
+      "dir": "resellflow",
+      "version_regex": "VERSION\\s*=\\s*\"([^\"]+)\"",
+      "version_file": "sw.js",
+      "main": "#panel",
+      "journey": [
+        {
+          "label": "Ana ekran",
+          "wait": "#panel",
+          "sleep": 800,
+          "check": true,
+          "shot": "01-ana"
+        },
+        {
+          "label": "Ekran #nav-dashboard",
+          "click": "#nav-dashboard",
+          "sleep": 800,
+          "check": true,
+          "shot": "02-nav-dashboard"
+        },
+        {
+          "label": "Ekran #nav-inventory",
+          "click": "#nav-inventory",
+          "sleep": 800,
+          "check": true,
+          "shot": "03-nav-inventory"
+        },
+        {
+          "label": "Ekran #nav-entries",
+          "click": "#nav-entries",
+          "sleep": 800,
+          "check": true,
+          "shot": "04-nav-entries"
+        },
+        {
+          "label": "Ekran #nav-reports",
+          "click": "#nav-reports",
+          "sleep": 800,
+          "check": true,
+          "shot": "05-nav-reports"
+        },
+        {
+          "label": "Ekran #nav-settings",
+          "click": "#nav-settings",
+          "sleep": 800,
+          "check": true,
+          "shot": "06-nav-settings"
+        },
+        {
+          "label": "Ana ekrana don",
+          "click": "#nav-dashboard",
+          "wait": "#panel"
+        }
+      ],
+      "persistence": {
+        "label": "Dili Ispanyolca yap, sayfayi yenile",
+        "steps": [
+          {
+            "wait": "#lang-select"
+          },
+          {
+            "select": [
+              "#lang-select",
+              "es"
+            ]
+          },
+          {
+            "sleep": 900
+          }
+        ],
+        "probe": "#main-nav",
+        "ready": "#panel"
+      },
+      "offline": {
+        "ready": "#panel"
+      },
+      "_profil": "duman testi: tum gezinme ekranlari (stok dahil) + dil kaliciligi (7 Ara 2026)"
     }
   ]
 }
