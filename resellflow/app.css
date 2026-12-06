@@ -471,9 +471,9 @@ h3 { letter-spacing: -.012em; }
 .sum-strip dd { margin: 0; font-weight: 700; font-size: 1.125rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 /* ---------- ResellFlow: pano paneli, stok satiri, platform kesintileri ---------- */
 .rd-panel { gap: var(--space-4); }
-.rd-head { justify-content: space-between; align-items: end; flex-wrap: wrap; gap: var(--space-3); }
+.rd-head { flex-direction: column; align-items: stretch; gap: var(--space-2); } /* baslik ustte, donem secici altta: her dilde ayni hiza */
 .rd-head h3 { margin: 0; }
-.rd-head .field { margin: 0; min-inline-size: 11rem; }
+.rd-head > .field { flex: none; margin: 0; max-inline-size: 22rem; }
 .rd-hero { border-radius: var(--r-l); padding: var(--space-4) var(--space-5); border: 1px solid var(--border-strong);
   background: linear-gradient(135deg, var(--primary-tint), transparent 70%), var(--surface-2); }
 .rd-hero p { margin: 0; }
