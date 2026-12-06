@@ -1,7 +1,7 @@
 // 简体中文。每个语言文件都包含与 en.js 完全相同的键和 {占位符}。称呼：你。术语：terim-listesi.md。
 export default {
   "app.title": "UNVERCO",
-  "app.subtitle": "收支记账",
+  "app.subtitle": "ResellFlow",
   "nav.dashboard": "概览",
   "nav.entries": "支出和其他收入",
   "nav.mileage": "里程",
@@ -422,13 +422,13 @@ export default {
   "storage.error": "你的浏览器阻止了存储，因此无法保存任何内容。请在浏览器设置中允许站点数据，或退出无痕浏览，然后刷新页面。",
   "storage.corrupt": "部分已保存的数据无法读取，已被单独放置，应用在没有这些数据的情况下启动。",
 
-  "pwa.install": "安装收支记账",
+  "pwa.install": "安装 ResellFlow",
   "pwa.installIos": "要安装到 iPhone 或 iPad，请点按“分享”，然后选择“添加到主屏幕”。",
   "pwa.updateAvailable": "应用的新版本已就绪。",
   "pwa.refresh": "刷新",
   "pwa.dismiss": "关闭",
   "print.error": "无法开始打印。请再试一次。",
-  "print.brandMark": "由 UNVERCO 收支记账制作",
+  "print.brandMark": "由 UNVERCO ResellFlow 制作",
 
   // Surum 1.1.0: guncelleme, telefon (QR), Yardim, noktalama
   "upd.check": "检查更新",

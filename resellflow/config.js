@@ -5,7 +5,7 @@ export default Object.freeze({
   demoLimits: Object.freeze({}),
   storagePrefix: "unvercorf",
   fileSlug: "resellflow", // indirilen dosya adlarinda kullanilir (CSV, yedek, PDF); appId ic kimliktir
-  version: "1.0.0",
+  version: "1.0.1",
   released: "2026-12-07", // surumun yayin tarihi (dist-web/version.json "date"; ayni girdi -> ayni bayt)
   schemaVersion: 1,
   preview: false,

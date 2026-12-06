@@ -1,7 +1,7 @@
 // Türkçe. Her dil dosyası en.js ile aynı anahtarları ve {yer tutucuları} taşır. Hitap: "sen". Terimler: terim-listesi.md.
 export default {
   "app.title": "UNVERCO",
-  "app.subtitle": "Gelir Gider Takibi",
+  "app.subtitle": "ResellFlow",
   "nav.dashboard": "Pano",
   "nav.entries": "Giderler ve diğer gelirler",
   "nav.mileage": "Kilometre",
@@ -422,13 +422,13 @@ export default {
   "storage.error": "Tarayıcın depolamayı engelliyor, bu yüzden hiçbir şey kaydedilemiyor. Tarayıcı ayarlarında site verilerine izin ver ya da gizli gezinmeden çık, sonra sayfayı yenile.",
   "storage.corrupt": "Kayıtlı verilerin bir kısmı okunamadı. Kenara ayrıldı ve uygulama onlarsız başlatıldı.",
 
-  "pwa.install": "Gelir Gider Takibi'ni yükle",
+  "pwa.install": "ResellFlow'u yükle",
   "pwa.installIos": "iPhone ya da iPad'e yüklemek için Paylaş'a, sonra Ana Ekrana Ekle'ye dokun.",
   "pwa.updateAvailable": "Uygulamanın yeni bir sürümü hazır.",
   "pwa.refresh": "Yenile",
   "pwa.dismiss": "Kapat",
   "print.error": "Yazdırma başlatılamadı. Lütfen yeniden dene.",
-  "print.brandMark": "UNVERCO Gelir Gider Takibi ile hazırlandı",
+  "print.brandMark": "UNVERCO ResellFlow ile hazırlandı",
 
   // Surum 1.1.0: guncelleme, telefon (QR), Yardim, noktalama
   "upd.check": "Güncellemeleri denetle",

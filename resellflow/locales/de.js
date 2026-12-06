@@ -1,7 +1,7 @@
 // Deutsch (KI-gestützte Übersetzung). Gleiche Schlüssel und {Platzhalter} wie en.js.
 export default {
   "app.title": "UNVERCO",
-  "app.subtitle": "Einnahmen & Ausgaben",
+  "app.subtitle": "ResellFlow",
   "nav.dashboard": "Übersicht",
   "nav.entries": "Ausgaben & sonstige Einnahmen",
   "nav.mileage": "Fahrtenbuch",
@@ -422,13 +422,13 @@ export default {
   "storage.error": "Dein Browser blockiert den Speicher, daher kann nichts gespeichert werden. Erlaube Websitedaten oder verlasse den privaten Modus und lade neu.",
   "storage.corrupt": "Einige gespeicherte Daten konnten nicht gelesen werden. Sie wurden beiseitegelegt; die App startete ohne sie.",
 
-  "pwa.install": "Einnahmen & Ausgaben installieren",
+  "pwa.install": "Installieren: ResellFlow",
   "pwa.installIos": "Zum Installieren auf iPhone oder iPad tippe auf Teilen und dann auf Zum Home-Bildschirm.",
   "pwa.updateAvailable": "Eine neue Version der App ist bereit.",
   "pwa.refresh": "Aktualisieren",
   "pwa.dismiss": "Schließen",
   "print.error": "Der Druck konnte nicht gestartet werden. Bitte erneut versuchen.",
-  "print.brandMark": "Erstellt mit UNVERCO Einnahmen & Ausgaben",
+  "print.brandMark": "Erstellt mit UNVERCO ResellFlow",
 
   // Surum 1.1.0: guncelleme, telefon (QR), Yardim, noktalama
   "upd.check": "Nach Updates suchen",
