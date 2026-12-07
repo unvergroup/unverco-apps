@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Aw1NNiRohF1/czhfM9YKElU7NiY6kRc6+mHfSFk6qRI='; style-src 'sha256-+ZsWO6GArZfFKNbIK7xrPliSj08UGS6QCxhzy2wKdbs='; font-src data:; img-src 'self' data: blob:; connect-src https://unvergroup.github.io/unverco-apps/autolog/version.json; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9KYBdZxaydewP21iDallb+7kiZ4aQ3Djv5XjhuZr/dg='; style-src 'sha256-L9xCw7Brj/9i2+MMSrySF/g9bZivltF/XFwNNdFamD4='; font-src data:; img-src 'self' data: blob:; connect-src https://unvergroup.github.io/unverco-apps/autolog/version.json; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1a5c3a">
   <meta name="color-scheme" content="light dark">
@@ -93,7 +93,7 @@ img { max-inline-size: 100%; }
 .header-actions { display: flex; gap: var(--space-2); }
 .app-header .btn { padding-inline: var(--space-3); font-weight: 550; background: transparent; border-color: transparent; box-shadow: none; }
 .app-header .btn:hover:not(:disabled) { background-color: var(--surface-2); border-color: var(--border); }
-#app-title-text { overflow: hidden; text-overflow: ellipsis; }
+#app-title-text { overflow: hidden; text-overflow: ellipsis; padding-block: .2em; margin-block: -.2em; }
 #home-btn { border-color: var(--border); }
 .app-header .lang-select {
   appearance: none; -webkit-appearance: none; cursor: pointer; text-align: start; max-inline-size: 11rem;
@@ -3611,8 +3611,8 @@ const __default = Object.freeze({
   mode: "full",
   demoLimits: Object.freeze({}),
   storagePrefix: "autolog",
-  version: "1.1.2",
-  released: "2026-12-04",
+  version: "1.1.3",
+  released: "2026-12-07",
   schemaVersion: 1,
   preview: false,
   updateApp: "autolog",
