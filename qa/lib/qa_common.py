@@ -64,6 +64,31 @@ def app_version(app):
         return "?"
 
 
+KARARSIZ = "Kararsız (yeniden denendi)"
+
+
+def kos_yeniden_dene(kos, res, retry):
+    """Bir (profil x uygulama) kosusunu calistirir; ilk denemede KALDI cikar ve retry acik ise BIR KEZ yeniden kosar.
+    Ikinci denemede de KALDI varsa sonuc ikinci denemedir (gercek KALDI). Ikincide KALDI yoksa ilk denemenin KALDI'lari
+    gizlenmez: tek bir UYARI satiri ("Kararsız (yeniden denendi)") olarak rapora eklenir. Hata defteri 67 (7 Ara 2026):
+    Windows Firefox kosucusunda tek profillik rastgele KALDI'lar (6 Ara AutoLog NS_BINDING_ABORTED, 7 Ara Quote #home-btn).
+    kos(): satirlari res.rows'a ekleyen kosu; ilk satirdan engine/profile/app okunur. Doner: True ise yeniden denendi."""
+    n0 = len(res.rows)
+    kos()
+    ilk = res.rows[n0:]
+    if not retry or not any(r["status"] == KALDI for r in ilk):
+        return False
+    del res.rows[n0:]
+    e, p, a = ilk[0]["engine"], ilk[0]["profile"], ilk[0]["app"]
+    print(f"[YENIDEN] {e} | {p} | {a}: ilk denemede KALDI; bir kez yeniden kosuluyor", flush=True)
+    kos()
+    if not any(r["status"] == KALDI for r in res.rows[n0:]):
+        not_ = "ilk denemede KALDI, yeniden denemede GEÇTİ: " + " | ".join(
+            f"{r['check']}: {r['detail']}" for r in ilk if r["status"] == KALDI)
+        res.add(e, p, a, KARARSIZ, UYARI, not_[:1500], None, ilk[0].get("repro"))
+    return True
+
+
 class Results:
     def __init__(self, env, runner, outfile):
         self.env, self.runner, self.outfile, self.rows = env, runner, pathlib.Path(outfile), []

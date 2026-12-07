@@ -84,10 +84,14 @@ jobs:
           netsh int ipv4 set dynamicport tcp start=10000 num=55535
           netsh int ipv4 show dynamicport tcp
       - name: Denetimlerin kendi testi
-        run: python qa/selftest.py ${{ matrix.engine }} ${{ matrix.channel }}
+        run: |
+          python qa/selftest.py ${{ matrix.engine }} ${{ matrix.channel }}
+          python qa/web/test_kararsiz.py
       - name: Windows QA
         env:
           QA_STEP_MS: ${{ matrix.browser == 'firefox' && '20000' || '8000' }}
+          # Firefox kosucusunda tek profillik rastgele KALDI bir kez yeniden denenir; gecerse UYARI "Kararsız" olarak kalir (hata defteri 67)
+          QA_KALDI_RETRY: ${{ matrix.browser == 'firefox' && '1' || '0' }}
         run: python qa/web/run_web.py --engine ${{ matrix.engine }} --channel "${{ matrix.channel }}" --label ${{ matrix.browser }}-windows --runner windows-latest --apps "${{ github.event.inputs.apps }}" --out qa-out/windows-${{ matrix.browser }}
       - name: Rapor (artifact'siz, log'a tam metin)
         if: always()

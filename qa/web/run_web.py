@@ -9,6 +9,8 @@ from playwright.sync_api import sync_playwright
 import os
 # Adim bekleme siniri: Windows Firefox kosucusu yavas (ilk acilis 8 sn'yi asip urunle ilgisiz KALDI veriyordu); is akisi QA_STEP_MS ile buyutur.
 STEP_MS = int(os.environ.get("QA_STEP_MS", "8000"))
+# Tek profillik KALDI bir kez yeniden denenir (hata defteri 67); is akisi QA_KALDI_RETRY=1 ile acar. Gecerse UYARI olarak raporda kalir.
+RETRY = os.environ.get("QA_KALDI_RETRY", "0") == "1"
 
 PRINT_STUB = ("window.__printed = 0; window.print = function () { window.__printed += 1; };"
               "document.addEventListener('securitypolicyviolation', function (e) { console.error('CSP ihlali: ' + e.violatedDirective + ' engellenen=' + e.blockedURI + ' ornek=' + (e.sample || '') + ' kaynak=' + e.sourceFile + ':' + e.lineNumber); }, true);")
@@ -288,7 +290,7 @@ def main():
                 if prof.get("engines") and a.engine not in prof["engines"]:
                     continue
                 for app in apps:
-                    r.run_app(prof, app)
+                    kos_yeniden_dene(lambda: r.run_app(prof, app), res, RETRY)
             r.br.close()
     except Exception as e:
         print("ALTYAPI HATASI:", e, file=sys.stderr)
