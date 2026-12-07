@@ -2,7 +2,7 @@
 // Strateji: once onbellek; yoksa ag; yalniz ayni kaynak (origin) GET istekleri. Uygulama hicbir yere veri gondermez.
 // Onbellege tum JS / CSS dosyalari, tum dil dosyalari, manifest VE simge dosyalari girer (asagidaki PRECACHE listesi).
 const PRODUCT = "unvercorf";
-const VERSION = "1.0.1";
+const VERSION = "1.0.2";
 const CACHE = PRODUCT + "-v" + VERSION;
 const PRECACHE = [
   "./",
