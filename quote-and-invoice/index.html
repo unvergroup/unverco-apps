@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Wn1D7dqi1tD70LYMfx+dYpvy7JspCB6Wkf5ChnEPj50='; style-src 'sha256-cI0B33XtK6aWnzwHhKRxGfWgPJ1as2j2MKv/Eo64evc='; font-src data:; img-src 'self' data: blob:; connect-src https://unvergroup.github.io/unverco-apps/quote-and-invoice/version.json; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Dgxi406EYFBpPN00Pb3pd7n8In5nYad7wXiQ9mZRWBk='; style-src 'sha256-+vyY90T8izj03V2efTYUCrDHuWyUgliy5U1tpAOOGzE='; font-src data:; img-src 'self' data: blob:; connect-src https://unvergroup.github.io/unverco-apps/quote-and-invoice/version.json; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
   <meta name="robots" content="noindex, nofollow">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -585,7 +585,7 @@ input[type="date"], input[type="time"], input[type="month"], input[type="week"],
 }
 .app-header .icon-btn { inline-size: var(--tap); min-inline-size: var(--tap); padding-inline: 0; justify-content: center; }
 .icon-btn svg { flex: none; inline-size: 20px; block-size: 20px; }
-@media (max-width: 430px) { .app-header .icon-btn { inline-size: 40px; min-inline-size: 40px; padding-inline: 0; } }
+@media (max-width: 430px) { .app-header .icon-btn { inline-size: var(--tap); min-inline-size: var(--tap); min-block-size: var(--tap); padding-inline: 0; } }
 .home-help { margin: var(--space-3) 0 0; text-align: center; }
 .qa { border: 1px solid var(--border); border-radius: var(--r-l); background: var(--surface); margin-block-end: var(--space-2); }
 .qa > summary { cursor: pointer; padding: var(--space-3) var(--space-4); min-block-size: var(--tap); font-weight: 650; display: flex; align-items: center; overflow-wrap: anywhere; }
@@ -4792,8 +4792,8 @@ const __default = Object.freeze({
   mode: "full",
   demoLimits: Object.freeze({}),
   storagePrefix: "unv-wb",
-  version: "1.4.1",
-  released: "2026-12-04",
+  version: "1.4.2",
+  released: "2026-12-07",
   schemaVersion: 1,
   links: Object.freeze({
     qi: Object.freeze({ app: "quote-and-invoice", shortUrl: "app.unverco.com/quote", updateUrl: "https://unvergroup.github.io/unverco-apps/quote-and-invoice/version.json" }),

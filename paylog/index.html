@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qFqLzmhEg351aFhTyx7ZwJdNDVNHaUIRc8vJgMFGcsg='; style-src 'sha256-TTlSWVs3NkUB/jVZVee2OMS8FSAlpYnmskN/IjJBiKU='; font-src data:; img-src 'self' data: blob:; connect-src https://unvergroup.github.io/unverco-apps/paylog/version.json; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QvH2vkQKUbo+1vefPskySIP1c2nFzXEVpiEmG1l+Khg='; style-src 'sha256-92KlxeuL8v+aoQL6oa+qWhdLcfYlXZF9rrfd6PNqCTE='; font-src data:; img-src 'self' data: blob:; connect-src https://unvergroup.github.io/unverco-apps/paylog/version.json; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1a5c3a">
   <meta name="color-scheme" content="light dark">
@@ -96,7 +96,7 @@ img { max-inline-size: 100%; }
 .header-actions { display: flex; gap: var(--space-2); }
 .app-header .btn { padding-inline: var(--space-3); font-weight: 550; background: transparent; border-color: transparent; box-shadow: none; }
 .app-header .btn:hover:not(:disabled) { background-color: var(--surface-2); border-color: var(--border); }
-#app-title-text { overflow: hidden; text-overflow: ellipsis; }
+#app-title-text { overflow: hidden; text-overflow: ellipsis; padding-block: .2em; margin-block: -.2em; }
 #home-btn { border-color: var(--border); }
 .app-header .lang-select {
   appearance: none; -webkit-appearance: none; cursor: pointer; text-align: start; max-inline-size: 11rem;
@@ -3408,8 +3408,8 @@ const __default = Object.freeze({
   mode: "full",
   demoLimits: Object.freeze({}),
   storagePrefix: "paylog",
-  version: "1.1.1",
-  released: "2026-12-04",
+  version: "1.1.2",
+  released: "2026-12-07",
   schemaVersion: 1,
   updateApp: "paylog",
   shortUrl: "app.unverco.com/paylog",

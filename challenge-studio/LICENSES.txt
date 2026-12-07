@@ -1,4 +1,4 @@
-UNVERCO Challenge Studio 1.0.4
+UNVERCO Challenge Studio 1.0.5
 Copyright (c) 2026 UNVERCO. All rights reserved.
 This app is licensed for personal use by the buyer. Do not share, resell or redistribute the file.
 
