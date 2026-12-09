@@ -10,6 +10,7 @@ export default {
 
   "nav.label": "主菜单",
   "nav.settings": "设置",
+  "nav.skip": "跳到主要内容",
 
   "storage.error": "你的浏览器阻止了本地存储，应用无法保存数据。",
   "storage.volatile": "此浏览器没有保存你的名单，关闭本页后名单会丢失。离开前请先下载一份备份。",

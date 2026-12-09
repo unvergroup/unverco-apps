@@ -7,8 +7,8 @@ const config = {
   appName: "Wedding Guest List to Print",
   mode: "full",                   // "demo" | "full"
   demoLimits: Object.freeze({ guests: 12, tables: 2 }), // demo'da koleksiyon basina kayit siniri
-  version: "1.1.1",
-  released: "2026-12-04",         // surumun yayin tarihi (dist-web/version.json "date"; ayni girdi -> ayni bayt)
+  version: "1.1.2",
+  released: "2026-12-09",         // surumun yayin tarihi (dist-web/version.json "date"; ayni girdi -> ayni bayt)
   schemaVersion: 1,               // veri semasi; degisince store.js'e goc ekle
   updateApp: "wedding-guest-list", // version.json "app" alani (baska urunun dosyasi yanlislikla okunmasin)
   // Telefonda ac: kisa adres (Ayarlar, Yardim ve Start here PDF'inde yazili; QR bu adresi semasiyla birlikte tasir, scripts/qr-uret.py). Yonlendirme canlida.

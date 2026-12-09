@@ -10,6 +10,7 @@ export default {
 
   "nav.label": "Principal",
   "nav.settings": "Réglages",
+  "nav.skip": "Aller au contenu",
 
   "storage.error": "Votre navigateur a bloqué le stockage local, l'application ne peut donc pas enregistrer de données.",
   "storage.volatile": "Ce navigateur n'enregistre pas votre liste : elle sera perdue à la fermeture de cette page. Téléchargez une sauvegarde avant de partir.",
