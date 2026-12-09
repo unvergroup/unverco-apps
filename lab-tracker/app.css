@@ -79,7 +79,7 @@ body.is-welcome .mbrand { display: none; }
 .btn-small { min-height: var(--tap); padding: 0 14px; font-size: 13px; }
 .linkbtn { background: none; border: 0; padding: 0; color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer; text-decoration: none; }
 .linkbtn:hover { color: var(--acc); }
-select { height: var(--tap); } /* iOS Safari select'te min-height'i yok sayar (olculdu: 25 px): sabit yukseklik */
+select, input[type="date"], input[type="month"], input[type="time"] { height: var(--tap); } /* iOS Safari select ve tarih alaninda min-height yok sayilir (olculdu: 25-27 px): sabit yukseklik */
 button.linkbtn { display: inline-flex; align-items: center; min-height: var(--tap); min-width: var(--tap); } /* dokunma hedefi >= 44 px; gorunen metin ayni */
 
 /* ---- Panel ve izgara ---- */
