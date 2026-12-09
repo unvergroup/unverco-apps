@@ -136,6 +136,8 @@ async function main() {
     }
   };
   const renderHeader = () => {
+    const skip = document.querySelector(".skip-link");
+    if (skip) skip.textContent = ctx.i18n.t("nav.skip");
     const label = ctx.i18n.t("upd.check");
     const btn = h("button", { type: "button", class: "iconbtn", id: "top-update", "aria-label": label, title: label, on: { click: checkUpdate } }, refreshIcon());
     document.getElementById("header-actions").replaceChildren(btn);
@@ -149,7 +151,8 @@ async function main() {
     nav.replaceChildren(createTabs({ items, selected: currentId, label: ctx.i18n.t("nav.label"), onSelect: (id) => { closeAllDialogs(); ctx.clearTransient(); return show(id); } }).element);
   };
 
-  build(loadSettings(ls, settingsKey));
+  const nav0 = globalThis.navigator || {};
+  build(loadSettings(ls, settingsKey, nav0.languages && nav0.languages.length ? [...nav0.languages] : [nav0.language]));
   document.getElementById("app-title").textContent = config.appName;
   renderHeader();
 

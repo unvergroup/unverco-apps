@@ -10,6 +10,7 @@ export default {
 
   "nav.label": "Main",
   "nav.settings": "Settings",
+  "nav.skip": "Skip to content",
 
   "storage.error": "Your browser blocked local storage, so the app cannot save data.",
   "storage.volatile": "This browser is not saving your list, so it will be lost when you close this page. Download a backup before you leave.",

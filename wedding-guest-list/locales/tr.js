@@ -10,6 +10,7 @@ export default {
 
   "nav.label": "Ana menü",
   "nav.settings": "Ayarlar",
+  "nav.skip": "İçeriğe geç",
 
   "storage.error": "Tarayıcın yerel depolamayı engelledi, bu yüzden uygulama veri kaydedemiyor.",
   "storage.volatile": "Bu tarayıcı listeni kaydetmiyor, bu sayfayı kapattığında liste kaybolur. Ayrılmadan önce bir yedek indir.",

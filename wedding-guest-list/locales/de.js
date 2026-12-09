@@ -10,6 +10,7 @@ export default {
 
   "nav.label": "Hauptmenü",
   "nav.settings": "Einstellungen",
+  "nav.skip": "Zum Inhalt springen",
 
   "storage.error": "Dein Browser hat den lokalen Speicher blockiert, deshalb kann die App keine Daten speichern.",
   "storage.volatile": "Dieser Browser speichert deine Liste nicht, sie geht beim Schließen dieser Seite verloren. Lade vor dem Verlassen eine Sicherung herunter.",

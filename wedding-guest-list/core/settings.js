@@ -13,12 +13,26 @@ export function sanitizeSettings(raw) {
   };
 }
 
-export function loadSettings(storage, key) {
+// First open (no saved settings): the interface follows the browser language when it is one of the six (rule 28);
+// otherwise English (US). en-GB keeps its own entry; any zh-* uses Simplified Chinese (zh-CN).
+const BROWSER_LANG = { en: "en-US", de: "de-DE", fr: "fr-FR", es: "es-ES", zh: "zh-CN", tr: "tr-TR" };
+export function localeFromBrowser(langs) {
+  for (const raw of Array.isArray(langs) ? langs : []) {
+    const s = String(raw || "").trim().toLowerCase().replace(/_/g, "-");
+    if (s === "en-gb") return "en-GB";
+    const hit = BROWSER_LANG[s.split("-")[0]];
+    if (hit) return hit;
+  }
+  return DEFAULT_SETTINGS.locale;
+}
+
+export function loadSettings(storage, key, browserLangs) {
+  const first = () => sanitizeSettings({ locale: localeFromBrowser(browserLangs) });
   try {
     const raw = storage && storage.getItem(key);
-    return sanitizeSettings(raw ? JSON.parse(raw) : null);
+    return raw ? sanitizeSettings(JSON.parse(raw)) : first();
   } catch {
-    return sanitizeSettings(null);
+    return first();
   }
 }
 

@@ -46,7 +46,7 @@ export default {
   "bk.saved": "已保存。",
   "bk.scope.text": "本应用用于记录成本、价格和订单。它不提供食品安全、标签、许可或税务方面的建议。",
   "bk.set.backupEvery": "每隔几天提醒我备份（天）",
-  "bk.set.brandMark": "在打印件底部显示“Made with UNVERCO”",
+  "bk.set.brandMark": "在打印件底部显示“由 UNVERCO 制作”",
   "bk.set.brandMarkHint": "默认关闭，这样你的客户只会看到你的店铺。",
   "bk.set.business": "你的店铺",
   "bk.set.csv": "下载订单 CSV",
