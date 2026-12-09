@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://unvergroup.github.io/unverco-apps/lab-tracker/version.json; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050506">
+  <meta name="color-scheme" content="dark">
+  <title>Lab Results Tracker</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="core/print.css" media="print">
+</head>
+<body>
+  <a class="skip-link no-print" id="skip-link" href="#panel">Skip to content</a>
+  <div class="app" id="app">
+    <aside class="side no-print" id="side">
+      <img class="logo" src="brand/unverco-logo-altin.svg" alt="UNVERCO">
+      <div class="brand" id="brand-name">Lab Results Tracker</div>
+      <nav id="nav" aria-label="Main"></nav>
+      <div class="foot"><span id="side-privacy"></span><div class="corp" id="side-corp"></div></div>
+    </aside>
+    <div class="content">
+      <div class="bar no-print">
+        <div class="mbrand"><img class="logo" src="brand/unverco-logo-altin.svg" alt="UNVERCO"><span id="mbrand-name">Lab Results Tracker</span></div>
+        <select id="profile-select" class="profile-select" hidden></select>
+        <button type="button" class="btn btn-secondary upd" id="update-btn">Check for updates</button>
+      </div>
+      <div id="pwa-bar" class="no-print"></div>
+      <main id="panel" class="app-main" tabindex="-1"></main>
+      <p class="disclaimer no-print" id="disclaimer"></p>
+      <div id="toast-region" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+  <nav class="tabbar no-print" id="tabbar" aria-label="Main"></nav>
+  <noscript><p class="banner">This app needs JavaScript.</p></noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
