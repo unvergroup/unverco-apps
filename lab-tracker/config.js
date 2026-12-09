@@ -6,7 +6,7 @@ export default Object.freeze({
   mode: "full",                   // "demo" | "full"
   demoLimits: Object.freeze({ tests: 8 }), // demo: en fazla 8 tahlil (sonuc ve belirtec sayisi sinirsiz)
   storagePrefix: "unverco-lab-tracker",
-  version: "1.0.0",
+  version: "1.0.1",
   released: "2026-12-09",         // surumun yayin tarihi (version.json "date")
   updateApp: "lab-tracker",       // version.json "app" alani (baska urunun dosyasi yanlislikla okunmasin)
   shortUrl: "app.unverco.com/labtracker", // alicinin gordugu kisa adres (diger UNVERCO uygulamalariyla ayni kalip)
