@@ -1743,6 +1743,95 @@
         "ready": "#panel"
       },
       "_profil": "duman testi: tum gezinme ekranlari (stok dahil) + dil kaliciligi (7 Ara 2026)"
+    },
+    {
+      "id": "lab-tracker",
+      "name": "Lab Results Tracker",
+      "dir": "lab-tracker",
+      "version_regex": "VERSION\\s*=\\s*\"([^\"]+)\"",
+      "version_file": "sw.js",
+      "main": "#panel",
+      "journey": [
+        {
+          "label": "Karsilama",
+          "wait": "#panel .welcome h1",
+          "sleep": 800,
+          "check": true,
+          "shot": "01-karsilama"
+        },
+        {
+          "label": "Ornek veriyle basla",
+          "click": "#panel .welcome .actions .btn-primary",
+          "wait": "body:not(.is-welcome) #panel .screen h1",
+          "sleep": 800
+        },
+        {
+          "label": "Overview",
+          "goto": "#/overview",
+          "wait": "#panel .screen h1",
+          "sleep": 800,
+          "check": true,
+          "shot": "02-overview"
+        },
+        {
+          "label": "Belirtec detayi",
+          "goto": "#/marker/p-vitD",
+          "wait": "#panel .screen h1",
+          "sleep": 800,
+          "check": true,
+          "shot": "03-belirtec"
+        },
+        {
+          "label": "Test ekle",
+          "goto": "#/test/new",
+          "wait": "#panel .screen h1",
+          "sleep": 800,
+          "check": true,
+          "shot": "04-test-ekle"
+        },
+        {
+          "label": "Doktor ozeti",
+          "goto": "#/summary",
+          "wait": "#panel .screen h1",
+          "sleep": 800,
+          "check": true,
+          "shot": "05-doktor-ozeti"
+        },
+        {
+          "label": "Ayarlar",
+          "goto": "#/settings",
+          "wait": "#panel .screen h1",
+          "sleep": 800,
+          "check": true,
+          "shot": "06-ayarlar"
+        }
+      ],
+      "persistence": {
+        "label": "Dili Ispanyolca yap, sayfayi yenile",
+        "steps": [
+          {
+            "goto": "#/settings"
+          },
+          {
+            "wait": "#setting-lang"
+          },
+          {
+            "select": [
+              "#setting-lang",
+              "es"
+            ]
+          },
+          {
+            "sleep": 900
+          }
+        ],
+        "probe": "#panel",
+        "ready": "#panel .screen"
+      },
+      "offline": {
+        "ready": "#panel .screen"
+      },
+      "_profil": "karsilama -> ornek veri -> Overview -> belirtec detayi -> test ekle -> doktor ozeti -> ayarlar; dil kaliciligi (9 Ara 2026)"
     }
   ]
 }
