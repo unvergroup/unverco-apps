@@ -71,7 +71,10 @@ export function chartHost(build, { minWidth = 240 } = {}) {
     host.replaceChildren(build(cw));
   };
   host.draw = draw;
-  if (typeof ResizeObserver !== "undefined") new ResizeObserver(draw).observe(host);
+  // Gozlemci geri cagrisinda DOGRUDAN cizmek WebKit'te "ResizeObserver loop completed with undelivered notifications" hatasi verir: ciziz sonraki karede.
+  let queued = false;
+  const later = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; draw(); }); };
+  if (typeof ResizeObserver !== "undefined") new ResizeObserver(later).observe(host);
   queueMicrotask(draw);
   return host;
 }
