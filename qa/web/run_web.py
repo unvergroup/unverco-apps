@@ -62,6 +62,14 @@ class Runner:
             pg.evaluate("h => { location.hash = h; }", s["goto"])
         if "select" in s:
             pg.select_option(s["select"][0], s["select"][1], timeout=STEP_MS)
+        if "clickIf" in s:
+            # Istege bagli tik: oge 1,5 sn icinde gorunurse tiklanir, yoksa adim atlanir (or. ornek veri zaten yuklu).
+            try:
+                pg.locator(s["clickIf"]).first.wait_for(state="visible", timeout=1500)
+                pg.click(s["clickIf"], timeout=STEP_MS)
+                last[0] = time.time()
+            except Exception:
+                pass
         if "click" in s:
             if not s.get("rapid"):
                 gap = time.time() - last[0]
@@ -239,12 +247,18 @@ class Runner:
         eng, pname, aid = self.label, prof["name"], app["name"]
         if self.engine != "chromium":
             self.res.add(eng, pname, aid, "Yazdırma sayfa sayısı", ATLANDI, "page.pdf yalnızca Chromium'da var; iOS yazdırma için gerçek cihaz gerekir", None, repro)
+            self.res.add(eng, pname, aid, "Yazdırma içeriği", ATLANDI, "page.pdf yalnızca Chromium'da var", None, repro)
+            return
+        if not app.get("print"):
+            # Tanimsiz yazdirma "GEÇTİ" sayilmaz (12 Ara 2026: 13 uygulama bos yere yesil gorunuyordu).
+            for k in ("Yazdırma sayfa sayısı", "Yazdırma içeriği"):
+                self.res.add(eng, pname, aid, k, ATLANDI, "bu uygulama için yazdırma testi tanımlı değil (qa/apps.json print)", None, repro)
             return
         from pypdf import PdfReader
-        prn = []
+        prn, icerik = [], []
         for pr in app.get("print", []):
             try:
-                counts, printed = {}, 1
+                counts, printed, sorun = {}, 1, []
                 # Her kagit boyutu icin yazdirma akisi bastan baslatilir: ilk PDF'ten sonra uygulama afterprint ile
                 # #print-root'u temizler (dogru davranis); ayni sayfada ikinci pdf() tum uygulamayi basar (yanlis 2 sayfa).
                 for name, kw in PAPERS:
@@ -256,15 +270,30 @@ class Runner:
                         self.step(pg, s, last)
                     printed = min(printed, pg.evaluate("window.__printed"))
                     pg.emulate_media(media="print")
-                    counts[name] = len(PdfReader(io.BytesIO(pg.pdf(**kw))).pages)
+                    pdf = pg.pdf(**kw)
+                    okuyucu = PdfReader(io.BytesIO(pdf))
+                    counts[name] = len(okuyucu.pages)
+                    sorun += [f"{name}: {x}" for x in pdf_icerik_sorunlari(okuyucu, pr.get("minText", 40))]
                 pg.emulate_media(media="screen")
-                bad = {k: v for k, v in counts.items() if v != pr["pages"]}
-                prn.append((KALDI if bad or not printed else GECTI, f"{pr['label']}: beklenen {pr['pages']} sayfa; ölçülen {counts}" + ("" if printed else " (window.print çağrılmadı)")))
+                # pages: tam beklenen sayfa sayisi (tek sayfa vaat eden belgeler). Yoksa maxPages (vars. 12) ust siniri uygulanir.
+                if "pages" in pr:
+                    bad = {k: v for k, v in counts.items() if v != pr["pages"]}
+                    bekl = f"beklenen {pr['pages']} sayfa"
+                else:
+                    ust = pr.get("maxPages", 12)
+                    bad = {k: v for k, v in counts.items() if not 1 <= v <= ust}
+                    bekl = f"beklenen 1-{ust} sayfa"
+                prn.append((KALDI if bad or not printed else GECTI, f"{pr['label']}: {bekl}; ölçülen {counts}" + ("" if printed else " (window.print çağrılmadı)")))
+                icerik.append((KALDI if sorun else GECTI, f"{pr['label']}: " + "; ".join(sorun[:6])))
             except Exception as e:
                 prn.append((KALDI, f"{pr['label']}: {str(e).splitlines()[0][:200]}"))
+                icerik.append((ATLANDI, f"{pr['label']}: PDF üretilemedi"))
         bad = [d for st, d in prn if st == KALDI]
         self.res.add(eng, pname, aid, "Yazdırma sayfa sayısı", KALDI if bad else GECTI, " | ".join(bad), None, repro)
-
+        badi = [d for st, d in icerik if st == KALDI]
+        hepsi_atlandi = bool(icerik) and all(st == ATLANDI for st, _ in icerik)
+        self.res.add(eng, pname, aid, "Yazdırma içeriği", KALDI if badi else ATLANDI if hepsi_atlandi else GECTI,
+                     (" | ".join(badi) or ("PDF üretilemedi (sayfa sayısı satırına bak)" if hepsi_atlandi else ""))[:1500], None, repro)
 
 def main():
     ap = argparse.ArgumentParser()

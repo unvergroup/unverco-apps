@@ -33,6 +33,7 @@ on:
       - 'qa/requirements-web.txt'
       - 'qa/selftest.py'
       - 'qa/kapsam-kontrol.py'
+      - 'qa/kurulum-kontrol.py'
       - 'qa/fixtures/**'
       - '.github/workflows/qa-web.yml'
   pull_request:
@@ -63,6 +64,7 @@ on:
       - 'qa/requirements-web.txt'
       - 'qa/selftest.py'
       - 'qa/kapsam-kontrol.py'
+      - 'qa/kurulum-kontrol.py'
       - 'qa/fixtures/**'
   schedule:
     - cron: '17 2 * * 1'   # haftalik tam kosu (13 urun), Pzt 05:17 TR
@@ -123,8 +125,21 @@ jobs:
         run: python qa/kapsam-kontrol.py --test && python qa/kapsam-kontrol.py
       - name: Denetimlerin kendi testi
         run: python qa/selftest.py ${{ matrix.engine }}
+      # Kurulum (manifest, ikon, ana ekrana eklenebilirlik): tarayicisiz, saniyeler surer; bir kez (chromium isinde) kosar.
+      # Kusur satirlari results.json'a yazilir; kirmiziyi "rapor" isindeki kapi verir (Web QA bu adim yuzunden atlanmasin).
+      - name: Kurulum denetimi (manifest, ikon, ana ekran)
+        if: matrix.engine == 'chromium'
+        run: |
+          python qa/kurulum-kontrol.py --test
+          python qa/kurulum-kontrol.py --out qa-out/kurulum || echo "Kurulum kusuru var: rapor kapisi kirmizi verecek."
       - name: Web QA
         run: python qa/web/run_web.py --engine ${{ matrix.engine }} --apps "${{ github.event.inputs.apps }}" --out qa-out/web-${{ matrix.engine }}
+      # Gorsel kiyas: degisen uygulamalarin ekranlari onceki surumle karsilastirilir (UYARI; fark gorselleri artifact'ta).
+      - name: Gorsel kiyas (onceki surume gore)
+        if: always() && matrix.engine == 'chromium'
+        run: |
+          python qa/web/gorsel_kiyas.py --test
+          python qa/web/gorsel_kiyas.py --apps "${{ github.event.inputs.apps }}" --out qa-out/gorsel
       - name: Rapor (artifact'siz, log'a tam metin)
         if: always()
         run: python qa/report/make_report.py --in qa-out --out qa-rapor-job --title "web-${{ matrix.engine }}" > /dev/null ; cat qa-rapor-job/mobil-uyumluluk-raporu.md 2>/dev/null || true

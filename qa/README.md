@@ -85,6 +85,9 @@ Pilot uygulamalar: Habit Tracker (`habit-tracker-2027/`) ve Daily Budget Planner
 | Konsol hataları | P1 | `console.error`, yakalanmamış istisna, HTTP 4xx/5xx |
 | Çevrimdışı açılış | P1 | Sunucu kapatılınca (gerçek çevrimdışı) service worker'dan açılıyor mu |
 | Yazdırma sayfa sayısı | P1 | Chromium PDF; Letter, A4, 8.5x10.8in kâğıt (iOS'ta 2. sayfa hatasını yakalamak için) |
+| Yazdırma içeriği | P1 | Aynı PDF okunur: boş sayfa, neredeyse boş belge, çıktıda ham değer (`undefined`, `NaN`, `[object Object]`) |
+| Kurulum dosyası ve ikon | P1 | `qa/kurulum-kontrol.py` (tarayıcısız): manifest alanları, 192 ve 512 ikonların gerçek piksel boyutu, maskable ikon, apple-touch-icon, theme-color, service worker kaydı |
+| Görsel değişim (önceki sürüme göre) | P3 (uyarı) | `qa/web/gorsel_kiyas.py`: değişen uygulamanın yolculuk ekranları önceki sürümle piksel piksel kıyaslanır; fark görseli artifact'ta `gorsel-kiyas/` |
 | Yatay taşma | P2 | Sayfa genişliği ekrandan büyük mü, hangi öğe taşıyor |
 | Kırpılmış metin | P3 (uyarı) | `overflow:hidden` ile kesilen metin |
 | Dokunma hedefi 44px | P3 (uyarı) | 44x44 CSS px'ten küçük düğme/bağlantı |
@@ -130,7 +133,9 @@ Her çalıştırma **job özetine** GEÇTİ/KALDI tablosu yazar; artifact olarak
 
 Adım alanları: `goto` (`#/yol`), `click` (seçici ya da masaüstü/mobil için seçici listesi `["#tab-x","#nav-x"]`),
 `wait`, `waitGone`, `select` (`["#secici","değer"]`), `sleep` (ms), `shot` (ekran görüntüsü adı), `check` (yerleşim denetimi),
-`rapid:true` (tık korumasını beklemeden tıkla, ör. tuş takımı). `print` isteğe bağlıdır (tek sayfa vaat eden yazdırmalar için).
+`rapid:true` (tık korumasını beklemeden tıkla, ör. tuş takımı), `clickIf` (öğe görünürse tıkla, yoksa atla; ör. örnek veri zaten yüklü).
+`print`: yazdırma düğmesi olan her uygulamada tanımlanır. `pages` = tam beklenen sayfa sayısı (tek sayfa vaat eden belgeler); `pages` yoksa
+`maxPages` (vars. 12) üst sınırı uygulanır. Her iki durumda PDF'in içeriği de denetlenir (`minText`, vars. 40 karakter; tek görsel olarak basılan belgede ölçü görselin doluluğudur).
 
 Yerelde denemek:
 
@@ -162,3 +167,14 @@ Ayrıca depoda `qa/` klasörü GitHub Pages ile birlikte yayınlanır (zararsız
 - Yazdırma sayfa sayısı her kâğıt boyutu için akış baştan başlatılarak ölçülür (afterprint sonrası sahte 2 sayfa kusuru giderildi).
 - Android'de tıklamalar DevTools üzerinden JavaScript `click()` ile yapılır (gerçek dokunuş değildir).
 - Dokunma hedefi ve kırpılmış metin denetimleri sezgiseldir; "UYARI" olarak raporlanır, çalıştırmayı kırmızı yapmaz.
+
+## 12 Aralık 2026 eki: yazdırma içeriği, kurulum, görsel kıyas
+
+- **Yazdırma kapsamı:** 18 uygulamanın 12'sinde yazdırma testi var (önce 5). Eklenenler: Pet Business Tracker, Claimtag, Income and Expense Tracker,
+  Bakery Pricing, ResellFlow, Challenge Studio, Lab Results Tracker. **Henüz yok:** AutoLog, PayLog, Workbench, Quote and Invoice, Homeschool Planner
+  (yazdır düğmesi yolculuk ekranlarında değil; kayıt açmak gerekiyor) ve Wedding Guest List (yazdırma ekranı önce masa düzeni istiyor).
+- **Görsel kıyas temel görüntü saklamaz** (kural 22): önceki sürüm her koşuda git geçmişinden çıkarılır. Bilerek yapılan tasarım değişikliği de UYARI verir;
+  fark görseline bakılır. Sıkı CSP'li tek dosyalık uygulamalarda (AutoLog vb.) animasyon dondurma stili engellenir; kararsız ekran ikinci çekimle ayıklanır.
+- **Kendi testleri:** `python qa/selftest.py chromium` (4 bozuk/sağlam yazdırma örneği), `python qa/kurulum-kontrol.py --test` (10 mutasyon),
+  `python qa/web/gorsel_kiyas.py --test` (kaymış düğme).
+- **Sınır:** bunlar da masaüstü taklididir. iPhone yazdırma penceresi ve gerçek "Ana Ekrana Ekle" davranışı hâlâ gerçek cihazda elle bakılır.
