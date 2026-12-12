@@ -22,6 +22,9 @@ CHECK_ONCELIK = {
     "Konsol hataları": "P1",
     "Çevrimdışı açılış": "P1",
     "Yazdırma sayfa sayısı": "P1",
+    "Yazdırma içeriği": "P1",
+    "Kurulum dosyası ve ikon": "P1",
+    "Görsel değişim (önceki sürüme göre)": "P3",
     "Yatay taşma": "P2",
     "Kırpılmış metin": "P3",
     "Dokunma hedefi 44px": "P3",
@@ -204,3 +207,41 @@ def summarize_checks(res):
     out["Kırpılmış metin"] = (UYARI if res["clipped"] else GECTI, "; ".join(res["clipped"]) if res["clipped"] else "")
     out["Dokunma hedefi 44px"] = (UYARI if res["small"] else GECTI, (f"{len(res['small'])} hedef: " + "; ".join(res["small"][:8])) if res["small"] else "")
     return out
+
+
+# ---- Yazdirma icerigi (12 Ara 2026): sayfa sayisi dogru olsa da cikti bos / bozuk olabilir ----
+_PDF_BOZUK = re.compile(r"(?<![A-Za-z])(undefined|NaN|\[object Object\])(?![A-Za-z])")
+
+
+def pdf_icerik_sorunlari(okuyucu, min_metin=40):
+    """pypdf PdfReader -> sorun listesi (bos liste = temiz).
+    1. Bos sayfa: metin yok, gorsel yok ve cizim komutu yok denecek kadar az (klasik: sonda bos 2. sayfa).
+    2. Belge neredeyse bos: toplam metin min_metin karakterden kisa VE gomulu gorsel 8 KB'tan kucuk.
+    3. Alicinin gormemesi gereken ham deger: undefined, NaN, [object Object]."""
+    sorun, toplam, gorsel_bayt = [], "", 0
+    for i, sayfa in enumerate(okuyucu.pages, 1):
+        try:
+            metin = (sayfa.extract_text() or "").strip()
+        except Exception:
+            metin = ""
+        toplam += metin + "\n"
+        try:
+            gorseller = list(sayfa.images)
+            gorsel = len(gorseller)
+            gorsel_bayt += sum(len(g.data) for g in gorseller)
+        except Exception:
+            gorsel = 0
+        try:
+            ic = sayfa.get_contents()
+            akis = len(ic.get_data()) if ic is not None else 0
+        except Exception:
+            akis = 0
+        if not metin and not gorsel and akis < 600:
+            sorun.append(f"{i}. sayfa boş")
+    # Bazi belgeler tek gorsel olarak basilir (canvas: Habit yili, PaycheckPlan plani); o zaman olcu gorselin dolulugudur.
+    if len(toplam.strip()) < min_metin and gorsel_bayt < 8000:
+        sorun.append(f"belge neredeyse boş (metin {len(toplam.strip())} karakter < {min_metin}, görsel {gorsel_bayt} bayt)")
+    m = sorted(set(_PDF_BOZUK.findall(toplam)))
+    if m:
+        sorun.append("çıktıda ham değer: " + ", ".join(m))
+    return sorun

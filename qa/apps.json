@@ -721,7 +721,72 @@
       "offline": {
         "ready": "#panel"
       },
-      "_profil": "duman testi: tum gezinme ekranlari + dil kaliciligi (28 Kas 2026)"
+      "_profil": "duman testi: tum gezinme ekranlari + dil kaliciligi (28 Kas 2026)",
+      "print": [
+        {
+          "label": "Bugunun programi",
+          "steps": [
+            {
+              "wait": "#today-print"
+            },
+            {
+              "click": "#today-print"
+            },
+            {
+              "sleep": 1300
+            }
+          ],
+          "maxPages": 12,
+          "papers": [
+            "Letter",
+            "A4"
+          ]
+        },
+        {
+          "label": "Gelir raporu",
+          "steps": [
+            {
+              "goto": "#/income"
+            },
+            {
+              "wait": "#income-report"
+            },
+            {
+              "click": "#income-report"
+            },
+            {
+              "sleep": 1300
+            }
+          ],
+          "maxPages": 12,
+          "papers": [
+            "Letter",
+            "A4"
+          ]
+        },
+        {
+          "label": "Musteri listesi",
+          "steps": [
+            {
+              "goto": "#/clients"
+            },
+            {
+              "wait": "#clients-print"
+            },
+            {
+              "click": "#clients-print"
+            },
+            {
+              "sleep": 1300
+            }
+          ],
+          "maxPages": 12,
+          "papers": [
+            "Letter",
+            "A4"
+          ]
+        }
+      ]
     },
     {
       "id": "claimtag",
@@ -794,7 +859,59 @@
       "offline": {
         "ready": "#panel"
       },
-      "_profil": "duman testi: tum gezinme ekranlari + dil kaliciligi (28 Kas 2026)"
+      "_profil": "duman testi: tum gezinme ekranlari + dil kaliciligi (28 Kas 2026)",
+      "print": [
+        {
+          "label": "Bos form (bilgisayar)",
+          "steps": [
+            {
+              "wait": "#top-blank-form"
+            },
+            {
+              "click": "#top-blank-form"
+            },
+            {
+              "wait": "#blank-computer"
+            },
+            {
+              "click": "#blank-computer"
+            },
+            {
+              "sleep": 1300
+            }
+          ],
+          "maxPages": 12,
+          "papers": [
+            "Letter",
+            "A4"
+          ]
+        },
+        {
+          "label": "Bos form (telefon / tablet)",
+          "steps": [
+            {
+              "wait": "#top-blank-form"
+            },
+            {
+              "click": "#top-blank-form"
+            },
+            {
+              "wait": "#blank-phone"
+            },
+            {
+              "click": "#blank-phone"
+            },
+            {
+              "sleep": 1300
+            }
+          ],
+          "maxPages": 12,
+          "papers": [
+            "Letter",
+            "A4"
+          ]
+        }
+      ]
     },
     {
       "id": "wedding",
@@ -1134,7 +1251,65 @@
       "offline": {
         "ready": "#panel"
       },
-      "_profil": "duman testi: tum gezinme ekranlari + dil kaliciligi (28 Kas 2026)"
+      "_profil": "duman testi: tum gezinme ekranlari + dil kaliciligi (28 Kas 2026)",
+      "print": [
+        {
+          "label": "Rapor (Print / PDF)",
+          "steps": [
+            {
+              "clickIf": "#sample-load"
+            },
+            {
+              "sleep": 900
+            },
+            {
+              "goto": "#/reports"
+            },
+            {
+              "wait": "#report-print"
+            },
+            {
+              "click": "#report-print"
+            },
+            {
+              "sleep": 1300
+            }
+          ],
+          "maxPages": 12,
+          "papers": [
+            "Letter",
+            "A4"
+          ]
+        },
+        {
+          "label": "Kilometre kaydi",
+          "steps": [
+            {
+              "clickIf": "#sample-load"
+            },
+            {
+              "sleep": 900
+            },
+            {
+              "goto": "#/reports/mileage"
+            },
+            {
+              "wait": "#report-print"
+            },
+            {
+              "click": "#report-print"
+            },
+            {
+              "sleep": 1300
+            }
+          ],
+          "maxPages": 12,
+          "papers": [
+            "Letter",
+            "A4"
+          ]
+        }
+      ]
     },
     {
       "id": "bakery",
@@ -1221,7 +1396,53 @@
       "offline": {
         "ready": "#panel"
       },
-      "_profil": "duman testi: tum gezinme ekranlari + dil kaliciligi (28 Kas 2026)"
+      "_profil": "duman testi: tum gezinme ekranlari + dil kaliciligi (28 Kas 2026)",
+      "print": [
+        {
+          "label": "Plan ve alisveris listesi",
+          "steps": [
+            {
+              "goto": "#/plan"
+            },
+            {
+              "wait": "#plan-print"
+            },
+            {
+              "click": "#plan-print"
+            },
+            {
+              "sleep": 1300
+            }
+          ],
+          "maxPages": 12,
+          "papers": [
+            "Letter",
+            "A4"
+          ]
+        },
+        {
+          "label": "Aylik ozet",
+          "steps": [
+            {
+              "goto": "#/sales"
+            },
+            {
+              "wait": "#sales-print"
+            },
+            {
+              "click": "#sales-print"
+            },
+            {
+              "sleep": 1300
+            }
+          ],
+          "maxPages": 12,
+          "papers": [
+            "Letter",
+            "A4"
+          ]
+        }
+      ]
     },
     {
       "id": "subfinder",
@@ -1662,7 +1883,37 @@
       },
       "offline": {
         "ready": "#panel > *"
-      }
+      },
+      "print": [
+        {
+          "label": "Poster",
+          "steps": [
+            {
+              "goto": "#/share"
+            },
+            {
+              "wait": "#sharePoster"
+            },
+            {
+              "click": "#sharePoster"
+            },
+            {
+              "wait": "#posterPrint"
+            },
+            {
+              "click": "#posterPrint"
+            },
+            {
+              "sleep": 1300
+            }
+          ],
+          "maxPages": 12,
+          "papers": [
+            "Letter",
+            "A4"
+          ]
+        }
+      ]
     },
     {
       "id": "rf",
@@ -1742,7 +1993,37 @@
       "offline": {
         "ready": "#panel"
       },
-      "_profil": "duman testi: tum gezinme ekranlari (stok dahil) + dil kaliciligi (7 Ara 2026)"
+      "_profil": "duman testi: tum gezinme ekranlari (stok dahil) + dil kaliciligi (7 Ara 2026)",
+      "print": [
+        {
+          "label": "Rapor (Print / PDF)",
+          "steps": [
+            {
+              "clickIf": "#sample-load"
+            },
+            {
+              "sleep": 900
+            },
+            {
+              "goto": "#/reports"
+            },
+            {
+              "wait": "#report-print"
+            },
+            {
+              "click": "#report-print"
+            },
+            {
+              "sleep": 1300
+            }
+          ],
+          "maxPages": 12,
+          "papers": [
+            "Letter",
+            "A4"
+          ]
+        }
+      ]
     },
     {
       "id": "lab-tracker",
@@ -1831,7 +2112,31 @@
       "offline": {
         "ready": "#panel .screen"
       },
-      "_profil": "karsilama -> ornek veri -> Overview -> belirtec detayi -> test ekle -> doktor ozeti -> ayarlar; dil kaliciligi (9 Ara 2026)"
+      "_profil": "karsilama -> ornek veri -> Overview -> belirtec detayi -> test ekle -> doktor ozeti -> ayarlar; dil kaliciligi (9 Ara 2026)",
+      "print": [
+        {
+          "label": "Doktor ozeti",
+          "steps": [
+            {
+              "goto": "#/summary"
+            },
+            {
+              "wait": "#panel .screen .btn-primary"
+            },
+            {
+              "click": "#panel .screen .btn-primary"
+            },
+            {
+              "sleep": 1300
+            }
+          ],
+          "maxPages": 12,
+          "papers": [
+            "Letter",
+            "A4"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -31,6 +31,25 @@ with sync_playwright() as p, static_server(8011) as base:
     pg.goto(base + "qa/fixtures/console.html"); pg.wait_for_timeout(300)
     print(("OK   " if errs else "HATA ") + "console.html pageerror yakalandi", flush=True)
     bad += 0 if errs else 1
+    if eng == "chromium":
+        # Yazdirma icerigi denetimi (qa_common.pdf_icerik_sorunlari): bozuk ciktilar yakalanmali, saglam cikti temiz cikmali.
+        import io
+        from pypdf import PdfReader
+        from qa_common import pdf_icerik_sorunlari
+        PDF_BEKLENEN = {
+            "print-ok.html": lambda s: not s,
+            "print-bos-sayfa.html": lambda s: any("sayfa boş" in x for x in s),
+            "print-ham-deger.html": lambda s: any("ham değer" in x and "undefined" in x and "NaN" in x and "[object Object]" in x for x in s),
+            "print-bos.html": lambda s: any("neredeyse boş" in x for x in s),
+        }
+        for f, ok in PDF_BEKLENEN.items():
+            pg = b.new_page()
+            pg.goto(base + "qa/fixtures/" + f)
+            pg.emulate_media(media="print")
+            sorun = pdf_icerik_sorunlari(PdfReader(io.BytesIO(pg.pdf(format="Letter"))))
+            s = ok(sorun)
+            bad += 0 if s else 1
+            print(("OK   " if s else "HATA ") + f + ("" if s else f" -> {sorun}"), flush=True)
     b.close()
 print(f"SELFTEST {eng}{'/' + kanal if kanal else ''}: {'GECTI' if not bad else 'KALDI'}")
 sys.exit(1 if bad else 0)
