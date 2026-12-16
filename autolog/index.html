@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sAwDO/dgFB11zpYofDVe1NI0GTVGGUA/CviwDVaKEIA='; style-src 'sha256-qmctcN6UiS47XBJUtd34cbQRKXaDFCXPl6MiWS7dcHA='; font-src data:; img-src 'self' data: blob:; connect-src https://unvergroup.github.io/unverco-apps/autolog/version.json; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JH8qQl4k5ybAu+jGY0kxjriW4vo6rakpyQc93kDfd1A='; style-src 'sha256-Lc8fs98Wz/WaBbG5j6qHz1U1K4Q46GDjM8w+UeatXlY='; font-src data:; img-src 'self' data: blob:; connect-src https://unvergroup.github.io/unverco-apps/autolog/version.json; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1a5c3a">
   <meta name="color-scheme" content="light dark">
@@ -131,6 +131,8 @@ body:has(.home-hero) { --content: 72rem; }
 @media (max-width: 560px) { .tab { padding-inline: .625rem; } }
 .tab:hover { color: var(--text); background: var(--surface-2); }
 .tab[aria-selected="true"] { color: var(--text); border-block-end-color: var(--tool, var(--primary)); font-weight: 700; }
+a.tab { display: inline-flex; align-items: center; text-decoration: none; }
+.tab[aria-current="page"] { color: var(--text); border-block-end-color: var(--tool, var(--primary)); font-weight: 700; }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-l); padding: var(--space-4) var(--space-5); margin-block-end: var(--space-4); box-shadow: var(--shadow-1); }
 .card > h3:first-child, .card > .toolbar:first-child > strong { font-size: 1.0625rem; }
 .stack > .card, .stack > .table-wrap, .stack > .empty { margin-block-end: 0; }
@@ -339,8 +341,9 @@ html { scroll-padding-bottom: var(--toast-space, 0px); }
   .sidebar .header-actions { margin: 0; }
   .sidebar .lang-select { inline-size: 100%; max-inline-size: none; color: #fff; border-color: rgba(255, 255, 255, .35); }
   .sidebar .app-header .btn { color: #fff; }
-  .sidebar .app-header .top-btn { border-color: rgba(255, 255, 255, .35); }
-  .sidebar .app-header .btn:hover:not(:disabled) { background-color: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .5); }
+  .sidebar .app-header .top-btn { border-color: rgba(255, 255, 255, .6); }
+  .sidebar .app-header .top-btn > span, .sidebar .app-header .top-btn .icon { color: inherit; }
+  .sidebar .app-header .btn:hover:not(:disabled) { background-color: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .75); }
   .sidebar .lang-select:focus-visible, .sidebar .nav-link:focus-visible { outline-color: var(--accent); }
   .main-nav { flex-direction: column; gap: 2px; }
   .nav-link { flex: none; flex-direction: row; justify-content: flex-start; gap: var(--space-3); padding: var(--space-2) var(--space-3); min-block-size: 2.75rem; color: var(--sidebar-text); font-size: var(--fs-m); border-inline-start: 3px solid transparent; }
@@ -571,7 +574,6 @@ input[type="date"], input[type="time"], input[type="month"], input[type="week"],
   .pie-share { grid-column: 2 / -1; text-align: start; min-inline-size: 0; }
 }
 .icon-pair { display: inline-flex; flex: none; gap: var(--space-2); }
-select:not(.lang-select):not([multiple]), input[type="date"], input[type="time"], input[type="month"] { height: var(--tap, 44px); box-sizing: border-box; }
 
 @media print {
 @page { size: auto; margin: 0; }
@@ -834,7 +836,7 @@ const __default = {
   "vehicles.addVehicle": "Fahrzeug hinzufügen",
   "vehicles.editVehicle": "Fahrzeug bearbeiten",
   "vehicles.deleteVehicle": "Fahrzeug löschen",
-  "vehicles.confirmDelete": "{name} löschen? Die {services} Service-Einträge und {schedules} Planpunkte werden ebenfalls gelöscht. Das lässt sich nicht rückgängig machen.",
+  "vehicles.confirmDelete": "{name} löschen? Die {services} Service-Einträge, {schedules} Planpunkte und {fuelups} Tankvorgänge werden ebenfalls gelöscht. Das lässt sich nicht rückgängig machen.",
   "vehicles.name": "Name",
   "vehicles.make": "Marke",
   "vehicles.model": "Modell",
@@ -1079,7 +1081,7 @@ const __default = {
   "autolog.set.leadDaysHint": "Ganze Tage, von {min} bis {max}. Gilt für die Erinnerungen an ablaufende Versicherung, Zulassung und Hauptuntersuchung in der Übersicht und auf den Fahrzeugseiten.",
   "autolog.set.distanceUnit": "Standard-Entfernungseinheit für neue Fahrzeuge",
   "autolog.set.unitsNote": "Jedes Fahrzeug behält seine eigene Entfernungseinheit; eine Änderung rechnet gespeicherte Zahlen nicht um.",
-  "autolog.set.usage": "Fahrzeuge: {vehicles} von {maxVehicles} · Services: {services} von {maxServices} · Planpunkte: {schedules} · Sicherungsgröße: {size} von {max}",
+  "autolog.set.usage": "Fahrzeuge: {vehicles} von {maxVehicles} · Services: {services} von {maxServices} · Tankvorgänge: {fuelups} von {maxFuelups} · Planpunkte: {schedules} · Sicherungsgröße: {size} von {max}",
   "autolog.size.kb": "{n} KB",
   "autolog.size.mb": "{n} MB",
   "autolog.set.resetDefaults": "Einstellungen zurücksetzen",
@@ -1141,7 +1143,7 @@ const __default = {
   "help.open": "So funktioniert es",
   "help.intro": "Kurze Antworten: Was du bekommst, wie AutoLog funktioniert, wo deine Daten liegen und was die App nicht tut.",
   "help.get.q": "Was bekomme ich?",
-  "help.get.a": "AutoLog ist eine App, die du im Browser auf dem Handy oder Computer öffnest: Übersicht, Fahrzeuge, Wartung, Ausgaben und Berichte sowie Einstellungen. Sie gibt es in 6 Sprachen (Englisch, Deutsch, Französisch, Spanisch, Chinesisch und Türkisch) und sie fasst bis zu {maxVehicles} Fahrzeuge und {maxServices} Service-Einträge. Im Download sind außerdem ein Start-Here-PDF und ein Benutzerhandbuch-PDF enthalten.",
+  "help.get.a": "AutoLog ist eine App, die du im Browser auf dem Handy oder Computer öffnest: Übersicht, Fahrzeuge, Wartung, Ausgaben (Wartungen und Tankbuch) und Berichte sowie Einstellungen. Sie gibt es in 6 Sprachen (Englisch, Deutsch, Französisch, Spanisch, Chinesisch und Türkisch) und sie fasst bis zu {maxVehicles} Fahrzeuge und {maxServices} Service-Einträge. Im Download sind außerdem ein Start-Here-PDF und ein Benutzerhandbuch-PDF enthalten.",
   "help.how.q": "Wie funktioniert es?",
   "help.how.s1": "Lege ein Fahrzeug an. Ein Name genügt; Marke, Modell, Baujahr, Kennzeichen und Kilometerstand sind optional.",
   "help.how.s2": "Öffne Wartung und erstelle den Standardplan (Öl, Filter, Bremsen, Reifen und mehr). Passe die Intervalle dann an dein Auto an.",
@@ -1166,6 +1168,59 @@ const __default = {
   "phone.alt": "QR-Code mit der Webadresse der App",
   "autolog.set.help": "Hilfe",
   "autolog.set.helpText": "Was du bekommst, wie die App funktioniert, wo deine Daten liegen und was sie nicht tut.",
+  "expenses.tabs": "Ausgabenlisten",
+  "expenses.tabServices": "Wartungen",
+  "expenses.tabFuel": "Kraftstoff",
+  "fuel.title": "Tankbuch",
+  "fuel.add": "Tankvorgang hinzufügen",
+  "fuel.edit": "Tankvorgang bearbeiten",
+  "fuel.delete": "Tankvorgang löschen",
+  "fuel.confirmDelete": "Den Tankvorgang vom {date} löschen? Das lässt sich nicht rückgängig machen.",
+  "fuel.saved": "Tankvorgang gespeichert.",
+  "fuel.deleted": "Tankvorgang gelöscht.",
+  "fuel.volume": "Kraftstoffmenge",
+  "fuel.volumeHint": "Wie auf dem Tankbeleg, zum Beispiel 42,5.",
+  "fuel.unit": "Einheit",
+  "fuel.unit.l": "Liter (L)",
+  "fuel.unit.gal": "US-Gallonen (gal)",
+  "fuel.costHint": "Gesamtbetrag an der Kasse, zum Beispiel 65,40. Leer lassen, wenn unbekannt.",
+  "fuel.odometer": "Kilometerstand",
+  "fuel.odometerHint": "Der Stand beim Tanken, in der Einheit des Fahrzeugs.",
+  "fuel.fullTank": "Vollgetankt",
+  "fuel.fullTankHint": "Schalte das bei einer Teilbetankung aus. Der Durchschnitt nutzt die Strecke zwischen zwei vollen Tankfüllungen; Teilbetankungen dazwischen werden mitgezählt.",
+  "fuel.station": "Tankstelle",
+  "fuel.groupFill": "Tankvorgang",
+  "fuel.groupMore": "Tankstelle und Notizen",
+  "fuel.empty": "Noch keine Tankvorgänge erfasst",
+  "fuel.emptyHint": "Erfasse jede Betankung mit dem Kilometerstand. Nach zwei vollen Tankfüllungen siehst du deinen Durchschnittsverbrauch.",
+  "fuel.totalCost": "Kraftstoffkosten gesamt",
+  "fuel.count": "Tankvorgänge",
+  "fuel.avg": "Durchschnittsverbrauch",
+  "fuel.perKm": "Kraftstoffkosten pro km",
+  "fuel.perMi": "Kraftstoffkosten pro Meile",
+  "fuel.notEnough": "Noch zu wenige Daten",
+  "fuel.notEnoughHint": "Der Durchschnitt erscheint nach zwei vollen Tankfüllungen.",
+  "fuel.pickVehicle": "Wähle ein Fahrzeug, um seinen Durchschnittsverbrauch zu sehen.",
+  "fuel.full": "Voll",
+  "fuel.partial": "Teilweise",
+  "fuel.tank": "Füllung",
+  "fuel.economy": "Verbrauch",
+  "fuel.l100km": "{n} L/100 km",
+  "fuel.mpg": "{n} mi/gal",
+  "fuel.recent": "Letzte Tankvorgänge",
+  "fuel.filter": "Tankvorgänge filtern",
+  "errors.volume": "Gib eine Kraftstoffmenge über 0 und bis {max} ein, zum Beispiel 42,5.",
+  "reports.fuel": "Kraftstoff",
+  "reports.allCosts": "Wartung und Kraftstoff zusammen",
+  "reports.noFuel": "Keine Tankvorgänge in diesem Jahr.",
+  "autocare.print.fuelTitle": "Tankbuch",
+  "autocare.print.col.fuel": "Kraftstoff",
+  "autocare.print.col.tank": "Füllung",
+  "autocare.print.col.station": "Tankstelle",
+  "autocare.print.fuelTotal": "Kraftstoff gesamt",
+  "autocare.print.fuelAvg": "Durchschnittsverbrauch",
+  "help.fuel.q": "Wie funktioniert das Tankbuch?",
+  "help.fuel.a": "Öffne Ausgaben, dann Kraftstoff, und tippe nach jedem Tanken auf „Tankvorgang hinzufügen“: Datum, Kilometerstand, Kraftstoffmenge (Liter oder US-Gallonen), den bezahlten Betrag und ob du vollgetankt hast. Der Durchschnitt wird von voller Tankfüllung zu voller Tankfüllung berechnet und erscheint daher nach deiner zweiten vollen Tankfüllung; Teilbetankungen dazwischen werden mitgezählt. Fahrzeuge in km zeigen L/100 km, Fahrzeuge in Meilen zeigen mi/gal (US-Gallonen). Kraftstoffkosten werden getrennt aufgeführt und nicht zu den Wartungskosten addiert. Das Tankbuch ist Teil deiner Sicherung und des gedruckten Wartungsverlaufs.",
 };
 
 return { default: __default };
@@ -1321,7 +1376,7 @@ const __default = {
   "vehicles.addVehicle": "Add vehicle",
   "vehicles.editVehicle": "Edit vehicle",
   "vehicles.deleteVehicle": "Delete vehicle",
-  "vehicles.confirmDelete": "Delete {name}? Its {services} service records and {schedules} schedule items will be deleted too. This cannot be undone.",
+  "vehicles.confirmDelete": "Delete {name}? Its {services} service records, {schedules} schedule items and {fuelups} fuel-ups will be deleted too. This cannot be undone.",
   "vehicles.name": "Name",
   "vehicles.make": "Make",
   "vehicles.model": "Model",
@@ -1566,7 +1621,7 @@ const __default = {
   "autolog.set.leadDaysHint": "Whole days, from {min} to {max}. Used for insurance, registration and inspection expiry reminders on the dashboard and vehicle pages.",
   "autolog.set.distanceUnit": "Default distance unit for new vehicles",
   "autolog.set.unitsNote": "Each vehicle keeps its own distance unit; changing this does not convert saved numbers.",
-  "autolog.set.usage": "Vehicles: {vehicles} of {maxVehicles} · Services: {services} of {maxServices} · Schedule items: {schedules} · Backup size: {size} of {max}",
+  "autolog.set.usage": "Vehicles: {vehicles} of {maxVehicles} · Services: {services} of {maxServices} · Fuel-ups: {fuelups} of {maxFuelups} · Schedule items: {schedules} · Backup size: {size} of {max}",
   "autolog.size.kb": "{n} KB",
   "autolog.size.mb": "{n} MB",
   "autolog.set.resetDefaults": "Reset settings",
@@ -1628,7 +1683,7 @@ const __default = {
   "help.open": "How it works",
   "help.intro": "Short answers about what you get, how AutoLog works, where your data is and what it does not do.",
   "help.get.q": "What do I get?",
-  "help.get.a": "AutoLog is an app you open in a browser on a phone or a computer: Dashboard, Vehicles, Maintenance, Expenses and Reports, plus Settings. It comes in 6 languages (English, German, French, Spanish, Chinese and Turkish) and holds up to {maxVehicles} vehicles and {maxServices} service records. Your download also includes a Start Here PDF and a User Guide PDF.",
+  "help.get.a": "AutoLog is an app you open in a browser on a phone or a computer: Dashboard, Vehicles, Maintenance, Expenses (services and a fuel log) and Reports, plus Settings. It comes in 6 languages (English, German, French, Spanish, Chinese and Turkish) and holds up to {maxVehicles} vehicles and {maxServices} service records. Your download also includes a Start Here PDF and a User Guide PDF.",
   "help.how.q": "How does it work?",
   "help.how.s1": "Add a vehicle. A name is enough; make, model, year, plate and mileage are optional.",
   "help.how.s2": "Open Maintenance and create the default schedule (oil, filters, brakes, tires and more), then adjust the intervals to your car.",
@@ -1653,6 +1708,59 @@ const __default = {
   "phone.alt": "QR code with the web address of the app",
   "autolog.set.help": "Help",
   "autolog.set.helpText": "What you get, how the app works, where your data is and what it does not do.",
+  "expenses.tabs": "Expense lists",
+  "expenses.tabServices": "Services",
+  "expenses.tabFuel": "Fuel",
+  "fuel.title": "Fuel log",
+  "fuel.add": "Add fuel-up",
+  "fuel.edit": "Edit fuel-up",
+  "fuel.delete": "Delete fuel-up",
+  "fuel.confirmDelete": "Delete the fuel-up from {date}? This cannot be undone.",
+  "fuel.saved": "Fuel-up saved.",
+  "fuel.deleted": "Fuel-up deleted.",
+  "fuel.volume": "Amount of fuel",
+  "fuel.volumeHint": "As on the pump receipt, for example 42.5.",
+  "fuel.unit": "Unit",
+  "fuel.unit.l": "Liters (L)",
+  "fuel.unit.gal": "US gallons (gal)",
+  "fuel.costHint": "Total paid at the pump, for example 65.40. Leave empty if unknown.",
+  "fuel.odometer": "Odometer",
+  "fuel.odometerHint": "The reading when you filled up, in the vehicle's own unit.",
+  "fuel.fullTank": "Filled the tank to full",
+  "fuel.fullTankHint": "Turn this off for a partial fill-up. The average uses the distance between two full tanks; partial fill-ups in between are added in.",
+  "fuel.station": "Station",
+  "fuel.groupFill": "Fill-up",
+  "fuel.groupMore": "Station and notes",
+  "fuel.empty": "No fuel-ups logged yet",
+  "fuel.emptyHint": "Log each fill-up with the odometer reading. After two full-tank fill-ups you see your average consumption.",
+  "fuel.totalCost": "Total fuel cost",
+  "fuel.count": "Fill-ups",
+  "fuel.avg": "Average consumption",
+  "fuel.perKm": "Fuel cost per km",
+  "fuel.perMi": "Fuel cost per mile",
+  "fuel.notEnough": "Not enough data",
+  "fuel.notEnoughHint": "The average appears after two full-tank fill-ups.",
+  "fuel.pickVehicle": "Pick one vehicle to see its average consumption.",
+  "fuel.full": "Full",
+  "fuel.partial": "Partial",
+  "fuel.tank": "Tank",
+  "fuel.economy": "Consumption",
+  "fuel.l100km": "{n} L/100 km",
+  "fuel.mpg": "{n} MPG",
+  "fuel.recent": "Recent fill-ups",
+  "fuel.filter": "Filter fuel-ups",
+  "errors.volume": "Enter an amount of fuel above 0 and up to {max}, for example 42.5.",
+  "reports.fuel": "Fuel",
+  "reports.allCosts": "Services and fuel together",
+  "reports.noFuel": "No fuel-ups in this year.",
+  "autocare.print.fuelTitle": "Fuel log",
+  "autocare.print.col.fuel": "Fuel",
+  "autocare.print.col.tank": "Tank",
+  "autocare.print.col.station": "Station",
+  "autocare.print.fuelTotal": "Fuel total",
+  "autocare.print.fuelAvg": "Average consumption",
+  "help.fuel.q": "How does the fuel log work?",
+  "help.fuel.a": "Open Expenses, then Fuel, and tap “Add fuel-up” after each fill-up: date, odometer, amount of fuel (liters or US gallons), what you paid and whether you filled the tank to full. The average is worked out from full tank to full tank, so it shows after your second full-tank fill-up; partial fill-ups in between are counted. Vehicles in km show L/100 km, vehicles in miles show MPG (US gallons). Fuel costs are listed on their own and are not added to service totals. The fuel log is part of your backup and of the printed service history.",
 };
 
 return { default: __default };
@@ -1808,7 +1916,7 @@ const __default = {
   "vehicles.addVehicle": "Añadir vehículo",
   "vehicles.editVehicle": "Editar vehículo",
   "vehicles.deleteVehicle": "Eliminar vehículo",
-  "vehicles.confirmDelete": "¿Eliminar {name}? También se eliminarán sus {services} registros de servicio y {schedules} elementos del calendario. No se puede deshacer.",
+  "vehicles.confirmDelete": "¿Eliminar {name}? También se eliminarán sus {services} registros de servicio, {schedules} elementos del calendario y {fuelups} repostajes. No se puede deshacer.",
   "vehicles.name": "Nombre",
   "vehicles.make": "Marca",
   "vehicles.model": "Modelo",
@@ -2053,7 +2161,7 @@ const __default = {
   "autolog.set.leadDaysHint": "Días enteros, de {min} a {max}. Se usa para los avisos de vencimiento del seguro, la matrícula y la inspección en el panel y en las páginas de los vehículos.",
   "autolog.set.distanceUnit": "Unidad de distancia predeterminada para vehículos nuevos",
   "autolog.set.unitsNote": "Cada vehículo conserva su propia unidad de distancia; cambiar esto no convierte los números guardados.",
-  "autolog.set.usage": "Vehículos: {vehicles} de {maxVehicles} · Servicios: {services} de {maxServices} · Elementos del calendario: {schedules} · Tamaño de la copia: {size} de {max}",
+  "autolog.set.usage": "Vehículos: {vehicles} de {maxVehicles} · Servicios: {services} de {maxServices} · Repostajes: {fuelups} de {maxFuelups} · Elementos del calendario: {schedules} · Tamaño de la copia: {size} de {max}",
   "autolog.size.kb": "{n} KB",
   "autolog.size.mb": "{n} MB",
   "autolog.set.resetDefaults": "Restablecer ajustes",
@@ -2115,7 +2223,7 @@ const __default = {
   "help.open": "Cómo funciona",
   "help.intro": "Respuestas breves: qué recibes, cómo funciona AutoLog, dónde están tus datos y qué no hace.",
   "help.get.q": "¿Qué recibo?",
-  "help.get.a": "AutoLog es una app que abres en un navegador, en el móvil o en el ordenador: Panel, Vehículos, Mantenimiento, Gastos e Informes, además de Ajustes. Viene en 6 idiomas (inglés, alemán, francés, español, chino y turco) y admite hasta {maxVehicles} vehículos y {maxServices} registros de servicio. La descarga incluye también un PDF «Start Here» y un PDF de guía de usuario.",
+  "help.get.a": "AutoLog es una app que abres en un navegador, en el móvil o en el ordenador: Panel, Vehículos, Mantenimiento, Gastos (servicios y registro de combustible) e Informes, además de Ajustes. Viene en 6 idiomas (inglés, alemán, francés, español, chino y turco) y admite hasta {maxVehicles} vehículos y {maxServices} registros de servicio. La descarga incluye también un PDF «Start Here» y un PDF de guía de usuario.",
   "help.how.q": "¿Cómo funciona?",
   "help.how.s1": "Añade un vehículo. Basta con un nombre; marca, modelo, año, matrícula y kilometraje son opcionales.",
   "help.how.s2": "Abre Mantenimiento y crea el plan por defecto (aceite, filtros, frenos, neumáticos y más); después ajusta los intervalos a tu coche.",
@@ -2140,6 +2248,59 @@ const __default = {
   "phone.alt": "Código QR con la dirección web de la app",
   "autolog.set.help": "Ayuda",
   "autolog.set.helpText": "Qué recibes, cómo funciona la app, dónde están tus datos y qué no hace.",
+  "expenses.tabs": "Listas de gastos",
+  "expenses.tabServices": "Servicios",
+  "expenses.tabFuel": "Combustible",
+  "fuel.title": "Registro de combustible",
+  "fuel.add": "Añadir repostaje",
+  "fuel.edit": "Editar repostaje",
+  "fuel.delete": "Eliminar repostaje",
+  "fuel.confirmDelete": "¿Eliminar el repostaje del {date}? No se puede deshacer.",
+  "fuel.saved": "Repostaje guardado.",
+  "fuel.deleted": "Repostaje eliminado.",
+  "fuel.volume": "Cantidad de combustible",
+  "fuel.volumeHint": "Como en el tique del surtidor, por ejemplo 42,5.",
+  "fuel.unit": "Unidad",
+  "fuel.unit.l": "Litros (L)",
+  "fuel.unit.gal": "Galones EE. UU. (gal)",
+  "fuel.costHint": "Importe pagado en el surtidor, por ejemplo 65,40. Déjalo vacío si no lo sabes.",
+  "fuel.odometer": "Cuentakilómetros",
+  "fuel.odometerHint": "La lectura al repostar, en la unidad del vehículo.",
+  "fuel.fullTank": "Llené el depósito",
+  "fuel.fullTankHint": "Desactívalo si fue un repostaje parcial. La media usa la distancia entre dos depósitos llenos; los repostajes parciales intermedios se suman.",
+  "fuel.station": "Gasolinera",
+  "fuel.groupFill": "Repostaje",
+  "fuel.groupMore": "Gasolinera y notas",
+  "fuel.empty": "Aún no hay repostajes",
+  "fuel.emptyHint": "Registra cada repostaje con la lectura del cuentakilómetros. Tras dos depósitos llenos verás tu consumo medio.",
+  "fuel.totalCost": "Coste total de combustible",
+  "fuel.count": "Repostajes",
+  "fuel.avg": "Consumo medio",
+  "fuel.perKm": "Coste de combustible por km",
+  "fuel.perMi": "Coste de combustible por milla",
+  "fuel.notEnough": "Faltan datos",
+  "fuel.notEnoughHint": "La media aparece tras dos depósitos llenos.",
+  "fuel.pickVehicle": "Elige un vehículo para ver su consumo medio.",
+  "fuel.full": "Lleno",
+  "fuel.partial": "Parcial",
+  "fuel.tank": "Depósito",
+  "fuel.economy": "Consumo",
+  "fuel.l100km": "{n} L/100 km",
+  "fuel.mpg": "{n} mi/gal",
+  "fuel.recent": "Últimos repostajes",
+  "fuel.filter": "Filtrar repostajes",
+  "errors.volume": "Introduce una cantidad de combustible mayor que 0 y de hasta {max}, por ejemplo 42,5.",
+  "reports.fuel": "Combustible",
+  "reports.allCosts": "Servicios y combustible juntos",
+  "reports.noFuel": "No hay repostajes este año.",
+  "autocare.print.fuelTitle": "Registro de combustible",
+  "autocare.print.col.fuel": "Combustible",
+  "autocare.print.col.tank": "Depósito",
+  "autocare.print.col.station": "Gasolinera",
+  "autocare.print.fuelTotal": "Total de combustible",
+  "autocare.print.fuelAvg": "Consumo medio",
+  "help.fuel.q": "¿Cómo funciona el registro de combustible?",
+  "help.fuel.a": "Abre Gastos, luego Combustible, y toca «Añadir repostaje» después de cada repostaje: fecha, cuentakilómetros, cantidad de combustible (litros o galones EE. UU.), lo que pagaste y si llenaste el depósito. La media se calcula de depósito lleno a depósito lleno, así que aparece tras tu segundo depósito lleno; los repostajes parciales intermedios se cuentan. Los vehículos en km muestran L/100 km y los vehículos en millas muestran mi/gal (galones EE. UU.). El coste de combustible se muestra aparte y no se suma a los totales de servicio. El registro de combustible forma parte de tu copia de seguridad y del historial de servicio impreso.",
 };
 
 return { default: __default };
@@ -2295,7 +2456,7 @@ const __default = {
   "vehicles.addVehicle": "Ajouter un véhicule",
   "vehicles.editVehicle": "Modifier le véhicule",
   "vehicles.deleteVehicle": "Supprimer le véhicule",
-  "vehicles.confirmDelete": "Supprimer {name} ? Ses {services} interventions et {schedules} lignes de calendrier seront aussi supprimées. Cette action est irréversible.",
+  "vehicles.confirmDelete": "Supprimer {name} ? Ses {services} interventions, {schedules} lignes de calendrier et {fuelups} pleins seront aussi supprimés. Cette action est irréversible.",
   "vehicles.name": "Nom",
   "vehicles.make": "Marque",
   "vehicles.model": "Modèle",
@@ -2540,7 +2701,7 @@ const __default = {
   "autolog.set.leadDaysHint": "Jours entiers, de {min} à {max}. Utilisé pour les rappels d'échéance de l'assurance, de l'immatriculation et du contrôle sur le tableau de bord et les pages des véhicules.",
   "autolog.set.distanceUnit": "Unité de distance par défaut pour les nouveaux véhicules",
   "autolog.set.unitsNote": "Chaque véhicule garde sa propre unité de distance ; la changer ne convertit pas les nombres enregistrés.",
-  "autolog.set.usage": "Véhicules : {vehicles} sur {maxVehicles} · Interventions : {services} sur {maxServices} · Lignes du calendrier : {schedules} · Taille de la sauvegarde : {size} sur {max}",
+  "autolog.set.usage": "Véhicules : {vehicles} sur {maxVehicles} · Interventions : {services} sur {maxServices} · Pleins : {fuelups} sur {maxFuelups} · Lignes du calendrier : {schedules} · Taille de la sauvegarde : {size} sur {max}",
   "autolog.size.kb": "{n} Ko",
   "autolog.size.mb": "{n} Mo",
   "autolog.set.resetDefaults": "Réinitialiser les réglages",
@@ -2602,7 +2763,7 @@ const __default = {
   "help.open": "Comment ça marche",
   "help.intro": "Réponses courtes : ce que vous recevez, comment fonctionne AutoLog, où sont vos données et ce qu’il ne fait pas.",
   "help.get.q": "Que reçois-je ?",
-  "help.get.a": "AutoLog est une application que vous ouvrez dans un navigateur, sur téléphone ou ordinateur : Tableau de bord, Véhicules, Entretien, Dépenses et Rapports, plus les Réglages. Elle existe en 6 langues (anglais, allemand, français, espagnol, chinois et turc) et gère jusqu’à {maxVehicles} véhicules et {maxServices} entretiens. Votre téléchargement contient aussi un PDF « Start Here » et un PDF de guide d’utilisation.",
+  "help.get.a": "AutoLog est une application que vous ouvrez dans un navigateur, sur téléphone ou ordinateur : Tableau de bord, Véhicules, Entretien, Dépenses (entretiens et carnet de carburant) et Rapports, plus les Réglages. Elle existe en 6 langues (anglais, allemand, français, espagnol, chinois et turc) et gère jusqu’à {maxVehicles} véhicules et {maxServices} entretiens. Votre téléchargement contient aussi un PDF « Start Here » et un PDF de guide d’utilisation.",
   "help.how.q": "Comment ça marche ?",
   "help.how.s1": "Ajoutez un véhicule. Un nom suffit ; la marque, le modèle, l’année, la plaque et le kilométrage sont facultatifs.",
   "help.how.s2": "Ouvrez Entretien et créez le plan par défaut (huile, filtres, freins, pneus, etc.), puis adaptez les intervalles à votre voiture.",
@@ -2627,6 +2788,59 @@ const __default = {
   "phone.alt": "Code QR avec l’adresse web de l’application",
   "autolog.set.help": "Aide",
   "autolog.set.helpText": "Ce que vous recevez, comment l’application fonctionne, où sont vos données et ce qu’elle ne fait pas.",
+  "expenses.tabs": "Listes de dépenses",
+  "expenses.tabServices": "Entretiens",
+  "expenses.tabFuel": "Carburant",
+  "fuel.title": "Carnet de carburant",
+  "fuel.add": "Ajouter un plein",
+  "fuel.edit": "Modifier le plein",
+  "fuel.delete": "Supprimer le plein",
+  "fuel.confirmDelete": "Supprimer le plein du {date} ? Cette action est irréversible.",
+  "fuel.saved": "Plein enregistré.",
+  "fuel.deleted": "Plein supprimé.",
+  "fuel.volume": "Quantité de carburant",
+  "fuel.volumeHint": "Comme sur le ticket de la pompe, par exemple 42,5.",
+  "fuel.unit": "Unité",
+  "fuel.unit.l": "Litres (L)",
+  "fuel.unit.gal": "Gallons US (gal)",
+  "fuel.costHint": "Montant payé à la pompe, par exemple 65,40. Laissez vide si inconnu.",
+  "fuel.odometer": "Compteur",
+  "fuel.odometerHint": "Le relevé au moment du plein, dans l’unité du véhicule.",
+  "fuel.fullTank": "Réservoir rempli à ras bord",
+  "fuel.fullTankHint": "Décochez pour un plein partiel. La moyenne utilise la distance entre deux pleins complets ; les pleins partiels entre les deux sont comptés.",
+  "fuel.station": "Station-service",
+  "fuel.groupFill": "Plein",
+  "fuel.groupMore": "Station-service et notes",
+  "fuel.empty": "Aucun plein enregistré",
+  "fuel.emptyHint": "Enregistrez chaque plein avec le relevé du compteur. Après deux pleins complets, vous voyez votre consommation moyenne.",
+  "fuel.totalCost": "Coût total du carburant",
+  "fuel.count": "Pleins",
+  "fuel.avg": "Consommation moyenne",
+  "fuel.perKm": "Coût du carburant par km",
+  "fuel.perMi": "Coût du carburant par mile",
+  "fuel.notEnough": "Pas assez de données",
+  "fuel.notEnoughHint": "La moyenne apparaît après deux pleins complets.",
+  "fuel.pickVehicle": "Choisissez un véhicule pour voir sa consommation moyenne.",
+  "fuel.full": "Complet",
+  "fuel.partial": "Partiel",
+  "fuel.tank": "Plein",
+  "fuel.economy": "Consommation",
+  "fuel.l100km": "{n} L/100 km",
+  "fuel.mpg": "{n} mi/gal",
+  "fuel.recent": "Derniers pleins",
+  "fuel.filter": "Filtrer les pleins",
+  "errors.volume": "Saisissez une quantité de carburant supérieure à 0 et jusqu’à {max}, par exemple 42,5.",
+  "reports.fuel": "Carburant",
+  "reports.allCosts": "Entretien et carburant ensemble",
+  "reports.noFuel": "Aucun plein cette année.",
+  "autocare.print.fuelTitle": "Carnet de carburant",
+  "autocare.print.col.fuel": "Carburant",
+  "autocare.print.col.tank": "Plein",
+  "autocare.print.col.station": "Station-service",
+  "autocare.print.fuelTotal": "Total carburant",
+  "autocare.print.fuelAvg": "Consommation moyenne",
+  "help.fuel.q": "Comment fonctionne le carnet de carburant ?",
+  "help.fuel.a": "Ouvrez Dépenses, puis Carburant, et touchez « Ajouter un plein » après chaque passage à la pompe : date, compteur, quantité de carburant (litres ou gallons US), montant payé et si le réservoir est plein. La moyenne est calculée d’un plein complet à l’autre ; elle apparaît donc après votre deuxième plein complet, et les pleins partiels entre les deux sont comptés. Les véhicules en km affichent des L/100 km, les véhicules en miles des mi/gal (gallons US). Les coûts de carburant sont présentés à part et ne sont pas ajoutés aux totaux d’entretien. Le carnet de carburant fait partie de votre sauvegarde et de l’historique imprimé.",
 };
 
 return { default: __default };
@@ -2782,7 +2996,7 @@ const __default = {
   "vehicles.addVehicle": "Araç ekle",
   "vehicles.editVehicle": "Aracı düzenle",
   "vehicles.deleteVehicle": "Aracı sil",
-  "vehicles.confirmDelete": "{name} silinsin mi? Aracın {services} servis kaydı ve {schedules} takvim satırı da silinir. Bu işlem geri alınamaz.",
+  "vehicles.confirmDelete": "{name} silinsin mi? Aracın {services} servis kaydı, {schedules} takvim satırı ve {fuelups} yakıt alımı da silinir. Bu işlem geri alınamaz.",
   "vehicles.name": "Ad",
   "vehicles.make": "Marka",
   "vehicles.model": "Model",
@@ -3027,7 +3241,7 @@ const __default = {
   "autolog.set.leadDaysHint": "Tam gün, {min} ile {max} arasında. Panelde ve araç sayfalarında sigorta, ruhsat ve muayene bitiş hatırlatmaları için kullanılır.",
   "autolog.set.distanceUnit": "Yeni araçlar için varsayılan mesafe birimi",
   "autolog.set.unitsNote": "Her aracın kendi mesafe birimi vardır; bunu değiştirmek kayıtlı sayıları çevirmez.",
-  "autolog.set.usage": "Araçlar: {vehicles} / {maxVehicles} · Servisler: {services} / {maxServices} · Takvim satırları: {schedules} · Yedek boyutu: {size} / {max}",
+  "autolog.set.usage": "Araçlar: {vehicles} / {maxVehicles} · Servisler: {services} / {maxServices} · Yakıt alımları: {fuelups} / {maxFuelups} · Takvim satırları: {schedules} · Yedek boyutu: {size} / {max}",
   "autolog.size.kb": "{n} KB",
   "autolog.size.mb": "{n} MB",
   "autolog.set.resetDefaults": "Ayarları sıfırla",
@@ -3089,7 +3303,7 @@ const __default = {
   "help.open": "Nasıl çalışır",
   "help.intro": "Kısa yanıtlar: ne aldığın, AutoLog'un nasıl çalıştığı, verilerinin nerede durduğu ve neleri yapmadığı.",
   "help.get.q": "Ne alıyorum?",
-  "help.get.a": "AutoLog, telefonda ya da bilgisayarda tarayıcıdan açtığın bir uygulamadır: Panel, Araçlar, Bakım, Giderler ve Raporlar ekranları ile Ayarlar. 6 dilde gelir (İngilizce, Almanca, Fransızca, İspanyolca, Çince ve Türkçe) ve en çok {maxVehicles} araç ile {maxServices} servis kaydı tutar. İndirmende ayrıca bir Start Here PDF'i ve bir Kullanım Kılavuzu PDF'i bulunur.",
+  "help.get.a": "AutoLog, telefonda ya da bilgisayarda tarayıcıdan açtığın bir uygulamadır: Panel, Araçlar, Bakım, Masraflar (servisler ve yakıt defteri) ve Raporlar ekranları ile Ayarlar. 6 dilde gelir (İngilizce, Almanca, Fransızca, İspanyolca, Çince ve Türkçe) ve en çok {maxVehicles} araç ile {maxServices} servis kaydı tutar. İndirmende ayrıca bir Start Here PDF'i ve bir Kullanım Kılavuzu PDF'i bulunur.",
   "help.how.q": "Nasıl çalışır?",
   "help.how.s1": "Bir araç ekle. Yalnızca ad yeter; marka, model, yıl, plaka ve kilometre isteğe bağlıdır.",
   "help.how.s2": "Bakım ekranını aç ve varsayılan takvimi oluştur (yağ, filtreler, fren, lastik ve daha fazlası); sonra aralıkları aracına göre ayarla.",
@@ -3114,6 +3328,59 @@ const __default = {
   "phone.alt": "Uygulamanın web adresini taşıyan QR kodu",
   "autolog.set.help": "Yardım",
   "autolog.set.helpText": "Ne aldığın, uygulamanın nasıl çalıştığı, verilerinin nerede durduğu ve neleri yapmadığı.",
+  "expenses.tabs": "Masraf listeleri",
+  "expenses.tabServices": "Servisler",
+  "expenses.tabFuel": "Yakıt",
+  "fuel.title": "Yakıt defteri",
+  "fuel.add": "Yakıt alımı ekle",
+  "fuel.edit": "Yakıt alımını düzenle",
+  "fuel.delete": "Yakıt alımını sil",
+  "fuel.confirmDelete": "{date} tarihli yakıt alımı silinsin mi? Bu işlem geri alınamaz.",
+  "fuel.saved": "Yakıt alımı kaydedildi.",
+  "fuel.deleted": "Yakıt alımı silindi.",
+  "fuel.volume": "Yakıt miktarı",
+  "fuel.volumeHint": "Pompa fişindeki gibi, örneğin 42,5.",
+  "fuel.unit": "Birim",
+  "fuel.unit.l": "Litre (L)",
+  "fuel.unit.gal": "ABD galonu (gal)",
+  "fuel.costHint": "Pompada ödenen toplam tutar, örneğin 65,40. Bilmiyorsan boş bırak.",
+  "fuel.odometer": "Kilometre sayacı",
+  "fuel.odometerHint": "Yakıt aldığın andaki gösterge, aracın kendi biriminde.",
+  "fuel.fullTank": "Depoyu tam doldurdum",
+  "fuel.fullTankHint": "Depoyu tam doldurmadıysan işareti kaldır. Ortalama, iki tam depo arasındaki mesafeyle hesaplanır; aradaki kısmi alımlar da sayılır.",
+  "fuel.station": "İstasyon",
+  "fuel.groupFill": "Yakıt alımı",
+  "fuel.groupMore": "İstasyon ve notlar",
+  "fuel.empty": "Henüz yakıt alımı yok",
+  "fuel.emptyHint": "Her yakıt alımını kilometre sayacıyla kaydet. İki tam depodan sonra ortalama tüketimini görürsün.",
+  "fuel.totalCost": "Toplam yakıt masrafı",
+  "fuel.count": "Yakıt alımları",
+  "fuel.avg": "Ortalama tüketim",
+  "fuel.perKm": "Km başına yakıt masrafı",
+  "fuel.perMi": "Mil başına yakıt masrafı",
+  "fuel.notEnough": "Yeterli veri yok",
+  "fuel.notEnoughHint": "Ortalama, iki tam depodan sonra görünür.",
+  "fuel.pickVehicle": "Ortalama tüketimi görmek için bir araç seç.",
+  "fuel.full": "Tam",
+  "fuel.partial": "Kısmi",
+  "fuel.tank": "Depo",
+  "fuel.economy": "Tüketim",
+  "fuel.l100km": "{n} L/100 km",
+  "fuel.mpg": "{n} mil/galon",
+  "fuel.recent": "Son yakıt alımları",
+  "fuel.filter": "Yakıt alımlarını filtrele",
+  "errors.volume": "0'dan büyük ve en çok {max} olan bir yakıt miktarı gir, örneğin 42,5.",
+  "reports.fuel": "Yakıt",
+  "reports.allCosts": "Servis ve yakıt birlikte",
+  "reports.noFuel": "Bu yıl yakıt alımı yok.",
+  "autocare.print.fuelTitle": "Yakıt defteri",
+  "autocare.print.col.fuel": "Yakıt",
+  "autocare.print.col.tank": "Depo",
+  "autocare.print.col.station": "İstasyon",
+  "autocare.print.fuelTotal": "Yakıt toplamı",
+  "autocare.print.fuelAvg": "Ortalama tüketim",
+  "help.fuel.q": "Yakıt defteri nasıl çalışır?",
+  "help.fuel.a": "Masraflar'ı, sonra Yakıt'ı aç ve her yakıt alımından sonra “Yakıt alımı ekle”ye dokun: tarih, kilometre sayacı, yakıt miktarı (litre ya da ABD galonu), ödediğin tutar ve depoyu tam doldurup doldurmadığın. Ortalama, tam depodan tam depoya hesaplanır; bu yüzden ikinci tam depodan sonra görünür, aradaki kısmi alımlar da sayılır. Km kullanan araçlar L/100 km, mil kullanan araçlar mil/galon (ABD galonu) gösterir. Yakıt masrafları ayrı gösterilir, servis toplamlarına eklenmez. Yakıt defteri yedeğine ve yazdırılan servis geçmişine dahildir.",
 };
 
 return { default: __default };
@@ -3269,7 +3536,7 @@ const __default = {
   "vehicles.addVehicle": "添加车辆",
   "vehicles.editVehicle": "编辑车辆",
   "vehicles.deleteVehicle": "删除车辆",
-  "vehicles.confirmDelete": "要删除 {name} 吗？它的 {services} 条保养记录和 {schedules} 个计划项目也会一并删除，且无法撤销。",
+  "vehicles.confirmDelete": "要删除 {name} 吗？它的 {services} 条保养记录、{schedules} 个计划项目和 {fuelups} 条加油记录也会一并删除，且无法撤销。",
   "vehicles.name": "名称",
   "vehicles.make": "品牌",
   "vehicles.model": "型号",
@@ -3514,7 +3781,7 @@ const __default = {
   "autolog.set.leadDaysHint": "整数天数，范围 {min} 到 {max}。用于仪表盘和车辆页面上的保险、登记和年检到期提醒。",
   "autolog.set.distanceUnit": "新车辆的默认距离单位",
   "autolog.set.unitsNote": "每辆车使用自己的距离单位；更改此项不会换算已保存的数字。",
-  "autolog.set.usage": "车辆：{vehicles} / {maxVehicles}　保养：{services} / {maxServices}　计划项目：{schedules}　备份大小：{size} / {max}",
+  "autolog.set.usage": "车辆：{vehicles} / {maxVehicles}　保养：{services} / {maxServices}　加油：{fuelups} / {maxFuelups}　计划项目：{schedules}　备份大小：{size} / {max}",
   "autolog.size.kb": "{n} KB",
   "autolog.size.mb": "{n} MB",
   "autolog.set.resetDefaults": "重置设置",
@@ -3576,7 +3843,7 @@ const __default = {
   "help.open": "使用说明",
   "help.intro": "简短解答：你会得到什么、AutoLog 如何使用、数据存放在哪里，以及它不做什么。",
   "help.get.q": "我会得到什么？",
-  "help.get.a": "AutoLog 是一款在手机或电脑浏览器中打开的应用，包含总览、车辆、保养、费用和报表，以及设置。它提供 6 种语言（英语、德语、法语、西班牙语、中文和土耳其语），最多可记录 {maxVehicles} 辆车和 {maxServices} 条保养记录。下载内容还包括一份 Start Here PDF 和一份用户指南 PDF。",
+  "help.get.a": "AutoLog 是一款在手机或电脑浏览器中打开的应用，包含总览、车辆、保养、费用（保养和加油记录）和报表，以及设置。它提供 6 种语言（英语、德语、法语、西班牙语、中文和土耳其语），最多可记录 {maxVehicles} 辆车和 {maxServices} 条保养记录。下载内容还包括一份 Start Here PDF 和一份用户指南 PDF。",
   "help.how.q": "如何使用？",
   "help.how.s1": "添加一辆车。只需填写名称；品牌、型号、年份、车牌和里程可以不填。",
   "help.how.s2": "打开“保养”，创建默认计划（机油、滤清器、制动、轮胎等），再根据你的车调整间隔。",
@@ -3601,6 +3868,59 @@ const __default = {
   "phone.alt": "包含应用网址的二维码",
   "autolog.set.help": "帮助",
   "autolog.set.helpText": "你会得到什么、应用如何使用、数据存放在哪里，以及它不做什么。",
+  "expenses.tabs": "费用列表",
+  "expenses.tabServices": "保养",
+  "expenses.tabFuel": "燃油",
+  "fuel.title": "加油记录",
+  "fuel.add": "添加加油",
+  "fuel.edit": "编辑加油记录",
+  "fuel.delete": "删除加油记录",
+  "fuel.confirmDelete": "要删除 {date} 的加油记录吗？此操作无法撤销。",
+  "fuel.saved": "加油记录已保存。",
+  "fuel.deleted": "加油记录已删除。",
+  "fuel.volume": "加油量",
+  "fuel.volumeHint": "按加油小票填写，例如 42.5。",
+  "fuel.unit": "单位",
+  "fuel.unit.l": "升（L）",
+  "fuel.unit.gal": "美制加仑（gal）",
+  "fuel.costHint": "在加油站支付的总额，例如 65.40。不清楚可留空。",
+  "fuel.odometer": "里程表读数",
+  "fuel.odometerHint": "加油时的读数，使用车辆自己的单位。",
+  "fuel.fullTank": "已加满油箱",
+  "fuel.fullTankHint": "如果没有加满，请取消勾选。平均油耗按两次加满之间的距离计算；其间未加满的加油量也会计入。",
+  "fuel.station": "加油站",
+  "fuel.groupFill": "加油",
+  "fuel.groupMore": "加油站和备注",
+  "fuel.empty": "还没有加油记录",
+  "fuel.emptyHint": "每次加油时记录里程表读数。两次加满之后，你就能看到平均油耗。",
+  "fuel.totalCost": "燃油总费用",
+  "fuel.count": "加油次数",
+  "fuel.avg": "平均油耗",
+  "fuel.perKm": "每公里燃油费用",
+  "fuel.perMi": "每英里燃油费用",
+  "fuel.notEnough": "数据不足",
+  "fuel.notEnoughHint": "两次加满之后会显示平均油耗。",
+  "fuel.pickVehicle": "选择一辆车即可查看它的平均油耗。",
+  "fuel.full": "加满",
+  "fuel.partial": "未加满",
+  "fuel.tank": "油箱",
+  "fuel.economy": "油耗",
+  "fuel.l100km": "{n} 升/百公里",
+  "fuel.mpg": "{n} 英里/加仑",
+  "fuel.recent": "最近加油",
+  "fuel.filter": "筛选加油记录",
+  "errors.volume": "请输入大于 0 且不超过 {max} 的加油量，例如 42.5。",
+  "reports.fuel": "燃油",
+  "reports.allCosts": "保养与燃油合计",
+  "reports.noFuel": "今年没有加油记录。",
+  "autocare.print.fuelTitle": "加油记录",
+  "autocare.print.col.fuel": "燃油",
+  "autocare.print.col.tank": "油箱",
+  "autocare.print.col.station": "加油站",
+  "autocare.print.fuelTotal": "燃油合计",
+  "autocare.print.fuelAvg": "平均油耗",
+  "help.fuel.q": "加油记录怎么用？",
+  "help.fuel.a": "打开“费用”，再打开“燃油”，每次加油后点“添加加油”：填写日期、里程表读数、加油量（升或美制加仑）、支付金额，以及是否加满。平均油耗按“加满到加满”计算，所以在你第二次加满后显示；其间未加满的加油量也会计入。以公里计的车辆显示“升/百公里”，以英里计的车辆显示“英里/加仑”（美制加仑）。燃油费用单独列出，不会加到保养合计中。加油记录包含在你的备份和打印的保养历史中。",
 };
 
 return { default: __default };
@@ -3612,8 +3932,8 @@ const __default = Object.freeze({
   mode: "full",
   demoLimits: Object.freeze({}),
   storagePrefix: "autolog",
-  version: "1.1.4",
-  released: "2026-12-16",
+  version: "1.2.0",
+  released: "2026-12-12",
   schemaVersion: 1,
   preview: false,
   updateApp: "autolog",
@@ -3650,8 +3970,8 @@ class StoreError extends Error {
 const NAME_RE = /^[A-Za-z][A-Za-z0-9_]*$/;
 const SEQUENCES = "sequences";
 
-const COLLECTIONS = Object.freeze({ vehicles: "vehicles", services: "services", schedules: "schedules" });
-const SERIAL_PREFIX = Object.freeze({ vehicles: "V", services: "S", schedules: "M" });
+const COLLECTIONS = Object.freeze({ vehicles: "vehicles", services: "services", schedules: "schedules", fuelups: "fuelups" });
+const SERIAL_PREFIX = Object.freeze({ vehicles: "V", services: "S", schedules: "M", fuelups: "F" });
 const serialPrefixFor = (collection) => SERIAL_PREFIX[collection];
 
 function formatSerial(prefix, year, n, pad = 4) {
@@ -4564,7 +4884,7 @@ const THEMES = ["system", "light", "dark"];
 
 const detectLang = (navLang) => matchLang(navLang) ?? "en";
 
-const LIMITS = Object.freeze({ vehicles: 500, services: 5000, schedules: 5000, name: 120 });
+const LIMITS = Object.freeze({ vehicles: 500, services: 5000, schedules: 5000, fuelups: 5000, name: 120 });
 const MAX_MINOR = 10 ** 11;
 
 function defaultSettings(lang = "en") {
@@ -4707,7 +5027,7 @@ const { CURRENCIES, LANGS } = __m["core/i18n.js"];
 const { validateData } = __m["core/store.js"];
 
 const APP_ID = "autolog";
-const BACKUP_COLLECTIONS = Object.freeze(["vehicles", "services", "schedules"]);
+const BACKUP_COLLECTIONS = Object.freeze(["vehicles", "services", "schedules", "fuelups"]);
 
 class BackupError extends Error {
   constructor(code, message) {
@@ -4970,9 +5290,9 @@ function controlKey(el) {
   return `${(el.tagName || "").toLowerCase()}|${a("data-action") || el.id || a("aria-label") || (el.textContent || "").trim().slice(0, 60)}`;
 }
 
-function decide(state, { x, y, key, now, rapid = false, nav = false, multi = false }) {
+function decide(state, { x, y, key, now, rapid = false, nav = false }) {
   const near = state && now - state.t < QUIET_MS && Math.hypot(x - state.x, y - state.y) <= NEAR_PX;
-  if (near && key !== state.key && !rapid && !(nav && !multi)) return { swallow: true, next: state };
+  if (near && key !== state.key && !rapid && !nav) return { swallow: true, next: state };
   return { swallow: false, next: { x, y, t: now, key } };
 }
 
@@ -4985,7 +5305,7 @@ function installClickGuard(doc = typeof document !== "undefined" ? document : nu
     if (!el || el.disabled) return;
     const dlg = el.closest("dialog");
     const scope = dlg && doc.querySelectorAll ? [...doc.querySelectorAll("dialog[open]")].indexOf(dlg) : -1;
-    const r = decide(state, { x: e.clientX, y: e.clientY, key: `${scope}:${controlKey(el)}`, now: Date.now(), rapid: Boolean(el.closest("[data-rapid]")), nav: Boolean(el.closest(NAV)), multi: e.detail >= 2 });
+    const r = decide(state, { x: e.clientX, y: e.clientY, key: `${scope}:${controlKey(el)}`, now: Date.now(), rapid: Boolean(el.closest("[data-rapid]")), nav: Boolean(el.closest(NAV)) });
     state = r.next;
     if (r.swallow) { e.preventDefault(); e.stopImmediatePropagation(); }
   };
@@ -5489,6 +5809,8 @@ function sanitizeAppData(data, { lang = "en", migrate } = {}) {
   return { data: out, report: { repaired, dropped } };
 }
 
+const MONEY_KEYS = Object.freeze(["cost", "purchasePrice"]);
+const isMoneyKey = (k) => MONEY_KEYS.includes(k) || /Minor$/.test(k);
 function rescaleDataset(data, from, to) {
   const df = currencyDigits(to) - currencyDigits(from);
   if (df === 0) return { data, changed: false };
@@ -5496,10 +5818,12 @@ function rescaleDataset(data, from, to) {
   const sc = (v) => (Number.isSafeInteger(v) ? Math.min(MAX_MINOR, df > 0 ? v * f : Math.round(v / f)) : v);
   const walk = (v) => {
     if (Array.isArray(v)) return v.map(walk);
-    if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, /Minor$/.test(k) ? sc(x) : walk(x)]));
+    if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, isMoneyKey(k) ? sc(x) : walk(x)]));
     return v;
   };
-  return { data: { ...data, vehicles: walk(data.vehicles ?? []), services: walk(data.services ?? []), schedules: walk(data.schedules ?? []) }, changed: true };
+  const out = { ...data };
+  for (const name of BACKUP_COLLECTIONS) out[name] = walk(data[name] ?? []);
+  return { data: out, changed: true };
 }
 
 async function rescaleStoreForCurrency(store, from, to) {
@@ -5519,7 +5843,7 @@ function formatSize(i18n, bytes) {
 async function usage(store) {
   const data = await store.exportAll();
   const bytes = byteLength(JSON.stringify(data));
-  return { vehicles: (data.vehicles ?? []).length, services: (data.services ?? []).length, schedules: (data.schedules ?? []).length, bytes };
+  return { vehicles: (data.vehicles ?? []).length, services: (data.services ?? []).length, schedules: (data.schedules ?? []).length, fuelups: (data.fuelups ?? []).length, bytes };
 }
 
 async function backupNow(ctx) {
@@ -5608,7 +5932,7 @@ async function deleteAllNow(ctx) {
   }
 }
 
-return { SIZE_WARN_BYTES, SIZE_STOP_BYTES, sanitizeAppData, rescaleDataset, rescaleStoreForCurrency, formatSize, usage, backupNow, restoreNow, deleteAllNow };
+return { SIZE_WARN_BYTES, SIZE_STOP_BYTES, sanitizeAppData, MONEY_KEYS, rescaleDataset, rescaleStoreForCurrency, formatSize, usage, backupNow, restoreNow, deleteAllNow };
 })();
 __m["modules/autocare/qr-web.js"] = (function () {
 const QR_WEB_MODULES = 37;
@@ -5739,11 +6063,12 @@ __m["modules/autocare/logic/schema.js"] = (function () {
 const { isIsoDate, todayIso } = __m["core/dates.js"];
 const { LIMITS: RECORD_LIMITS } = __m["core/settings.js"];
 
-const COLLECTIONS = Object.freeze(["vehicles", "services", "schedules"]);
+const COLLECTIONS = Object.freeze(["vehicles", "services", "schedules", "fuelups"]);
 const SOURCES = Object.freeze(["manual", "sample"]);
 const FUEL_TYPES = Object.freeze(["gasoline", "diesel", "electric", "hybrid", "lpg", "other"]);
 const MILEAGE_UNITS = Object.freeze(["km", "mi"]);
 const PRIORITIES = Object.freeze(["low", "medium", "high", "critical"]);
+const VOLUME_UNITS = Object.freeze(["l", "gal"]);
 const SERVICE_TYPES = Object.freeze([
   "oil_change", "oil_filter", "air_filter", "cabin_filter", "fuel_filter", "tire_rotation", "tire_replacement",
   "brake_inspection", "brake_pad_replacement", "battery_check", "battery_replacement",
@@ -5766,11 +6091,12 @@ const MAX_MILEAGE = 9_999_999;
 const MAX_COST = 99_999_999;
 const MAX_INTERVAL_DISTANCE = 1_000_000;
 const MAX_INTERVAL_MONTHS = 600;
+const MAX_VOLUME = 999_999;
 const DEFAULT_CURRENCY = "USD";
 const LIMITS = Object.freeze({
-  vehicles: RECORD_LIMITS.vehicles, services: RECORD_LIMITS.services, schedules: RECORD_LIMITS.schedules,
-  name: 80, make: 40, model: 60, color: 30, plate: 20, vin: 17, note: 500, provider: 80, location: 120, parts: 300, id: 100,
-  yearMin: 1900, yearMax: 2100, mileage: MAX_MILEAGE, cost: MAX_COST,
+  vehicles: RECORD_LIMITS.vehicles, services: RECORD_LIMITS.services, schedules: RECORD_LIMITS.schedules, fuelups: RECORD_LIMITS.fuelups,
+  name: 80, make: 40, model: 60, color: 30, plate: 20, vin: 17, note: 500, provider: 80, location: 120, parts: 300, id: 100, station: 80,
+  yearMin: 1900, yearMax: 2100, mileage: MAX_MILEAGE, cost: MAX_COST, volume: MAX_VOLUME,
 });
 
 const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
@@ -5904,7 +6230,30 @@ function cleanSchedule(raw, fx, o) {
   };
 }
 
-const CLEANERS = { vehicles: cleanVehicle, services: cleanService, schedules: cleanSchedule };
+const FUELUP_KEYS = ["id", "createdAt", "updatedAt", "vehicleId", "date", "volume", "volumeUnit", "cost", "currency", "odometer", "fullTank",
+  "station", "notes", "source"];
+
+function cleanFuelup(raw, fx, o) {
+  dropUnknown(raw, FUELUP_KEYS, fx);
+  const now = o.now instanceof Date ? o.now : new Date();
+  if (raw.fullTank !== undefined && raw.fullTank !== null && typeof raw.fullTank !== "boolean") fx.hit("fullTank");
+  return {
+    ...meta(raw, o),
+    vehicleId: idOf(raw.vehicleId),
+    date: day(fx, "date", raw.date, todayIso(now)),
+    volume: int(fx, "volume", raw.volume, 0, MAX_VOLUME, 0),
+    volumeUnit: en(fx, "volumeUnit", raw.volumeUnit, VOLUME_UNITS, "l"),
+    cost: int(fx, "cost", raw.cost, 0, MAX_COST, 0),
+    currency: currency(fx, raw.currency),
+    odometer: dist(fx, "odometer", raw.odometer),
+    fullTank: raw.fullTank !== false,
+    station: str(fx, "station", raw.station, LIMITS.station),
+    notes: str(fx, "notes", raw.notes, LIMITS.note, true),
+    source: en(fx, "source", raw.source, SOURCES, "manual"),
+  };
+}
+
+const CLEANERS = { vehicles: cleanVehicle, services: cleanService, schedules: cleanSchedule, fuelups: cleanFuelup };
 
 function cleanRecord(collection, raw, opts = {}) {
   const clean = CLEANERS[collection];
@@ -5919,6 +6268,8 @@ const createService = (vehicleId, overrides = {}, opts) =>
   cleanRecord("services", { ...obj(overrides), vehicleId }, { ...opts, keepMeta: false }).record;
 const createSchedule = (vehicleId, overrides = {}, opts) =>
   cleanRecord("schedules", { ...obj(overrides), vehicleId }, { ...opts, keepMeta: false }).record;
+const createFuelup = (vehicleId, overrides = {}, opts) =>
+  cleanRecord("fuelups", { ...obj(overrides), vehicleId }, { ...opts, keepMeta: false }).record;
 
 const finish = (errors) => ({ valid: Object.keys(errors).length === 0, errors });
 const isInt = (v, min, max) => Number.isSafeInteger(v) && v >= min && v <= max;
@@ -5978,7 +6329,24 @@ function validateSchedule(record) {
   return finish(e);
 }
 
-return { COLLECTIONS, SOURCES, FUEL_TYPES, MILEAGE_UNITS, PRIORITIES, SERVICE_TYPES, SERVICE_LABELS, serviceLabel, DEFAULT_LABELS, MAX_MILEAGE, MAX_COST, MAX_INTERVAL_DISTANCE, MAX_INTERVAL_MONTHS, DEFAULT_CURRENCY, LIMITS, cleanRecord, createVehicle, createService, createSchedule, validateVehicle, validateService, validateSchedule };
+function validateFuelup(record) {
+  const r = obj(record);
+  const e = {};
+  if (missingId(r.vehicleId)) e.vehicleId = "required";
+  if (typeof r.date !== "string" || r.date === "") e.date = "required"; else if (!isIsoDate(r.date)) e.date = "invalid";
+  if (r.volume === undefined || r.volume === 0) e.volume = "required"; else if (!isInt(r.volume, 1, MAX_VOLUME)) e.volume = "range";
+  if (r.volumeUnit !== undefined && !VOLUME_UNITS.includes(r.volumeUnit)) e.volumeUnit = "enum";
+  if (r.odometer === undefined || r.odometer === 0) e.odometer = "required"; else if (!isInt(r.odometer, 1, MAX_MILEAGE)) e.odometer = "range";
+  if (r.cost !== undefined && !isInt(r.cost, 0, MAX_COST)) e.cost = "range";
+  if (r.currency !== undefined && !/^[A-Z]{3}$/.test(r.currency)) e.currency = "invalid";
+  if (r.fullTank !== undefined && typeof r.fullTank !== "boolean") e.fullTank = "invalid";
+  if (tooLong(r.station, LIMITS.station, false)) e.station = "too_long";
+  if (tooLong(r.notes, LIMITS.note, true)) e.notes = "too_long";
+  if (r.source !== undefined && !SOURCES.includes(r.source)) e.source = "enum";
+  return finish(e);
+}
+
+return { COLLECTIONS, SOURCES, FUEL_TYPES, MILEAGE_UNITS, PRIORITIES, VOLUME_UNITS, SERVICE_TYPES, SERVICE_LABELS, serviceLabel, DEFAULT_LABELS, MAX_MILEAGE, MAX_COST, MAX_INTERVAL_DISTANCE, MAX_INTERVAL_MONTHS, MAX_VOLUME, DEFAULT_CURRENCY, LIMITS, cleanRecord, createVehicle, createService, createSchedule, createFuelup, validateVehicle, validateService, validateSchedule, validateFuelup };
 })();
 __m["modules/autocare/logic/status.js"] = (function () {
 
@@ -6076,6 +6444,7 @@ function withoutVehicle(store, vehicleId) {
     vehicles: arr(store?.vehicles).filter((v) => v.id !== vehicleId),
     services: arr(store?.services).filter((s) => s.vehicleId !== vehicleId),
     schedules: arr(store?.schedules).filter((s) => s.vehicleId !== vehicleId),
+    fuelups: arr(store?.fuelups).filter((f) => f.vehicleId !== vehicleId),
   };
 }
 
@@ -6348,8 +6717,8 @@ function pieChart({ rows, ariaLabel, formatValue, formatShare }) {
 }
 
 async function loadAll(ctx) {
-  const [vehicles, services, schedules] = await Promise.all(["vehicles", "services", "schedules"].map((n) => ctx.store.list(n)));
-  return { vehicles: sortVehicles(vehicles), services, schedules, vById: new Map(vehicles.map((v) => [v.id, v])) };
+  const [vehicles, services, schedules, fuelups] = await Promise.all(["vehicles", "services", "schedules", "fuelups"].map((n) => ctx.store.list(n)));
+  return { vehicles: sortVehicles(vehicles), services, schedules, fuelups, vById: new Map(vehicles.map((v) => [v.id, v])) };
 }
 
 function openModal(ctx, { title, children, className = "" }) {
@@ -6491,9 +6860,10 @@ async function saveVehicle(store, record, id) {
 }
 
 async function deleteVehicle(store, id) {
-  return store.transactMany(["vehicles", "services", "schedules"], (tx) => {
+  return store.transactMany(["vehicles", "services", "schedules", "fuelups"], (tx) => {
     for (const s of tx.list("services").filter((x) => x.vehicleId === id)) tx.remove("services", s.id);
     for (const s of tx.list("schedules").filter((x) => x.vehicleId === id)) tx.remove("schedules", s.id);
+    for (const f of tx.list("fuelups").filter((x) => x.vehicleId === id)) tx.remove("fuelups", f.id);
     return tx.remove("vehicles", id);
   });
 }
@@ -6605,6 +6975,7 @@ function openHelp(ctx) {
       h("p", { class: "muted", id: "help-intro", text: t("help.intro") }),
       qa("get", t("help.get.q", params), true, h("p", { text: t("help.get.a", params) })),
       qa("how", t("help.how.q", params), false, steps),
+      qa("fuel", t("help.fuel.q", params), false, h("p", { text: t("help.fuel.a", params) })),
       qa("needs", t("help.needs.q", params), false, h("p", { text: t("help.needs.a", params) })),
       qa("data", t("help.data.q", params), false, h("p", { text: t("help.data.a", params) })),
       showsPhone(ctx) ? qa("phone", t("help.phone.q", params), false, h("p", { text: t("help.phone.a", params) }), phoneCard(ctx, "help-qr")) : null,
@@ -6724,7 +7095,7 @@ async function renderSettings(container, ctx) {
   usage(ctx.store).then((u) => {
     const size = formatSize(ctx.i18n, u.bytes);
     const max = t("autolog.size.mb", { n: ctx.i18n.formatNumber(10, { maximumFractionDigits: 0 }) });
-    usageLine.textContent = t("autolog.set.usage", { vehicles: u.vehicles, maxVehicles: LIMITS.vehicles, services: u.services, maxServices: LIMITS.services, schedules: u.schedules, size, max });
+    usageLine.textContent = t("autolog.set.usage", { vehicles: u.vehicles, maxVehicles: LIMITS.vehicles, services: u.services, maxServices: LIMITS.services, schedules: u.schedules, fuelups: u.fuelups, maxFuelups: LIMITS.fuelups, size, max });
     if (u.bytes >= SIZE_WARN_BYTES) usageLine.append(` ${t("autolog.limit.sizeNear", { size, max })}`);
   }).catch(() => {});
   const language = LANG_NAMES[s.lang];
@@ -7086,19 +7457,19 @@ function layoutDoc({ doc, header = {}, mark = "", paper = "letter" }, measure) {
     if (mark) ops.push({ t: "text", x: W / 2, y: h - P.m + (roll ? 0 : Math.round(S.small * 0.2)), text: mark, font: font(S.small), color: MUTED, align: "center" });
     page.height = h;
   };
-  const ensure = (need, onBreak, lim = limit) => {
-    if (y + need <= lim) return false;
+  const ensure = (need, onBreak) => {
+    if (y + need <= limit) return false;
     closePage(); newPage();
     if (onBreak) onBreak();
     return true;
   };
   const text = (x, yy, t, fnt, { color = INK, align = "left" } = {}) => ops.push({ t: "text", x, y: yy, text: t, font: fnt, color, align });
   const rule = (yy, color = RULE, w = 2) => ops.push({ t: "line", x1: left, y1: yy, x2: right, y2: yy, color, w });
-  const para = (t, size, { bold = false, color = INK, x = left, maxW = cw, align = "left", gapAfter = 0, lim = limit } = {}) => {
+  const para = (t, size, { bold = false, color = INK, x = left, maxW = cw, align = "left", gapAfter = 0 } = {}) => {
     const fnt = font(size, bold);
     const lh = Math.round(size * S.lh);
     for (const ln of wrapText(t, fnt, maxW, measure)) {
-      ensure(lh, null, lim);
+      ensure(lh);
       text(align === "right" ? x + maxW : align === "center" ? x + maxW / 2 : x, y + size, ln, fnt, { color, align });
       y += lh;
     }
@@ -7242,13 +7613,7 @@ function layoutDoc({ doc, header = {}, mark = "", paper = "letter" }, measure) {
     else para(str(sec.text), S.body, { color: sec.kind === "empty" ? MUTED : INK });
     y += S.pad * 3;
   }
-  const notes = (Array.isArray(doc?.notes) ? doc.notes : []).map(str);
-  const nfnt = font(S.small);
-  const nlh = Math.round(S.small * S.lh);
-  const notesLim = limit + S.pad * 8;
-  const notesH = notes.reduce((a, n) => a + wrapText(n, nfnt, cw, measure).length * nlh, 0);
-  if (y + notesH > notesLim && notesH <= notesLim - P.m) { closePage(); newPage(); }
-  for (const n of notes) para(n, S.small, { color: MUTED, lim: notesLim });
+  for (const n of Array.isArray(doc?.notes) ? doc.notes : []) para(str(n), S.small, { color: MUTED });
   closePage();
   return { width: W, pages };
 }
@@ -7433,7 +7798,6 @@ async function checkForUpdate({ currentVersion, versionUrl, app, win = globalThi
     if (waiting && sw.controller) return { kind: "sw-available", apply: () => applyWaiting(waiting, win) };
     return { kind: "latest", version: currentVersion };
   }
-  if (!versionUrl) return { kind: "manual" };
   if (nav.onLine === false) return { kind: "offline" };
   const ctrl = typeof win.AbortController === "function" ? new win.AbortController() : null;
   const timer = setTimeout(() => ctrl && ctrl.abort(), timeoutMs);
@@ -7489,7 +7853,7 @@ return { createSync };
 })();
 __m["core/route.js"] = (function () {
 const SCREENS = Object.freeze(["dashboard", "vehicles", "maintenance", "expenses", "reports", "settings"]);
-const WITH_PARAM = new Set(["vehicles", "maintenance"]);
+const WITH_PARAM = new Set(["vehicles", "maintenance", "expenses"]);
 
 function parseRoute(hash, screenIds = SCREENS, fallback = "dashboard") {
   const parts = String(hash ?? "").replace(/^#\/?/, "").split("/");
@@ -7588,6 +7952,337 @@ function upcomingServices(vehicles, schedules, opts = {}) {
 
 return { totalCostByVehicle, costByCategory, monthlyCosts, costPerMile, averageServiceInterval, upcomingServices };
 })();
+__m["modules/autocare/logic/fuel.js"] = (function () {
+
+const LITERS_PER_GALLON = 3.785411784;
+const KM_PER_MILE = 1.609344;
+
+const list = (v) => (Array.isArray(v) ? v.filter((a) => a && typeof a === "object") : []);
+const money = (f) => (Number.isSafeInteger(f.cost) && f.cost > 0 ? f.cost : 0);
+const isValid = (f) => Number.isSafeInteger(f.odometer) && f.odometer > 0 && Number.isSafeInteger(f.volume) && f.volume > 0;
+const inRange = (date, r) => typeof date === "string" && (!r?.from || date >= r.from) && (!r?.to || date <= r.to);
+
+function litersOf(fuelup) {
+  const v = Number.isSafeInteger(fuelup?.volume) && fuelup.volume > 0 ? fuelup.volume / 100 : 0;
+  return fuelup?.volumeUnit === "gal" ? v * LITERS_PER_GALLON : v;
+}
+
+function sortFuelups(fuelups) {
+  return list(fuelups).slice().sort((a, b) =>
+    (a.odometer ?? 0) - (b.odometer ?? 0) || String(a.date ?? "").localeCompare(String(b.date ?? "")) || String(a.createdAt ?? "").localeCompare(String(b.createdAt ?? "")));
+}
+
+function newestFirst(fuelups) {
+  return list(fuelups).slice().sort((a, b) =>
+    String(b.date ?? "").localeCompare(String(a.date ?? "")) || (b.odometer ?? 0) - (a.odometer ?? 0) || String(b.createdAt ?? "").localeCompare(String(a.createdAt ?? "")));
+}
+
+function fuelSegments(fuelups) {
+  const rows = sortFuelups(list(fuelups).filter(isValid));
+  const out = [];
+  let start = null;
+  let liters = 0;
+  let cost = 0;
+  for (const f of rows) {
+    if (!start) { if (f.fullTank !== false) start = f; continue; }
+    liters += litersOf(f);
+    cost += money(f);
+    if (f.fullTank === false) continue;
+    const distance = f.odometer - start.odometer;
+    if (distance > 0 && liters > 0) out.push({ startId: start.id, endId: f.id, endDate: f.date, distance, liters, cost });
+    start = f; liters = 0; cost = 0;
+  }
+  return out;
+}
+
+function economyOf(distance, liters, unit = "km") {
+  if (!(distance > 0) || !(liters > 0)) return null;
+  if (unit === "mi") return { kind: "mpg", value: distance / (liters / LITERS_PER_GALLON) };
+  return { kind: "l100km", value: (liters / distance) * 100 };
+}
+
+function fuelSummary(fuelups, vehicle, range) {
+  const unit = vehicle?.mileageUnit === "mi" ? "mi" : "km";
+  const all = list(fuelups).filter((f) => !vehicle?.id || f.vehicleId === vehicle.id);
+  const inR = all.filter((f) => inRange(f.date, range));
+  const segs = fuelSegments(all);
+  const byEnd = new Map(segs.map((s) => [s.endId, economyOf(s.distance, s.liters, unit)]));
+  const used = segs.filter((s) => inRange(s.endDate, range));
+  const distance = used.reduce((a, s) => a + s.distance, 0);
+  const liters = used.reduce((a, s) => a + s.liters, 0);
+  const segCost = used.reduce((a, s) => a + s.cost, 0);
+  return {
+    count: inR.length,
+    totalCost: inR.reduce((a, f) => a + money(f), 0),
+    liters: inR.reduce((a, f) => a + litersOf(f), 0),
+    segments: used.length,
+    distance,
+    economy: economyOf(distance, liters, unit),
+    costPerUnit: distance > 0 && segCost > 0 ? segCost / distance : null,
+    byEnd,
+  };
+}
+
+function totalFuelCost(fuelups, vehicleId, range) {
+  return list(fuelups).filter((f) => (!vehicleId || f.vehicleId === vehicleId) && inRange(f.date, range)).reduce((a, f) => a + money(f), 0);
+}
+
+function monthlyFuelCosts(fuelups, vehicleId, year) {
+  const out = new Array(12).fill(0);
+  const y = String(year);
+  for (const f of list(fuelups)) {
+    if (vehicleId && f.vehicleId !== vehicleId) continue;
+    if (typeof f.date !== "string" || f.date.slice(0, 4) !== y) continue;
+    const m = Number(f.date.slice(5, 7));
+    if (m >= 1 && m <= 12) out[m - 1] += money(f);
+  }
+  return out;
+}
+
+const withoutFuelup = (fuelups, id) => list(fuelups).filter((f) => f.id !== id);
+
+function volumeText(i18n, fuelup) {
+  const n = Number.isSafeInteger(fuelup?.volume) && fuelup.volume > 0 ? fuelup.volume / 100 : 0;
+  if (!n) return "";
+  return `${i18n.formatNumber(n, { maximumFractionDigits: 2 })} ${i18n.t(fuelup.volumeUnit === "gal" ? "units.gallon" : "units.liter")}`;
+}
+
+function economyText(i18n, economy) {
+  if (!economy) return "";
+  const n = i18n.formatNumber(economy.value, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return i18n.t(economy.kind === "mpg" ? "fuel.mpg" : "fuel.l100km", { n });
+}
+
+return { LITERS_PER_GALLON, KM_PER_MILE, litersOf, sortFuelups, newestFirst, fuelSegments, economyOf, fuelSummary, totalFuelCost, monthlyFuelCosts, withoutFuelup, volumeText, economyText };
+})();
+__m["modules/autocare/views/fuel.js"] = (function () {
+const { todayIso } = __m["core/dates.js"];
+const { parseNumberText } = __m["core/number-input.js"];
+const { StoreError } = __m["core/store.js"];
+const { button, emptyState, field, h, table } = __m["core/ui.js"];
+const { LIMITS, MAX_VOLUME, VOLUME_UNITS, cleanRecord, validateFuelup } = __m["modules/autocare/logic/schema.js"];
+const { economyText, fuelSummary, newestFirst, volumeText } = __m["modules/autocare/logic/fuel.js"];
+const { errText, fmtCost, fmtDate, fmtDist, iconButton, intValue, isFutureDate, loadAll, moneyValue, openForm, readInt, readMoney, selectField, unitLabel, vehicleName, vehicleOptions, withIcon } = __m["modules/autocare/views/common.js"];
+
+
+
+const PAGE = 100;
+const defaultVolumeUnit = (v) => (v?.mileageUnit === "mi" ? "gal" : "l");
+
+async function saveFuelup(store, record, id) {
+  const clean = cleanRecord("fuelups", record, { keepMeta: false }).record;
+  return store.transactMany(["fuelups", "vehicles"], (tx) => {
+    let saved;
+    if (id) {
+      if (!tx.get("fuelups", id)) throw new StoreError("not_found", "Record not found.");
+      saved = tx.update("fuelups", id, clean);
+    } else saved = tx.add("fuelups", clean);
+    const v = tx.get("vehicles", saved.vehicleId);
+    if (v && saved.odometer > (v.currentMileage ?? 0)) tx.update("vehicles", v.id, { currentMileage: saved.odometer });
+    return saved;
+  });
+}
+const deleteFuelup = (store, id) => store.remove("fuelups", id);
+
+function readVolume(ctx, text) {
+  const s = String(text ?? "").trim();
+  if (s === "") return 0;
+  if (/^[-−]/.test(s)) return NaN;
+  const n = parseNumberText(s, { decimal: ctx.i18n.decimal });
+  return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : NaN;
+}
+const volumeValue = (ctx, hundredths) => (hundredths > 0 ? ctx.i18n.formatNumber(hundredths / 100, { maximumFractionDigits: 2, useGrouping: false }) : "");
+
+async function openFuelForm(ctx, opts = {}) {
+  const { t } = ctx.i18n;
+  const data = await loadAll(ctx);
+  if (!data.vehicles.length) { ctx.notify(t("expenses.needVehicle"), "warn"); ctx.navigate("vehicles"); return false; }
+  const fu = opts.fuelup ?? null;
+  const startVehicle = fu?.vehicleId ?? opts.vehicleId ?? data.vehicles[0].id;
+  let odoTouched = Boolean(fu);
+  let unitTouched = Boolean(fu);
+  const odoLabel = (vid) => `${t("fuel.odometer")} (${unitLabel(ctx, data.vById.get(vid)?.mileageUnit)})`;
+
+  const vehicle = selectField({
+    label: t("expenses.vehicle"), value: startVehicle, options: vehicleOptions(ctx, data),
+    onChange: (vid) => {
+      const v = data.vById.get(vid);
+      odometer.element.querySelector("label").textContent = odoLabel(vid);
+      if (!odoTouched) odometer.input.value = intValue(v?.currentMileage ?? 0);
+      if (!unitTouched) unit.input.value = defaultVolumeUnit(v);
+    },
+  });
+  const date = field({ label: t("expenses.date"), type: "date", value: fu?.date ?? todayIso(), required: true });
+  const odometer = field({ label: odoLabel(startVehicle), value: intValue(fu ? fu.odometer : data.vById.get(startVehicle)?.currentMileage ?? 0), inputmode: "numeric", autocomplete: "off", hint: t("fuel.odometerHint") });
+  odometer.input.id = "fu-odometer";
+  odometer.input.addEventListener("input", () => { odoTouched = true; });
+  const volume = field({ label: t("fuel.volume"), value: volumeValue(ctx, fu?.volume ?? 0), inputmode: "decimal", autocomplete: "off", hint: t("fuel.volumeHint") });
+  volume.input.id = "fu-volume";
+  const unit = selectField({ id: "fu-unit", label: t("fuel.unit"), value: fu?.volumeUnit ?? defaultVolumeUnit(data.vById.get(startVehicle)), options: VOLUME_UNITS.map((u) => ({ value: u, label: t(`fuel.unit.${u}`) })) });
+  unit.input.addEventListener("change", () => { unitTouched = true; });
+  const cost = field({ label: `${t("expenses.cost")} (${ctx.i18n.currency})`, value: moneyValue(ctx, fu?.cost ?? 0), inputmode: "decimal", autocomplete: "off", hint: t("fuel.costHint") });
+  cost.input.id = "fu-cost";
+  const full = h("input", { type: "checkbox", id: "fu-full", checked: fu ? fu.fullTank !== false : true, "aria-describedby": "fu-full-hint" });
+  const fullRow = h("div", { class: "field" }, h("label", { class: "check", for: "fu-full" }, full, " ", t("fuel.fullTank")), h("p", { class: "field-hint", id: "fu-full-hint", text: t("fuel.fullTankHint") }));
+  const station = field({ label: t("fuel.station"), value: fu?.station ?? "", maxlength: LIMITS.station, autocomplete: "off" });
+  const notes = field({ label: t("expenses.notes"), value: fu?.notes ?? "", multiline: true, maxlength: LIMITS.note });
+  notes.input.rows = 2;
+
+  return openForm(ctx, {
+    title: fu ? t("fuel.edit") : t("fuel.add"),
+    groups: [
+      { legend: t("fuel.groupFill"), nodes: [vehicle.element, date.element, odometer.element, h("div", { class: "row" }, volume.element, unit.element), cost.element, fullRow] },
+      { legend: t("fuel.groupMore"), nodes: [station.element, notes.element] },
+    ],
+    onSave: async () => {
+      const odo = readInt(ctx, odometer.input.value);
+      const vol = readVolume(ctx, volume.input.value);
+      const minor = readMoney(ctx, cost.input.value);
+      const rec = {
+        ...(fu ?? {}), vehicleId: vehicle.input.value, date: date.input.value, odometer: Number.isNaN(odo) ? -1 : odo,
+        volume: Number.isNaN(vol) ? -1 : vol, volumeUnit: unit.input.value, cost: Number.isNaN(minor) || minor < 0 ? -1 : minor,
+        currency: ctx.settings.currency, fullTank: full.checked, station: station.input.value, notes: notes.input.value,
+      };
+      const errors = { ...validateFuelup(rec).errors };
+      if (!errors.date && isFutureDate(rec.date)) errors.date = "future";
+      const msg = {
+        vehicleId: (c) => errText(ctx, c), date: (c) => errText(ctx, c), station: (c) => errText(ctx, c, LIMITS.station), notes: (c) => errText(ctx, c, LIMITS.note),
+        odometer: (c) => (c === "required" ? errText(ctx, c) : t("errors.number")),
+        volume: (c) => (c === "required" ? errText(ctx, c) : t("errors.volume", { max: ctx.i18n.formatNumber(MAX_VOLUME / 100) })),
+        cost: () => t("errors.amount"),
+      };
+      const show = { vehicleId: vehicle, date, odometer, volume, cost, station, notes };
+      for (const [k, f] of Object.entries(show)) f.setError(errors[k] ? msg[k](errors[k]) : "");
+      if (Object.keys(errors).length) return false;
+      if (!fu && (await ctx.store.count("fuelups")) >= LIMITS.fuelups) { ctx.notify(t("messages.limitReached", { max: LIMITS.fuelups }), "error"); return false; }
+      await saveFuelup(ctx.store, rec, fu?.id);
+      ctx.notify(t("fuel.saved"), "success");
+      return true;
+    },
+  });
+}
+
+function perUnitText(ctx, s) {
+  if (!(s?.costPerUnit > 0)) return "–";
+  const digits = ctx.i18n.digits;
+  return ctx.i18n.formatNumber(s.costPerUnit / 10 ** digits, { style: "currency", currency: ctx.i18n.currency, minimumFractionDigits: digits, maximumFractionDigits: digits + 2 });
+}
+const stat = (id, label, value, extra) => h("div", { class: "stat", id }, h("span", { class: "stat-label", text: label }), h("span", { class: "stat-value", text: value }), extra ?? null);
+
+function economyByFuelup(data) {
+  const out = new Map();
+  for (const v of data.vehicles) for (const [id, eco] of fuelSummary(data.fuelups, v).byEnd) out.set(id, eco);
+  return out;
+}
+
+function fuelCard(ctx, data, v, onChange) {
+  const { t } = ctx.i18n;
+  const s = fuelSummary(data.fuelups, v);
+  const recent = newestFirst(data.fuelups.filter((f) => f.vehicleId === v.id)).slice(0, 3);
+  return h("section", { class: "card", "aria-labelledby": "veh-fuel-h", id: "veh-fuel" },
+    h("div", { class: "toolbar" }, h("h3", { id: "veh-fuel-h", text: t("fuel.title") }), s.count ? h("a", { class: "link-btn", href: "#/expenses/fuel", text: t("dashboard.viewAll") }) : null),
+    s.count
+      ? h("div", { class: "stack" },
+          h("dl", { class: "kv" },
+            h("dt", { text: t("fuel.avg") }), h("dd", { id: "veh-fuel-avg", text: s.economy ? economyText(ctx.i18n, s.economy) : t("fuel.notEnough") }),
+            h("dt", { text: t("fuel.totalCost") }), h("dd", { text: fmtCost(ctx, s.totalCost) }),
+            h("dt", { text: t(v.mileageUnit === "mi" ? "fuel.perMi" : "fuel.perKm") }), h("dd", { text: perUnitText(ctx, s) })),
+          s.economy ? null : h("p", { class: "muted", text: t("fuel.notEnoughHint") }),
+          h("ul", { class: "row-list", "aria-label": t("fuel.recent") }, recent.map((f) => h("li", { class: "row-item" },
+            h("div", { class: "row-main" }, h("strong", { text: fmtDate(ctx, f.date) }),
+              h("span", { class: "muted", text: [volumeText(ctx.i18n, f), f.cost > 0 ? fmtCost(ctx, f.cost) : "", fmtDist(ctx, f.odometer, v.mileageUnit)].filter(Boolean).join(t("meta.sep")) })),
+            h("span", { class: "tag", text: f.fullTank === false ? t("fuel.partial") : t("fuel.full") })))))
+      : h("p", { class: "muted", text: t("fuel.emptyHint") }),
+    h("div", { class: "row" }, withIcon(button({ id: "veh-add-fuel", label: t("fuel.add"), onClick: async () => { if (await openFuelForm(ctx, { vehicleId: v.id })) await onChange(); } }), "plus")));
+}
+
+function mountFuelTab(ctx, root, { head, tabs, initialData }) {
+  const { t } = ctx.i18n;
+  let data = initialData;
+  const filter = { vehicleId: data.vehicles.length === 1 ? data.vehicles[0].id : "", from: "", to: "", limit: PAGE };
+  const vehicleSel = selectField({ id: "fu-vehicle", label: t("expenses.vehicle"), value: filter.vehicleId, options: vehicleOptions(ctx, data, { allLabel: t("expenses.allVehicles") }), onChange: (v) => { filter.vehicleId = v; filter.limit = PAGE; paint(); } });
+  const from = field({ label: t("expenses.from"), type: "date", value: "" });
+  const to = field({ label: t("expenses.to"), type: "date", value: "" });
+  for (const [key, f] of [["from", from], ["to", to]]) f.input.addEventListener("change", () => { filter[key] = f.input.value; filter.limit = PAGE; paint(); });
+  from.input.id = "fu-from";
+  to.input.id = "fu-to";
+  const bar = h("section", { class: "card filter-bar", "aria-label": t("fuel.filter") },
+    h("h3", { class: "sr-only", text: t("fuel.filter") }),
+    h("div", { class: "filter-grid" }, vehicleSel.element, from.element, to.element));
+  const summary = h("div", { class: "stat-grid" });
+  const note = h("p", { class: "muted", id: "fu-note" });
+  const list = h("div", { class: "expense-list" });
+
+  const reload = async () => {
+    data = await loadAll(ctx);
+    vehicleSel.input.replaceChildren(...vehicleOptions(ctx, data, { allLabel: t("expenses.allVehicles") }).map((o) => h("option", { value: o.value, text: o.label })));
+    if (!data.vById.has(filter.vehicleId)) filter.vehicleId = "";
+    vehicleSel.input.value = filter.vehicleId;
+    paint();
+  };
+  const add = async () => { if (await openFuelForm(ctx, { vehicleId: filter.vehicleId || undefined })) await reload(); };
+  const edit = async (f) => { if (await openFuelForm(ctx, { fuelup: f })) await reload(); };
+  const remove = async (f) => {
+    const ok = await ctx.confirm({ title: t("fuel.delete"), message: t("fuel.confirmDelete", { date: fmtDate(ctx, f.date) }) });
+    if (!ok) return;
+    try { await deleteFuelup(ctx.store, f.id); } catch (e) { ctx.fail(e); return; }
+    ctx.notify(t("fuel.deleted"), "success");
+    await reload();
+  };
+
+  function paint() {
+    head.replaceChildren(...[h("h2", { text: t("expenses.title") }), data.vehicles.length ? withIcon(button({ id: "fu-add", label: t("fuel.add"), variant: "primary", onClick: add }), "plus") : null].filter(Boolean));
+    const range = { from: filter.from || undefined, to: filter.to || undefined };
+    const v = data.vById.get(filter.vehicleId) ?? null;
+    const rows = newestFirst(data.fuelups.filter((f) => (!filter.vehicleId || f.vehicleId === filter.vehicleId) && (!filter.from || f.date >= filter.from) && (!filter.to || f.date <= filter.to)));
+    const total = rows.reduce((n, f) => n + (f.cost > 0 ? f.cost : 0), 0);
+    const s = v ? fuelSummary(data.fuelups, v, range) : null;
+    summary.replaceChildren(...[
+      stat("fu-total", t("fuel.totalCost"), fmtCost(ctx, total)),
+      stat("fu-count", t("fuel.count"), String(rows.length)),
+      stat("fu-avg", t("fuel.avg"), s?.economy ? economyText(ctx.i18n, s.economy) : "–"),
+      v ? stat("fu-per-unit", t(v.mileageUnit === "mi" ? "fuel.perMi" : "fuel.perKm"), perUnitText(ctx, s)) : null,
+    ].filter(Boolean));
+    note.textContent = !data.vehicles.length || !data.fuelups.length ? "" : !v ? t("fuel.pickVehicle") : s.economy ? "" : `${t("fuel.notEnough")}${t("meta.sep")}${t("fuel.notEnoughHint")}`;
+    note.hidden = !note.textContent;
+    if (!data.vehicles.length) { list.replaceChildren(emptyState({ title: t("expenses.needVehicle"), text: t("dashboard.noVehiclesHint") })); return; }
+    if (!rows.length) {
+      list.replaceChildren(emptyState({ title: data.fuelups.length ? t("common.noResults") : t("fuel.empty"), text: data.fuelups.length ? "" : t("fuel.emptyHint") }));
+      return;
+    }
+    const eco = economyByFuelup(data);
+    const shown = rows.slice(0, filter.limit);
+    const tbl = table({
+      caption: t("fuel.title"),
+      columns: [
+        { key: "date", label: t("expenses.date"), nowrap: true, render: (f) => fmtDate(ctx, f.date) },
+        { key: "vehicle", label: t("expenses.vehicle"), wide: true, render: (f) => vehicleName(ctx, data.vById.get(f.vehicleId)) },
+        { key: "odometer", label: t("fuel.odometer"), align: "num", render: (f) => fmtDist(ctx, f.odometer, data.vById.get(f.vehicleId)?.mileageUnit) },
+        { key: "volume", label: t("fuel.volume"), align: "num", render: (f) => volumeText(ctx.i18n, f) },
+        { key: "tank", label: t("fuel.tank"), render: (f) => (f.fullTank === false ? t("fuel.partial") : t("fuel.full")) },
+        { key: "cost", label: t("expenses.cost"), align: "num", render: (f) => (f.cost > 0 ? fmtCost(ctx, f.cost) : "") },
+        { key: "economy", label: t("fuel.economy"), align: "num", render: (f) => economyText(ctx.i18n, eco.get(f.id)) },
+        { key: "station", label: t("fuel.station"), narrowHide: true, render: (f) => f.station },
+        {
+          key: "actions", label: t("common.actions"), actions: true, render: (f) => h("div", { class: "row" },
+            iconButton({ icon: "pencil", ariaLabel: `${t("common.edit")}${t("punct.colon")}${t("fuel.title")} ${fmtDate(ctx, f.date)}`, onClick: () => edit(f) }),
+            iconButton({ icon: "trash-2", variant: "danger", ariaLabel: `${t("common.delete")}${t("punct.colon")}${t("fuel.title")} ${fmtDate(ctx, f.date)}`, onClick: () => remove(f) })),
+        },
+      ],
+      rows: shown,
+    });
+    list.replaceChildren(...[tbl, rows.length > shown.length
+      ? h("p", { class: "center" }, button({ id: "fu-more", label: `${t("common.showMore")} (${t("expenses.shownOf", { n: shown.length, total: rows.length })})`, onClick: () => { filter.limit += PAGE; paint(); } }))
+      : null].filter(Boolean));
+  }
+
+  root.replaceChildren(head, tabs, bar, summary, note, list);
+  paint();
+  return reload;
+}
+
+return { saveFuelup, deleteFuelup, readVolume, openFuelForm, perUnitText, fuelCard, mountFuelTab };
+})();
 __m["modules/autocare/views/expenses.js"] = (function () {
 const { todayIso } = __m["core/dates.js"];
 const { button, emptyState, field, h, table } = __m["core/ui.js"];
@@ -7597,6 +8292,7 @@ const { completedText, deleteService, iconButton, errText, fmtCost, fmtDate, fmt
 
 
 
+const { mountFuelTab } = __m["modules/autocare/views/fuel.js"];
 
 const PAGE = 100;
 
@@ -7649,9 +8345,21 @@ async function openServiceForm(ctx, opts = {}) {
   });
 }
 
-async function mountExpenses(ctx, root) {
+function expenseTabs(ctx, current) {
+  const { t } = ctx.i18n;
+  const tab = (id, href, label) => h("a", { class: "tab", id, href, "aria-current": current === id ? "page" : undefined, text: label });
+  return h("nav", { class: "tabs", "aria-label": t("expenses.tabs") },
+    tab("ex-tab-services", "#/expenses", t("expenses.tabServices")), tab("ex-tab-fuel", "#/expenses/fuel", t("expenses.tabFuel")));
+}
+
+async function mountExpenses(ctx, root, param) {
   const { t } = ctx.i18n;
   let data = await loadAll(ctx);
+  if (param === "fuel") {
+    const reloadFuel = mountFuelTab(ctx, root, { head: h("div", { class: "page-head" }), tabs: expenseTabs(ctx, "ex-tab-fuel"), initialData: data });
+    ctx.onExternalChange(reloadFuel);
+    return;
+  }
   const filter = { vehicleId: "", serviceType: "", from: "", to: "", limit: PAGE };
 
   const vehicleSel = selectField({ id: "ex-vehicle", label: t("expenses.vehicle"), value: "", options: vehicleOptions(ctx, data, { allLabel: t("expenses.allVehicles") }), onChange: (v) => { filter.vehicleId = v; filter.limit = PAGE; paint(); } });
@@ -7730,7 +8438,7 @@ async function mountExpenses(ctx, root) {
   }
 
   ctx.onExternalChange(reload);
-  root.replaceChildren(head, bar, summary, list);
+  root.replaceChildren(head, expenseTabs(ctx, "ex-tab-services"), bar, summary, list);
   paint();
 }
 
@@ -7948,6 +8656,7 @@ const { withIcon, coverageText, createDefaultSchedules, deleteVehicle, dueText, 
 
 
 const { openServiceForm } = __m["modules/autocare/views/expenses.js"];
+const { fuelCard } = __m["modules/autocare/views/fuel.js"];
 
 const EXPIRY_FIELDS = ["insuranceExpiry", "registrationExpiry", "inspectionExpiry"];
 
@@ -8060,7 +8769,8 @@ async function mountDetail(ctx, root, id) {
   async function remove(v) {
     const n = data.services.filter((s) => s.vehicleId === v.id).length;
     const k = data.schedules.filter((s) => s.vehicleId === v.id).length;
-    const ok = await ctx.confirm({ title: t("vehicles.deleteVehicle"), message: t("vehicles.confirmDelete", { name: vehicleName(ctx, v), services: n, schedules: k }) });
+    const f = data.fuelups.filter((x) => x.vehicleId === v.id).length;
+    const ok = await ctx.confirm({ title: t("vehicles.deleteVehicle"), message: t("vehicles.confirmDelete", { name: vehicleName(ctx, v), services: n, schedules: k, fuelups: f }) });
     if (!ok) return;
     try { await deleteVehicle(ctx.store, v.id); } catch (e) { ctx.fail(e); return; }
     ctx.notify(t("messages.vehicleDeleted"), "success");
@@ -8135,7 +8845,8 @@ async function mountDetail(ctx, root, id) {
           })
         : h("p", { class: "muted", text: t("vehicles.noHistory") }));
 
-    body.replaceChildren(top, h("div", { class: "detail-grid" }, info, h("div", { class: "stack" }, docs, sched)), history);
+    const fuel = fuelCard(ctx, data, v, reload);
+    body.replaceChildren(top, h("div", { class: "detail-grid" }, info, h("div", { class: "stack" }, docs, sched, fuel)), history);
   }
   ctx.onExternalChange(reload);
   root.replaceChildren(back, body);
@@ -8298,10 +9009,33 @@ const { h } = __m["core/ui.js"];
 const { serviceLabel } = __m["modules/autocare/logic/schema.js"];
 const { getServicesForVehicle } = __m["modules/autocare/logic/services.js"];
 const { formatMileage, vehicleLabel } = __m["modules/autocare/logic/vehicles.js"];
+const { economyText, fuelSummary, sortFuelups, volumeText } = __m["modules/autocare/logic/fuel.js"];
 
 const tr = (t, key, fallback) => { const v = typeof t === "function" ? t(key) : key; return v && v !== key ? v : fallback; };
 
-function buildServiceHistory(ctx, { vehicle: v, services }) {
+function fuelRows(ctx, v, fuelups) {
+  const { t, formatDate, formatCurrency } = ctx.i18n;
+  const i18n = { t, formatNumber: ctx.i18n.formatNumber ?? ((n) => String(n)) };
+  const list = sortFuelups((Array.isArray(fuelups) ? fuelups : []).filter((f) => f && f.vehicleId === v.id)).reverse();
+  if (!list.length) return null;
+  const totals = new Map();
+  for (const f of list) if (f.cost > 0) totals.set(f.currency, (totals.get(f.currency) ?? 0) + f.cost);
+  const s = fuelSummary(list, v);
+  const L = (k, d) => tr(t, `autocare.${k}`, d);
+  return {
+    title: L("print.fuelTitle", "Fuel log"),
+    head: [["date", L("print.col.date", "Date")], ["mileage", L("print.col.mileage", "Mileage")], ["fuel", L("print.col.fuel", "Fuel")],
+      ["tank", L("print.col.tank", "Tank")], ["station", L("print.col.station", "Station")], ["cost", L("print.col.cost", "Cost")]],
+    rows: list.map((f) => ({
+      date: formatDate(f.date), mileage: f.odometer > 0 ? formatMileage(f.odometer, v.mileageUnit) : "", fuel: volumeText(i18n, f),
+      tank: f.fullTank === false ? tr(t, "fuel.partial", "Partial") : tr(t, "fuel.full", "Full"), station: f.station ?? "", cost: f.cost > 0 ? formatCurrency(f.cost, f.currency) : "",
+    })),
+    total: { label: L("print.fuelTotal", "Fuel total"), value: [...totals].map(([c, m]) => formatCurrency(m, c)).join(" + ") || "-" },
+    avg: { label: L("print.fuelAvg", "Average consumption"), value: s.economy ? economyText(i18n, s.economy) : tr(t, "fuel.notEnough", "Not enough data") },
+  };
+}
+
+function buildServiceHistory(ctx, { vehicle: v, services, fuelups }) {
   const { t, formatDate, formatCurrency } = ctx.i18n;
   const L = (k, d) => tr(t, `autocare.${k}`, d);
   const rows = getServicesForVehicle({ services }, v.id);
@@ -8319,10 +9053,24 @@ function buildServiceHistory(ctx, { vehicle: v, services }) {
         h("td", { text: formatDate(s.date) }), h("td", { text: s.mileage > 0 ? formatMileage(s.mileage, v.mileageUnit) : "" }),
         h("td", { text: tr(t, `autocare.service.${s.serviceType}`, serviceLabel(s.serviceType)) }),
         h("td", { text: [s.provider, s.location].filter(Boolean).join(tr(t, "list.sep", ", ")) }), h("td", { text: s.parts }), h("td", { text: money(s.cost, s.currency) }))))),
-    h("p", { class: "rc-total-line", text: `${L("print.total", "Total")}${tr(t, "punct.colon", ": ")}${[...totals].map(([c, m]) => formatCurrency(m, c)).join(" + ") || "-"}` }));
+    h("p", { class: "rc-total-line", text: `${L("print.total", "Total")}${tr(t, "punct.colon", ": ")}${[...totals].map(([c, m]) => formatCurrency(m, c)).join(" + ") || "-"}` }),
+    fuelBlock(ctx, v, fuelups));
 }
 
-function serviceHistoryDoc(ctx, { vehicle: v, services }) {
+function fuelBlock(ctx, v, fuelups) {
+  const fr = fuelRows(ctx, v, fuelups);
+  if (!fr) return null;
+  const colon = tr(ctx.i18n.t, "punct.colon", ": ");
+  return h("div", { class: "rc-fuel" },
+    h("h3", { text: fr.title }),
+    h("table", { class: "rc-table" },
+      h("thead", {}, h("tr", {}, fr.head.map(([, label]) => h("th", { text: label })))),
+      h("tbody", {}, fr.rows.map((r) => h("tr", {}, fr.head.map(([k]) => h("td", { text: r[k] })))))),
+    h("p", { class: "rc-total-line", text: `${fr.total.label}${colon}${fr.total.value}` }),
+    h("p", { class: "rc-total-line", text: `${fr.avg.label}${colon}${fr.avg.value}` }));
+}
+
+function serviceHistoryDoc(ctx, { vehicle: v, services, fuelups }) {
   const { t, formatDate, formatCurrency } = ctx.i18n;
   const L = (k, d) => tr(t, `autocare.${k}`, d);
   const rows = getServicesForVehicle({ services }, v.id);
@@ -8331,10 +9079,15 @@ function serviceHistoryDoc(ctx, { vehicle: v, services }) {
   const meta = [vehicleLabel(v), [v.make, v.model, v.year > 0 ? v.year : ""].filter(Boolean).join(" "), v.licensePlate, v.vin ? `${L("field.vin", "VIN")} ${v.vin}` : "", formatMileage(v.currentMileage, v.mileageUnit)];
   const title = L("print.historyTitle", "Service history");
   const period = meta.filter(Boolean).join(tr(t, "meta.sep", " · "));
-  if (!rows.length) return { id: "service-history", title, period, sections: [{ kind: "empty", text: tr(t, "reports.noData", "-") }], notes: [], empty: true };
+  const fr = fuelRows(ctx, v, fuelups);
+  const fuelSections = fr ? [
+    { kind: "table", heading: fr.title, columns: fr.head.map(([key, label]) => ({ key, label, primary: key === "date" || key === "fuel", num: key === "mileage" || key === "cost", amount: key === "cost" })), rows: fr.rows, total: fr.total },
+    { kind: "kv", rows: [[fr.avg.label, fr.avg.value]] },
+  ] : [];
+  if (!rows.length && !fr) return { id: "service-history", title, period, sections: [{ kind: "empty", text: tr(t, "reports.noData", "-") }], notes: [], empty: true };
   return {
     id: "service-history", title, period, empty: false, notes: [], sep: tr(t, "meta.sep", " · "), colon: tr(t, "punct.colon", ": "),
-    sections: [{
+    sections: [...(rows.length ? [{
       kind: "table",
       columns: [
         { key: "date", label: L("print.col.date", "Date"), primary: true }, { key: "service", label: L("print.col.service", "Service"), primary: true },
@@ -8347,7 +9100,7 @@ function serviceHistoryDoc(ctx, { vehicle: v, services }) {
         provider: [s.provider, s.location].filter(Boolean).join(tr(t, "list.sep", ", ")), parts: s.parts, cost: s.cost > 0 ? formatCurrency(s.cost, s.currency) : "",
       })),
       total: { label: L("print.total", "Total"), value: [...totals].map(([c, m]) => formatCurrency(m, c)).join(" + ") || "-" },
-    }],
+    }] : [{ kind: "empty", text: tr(t, "reports.noData", "-") }]), ...fuelSections],
   };
 }
 
@@ -8363,7 +9116,9 @@ const { button, emptyState, h, table } = __m["core/ui.js"];
 const { printServiceHistory } = __m["modules/autocare/print/service-history.js"];
 const { costByCategory, costPerMile, monthlyCosts, totalCostByVehicle } = __m["modules/autocare/logic/calc.js"];
 const { sortServices } = __m["modules/autocare/logic/services.js"];
-const { barChart, fmtCost, fmtDate, fmtDist, linkButton, loadAll, pieChart, selectField, serviceIcon, serviceName, shareUrl, smsUrl, vehicleName, vehicleOptions, withIcon, yearOptions } = __m["modules/autocare/views/common.js"];
+const { economyText, fuelSummary } = __m["modules/autocare/logic/fuel.js"];
+const { perUnitText: fuelPerUnitText } = __m["modules/autocare/views/fuel.js"];
+const { barChart, fmtCost, fmtDate, fmtDist, kv, linkButton, loadAll, pieChart, selectField, serviceIcon, serviceName, shareUrl, smsUrl, vehicleName, vehicleOptions, withIcon, yearOptions } = __m["modules/autocare/views/common.js"];
 
 
 
@@ -8375,7 +9130,7 @@ async function mountReports(ctx, root) {
   const state = { vehicleId: data.vehicles[0]?.id ?? "", year: Number(todayIso().slice(0, 4)) };
 
   const vehicleSel = selectField({ id: "rp-vehicle", label: t("reports.selectVehicle"), value: state.vehicleId, options: vehicleOptions(ctx, data), onChange: (v) => { state.vehicleId = v; paint(); } });
-  const yearSel = selectField({ id: "rp-year", label: t("reports.year"), value: String(state.year), options: yearOptions(data.services).map((y) => ({ value: String(y), label: String(y) })), onChange: (v) => { state.year = Number(v); paint(); } });
+  const yearSel = selectField({ id: "rp-year", label: t("reports.year"), value: String(state.year), options: yearOptions([...data.services, ...data.fuelups]).map((y) => ({ value: String(y), label: String(y) })), onChange: (v) => { state.year = Number(v); paint(); } });
   const head = h("div", { class: "page-head" });
   const bar = h("section", { class: "card filter-bar", "aria-label": t("reports.selectVehicle") }, h("div", { class: "filter-grid" }, vehicleSel.element, yearSel.element));
   const body = h("div", { class: "report-body" });
@@ -8385,7 +9140,7 @@ async function mountReports(ctx, root) {
     vehicleSel.input.replaceChildren(...vehicleOptions(ctx, data).map((o) => h("option", { value: o.value, text: o.label })));
     if (!data.vById.has(state.vehicleId)) state.vehicleId = data.vehicles[0]?.id ?? "";
     vehicleSel.input.value = state.vehicleId;
-    const years = yearOptions(data.services);
+    const years = yearOptions([...data.services, ...data.fuelups]);
     if (!years.includes(state.year)) state.year = years[0];
     yearSel.input.replaceChildren(...years.map((y) => h("option", { value: String(y), text: String(y) })));
     yearSel.input.value = String(state.year);
@@ -8400,7 +9155,8 @@ async function mountReports(ctx, root) {
     const yearTotal = totalCostByVehicle(data.services, v.id, range);
     const perUnit = costPerMile(data.services, v);
     const cats = costByCategory(data.services, v.id, range);
-    return { v, range, months, rows, yearTotal, perUnit, cats };
+    const fuel = fuelSummary(data.fuelups, v, range);
+    return { v, range, months, rows, yearTotal, perUnit, cats, fuel };
   }
 
   const perUnitText = (f) => {
@@ -8443,7 +9199,7 @@ async function mountReports(ctx, root) {
     const monthLabel = (i) => ctx.i18n.formatDate(new Date(state.year, i, 1), { month: "short" });
 
     const actions = h("div", { class: "row report-actions" },
-      withIcon(button({ id: "rp-print", label: t("reports.print"), exportAction: true, onClick: () => printServiceHistory(ctx, { vehicle: f.v, services: data.services.filter((x) => x.vehicleId === f.v.id) }) }), "printer"),
+      withIcon(button({ id: "rp-print", label: t("reports.print"), exportAction: true, onClick: () => printServiceHistory(ctx, { vehicle: f.v, services: data.services.filter((x) => x.vehicleId === f.v.id), fuelups: data.fuelups.filter((x) => x.vehicleId === f.v.id) }) }), "printer"),
       linkButton({ href: shareUrl(shareText(f)), label: t("reports.share"), icon: "message-circle", cls: "btn-wa", external: true }),
       linkButton({ href: smsUrl(shareText(f)), label: t("reports.shareSms"), icon: "message-square", cls: "btn-sms" }));
 
@@ -8472,7 +9228,18 @@ async function mountReports(ctx, root) {
       h("h3", { id: "rp-hist-h", text: `${t("reports.serviceHistory")}${t("meta.sep")}${tn("reports.recordCount", f.rows.length)}` }),
       f.rows.length ? historyTable(f) : h("p", { class: "muted", text: t("reports.noData") }));
 
-    body.replaceChildren(actions, stats, h("div", { class: "report-grid" }, monthly, cats), history);
+    const fu = f.fuel;
+    const fuel = h("section", { class: "card", id: "rp-fuel", "aria-labelledby": "rp-fuel-h" }, h("h3", { id: "rp-fuel-h", text: `${t("reports.fuel")}${t("meta.sep")}${state.year}` }),
+      fu.count
+        ? kv([
+            [t("fuel.totalCost"), fmtCost(ctx, fu.totalCost)], [t("fuel.count"), String(fu.count)],
+            [t("fuel.avg"), fu.economy ? economyText(ctx.i18n, fu.economy) : t("fuel.notEnough")],
+            [t(f.v.mileageUnit === "mi" ? "fuel.perMi" : "fuel.perKm"), fuelPerUnitText(ctx, fu)],
+            [t("reports.allCosts"), fmtCost(ctx, f.yearTotal + fu.totalCost)],
+          ])
+        : h("p", { class: "muted", text: t("reports.noFuel") }));
+
+    body.replaceChildren(actions, stats, h("div", { class: "report-grid" }, monthly, cats), fuel, history);
   }
 
   ctx.onExternalChange(reload);
@@ -8508,6 +9275,7 @@ const { mountVehicles } = __m["modules/autocare/views/vehicles.js"];
 const { mountMaintenance } = __m["modules/autocare/views/maintenance.js"];
 const { mountExpenses } = __m["modules/autocare/views/expenses.js"];
 const { mountReports } = __m["modules/autocare/views/reports.js"];
+const { cleanRecord } = __m["modules/autocare/logic/schema.js"];
 
 const SCREENS = [
   { id: "dashboard", icon: "🏠", labelKey: "nav.dashboard", shortKey: "nav.short.dashboard", mount: mountDashboard },
@@ -8590,6 +9358,7 @@ async function main() {
         }
       },
       onExternalChange: (fn) => { reload = fn; },
+      migrate: (name, list) => (name === "fuelups" ? list.map((r) => cleanRecord("fuelups", r).record) : list),
       adoptSettings: async (next) => {
         build(saveSettings(ls, settingsKey, next));
         paintChrome();
