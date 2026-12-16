@@ -3,7 +3,7 @@
 export default Object.freeze({
   appId: "unverco-lab-tracker",   // yedek dosyasinda uygulama kimligi
   appName: "Lab Results Tracker",
-  mode: "demo",                   // "demo" | "full"
+  mode: "full",                   // "demo" | "full"
   demoLimits: Object.freeze({ tests: 8 }), // demo: en fazla 8 tahlil (sonuc ve belirtec sayisi sinirsiz)
   storagePrefix: "unverco-lab-tracker",
   version: "1.0.2",
