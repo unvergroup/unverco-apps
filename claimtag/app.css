@@ -382,3 +382,7 @@ input[type="date"], input[type="time"], input[type="month"], input[type="week"],
 .field-count { margin: 0; font-size: var(--fs-xs); color: var(--muted); text-align: end; font-variant-numeric: tabular-nums; }
 .field-count[hidden] { display: none; }
 .field-count.is-full { color: var(--text); font-weight: 700; }
+
+/* 16 Ara 2026: iOS Safari select ve tarih alaninda min-height yok sayar (olculdu 25-27 px): sabit yukseklik.
+   Dil secici ve coklu secim haric. Denetim: araclar/hizli-on-kontrol.py duragan kural (hata defteri Ek 17). */
+select:not(.lang-select):not([multiple]), input[type="date"], input[type="time"], input[type="month"] { height: var(--tap, 44px); box-sizing: border-box; }

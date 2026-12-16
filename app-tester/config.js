@@ -5,8 +5,8 @@ export default Object.freeze({
   mode: "full",
   storagePrefix: "unverco-app-tester",
   fileSlug: "app-tester", // indirilen dosya adlarinda (disa aktarim, yazdirma)
-  version: "1.1.1",
-  released: "2026-12-03", // surumun yayin tarihi (dist-web/version.json "date")
+  version: "1.1.2",
+  released: "2026-12-16", // surumun yayin tarihi (dist-web/version.json "date")
   schemaVersion: 1,
   updateApp: "app-tester", // version.json "app" alani
   // Telefonda ac: kisa adres (Ayarlar, Yardim ve Start Here PDF'inde yazili; QR bu adresi semasiyla tasir, scripts/qr-uret.py). Yonlendirme canlida.

@@ -48,6 +48,7 @@ export async function checkForUpdate({ currentVersion, versionUrl, app, win = gl
     if (waiting && sw.controller) return { kind: "sw-available", apply: () => applyWaiting(waiting, win) };
     return { kind: "latest", version: currentVersion };
   }
+  if (!versionUrl) return { kind: "manual" };
   if (nav.onLine === false) return { kind: "offline" };
   const ctrl = typeof win.AbortController === "function" ? new win.AbortController() : null;
   const timer = setTimeout(() => ctrl && ctrl.abort(), timeoutMs);
@@ -66,11 +67,4 @@ export async function checkForUpdate({ currentVersion, versionUrl, app, win = gl
   const cmp = compareSemver(currentVersion, info.version);
   if (cmp === null) return { kind: "error" };
   return cmp < 0 ? { kind: "available", version: info.version } : { kind: "latest", version: currentVersion };
-}
-
-export function updateNotice(r, t, version) {
-  const key = r.kind === "latest" ? "upd.latest" : r.kind === "offline" ? "upd.offline" : r.kind === "error" ? "upd.error" : r.kind === "available" ? "upd.fileAvailable" : "upd.swReady";
-  const out = { message: t(key, { v: r.version ?? version }), kind: r.kind === "error" ? "warn" : "info" };
-  if (r.kind === "sw-available") out.action = { id: "toast-reload", label: t("upd.reloadNow"), onClick: () => r.apply() };
-  return out;
 }

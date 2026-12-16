@@ -41,7 +41,7 @@ export function applyWaiting(worker, win = globalThis) {
 }
 
 /**
- * -> { kind: "sw-available", apply } | { kind: "available", version } | { kind: "latest", version } | { kind: "offline" } | { kind: "error" }
+ * -> { kind: "sw-available", apply } | { kind: "available", version } | { kind: "latest", version } | { kind: "manual" } | { kind: "offline" } | { kind: "error" }
  * app: version.json icindeki "app" alani bu degerle ayni olmali (baska urunun dosyasi yanlislikla okunmasin).
  */
 export async function checkForUpdate({ currentVersion, versionUrl, app, win = globalThis, timeoutMs = 5000 }) {
@@ -63,6 +63,8 @@ export async function checkForUpdate({ currentVersion, versionUrl, app, win = gl
     if (waiting && sw.controller) return { kind: "sw-available", apply: () => applyWaiting(waiting, win) };
     return { kind: "latest", version: currentVersion };
   }
+  // Barindirilan surum adresi yoksa (indirilen dosya, updateUrl: null) ag istegi yapilmaz; elle guncelleme yonergesi gosterilir.
+  if (!versionUrl) return { kind: "manual" };
   if (nav.onLine === false) return { kind: "offline" };
   const ctrl = typeof win.AbortController === "function" ? new win.AbortController() : null;
   const timer = setTimeout(() => ctrl && ctrl.abort(), timeoutMs);
