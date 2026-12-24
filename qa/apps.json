@@ -1850,63 +1850,125 @@
         },
         {
           "label": "Ekran tasks",
-          "click": "#side [data-go=\"tasks\"]",
+          "click": [
+            "#side [data-go=\"tasks\"]",
+            "#tab [data-go=\"tasks\"]"
+          ],
           "sleep": 800,
           "check": true,
           "shot": "02-tasks"
         },
         {
           "label": "Ekran projects",
-          "click": "#side [data-go=\"projects\"]",
+          "click": [
+            "#side [data-go=\"projects\"]",
+            "#tab [data-go=\"projects\"]"
+          ],
           "sleep": 800,
           "check": true,
           "shot": "03-projects"
         },
         {
           "label": "Ekran notes",
-          "click": "#side [data-go=\"notes\"]",
+          "click": [
+            "#side [data-go=\"notes\"]",
+            "#tab [data-go=\"notes\"]"
+          ],
           "sleep": 800,
           "check": true,
           "shot": "04-notes"
         },
         {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"goals\"]"
+          ],
+          "sleep": 500
+        },
+        {
           "label": "Ekran goals",
-          "click": "#side [data-go=\"goals\"]",
+          "click": [
+            "#side [data-go=\"goals\"]",
+            "#view .list [data-go=\"goals\"]"
+          ],
           "sleep": 800,
           "check": true,
           "shot": "05-goals"
         },
         {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"review\"]"
+          ],
+          "sleep": 500
+        },
+        {
           "label": "Ekran review",
-          "click": "#side [data-go=\"review\"]",
+          "click": [
+            "#side [data-go=\"review\"]",
+            "#view .list [data-go=\"review\"]"
+          ],
           "sleep": 800,
           "check": true,
           "shot": "06-review"
         },
         {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"focus\"]"
+          ],
+          "sleep": 500
+        },
+        {
           "label": "Ekran focus",
-          "click": "#side [data-go=\"focus\"]",
+          "click": [
+            "#side [data-go=\"focus\"]",
+            "#view .list [data-go=\"focus\"]"
+          ],
           "sleep": 800,
           "check": true,
           "shot": "07-focus"
         },
         {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"settings\"]"
+          ],
+          "sleep": 500
+        },
+        {
           "label": "Ekran settings",
-          "click": "#side [data-go=\"settings\"]",
+          "click": [
+            "#side [data-go=\"settings\"]",
+            "#view .list [data-go=\"settings\"]"
+          ],
           "sleep": 800,
           "check": true,
           "shot": "08-settings"
         },
         {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"help\"]"
+          ],
+          "sleep": 500
+        },
+        {
           "label": "Ekran help",
-          "click": "#side [data-go=\"help\"]",
+          "click": [
+            "#side [data-go=\"help\"]",
+            "#view .list [data-go=\"help\"]"
+          ],
           "sleep": 800,
           "check": true,
           "shot": "09-help"
         },
         {
           "label": "Ana ekrana don",
-          "click": "#side [data-go=\"home\"]",
+          "click": [
+            "#side [data-go=\"home\"]",
+            "#tab [data-go=\"home\"]"
+          ],
           "wait": "#view h1",
           "sleep": 600,
           "check": true,
@@ -1917,7 +1979,17 @@
         "label": "Dili Almanca yap, sayfayi yenile",
         "steps": [
           {
-            "click": "#side [data-go=\"settings\"]"
+            "click": [
+              "#tab [data-go=\"more\"]",
+              "#side [data-go=\"settings\"]"
+            ],
+            "sleep": 500
+          },
+          {
+            "click": [
+              "#side [data-go=\"settings\"]",
+              "#view .list [data-go=\"settings\"]"
+            ]
           },
           {
             "wait": "#slang"
@@ -1957,42 +2029,74 @@
         },
         {
           "label": "Ekran notes",
-          "click": "#side [data-go=\"notes\"]",
+          "click": [
+            "#side [data-go=\"notes\"]",
+            "#tab [data-go=\"notes\"]"
+          ],
           "sleep": 800,
           "check": true,
           "shot": "02-notes"
         },
         {
           "label": "Ekran projects",
-          "click": "#side [data-go=\"projects\"]",
+          "click": [
+            "#side [data-go=\"projects\"]",
+            "#tab [data-go=\"projects\"]"
+          ],
           "sleep": 800,
           "check": true,
           "shot": "03-projects"
         },
         {
           "label": "Ekran tasks",
-          "click": "#side [data-go=\"tasks\"]",
+          "click": [
+            "#side [data-go=\"tasks\"]",
+            "#tab [data-go=\"tasks\"]"
+          ],
           "sleep": 800,
           "check": true,
           "shot": "04-tasks"
         },
         {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"settings\"]"
+          ],
+          "sleep": 500
+        },
+        {
           "label": "Ekran settings",
-          "click": "#side [data-go=\"settings\"]",
+          "click": [
+            "#side [data-go=\"settings\"]",
+            "#view .list [data-go=\"settings\"]"
+          ],
           "sleep": 800,
           "check": true,
           "shot": "05-settings"
         },
         {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"help\"]"
+          ],
+          "sleep": 500
+        },
+        {
           "label": "Ekran help",
-          "click": "#side [data-go=\"help\"]",
+          "click": [
+            "#side [data-go=\"help\"]",
+            "#view .list [data-go=\"help\"]"
+          ],
           "sleep": 800,
           "check": true,
           "shot": "06-help"
         },
         {
           "label": "Ana ekrana don",
-          "click": "#side [data-go=\"home\"]",
+          "click": [
+            "#side [data-go=\"home\"]",
+            "#tab [data-go=\"home\"]"
+          ],
           "wait": "#view h1",
           "sleep": 600,
           "check": true,
@@ -2003,7 +2107,17 @@
         "label": "Dili Almanca yap, sayfayi yenile",
         "steps": [
           {
-            "click": "#side [data-go=\"settings\"]"
+            "click": [
+              "#tab [data-go=\"more\"]",
+              "#side [data-go=\"settings\"]"
+            ],
+            "sleep": 500
+          },
+          {
+            "click": [
+              "#side [data-go=\"settings\"]",
+              "#view .list [data-go=\"settings\"]"
+            ]
           },
           {
             "wait": "#slang"
