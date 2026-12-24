@@ -1832,6 +1832,313 @@
         "ready": "#panel .screen"
       },
       "_profil": "karsilama -> ornek veri -> Overview -> belirtec detayi -> test ekle -> doktor ozeti -> ayarlar; dil kaliciligi (9 Ara 2026)"
+    },
+    {
+      "id": "lo",
+      "name": "Life Organizer",
+      "dir": "life-organizer",
+      "version_regex": "-(\\d+\\.\\d+\\.\\d+)'",
+      "version_file": "sw.js",
+      "main": "#view",
+      "journey": [
+        {
+          "label": "Ana ekran",
+          "wait": "#view h1",
+          "sleep": 800,
+          "check": true,
+          "shot": "01-ana"
+        },
+        {
+          "label": "Ekran tasks",
+          "click": [
+            "#side [data-go=\"tasks\"]",
+            "#tab [data-go=\"tasks\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "02-tasks"
+        },
+        {
+          "label": "Ekran projects",
+          "click": [
+            "#side [data-go=\"projects\"]",
+            "#tab [data-go=\"projects\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "03-projects"
+        },
+        {
+          "label": "Ekran notes",
+          "click": [
+            "#side [data-go=\"notes\"]",
+            "#tab [data-go=\"notes\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "04-notes"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"goals\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran goals",
+          "click": [
+            "#side [data-go=\"goals\"]",
+            "#view .list [data-go=\"goals\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "05-goals"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"review\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran review",
+          "click": [
+            "#side [data-go=\"review\"]",
+            "#view .list [data-go=\"review\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "06-review"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"focus\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran focus",
+          "click": [
+            "#side [data-go=\"focus\"]",
+            "#view .list [data-go=\"focus\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "07-focus"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"settings\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran settings",
+          "click": [
+            "#side [data-go=\"settings\"]",
+            "#view .list [data-go=\"settings\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "08-settings"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"help\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran help",
+          "click": [
+            "#side [data-go=\"help\"]",
+            "#view .list [data-go=\"help\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "09-help"
+        },
+        {
+          "label": "Ana ekrana don",
+          "click": [
+            "#side [data-go=\"home\"]",
+            "#tab [data-go=\"home\"]"
+          ],
+          "wait": "#view h1",
+          "sleep": 600,
+          "check": true,
+          "shot": "10-ana-donus"
+        }
+      ],
+      "persistence": {
+        "label": "Dili Almanca yap, sayfayi yenile",
+        "steps": [
+          {
+            "click": [
+              "#tab [data-go=\"more\"]",
+              "#side [data-go=\"settings\"]"
+            ],
+            "sleep": 500
+          },
+          {
+            "click": [
+              "#side [data-go=\"settings\"]",
+              "#view .list [data-go=\"settings\"]"
+            ]
+          },
+          {
+            "wait": "#slang"
+          },
+          {
+            "select": [
+              "#slang",
+              "de"
+            ]
+          },
+          {
+            "sleep": 900
+          }
+        ],
+        "probe": "#side",
+        "ready": "#view h1"
+      },
+      "offline": {
+        "ready": "#view h1"
+      },
+      "_profil": "duman testi: tum gezinme ekranlari + dil kaliciligi (24 Ara 2026, ARGE)"
+    },
+    {
+      "id": "ln",
+      "name": "Linked Notes",
+      "dir": "linked-notes",
+      "version_regex": "-(\\d+\\.\\d+\\.\\d+)'",
+      "version_file": "sw.js",
+      "main": "#view",
+      "journey": [
+        {
+          "label": "Ana ekran",
+          "wait": "#view h1",
+          "sleep": 800,
+          "check": true,
+          "shot": "01-ana"
+        },
+        {
+          "label": "Ekran notes",
+          "click": [
+            "#side [data-go=\"notes\"]",
+            "#tab [data-go=\"notes\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "02-notes"
+        },
+        {
+          "label": "Ekran projects",
+          "click": [
+            "#side [data-go=\"projects\"]",
+            "#tab [data-go=\"projects\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "03-projects"
+        },
+        {
+          "label": "Ekran tasks",
+          "click": [
+            "#side [data-go=\"tasks\"]",
+            "#tab [data-go=\"tasks\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "04-tasks"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"settings\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran settings",
+          "click": [
+            "#side [data-go=\"settings\"]",
+            "#view .list [data-go=\"settings\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "05-settings"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"help\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran help",
+          "click": [
+            "#side [data-go=\"help\"]",
+            "#view .list [data-go=\"help\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "06-help"
+        },
+        {
+          "label": "Ana ekrana don",
+          "click": [
+            "#side [data-go=\"home\"]",
+            "#tab [data-go=\"home\"]"
+          ],
+          "wait": "#view h1",
+          "sleep": 600,
+          "check": true,
+          "shot": "07-ana-donus"
+        }
+      ],
+      "persistence": {
+        "label": "Dili Almanca yap, sayfayi yenile",
+        "steps": [
+          {
+            "click": [
+              "#tab [data-go=\"more\"]",
+              "#side [data-go=\"settings\"]"
+            ],
+            "sleep": 500
+          },
+          {
+            "click": [
+              "#side [data-go=\"settings\"]",
+              "#view .list [data-go=\"settings\"]"
+            ]
+          },
+          {
+            "wait": "#slang"
+          },
+          {
+            "select": [
+              "#slang",
+              "de"
+            ]
+          },
+          {
+            "sleep": 900
+          }
+        ],
+        "probe": "#side",
+        "ready": "#view h1"
+      },
+      "offline": {
+        "ready": "#view h1"
+      },
+      "_profil": "duman testi: tum gezinme ekranlari + dil kaliciligi (24 Ara 2026, ARGE)"
     }
   ]
 }
