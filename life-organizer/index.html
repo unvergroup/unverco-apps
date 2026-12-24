@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ZS4R4l4kgl1j2xUyr8GmsXho7mMDP3KhxT60gvd+kgg=' 'sha256-FRc35ZT4SS0q79jF6qaBrhHxiZN8dsvuQQSckaHyUcM='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ZS4R4l4kgl1j2xUyr8GmsXho7mMDP3KhxT60gvd+kgg=' 'sha256-Cx9pHlHAeKUOfqcfYm/nDyK5vIbVyjGsTFPYkfxrCwY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b0b0f">
@@ -501,7 +501,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&!e.isComposing&&e.target.closest('.sheet')&&e.target.tagName==='INPUT'){const b=$('#ov [data-a=save]');if(b)b.click()}});
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
 render();
-if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
