@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>UNVERCO Linked Notes</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--ac:#0a84ff;--bg:#f2f2f7;--bg2:#ffffff;--bg3:#e9e9ef;--tx:#111114;--tx2:#6b6b76;--ln:rgba(0,0,0,.08);--sh:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06);--glass:rgba(255,255,255,.72);--red:#ff3b30;--org:#ff9f0a;--grn:#30c758;--r:16px}
+[data-theme=dark]{--bg:#000;--bg2:#1c1c1e;--bg3:#2c2c2e;--tx:#f5f5f7;--tx2:#98989f;--ln:rgba(255,255,255,.1);--sh:0 1px 2px rgba(0,0,0,.5),0 8px 24px rgba(0,0,0,.4);--glass:rgba(28,28,30,.72)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--tx);-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+#app{display:grid;grid-template-columns:248px 1fr;height:100%}
+#side{background:var(--glass);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border-right:1px solid var(--ln);padding:18px 12px;display:flex;flex-direction:column;gap:2px;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 16px}
+.brand img{width:34px;height:34px;border-radius:9px}
+.brand b{font-size:15px;letter-spacing:-.2px}.brand small{display:block;color:var(--tx2);font-size:11px;letter-spacing:1.2px}
+.nav{display:flex;align-items:center;gap:11px;width:100%;padding:9px 11px;border-radius:10px;font-size:15px;text-align:left;color:var(--tx)}
+.nav svg{width:19px;height:19px;flex:none;stroke:var(--ac);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav:hover{background:var(--ln)}.nav.on{background:var(--ac);color:#fff}.nav.on svg{stroke:#fff}
+.nav kbd{margin-left:auto;font:11px ui-monospace,monospace;color:var(--tx2);border:1px solid var(--ln);border-radius:5px;padding:1px 5px}
+.sp{flex:1}
+#main{overflow:auto;padding:34px 40px 60px;scroll-behavior:smooth}
+.wrap{max-width:940px;margin:0 auto}
+h1{font-size:34px;line-height:1.1;letter-spacing:-.8px;margin:0 0 4px;font-weight:700}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--tx2);margin:26px 4px 9px;font-weight:600}
+.sub{color:var(--tx2);margin:0 0 20px}
+.hd{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.card{background:var(--bg2);border-radius:var(--r);box-shadow:var(--sh);padding:16px 18px}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
+.stat b{display:block;font-size:30px;letter-spacing:-.6px;font-weight:700;font-variant-numeric:tabular-nums}.stat span{color:var(--tx2);font-size:13px}
+.btn{display:inline-flex;align-items:center;gap:7px;background:var(--ac);color:#fff;border-radius:11px;padding:9px 16px;font-weight:600;font-size:15px;min-height:40px}
+.btn.gh{background:var(--bg3);color:var(--tx)}.btn.rd{background:transparent;color:var(--red)}.btn:active{transform:scale(.97)}
+.cap{display:flex;gap:10px;margin-bottom:6px}
+.inp,select,textarea{width:100%;background:var(--bg2);border:1px solid var(--ln);border-radius:12px;padding:11px 13px;outline:0;min-height:44px}
+.inp:focus,select:focus,textarea:focus{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 22%,transparent)}
+textarea{resize:vertical;min-height:110px;line-height:1.5}
+.list{background:var(--bg2);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--ln);min-height:52px}
+.row:last-child{border-bottom:0}.row .t{flex:1;min-width:0;cursor:pointer}.row .t b{font-weight:500;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row.dn .t b{text-decoration:line-through;color:var(--tx2)}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}
+.chip{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--bg3);color:var(--tx2);white-space:nowrap}
+.chip.r{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}.chip.a{background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac)}
+.chk{width:24px;height:24px;border-radius:50%;border:2px solid var(--tx2);flex:none;display:grid;place-items:center;transition:.15s}
+.chk.p3{border-color:var(--red)}.chk.p2{border-color:var(--org)}
+.row.dn .chk{background:var(--ac);border-color:var(--ac)}.row.dn .chk::after{content:"";width:10px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.tabs{display:inline-flex;background:var(--bg3);border-radius:11px;padding:3px;gap:2px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{padding:7px 14px;border-radius:9px;font-size:14px;font-weight:500;color:var(--tx2)}.tabs button.on{background:var(--bg2);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.bar{height:7px;border-radius:9px;background:var(--bg3);overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--ac);border-radius:9px;transition:width .4s}
+.pc{cursor:pointer;transition:transform .15s}.pc:hover{transform:translateY(-2px)}.pc b{font-size:17px;letter-spacing:-.2px}.pc p{margin:4px 0 0;color:var(--tx2);font-size:13px}
+.nc{cursor:pointer}.nc b{display:block;margin-bottom:4px}.nc p{margin:0;color:var(--tx2);font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
+.ring{display:flex;align-items:center;gap:14px}.ring svg{width:62px;height:62px;flex:none;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:7}.ring .bgc{stroke:var(--bg3)}.ring .fg{stroke:var(--ac);stroke-linecap:round;transition:stroke-dashoffset .5s}
+.step{display:flex;gap:8px;margin-top:10px}.step button{width:40px;height:40px;border-radius:11px;background:var(--bg3);font-size:20px;font-weight:600}
+.chart{display:flex;align-items:flex-end;gap:10px;height:120px;padding-top:8px}.chart div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%;font-size:12px;color:var(--tx2)}.chart i{display:block;width:100%;max-width:38px;border-radius:8px 8px 3px 3px;background:var(--ac);min-height:4px;opacity:.9}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+#ov.on{display:flex}
+.sheet{background:var(--bg2);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.35);width:min(520px,100%);max-height:90vh;overflow:auto;padding:22px;animation:pop .18s ease-out}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
+.sheet h3{margin:0 0 14px;font-size:20px;letter-spacing:-.3px}
+.f{margin-bottom:12px}.f label{display:block;font-size:13px;color:var(--tx2);margin:0 2px 5px}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.acts{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}.acts .rd{margin-right:auto}
+.pal{padding:0;overflow:hidden}.pal input{border:0;border-bottom:1px solid var(--ln);border-radius:0;padding:18px 20px;font-size:18px;background:transparent;box-shadow:none!important}
+.pal .res{max-height:50vh;overflow:auto;padding:6px}.pal .it{display:flex;gap:10px;width:100%;text-align:left;padding:10px 14px;border-radius:10px;align-items:center}.pal .it.on,.pal .it:hover{background:var(--ac);color:#fff}.pal .it small{margin-left:auto;opacity:.7}
+#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:30}
+#toast.on{opacity:1;transform:translateX(-50%)}
+.sw{position:relative;width:51px;height:31px;border-radius:99px;background:var(--bg3);flex:none;transition:.2s}.sw::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25);transition:.2s}.sw.on{background:var(--grn)}.sw.on::after{left:22px}
+.dots{display:flex;gap:10px}.dots button{width:30px;height:30px;border-radius:50%;border:3px solid transparent}.dots button.on{border-color:var(--tx)}
+.timer{display:grid;place-items:center;padding:20px 0}.timer svg{width:240px;height:240px;transform:rotate(-90deg)}.timer .tm{position:absolute;font-size:52px;font-weight:700;letter-spacing:-1.5px;font-variant-numeric:tabular-nums}.timer .box{position:relative;display:grid;place-items:center}
+.emp{padding:34px 16px;text-align:center;color:var(--tx2)}
+.editor .ttl{font-size:28px;font-weight:700;letter-spacing:-.5px;border:0;background:transparent;padding:0;min-height:0;box-shadow:none!important;margin-bottom:10px}
+.editor textarea{min-height:42vh;border:0;background:transparent;padding:0;box-shadow:none!important;font-size:17px}
+.hint{font-size:13px;color:var(--tx2);margin:8px 2px}
+#tab{display:none}
+.lnk{color:var(--ac);font-weight:600;font-size:15px}
+@media(max-width:780px){
+#app{grid-template-columns:1fr}#side{display:none}
+#main{padding:calc(18px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
+h1{font-size:30px}.g4{grid-template-columns:repeat(2,1fr)}.g3,.g2{grid-template-columns:1fr}.fr{grid-template-columns:1fr}
+#tab{display:flex;position:fixed;left:0;right:0;bottom:0;background:var(--glass);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border-top:1px solid var(--ln);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:10}
+#tab button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;color:var(--tx2);padding:4px 0;min-height:48px}
+#tab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#tab button.on{color:var(--ac)}
+#ov{align-items:flex-end;padding:0}.sheet{border-radius:22px 22px 0 0;width:100%;padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+}
+@media print{#side,#tab,.btn,.tabs,.cap,.step{display:none!important}#app{display:block}#main{overflow:visible;padding:0}body{overflow:visible;background:#fff}.card,.list{box-shadow:none;border:1px solid #ddd}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><aside id="side"></aside><main id="main"><div class="wrap" id="view"></div></main></div>
+<nav id="tab"></nav>
+<div id="ov"></div><div id="toast"></div>
+<script>const I18N = {
+en: {
+home:'Home',tasks:'Tasks',projects:'Projects',collections:'Collections',notes:'Notes',goals:'Goals',review:'Review',focus:'Focus',settings:'Settings',help:'Help',more:'More',search:'Search',
+add:'Add',save:'Save',cancel:'Cancel',del:'Delete',edit:'Edit',done:'Done',close:'Close',none:'None',all:'All',today:'Today',tomorrow:'Tomorrow',nextWeek:'Next week',noDate:'No date',back:'Back',
+confirmDelete:'Delete this item? This cannot be undone.',empty:'Nothing here yet.',title:'Title',description:'Description',dueDate:'Due date',priority:'Priority',low:'Low',medium:'Medium',high:'High',
+project:'Project',collection:'Collection',tags:'Tags',tagsHint:'Separate tags with commas',status:'Status',active:'Active',paused:'Paused',completed:'Completed',area:'Area',name:'Name',
+goodMorning:'Good morning',goodAfternoon:'Good afternoon',goodEvening:'Good evening',captureTask:'Add a task and press Enter',captureNote:'Start a note and press Enter',
+overdue:'Overdue',upcoming:'Upcoming',openTasks:'Open tasks',done7:'Done in 7 days',activeProjects:'Active projects',recentNotes:'Recent notes',goalProgress:'Goal progress',nothingToday:'You are all clear for today.',last7:'Completed, last 7 days',
+inbox:'Inbox',newTask:'New task',repeat:'Repeat',daily:'Daily',weekly:'Weekly',monthly:'Monthly',never:'Never',details:'Details',
+newProject:'New project',newCollection:'New collection',progress:'Progress',
+newNote:'New note',pin:'Pin',unpin:'Unpin',pinned:'Pinned',linksTo:'Links in this note',linkedFrom:'Linked from',searchNotes:'Search notes',body:'Write here…',linkHint:'Type [[Note title]] to link notes together.',untitled:'Untitled',
+newGoal:'New goal',target:'Target',current:'Current',unit:'Unit',
+weeklyReview:'Weekly review',wins:'What went well?',lessons:'What did you learn?',nextFocus:'What matters most next week?',saveReview:'Save review',pastReviews:'Past reviews',doneThisWeek:'Completed this week',createdThisWeek:'Added this week',focusMinutes:'Focus minutes',reviewSaved:'Review saved.',
+start:'Start',pause:'Pause',reset:'Reset',focusOn:'Focus on',minutes:'min',sessionDone:'Focus session complete.',noTask:'No specific task',
+language:'Language',appearance:'Appearance',light:'Light',dark:'Dark',auto:'Automatic',accent:'Accent color',modules:'Modules',modulesHint:'Switch any module on or off. Your data is kept when a module is off.',
+data:'Your data',exportBackup:'Export backup',importBackup:'Import backup',exportCsv:'Export to Excel (CSV)',loadSample:'Load sample data',clearAll:'Erase all data',clearConfirm:'Erase everything stored in this app on this device?',
+imported:'Backup imported.',importFail:'This file is not a valid backup.',print:'Print this page',version:'Version',saved:'Saved',
+helpHow:'How it works',helpHowT:'Capture tasks and notes, group them into projects, and review your week. Everything links together, so each project shows its own tasks and notes.',
+helpPrivacy:'Your data stays with you',helpPrivacyT:'Everything is stored on this device, inside your browser. Nothing is uploaded and no account is needed. Clearing your browser data also removes your entries, so export a backup regularly.',
+helpInstall:'Install as an app',helpInstallT:'Open the browser menu and choose "Install app" or "Add to Home Screen". After that it opens in its own window and works offline.',
+helpBackup:'Backup and move devices',helpBackupT:'Use Export backup in Settings to save one file. Import that file on another device to continue there.',
+helpExcel:'Use with Excel or Google Sheets',helpExcelT:'Export to Excel (CSV) creates one file per list that opens in Excel, Google Sheets and Numbers.',
+helpPromise:'What this is',helpPromiseT:'A planning tool. It organizes what you enter; it does not promise any result.',
+typeToSearch:'Search or type a command…',goTo:'Go to',createTask:'Create task',createNote:'Create note',
+area_work:'Work',area_personal:'Personal',area_health:'Health',area_finance:'Finance',area_learning:'Learning',area_home:'Home life',
+sp1:'Launch new website',sp2:'Home renovation',sp3:'Learn Spanish',
+st1:'Write homepage copy',st2:'Choose paint colors',st3:'Book contractor visit',st4:'Practice 20 minutes',st5:'Pay electricity bill',st6:'Plan next week',
+sn1:'Website ideas',sn1b:'Keep the first screen simple. See [[Brand voice]] for tone.',sn2:'Brand voice',sn2b:'Clear, warm, direct. Short sentences.',sn3:'Renovation budget',sn3b:'Paint, tools, contractor. Review every Friday.',
+sg1:'Read 12 books',sg1u:'books',sg2:'Save for vacation',sg2u:'USD',stag1:'ideas',stag2:'writing',stag3:'money'
+},
+de: {
+home:'Start',tasks:'Aufgaben',projects:'Projekte',collections:'Sammlungen',notes:'Notizen',goals:'Ziele',review:'Rückblick',focus:'Fokus',settings:'Einstellungen',help:'Hilfe',more:'Mehr',search:'Suchen',
+add:'Hinzufügen',save:'Speichern',cancel:'Abbrechen',del:'Löschen',edit:'Bearbeiten',done:'Erledigt',close:'Schließen',none:'Keine',all:'Alle',today:'Heute',tomorrow:'Morgen',nextWeek:'Nächste Woche',noDate:'Kein Datum',back:'Zurück',
+confirmDelete:'Diesen Eintrag löschen? Das kann nicht rückgängig gemacht werden.',empty:'Hier ist noch nichts.',title:'Titel',description:'Beschreibung',dueDate:'Fällig am',priority:'Priorität',low:'Niedrig',medium:'Mittel',high:'Hoch',
+project:'Projekt',collection:'Sammlung',tags:'Schlagwörter',tagsHint:'Schlagwörter mit Kommas trennen',status:'Status',active:'Aktiv',paused:'Pausiert',completed:'Abgeschlossen',area:'Bereich',name:'Name',
+goodMorning:'Guten Morgen',goodAfternoon:'Guten Tag',goodEvening:'Guten Abend',captureTask:'Aufgabe eingeben und Enter drücken',captureNote:'Notiz beginnen und Enter drücken',
+overdue:'Überfällig',upcoming:'Demnächst',openTasks:'Offene Aufgaben',done7:'In 7 Tagen erledigt',activeProjects:'Aktive Projekte',recentNotes:'Letzte Notizen',goalProgress:'Zielfortschritt',nothingToday:'Für heute ist alles erledigt.',last7:'Erledigt, letzte 7 Tage',
+inbox:'Eingang',newTask:'Neue Aufgabe',repeat:'Wiederholen',daily:'Täglich',weekly:'Wöchentlich',monthly:'Monatlich',never:'Nie',details:'Details',
+newProject:'Neues Projekt',newCollection:'Neue Sammlung',progress:'Fortschritt',
+newNote:'Neue Notiz',pin:'Anheften',unpin:'Lösen',pinned:'Angeheftet',linksTo:'Verknüpfungen in dieser Notiz',linkedFrom:'Verknüpft von',searchNotes:'Notizen durchsuchen',body:'Hier schreiben…',linkHint:'Mit [[Notiztitel]] verknüpfst du Notizen miteinander.',untitled:'Ohne Titel',
+newGoal:'Neues Ziel',target:'Zielwert',current:'Aktuell',unit:'Einheit',
+weeklyReview:'Wochenrückblick',wins:'Was lief gut?',lessons:'Was hast du gelernt?',nextFocus:'Was zählt nächste Woche am meisten?',saveReview:'Rückblick speichern',pastReviews:'Frühere Rückblicke',doneThisWeek:'Diese Woche erledigt',createdThisWeek:'Diese Woche hinzugefügt',focusMinutes:'Fokusminuten',reviewSaved:'Rückblick gespeichert.',
+start:'Starten',pause:'Pause',reset:'Zurücksetzen',focusOn:'Fokus auf',minutes:'Min.',sessionDone:'Fokuseinheit abgeschlossen.',noTask:'Keine bestimmte Aufgabe',
+language:'Sprache',appearance:'Darstellung',light:'Hell',dark:'Dunkel',auto:'Automatisch',accent:'Akzentfarbe',modules:'Module',modulesHint:'Jedes Modul lässt sich ein- oder ausschalten. Deine Daten bleiben erhalten, wenn ein Modul aus ist.',
+data:'Deine Daten',exportBackup:'Sicherung exportieren',importBackup:'Sicherung importieren',exportCsv:'Nach Excel exportieren (CSV)',loadSample:'Beispieldaten laden',clearAll:'Alle Daten löschen',clearConfirm:'Alles löschen, was diese App auf diesem Gerät gespeichert hat?',
+imported:'Sicherung importiert.',importFail:'Diese Datei ist keine gültige Sicherung.',print:'Diese Seite drucken',version:'Version',saved:'Gespeichert',
+helpHow:'So funktioniert es',helpHowT:'Erfasse Aufgaben und Notizen, ordne sie Projekten zu und blicke auf deine Woche zurück. Alles ist verknüpft: Jedes Projekt zeigt seine eigenen Aufgaben und Notizen.',
+helpPrivacy:'Deine Daten bleiben bei dir',helpPrivacyT:'Alles wird auf diesem Gerät in deinem Browser gespeichert. Nichts wird hochgeladen, ein Konto ist nicht nötig. Wenn du die Browserdaten löschst, verschwinden auch deine Einträge. Exportiere deshalb regelmäßig eine Sicherung.',
+helpInstall:'Als App installieren',helpInstallT:'Öffne das Browsermenü und wähle „App installieren“ oder „Zum Home-Bildschirm“. Danach öffnet sie sich im eigenen Fenster und funktioniert offline.',
+helpBackup:'Sichern und Gerät wechseln',helpBackupT:'Mit „Sicherung exportieren“ in den Einstellungen speicherst du eine Datei. Importiere sie auf einem anderen Gerät, um dort weiterzumachen.',
+helpExcel:'Mit Excel oder Google Sheets nutzen',helpExcelT:'„Nach Excel exportieren (CSV)“ erstellt pro Liste eine Datei, die sich in Excel, Google Sheets und Numbers öffnen lässt.',
+helpPromise:'Was das ist',helpPromiseT:'Ein Planungswerkzeug. Es ordnet, was du eingibst; es verspricht kein Ergebnis.',
+typeToSearch:'Suchen oder Befehl eingeben…',goTo:'Gehe zu',createTask:'Aufgabe anlegen',createNote:'Notiz anlegen',
+area_work:'Arbeit',area_personal:'Persönlich',area_health:'Gesundheit',area_finance:'Finanzen',area_learning:'Lernen',area_home:'Zuhause',
+sp1:'Neue Website starten',sp2:'Wohnung renovieren',sp3:'Spanisch lernen',
+st1:'Text für die Startseite schreiben',st2:'Wandfarben auswählen',st3:'Handwerkertermin buchen',st4:'20 Minuten üben',st5:'Stromrechnung bezahlen',st6:'Nächste Woche planen',
+sn1:'Ideen für die Website',sn1b:'Den ersten Bildschirm einfach halten. Für den Ton siehe [[Markenstimme]].',sn2:'Markenstimme',sn2b:'Klar, warm, direkt. Kurze Sätze.',sn3:'Renovierungsbudget',sn3b:'Farbe, Werkzeug, Handwerker. Jeden Freitag prüfen.',
+sg1:'12 Bücher lesen',sg1u:'Bücher',sg2:'Für den Urlaub sparen',sg2u:'EUR',stag1:'ideen',stag2:'schreiben',stag3:'geld'
+},
+fr: {
+home:'Accueil',tasks:'Tâches',projects:'Projets',collections:'Collections',notes:'Notes',goals:'Objectifs',review:'Bilan',focus:'Concentration',settings:'Réglages',help:'Aide',more:'Plus',search:'Rechercher',
+add:'Ajouter',save:'Enregistrer',cancel:'Annuler',del:'Supprimer',edit:'Modifier',done:'Terminé',close:'Fermer',none:'Aucun',all:'Tout',today:'Aujourd’hui',tomorrow:'Demain',nextWeek:'Semaine prochaine',noDate:'Sans date',back:'Retour',
+confirmDelete:'Supprimer cet élément ? Cette action est définitive.',empty:'Rien ici pour le moment.',title:'Titre',description:'Description',dueDate:'Échéance',priority:'Priorité',low:'Basse',medium:'Moyenne',high:'Haute',
+project:'Projet',collection:'Collection',tags:'Étiquettes',tagsHint:'Séparez les étiquettes par des virgules',status:'État',active:'Actif',paused:'En pause',completed:'Terminé',area:'Domaine',name:'Nom',
+goodMorning:'Bonjour',goodAfternoon:'Bon après-midi',goodEvening:'Bonsoir',captureTask:'Ajoutez une tâche puis appuyez sur Entrée',captureNote:'Commencez une note puis appuyez sur Entrée',
+overdue:'En retard',upcoming:'À venir',openTasks:'Tâches ouvertes',done7:'Terminées en 7 jours',activeProjects:'Projets actifs',recentNotes:'Notes récentes',goalProgress:'Avancement des objectifs',nothingToday:'Rien de prévu pour aujourd’hui.',last7:'Terminées, 7 derniers jours',
+inbox:'Boîte de réception',newTask:'Nouvelle tâche',repeat:'Répéter',daily:'Chaque jour',weekly:'Chaque semaine',monthly:'Chaque mois',never:'Jamais',details:'Détails',
+newProject:'Nouveau projet',newCollection:'Nouvelle collection',progress:'Avancement',
+newNote:'Nouvelle note',pin:'Épingler',unpin:'Détacher',pinned:'Épinglées',linksTo:'Liens dans cette note',linkedFrom:'Citée dans',searchNotes:'Rechercher dans les notes',body:'Écrivez ici…',linkHint:'Tapez [[Titre de la note]] pour relier vos notes entre elles.',untitled:'Sans titre',
+newGoal:'Nouvel objectif',target:'Cible',current:'Actuel',unit:'Unité',
+weeklyReview:'Bilan de la semaine',wins:'Qu’est-ce qui a bien marché ?',lessons:'Qu’avez-vous appris ?',nextFocus:'Qu’est-ce qui compte le plus la semaine prochaine ?',saveReview:'Enregistrer le bilan',pastReviews:'Bilans précédents',doneThisWeek:'Terminées cette semaine',createdThisWeek:'Ajoutées cette semaine',focusMinutes:'Minutes de concentration',reviewSaved:'Bilan enregistré.',
+start:'Démarrer',pause:'Pause',reset:'Réinitialiser',focusOn:'Se concentrer sur',minutes:'min',sessionDone:'Séance de concentration terminée.',noTask:'Aucune tâche précise',
+language:'Langue',appearance:'Apparence',light:'Clair',dark:'Sombre',auto:'Automatique',accent:'Couleur d’accent',modules:'Modules',modulesHint:'Activez ou désactivez chaque module. Vos données sont conservées quand un module est désactivé.',
+data:'Vos données',exportBackup:'Exporter une sauvegarde',importBackup:'Importer une sauvegarde',exportCsv:'Exporter vers Excel (CSV)',loadSample:'Charger des exemples',clearAll:'Effacer toutes les données',clearConfirm:'Effacer tout ce que cette application a enregistré sur cet appareil ?',
+imported:'Sauvegarde importée.',importFail:'Ce fichier n’est pas une sauvegarde valide.',print:'Imprimer cette page',version:'Version',saved:'Enregistré',
+helpHow:'Comment ça marche',helpHowT:'Notez vos tâches et vos notes, regroupez-les par projet, puis faites le bilan de votre semaine. Tout est relié : chaque projet affiche ses propres tâches et notes.',
+helpPrivacy:'Vos données restent chez vous',helpPrivacyT:'Tout est enregistré sur cet appareil, dans votre navigateur. Rien n’est envoyé en ligne et aucun compte n’est nécessaire. Effacer les données du navigateur supprime aussi vos entrées : exportez régulièrement une sauvegarde.',
+helpInstall:'Installer comme application',helpInstallT:'Ouvrez le menu du navigateur et choisissez « Installer l’application » ou « Sur l’écran d’accueil ». Elle s’ouvre ensuite dans sa propre fenêtre et fonctionne hors ligne.',
+helpBackup:'Sauvegarder et changer d’appareil',helpBackupT:'Dans Réglages, « Exporter une sauvegarde » enregistre un seul fichier. Importez-le sur un autre appareil pour continuer.',
+helpExcel:'Utiliser avec Excel ou Google Sheets',helpExcelT:'« Exporter vers Excel (CSV) » crée un fichier par liste, lisible dans Excel, Google Sheets et Numbers.',
+helpPromise:'Ce que c’est',helpPromiseT:'Un outil d’organisation. Il range ce que vous saisissez ; il ne promet aucun résultat.',
+typeToSearch:'Rechercher ou saisir une commande…',goTo:'Aller à',createTask:'Créer la tâche',createNote:'Créer la note',
+area_work:'Travail',area_personal:'Personnel',area_health:'Santé',area_finance:'Finances',area_learning:'Apprentissage',area_home:'Maison',
+sp1:'Lancer le nouveau site',sp2:'Rénover la maison',sp3:'Apprendre l’espagnol',
+st1:'Rédiger le texte de la page d’accueil',st2:'Choisir les couleurs de peinture',st3:'Réserver la visite de l’artisan',st4:'S’exercer 20 minutes',st5:'Payer la facture d’électricité',st6:'Préparer la semaine prochaine',
+sn1:'Idées pour le site',sn1b:'Garder le premier écran simple. Pour le ton, voir [[Voix de la marque]].',sn2:'Voix de la marque',sn2b:'Claire, chaleureuse, directe. Phrases courtes.',sn3:'Budget rénovation',sn3b:'Peinture, outils, artisan. À revoir chaque vendredi.',
+sg1:'Lire 12 livres',sg1u:'livres',sg2:'Épargner pour les vacances',sg2u:'EUR',stag1:'idées',stag2:'écriture',stag3:'argent'
+},
+es: {
+home:'Inicio',tasks:'Tareas',projects:'Proyectos',collections:'Colecciones',notes:'Notas',goals:'Metas',review:'Revisión',focus:'Enfoque',settings:'Ajustes',help:'Ayuda',more:'Más',search:'Buscar',
+add:'Añadir',save:'Guardar',cancel:'Cancelar',del:'Eliminar',edit:'Editar',done:'Hecho',close:'Cerrar',none:'Ninguno',all:'Todo',today:'Hoy',tomorrow:'Mañana',nextWeek:'Próxima semana',noDate:'Sin fecha',back:'Atrás',
+confirmDelete:'¿Eliminar este elemento? No se puede deshacer.',empty:'Aún no hay nada aquí.',title:'Título',description:'Descripción',dueDate:'Fecha límite',priority:'Prioridad',low:'Baja',medium:'Media',high:'Alta',
+project:'Proyecto',collection:'Colección',tags:'Etiquetas',tagsHint:'Separa las etiquetas con comas',status:'Estado',active:'Activo',paused:'En pausa',completed:'Completado',area:'Área',name:'Nombre',
+goodMorning:'Buenos días',goodAfternoon:'Buenas tardes',goodEvening:'Buenas noches',captureTask:'Escribe una tarea y pulsa Intro',captureNote:'Empieza una nota y pulsa Intro',
+overdue:'Atrasadas',upcoming:'Próximas',openTasks:'Tareas abiertas',done7:'Hechas en 7 días',activeProjects:'Proyectos activos',recentNotes:'Notas recientes',goalProgress:'Avance de las metas',nothingToday:'No tienes nada pendiente para hoy.',last7:'Completadas, últimos 7 días',
+inbox:'Bandeja de entrada',newTask:'Nueva tarea',repeat:'Repetir',daily:'Cada día',weekly:'Cada semana',monthly:'Cada mes',never:'Nunca',details:'Detalles',
+newProject:'Nuevo proyecto',newCollection:'Nueva colección',progress:'Avance',
+newNote:'Nueva nota',pin:'Fijar',unpin:'Soltar',pinned:'Fijadas',linksTo:'Enlaces en esta nota',linkedFrom:'Enlazada desde',searchNotes:'Buscar en las notas',body:'Escribe aquí…',linkHint:'Escribe [[Título de la nota]] para enlazar tus notas entre sí.',untitled:'Sin título',
+newGoal:'Nueva meta',target:'Objetivo',current:'Actual',unit:'Unidad',
+weeklyReview:'Revisión semanal',wins:'¿Qué salió bien?',lessons:'¿Qué aprendiste?',nextFocus:'¿Qué es lo más importante la próxima semana?',saveReview:'Guardar revisión',pastReviews:'Revisiones anteriores',doneThisWeek:'Completadas esta semana',createdThisWeek:'Añadidas esta semana',focusMinutes:'Minutos de enfoque',reviewSaved:'Revisión guardada.',
+start:'Iniciar',pause:'Pausar',reset:'Reiniciar',focusOn:'Enfocarse en',minutes:'min',sessionDone:'Sesión de enfoque terminada.',noTask:'Ninguna tarea concreta',
+language:'Idioma',appearance:'Apariencia',light:'Claro',dark:'Oscuro',auto:'Automático',accent:'Color de acento',modules:'Módulos',modulesHint:'Activa o desactiva cada módulo. Tus datos se conservan cuando un módulo está desactivado.',
+data:'Tus datos',exportBackup:'Exportar copia de seguridad',importBackup:'Importar copia de seguridad',exportCsv:'Exportar a Excel (CSV)',loadSample:'Cargar datos de ejemplo',clearAll:'Borrar todos los datos',clearConfirm:'¿Borrar todo lo que esta aplicación ha guardado en este dispositivo?',
+imported:'Copia de seguridad importada.',importFail:'Este archivo no es una copia de seguridad válida.',print:'Imprimir esta página',version:'Versión',saved:'Guardado',
+helpHow:'Cómo funciona',helpHowT:'Anota tareas y notas, agrúpalas en proyectos y revisa tu semana. Todo está conectado: cada proyecto muestra sus propias tareas y notas.',
+helpPrivacy:'Tus datos se quedan contigo',helpPrivacyT:'Todo se guarda en este dispositivo, dentro de tu navegador. No se sube nada y no hace falta cuenta. Si borras los datos del navegador, también se borran tus entradas: exporta una copia de seguridad con regularidad.',
+helpInstall:'Instalar como aplicación',helpInstallT:'Abre el menú del navegador y elige «Instalar aplicación» o «Añadir a pantalla de inicio». Después se abre en su propia ventana y funciona sin conexión.',
+helpBackup:'Copia de seguridad y cambio de dispositivo',helpBackupT:'En Ajustes, «Exportar copia de seguridad» guarda un solo archivo. Impórtalo en otro dispositivo para continuar allí.',
+helpExcel:'Usar con Excel o Google Sheets',helpExcelT:'«Exportar a Excel (CSV)» crea un archivo por lista que se abre en Excel, Google Sheets y Numbers.',
+helpPromise:'Qué es esto',helpPromiseT:'Una herramienta de planificación. Ordena lo que introduces; no promete ningún resultado.',
+typeToSearch:'Busca o escribe un comando…',goTo:'Ir a',createTask:'Crear tarea',createNote:'Crear nota',
+area_work:'Trabajo',area_personal:'Personal',area_health:'Salud',area_finance:'Finanzas',area_learning:'Aprendizaje',area_home:'Hogar',
+sp1:'Lanzar la nueva web',sp2:'Reformar la casa',sp3:'Aprender inglés',
+st1:'Escribir el texto de la portada',st2:'Elegir los colores de pintura',st3:'Reservar la visita del contratista',st4:'Practicar 20 minutos',st5:'Pagar la factura de la luz',st6:'Planificar la próxima semana',
+sn1:'Ideas para la web',sn1b:'Mantener sencilla la primera pantalla. Para el tono, ver [[Voz de la marca]].',sn2:'Voz de la marca',sn2b:'Clara, cercana, directa. Frases cortas.',sn3:'Presupuesto de la reforma',sn3b:'Pintura, herramientas, contratista. Revisar cada viernes.',
+sg1:'Leer 12 libros',sg1u:'libros',sg2:'Ahorrar para las vacaciones',sg2u:'EUR',stag1:'ideas',stag2:'escritura',stag3:'dinero'
+},
+zh: {
+home:'首页',tasks:'任务',projects:'项目',collections:'合集',notes:'笔记',goals:'目标',review:'回顾',focus:'专注',settings:'设置',help:'帮助',more:'更多',search:'搜索',
+add:'添加',save:'保存',cancel:'取消',del:'删除',edit:'编辑',done:'完成',close:'关闭',none:'无',all:'全部',today:'今天',tomorrow:'明天',nextWeek:'下周',noDate:'无日期',back:'返回',
+confirmDelete:'删除此项？此操作无法撤销。',empty:'这里还没有内容。',title:'标题',description:'说明',dueDate:'截止日期',priority:'优先级',low:'低',medium:'中',high:'高',
+project:'项目',collection:'合集',tags:'标签',tagsHint:'用逗号分隔标签',status:'状态',active:'进行中',paused:'已暂停',completed:'已完成',area:'领域',name:'名称',
+goodMorning:'早上好',goodAfternoon:'下午好',goodEvening:'晚上好',captureTask:'输入任务后按回车',captureNote:'写下笔记后按回车',
+overdue:'已逾期',upcoming:'即将到期',openTasks:'未完成任务',done7:'7 天内完成',activeProjects:'进行中的项目',recentNotes:'最近笔记',goalProgress:'目标进度',nothingToday:'今天没有待办事项。',last7:'最近 7 天完成数',
+inbox:'收件箱',newTask:'新建任务',repeat:'重复',daily:'每天',weekly:'每周',monthly:'每月',never:'从不',details:'详情',
+newProject:'新建项目',newCollection:'新建合集',progress:'进度',
+newNote:'新建笔记',pin:'置顶',unpin:'取消置顶',pinned:'已置顶',linksTo:'本笔记中的链接',linkedFrom:'被以下笔记引用',searchNotes:'搜索笔记',body:'在此书写…',linkHint:'输入 [[笔记标题]] 可将笔记相互链接。',untitled:'无标题',
+newGoal:'新建目标',target:'目标值',current:'当前值',unit:'单位',
+weeklyReview:'每周回顾',wins:'哪些事进展顺利？',lessons:'你学到了什么？',nextFocus:'下周最重要的是什么？',saveReview:'保存回顾',pastReviews:'往期回顾',doneThisWeek:'本周完成',createdThisWeek:'本周新增',focusMinutes:'专注分钟数',reviewSaved:'回顾已保存。',
+start:'开始',pause:'暂停',reset:'重置',focusOn:'专注于',minutes:'分钟',sessionDone:'专注时段已完成。',noTask:'不指定任务',
+language:'语言',appearance:'外观',light:'浅色',dark:'深色',auto:'自动',accent:'强调色',modules:'模块',modulesHint:'每个模块都可以开启或关闭。关闭模块时数据仍会保留。',
+data:'你的数据',exportBackup:'导出备份',importBackup:'导入备份',exportCsv:'导出到 Excel（CSV）',loadSample:'载入示例数据',clearAll:'清除全部数据',clearConfirm:'清除此应用在本设备上保存的所有内容？',
+imported:'备份已导入。',importFail:'此文件不是有效的备份。',print:'打印此页',version:'版本',saved:'已保存',
+helpHow:'使用方法',helpHowT:'记录任务和笔记，把它们归入项目，并回顾你的一周。所有内容相互关联，每个项目都会显示自己的任务和笔记。',
+helpPrivacy:'数据只属于你',helpPrivacyT:'所有内容都保存在本设备的浏览器中，不会上传，也无需账户。清除浏览器数据会同时删除你的记录，请定期导出备份。',
+helpInstall:'安装为应用',helpInstallT:'打开浏览器菜单，选择“安装应用”或“添加到主屏幕”。之后它会在独立窗口中打开，并可离线使用。',
+helpBackup:'备份与更换设备',helpBackupT:'在设置中使用“导出备份”保存一个文件，在另一台设备上导入该文件即可继续使用。',
+helpExcel:'配合 Excel 或 Google 表格使用',helpExcelT:'“导出到 Excel（CSV）”会为每个列表生成一个文件，可在 Excel、Google 表格和 Numbers 中打开。',
+helpPromise:'这是什么',helpPromiseT:'这是一个规划工具。它整理你输入的内容，不承诺任何结果。',
+typeToSearch:'搜索或输入命令…',goTo:'前往',createTask:'创建任务',createNote:'创建笔记',
+area_work:'工作',area_personal:'个人',area_health:'健康',area_finance:'财务',area_learning:'学习',area_home:'家庭',
+sp1:'上线新网站',sp2:'房屋翻新',sp3:'学习西班牙语',
+st1:'撰写首页文案',st2:'挑选墙面颜色',st3:'预约施工方上门',st4:'练习 20 分钟',st5:'缴纳电费',st6:'规划下周',
+sn1:'网站创意',sn1b:'首屏保持简洁。语气请参考 [[品牌语调]]。',sn2:'品牌语调',sn2b:'清晰、亲切、直接。句子要短。',sn3:'翻新预算',sn3b:'油漆、工具、施工方。每周五检查一次。',
+sg1:'读完 12 本书',sg1u:'本',sg2:'为假期存钱',sg2u:'元',stag1:'创意',stag2:'写作',stag3:'资金'
+},
+tr: {
+home:'Ana Sayfa',tasks:'Görevler',projects:'Projeler',collections:'Koleksiyonlar',notes:'Notlar',goals:'Hedefler',review:'Değerlendirme',focus:'Odak',settings:'Ayarlar',help:'Yardım',more:'Diğer',search:'Ara',
+add:'Ekle',save:'Kaydet',cancel:'Vazgeç',del:'Sil',edit:'Düzenle',done:'Tamam',close:'Kapat',none:'Yok',all:'Tümü',today:'Bugün',tomorrow:'Yarın',nextWeek:'Gelecek hafta',noDate:'Tarih yok',back:'Geri',
+confirmDelete:'Bu öğe silinsin mi? Bu işlem geri alınamaz.',empty:'Burada henüz bir şey yok.',title:'Başlık',description:'Açıklama',dueDate:'Son tarih',priority:'Öncelik',low:'Düşük',medium:'Orta',high:'Yüksek',
+project:'Proje',collection:'Koleksiyon',tags:'Etiketler',tagsHint:'Etiketleri virgülle ayırın',status:'Durum',active:'Etkin',paused:'Beklemede',completed:'Tamamlandı',area:'Alan',name:'Ad',
+goodMorning:'Günaydın',goodAfternoon:'İyi günler',goodEvening:'İyi akşamlar',captureTask:'Görev yazıp Enter’a basın',captureNote:'Not yazmaya başlayıp Enter’a basın',
+overdue:'Gecikenler',upcoming:'Yaklaşanlar',openTasks:'Açık görevler',done7:'7 günde tamamlanan',activeProjects:'Etkin projeler',recentNotes:'Son notlar',goalProgress:'Hedef ilerlemesi',nothingToday:'Bugün için bekleyen iş yok.',last7:'Tamamlananlar, son 7 gün',
+inbox:'Gelen kutusu',newTask:'Yeni görev',repeat:'Tekrar',daily:'Her gün',weekly:'Her hafta',monthly:'Her ay',never:'Hiçbir zaman',details:'Ayrıntılar',
+newProject:'Yeni proje',newCollection:'Yeni koleksiyon',progress:'İlerleme',
+newNote:'Yeni not',pin:'Sabitle',unpin:'Sabitlemeyi kaldır',pinned:'Sabitlenenler',linksTo:'Bu nottaki bağlantılar',linkedFrom:'Buraya bağlanan notlar',searchNotes:'Notlarda ara',body:'Buraya yazın…',linkHint:'Notları birbirine bağlamak için [[Not başlığı]] yazın.',untitled:'Başlıksız',
+newGoal:'Yeni hedef',target:'Hedef değer',current:'Şu anki değer',unit:'Birim',
+weeklyReview:'Haftalık değerlendirme',wins:'Neler iyi gitti?',lessons:'Ne öğrendiniz?',nextFocus:'Gelecek hafta en önemli şey ne?',saveReview:'Değerlendirmeyi kaydet',pastReviews:'Önceki değerlendirmeler',doneThisWeek:'Bu hafta tamamlanan',createdThisWeek:'Bu hafta eklenen',focusMinutes:'Odak dakikası',reviewSaved:'Değerlendirme kaydedildi.',
+start:'Başlat',pause:'Duraklat',reset:'Sıfırla',focusOn:'Odaklanılacak iş',minutes:'dk',sessionDone:'Odak oturumu tamamlandı.',noTask:'Belirli bir görev yok',
+language:'Dil',appearance:'Görünüm',light:'Açık',dark:'Koyu',auto:'Otomatik',accent:'Vurgu rengi',modules:'Modüller',modulesHint:'Her modülü açıp kapatabilirsiniz. Modül kapalıyken verileriniz saklanır.',
+data:'Verileriniz',exportBackup:'Yedeği dışa aktar',importBackup:'Yedeği içe aktar',exportCsv:'Excel’e aktar (CSV)',loadSample:'Örnek verileri yükle',clearAll:'Tüm verileri sil',clearConfirm:'Bu uygulamanın bu cihazda sakladığı her şey silinsin mi?',
+imported:'Yedek içe aktarıldı.',importFail:'Bu dosya geçerli bir yedek değil.',print:'Bu sayfayı yazdır',version:'Sürüm',saved:'Kaydedildi',
+helpHow:'Nasıl çalışır',helpHowT:'Görevlerinizi ve notlarınızı yazın, projelere ayırın ve haftanızı değerlendirin. Her şey birbirine bağlıdır: her proje kendi görevlerini ve notlarını gösterir.',
+helpPrivacy:'Verileriniz sizde kalır',helpPrivacyT:'Her şey bu cihazda, tarayıcınızın içinde saklanır. Hiçbir şey internete yüklenmez ve hesap gerekmez. Tarayıcı verilerini silerseniz kayıtlarınız da silinir; bu yüzden düzenli olarak yedek alın.',
+helpInstall:'Uygulama olarak kurma',helpInstallT:'Tarayıcı menüsünü açıp “Uygulamayı yükle” ya da “Ana ekrana ekle” seçeneğini seçin. Sonrasında kendi penceresinde açılır ve internetsiz çalışır.',
+helpBackup:'Yedekleme ve cihaz değiştirme',helpBackupT:'Ayarlar’daki “Yedeği dışa aktar” tek bir dosya kaydeder. Bu dosyayı başka bir cihazda içe aktararak oradan devam edebilirsiniz.',
+helpExcel:'Excel ya da Google E-Tablolar ile kullanma',helpExcelT:'“Excel’e aktar (CSV)” her liste için Excel, Google E-Tablolar ve Numbers’da açılan bir dosya oluşturur.',
+helpPromise:'Bu nedir',helpPromiseT:'Bir planlama aracıdır. Girdiklerinizi düzenler; herhangi bir sonuç vaat etmez.',
+typeToSearch:'Arayın ya da komut yazın…',goTo:'Git',createTask:'Görev oluştur',createNote:'Not oluştur',
+area_work:'İş',area_personal:'Kişisel',area_health:'Sağlık',area_finance:'Finans',area_learning:'Öğrenme',area_home:'Ev',
+sp1:'Yeni web sitesini yayınla',sp2:'Ev yenileme',sp3:'İspanyolca öğren',
+st1:'Ana sayfa metnini yaz',st2:'Boya renklerini seç',st3:'Usta ziyaretini ayarla',st4:'20 dakika pratik yap',st5:'Elektrik faturasını öde',st6:'Gelecek haftayı planla',
+sn1:'Web sitesi fikirleri',sn1b:'İlk ekranı sade tut. Üslup için [[Marka sesi]] notuna bak.',sn2:'Marka sesi',sn2b:'Açık, sıcak, doğrudan. Kısa cümleler.',sn3:'Yenileme bütçesi',sn3b:'Boya, alet, usta. Her cuma gözden geçir.',
+sg1:'12 kitap oku',sg1u:'kitap',sg2:'Tatil için biriktir',sg2u:'TL',stag1:'fikirler',stag2:'yazı',stag3:'para'
+}
+};
+</script>
+<script>
+'use strict';
+const ED='vault',BRAND='Linked Notes',VER='1.0.0',KEY='unverco_'+ED+'_v1',FN=BRAND.replace(/ /g,'-');
+const ALLMODS=ED==='deck'?['tasks','projects','notes','goals','review','focus']:['notes','projects','tasks'];
+const LANGS={en:'English',de:'Deutsch',fr:'Français',es:'Español',zh:'中文',tr:'Türkçe'};
+const LOC={en:'en-US',de:'de-DE',fr:'fr-FR',es:'es-ES',zh:'zh-CN',tr:'tr-TR'};
+const ACC=['#0a84ff','#bf5af2','#ff375f','#ff9f0a','#30c758','#c9a227'];
+const AREAS=['work','personal','health','finance','learning','home'];
+const IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',tasks:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.5"/>',projects:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',notes:'<path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M9 11h7M9 15h7"/>',goals:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',review:'<path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/>',focus:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'};
+const svg=n=>'<svg viewBox="0 0 24 24">'+IC[n]+'</svg>';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const iso=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const pd=s=>{const a=s.split('-');return new Date(+a[0],a[1]-1,+a[2])};
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return iso(d)};
+const addM=(s,n)=>{const d=pd(s);d.setMonth(d.getMonth()+n);return iso(d)};
+function blank(){const m={};ALLMODS.forEach(k=>m[k]=true);const nav=(navigator.language||'en').slice(0,2);return{v:1,settings:{lang:LANGS[nav]?nav:'en',theme:'auto',accent:ED==='deck'?ACC[0]:ACC[1],modules:m},tasks:[],projects:[],notes:[],goals:[],reviews:[],focus:[]}}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||S.v!==1)S=blank();
+ALLMODS.forEach(k=>{if(S.settings.modules[k]===undefined)S.settings.modules[k]=true});
+let saveFail=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));saveFail=false}catch(e){saveFail=true}}
+const t=k=>(I18N[S.settings.lang]||I18N.en)[k]||I18N.en[k]||k;
+const pLabel=()=>ED==='deck'?t('projects'):t('collections');
+const pOne=()=>ED==='deck'?t('project'):t('collection');
+const fmt=s=>{if(!s)return'';const T=iso();if(s===T)return t('today');if(s===addD(T,1))return t('tomorrow');return new Intl.DateTimeFormat(LOC[S.settings.lang],{month:'short',day:'numeric',year:pd(s).getFullYear()===new Date().getFullYear()?undefined:'numeric'}).format(pd(s))};
+const on=k=>!!S.settings.modules[k];
+let route='home',arg=null,tf='today',nq='',ntag='';
+function theme(){const th=S.settings.theme==='auto'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):S.settings.theme;document.documentElement.dataset.theme=th;document.documentElement.style.setProperty('--ac',S.settings.accent);document.documentElement.lang=S.settings.lang==='zh'?'zh-Hans':S.settings.lang}
+function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1900)}
+function go(r,a){route=r;arg=a||null;render();$('#main').scrollTop=0}
+function navItems(){return['home'].concat(ALLMODS.filter(on))}
+function label(k){return k==='projects'?pLabel():t(k)}
+function chrome(){
+ const items=navItems(),cur=route==='project'?'projects':route==='note'?'notes':route;
+ $('#side').innerHTML='<div class="brand"><img src="icon-192.png" alt=""><div><small>UNVERCO</small><b>'+BRAND+'</b></div></div>'+
+ '<button class="nav" data-a="pal">'+svg('search')+esc(t('search'))+'<kbd>Ctrl K</kbd></button>'+
+ items.map(k=>'<button class="nav'+(cur===k?' on':'')+'" data-go="'+k+'">'+svg(k)+esc(label(k))+'</button>').join('')+
+ '<div class="sp"></div>'+['settings','help'].map(k=>'<button class="nav'+(cur===k?' on':'')+'" data-go="'+k+'">'+svg(k)+esc(t(k))+'</button>').join('');
+ const tb=items.slice(0,4);
+ $('#tab').innerHTML=tb.map(k=>'<button class="'+(cur===k?'on':'')+'" data-go="'+k+'">'+svg(k)+'<span>'+esc(label(k))+'</span></button>').join('')+'<button class="'+(tb.indexOf(cur)<0?'on':'')+'" data-go="more">'+svg('more')+'<span>'+esc(t('more'))+'</span></button>';
+}
+const openT=()=>S.tasks.filter(x=>!x.done);
+function taskRow(x){const p=S.projects.find(p=>p.id===x.project),T=iso();
+ return'<div class="row'+(x.done?' dn':'')+'"><button class="chk p'+x.pri+'" data-a="tog" data-id="'+x.id+'" aria-label="'+esc(t('done'))+'"></button><div class="t" data-a="editTask" data-id="'+x.id+'"><b>'+esc(x.title)+'</b><div class="meta">'+
+ (x.due?'<span class="chip'+(!x.done&&x.due<T?' r':'')+'">'+esc(fmt(x.due))+'</span>':'')+(p?'<span class="chip a">'+esc(p.name)+'</span>':'')+(x.rec&&x.rec!=='never'?'<span class="chip">↻ '+esc(t(x.rec))+'</span>':'')+'</div></div></div>'}
+function tlist(a){return a.length?'<div class="list">'+a.map(taskRow).join('')+'</div>':'<div class="card emp">'+esc(t('empty'))+'</div>'}
+const sortT=a=>a.slice().sort((x,y)=>(x.due||'9999').localeCompare(y.due||'9999')||y.pri-x.pri);
+function ringH(pct,inner){const c=2*Math.PI*27;return'<svg viewBox="0 0 62 62"><circle class="bgc" cx="31" cy="31" r="27"/><circle class="fg" cx="31" cy="31" r="27" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+(c*(1-Math.min(1,pct))).toFixed(1)+'"/></svg>'+inner}
+function noteCard(n){return'<div class="card nc" data-go="note" data-arg="'+n.id+'"><b>'+(n.pin?'📌 ':'')+esc(n.title||t('untitled'))+'</b><p>'+esc(n.body)+'</p>'+(n.tags.length?'<div class="meta" style="margin-top:8px">'+n.tags.map(g=>'<span class="chip">#'+esc(g)+'</span>').join('')+'</div>':'')+'</div>'}
+const V={};
+V.home=()=>{const h=new Date().getHours(),T=iso(),g=h<12?'goodMorning':h<18?'goodAfternoon':'goodEvening';
+ const date=new Intl.DateTimeFormat(LOC[S.settings.lang],{weekday:'long',month:'long',day:'numeric'}).format(new Date());
+ let o='<h1>'+esc(t(g))+'</h1><p class="sub">'+esc(date)+'</p>';
+ const capNote=ED==='vault'||!on('tasks');
+ if(on('tasks')||on('notes'))o+='<div class="cap"><input class="inp" id="cap" data-kind="'+(capNote&&on('notes')?'note':'task')+'" placeholder="'+esc(t(capNote&&on('notes')?'captureNote':'captureTask'))+'" enterkeyhint="done"></div>';
+ const wk=addD(T,-6),d7=S.tasks.filter(x=>x.done&&x.doneAt>=wk).length;
+ const st=[];if(on('tasks')){st.push([openT().length,t('openTasks')],[d7,t('done7')])}if(on('projects'))st.push([S.projects.filter(p=>p.status==='active').length,ED==='deck'?t('activeProjects'):t('collections')]);if(on('notes'))st.push([S.notes.length,t('notes')]);
+ o+='<div class="grid g4" style="margin-top:14px">'+st.map(s=>'<div class="card stat"><b>'+s[0]+'</b><span>'+esc(s[1])+'</span></div>').join('')+'</div>';
+ if(on('tasks')){const td=sortT(openT().filter(x=>x.due&&x.due<=T));o+='<h2>'+esc(t('today'))+'</h2>'+(td.length?tlist(td):'<div class="card emp">'+esc(t('nothingToday'))+'</div>');
+  if(ED==='deck'){const days=[];let mx=1;for(let i=6;i>=0;i--){const d=addD(T,-i),c=S.tasks.filter(x=>x.done&&x.doneAt===d).length;mx=Math.max(mx,c);days.push([d,c])}
+  o+='<h2>'+esc(t('last7'))+'</h2><div class="card"><div class="chart">'+days.map(d=>'<div><span>'+d[1]+'</span><i style="height:'+Math.round(d[1]/mx*78)+'%"></i><span>'+esc(new Intl.DateTimeFormat(LOC[S.settings.lang],{weekday:'narrow'}).format(pd(d[0])))+'</span></div>').join('')+'</div></div>'}}
+ if(on('goals')&&S.goals.length)o+='<h2>'+esc(t('goalProgress'))+'</h2><div class="grid g2">'+S.goals.slice(0,4).map(goalCard).join('')+'</div>';
+ if(on('notes')){const rn=S.notes.slice().sort((a,b)=>b.updated-a.updated).slice(0,4);if(rn.length)o+='<h2>'+esc(t('recentNotes'))+'</h2><div class="grid g2">'+rn.map(noteCard).join('')+'</div>'}
+ return o};
+V.tasks=()=>{const T=iso(),f={today:x=>!x.done&&x.due&&x.due<=T,inbox:x=>!x.done&&!x.project,upcoming:x=>!x.done&&x.due&&x.due>T,all:x=>!x.done,done:x=>x.done};
+ let a=S.tasks.filter(f[tf]);a=tf==='done'?a.sort((x,y)=>(y.doneAt||'').localeCompare(x.doneAt||'')):sortT(a);
+ return'<div class="hd"><h1>'+esc(t('tasks'))+'</h1><button class="btn" data-a="newTask">+ '+esc(t('newTask'))+'</button></div><div class="tabs">'+['today','inbox','upcoming','all','done'].map(k=>'<button class="'+(tf===k?'on':'')+'" data-tf="'+k+'">'+esc(t(k))+' · '+S.tasks.filter(f[k]).length+'</button>').join('')+'</div>'+tlist(a)};
+function pProg(p){const a=S.tasks.filter(x=>x.project===p.id);return a.length?a.filter(x=>x.done).length/a.length:0}
+V.projects=()=>'<div class="hd"><h1>'+esc(pLabel())+'</h1><button class="btn" data-a="newProject">+ '+esc(ED==='deck'?t('newProject'):t('newCollection'))+'</button></div>'+(S.projects.length?'<div class="grid g2">'+S.projects.map(p=>{const pr=pProg(p),n=S.tasks.filter(x=>x.project===p.id&&!x.done).length,nn=S.notes.filter(x=>x.project===p.id).length;
+ return'<div class="card pc" data-go="project" data-arg="'+p.id+'"><b>'+esc(p.name)+'</b><div class="meta"><span class="chip a">'+esc(t('area_'+p.area))+'</span><span class="chip">'+esc(t(p.status))+'</span>'+(p.due?'<span class="chip">'+esc(fmt(p.due))+'</span>':'')+'</div><p>'+(on('tasks')?esc(t('openTasks'))+': '+n+' · ':'')+esc(t('notes'))+': '+nn+'</p>'+(on('tasks')?'<div class="bar"><i style="width:'+Math.round(pr*100)+'%"></i></div>':'')+'</div>'}).join('')+'</div>':'<div class="card emp">'+esc(t('empty'))+'</div>');
+V.project=()=>{const p=S.projects.find(x=>x.id===arg);if(!p){route='projects';return V.projects()}const pr=pProg(p);
+ let o='<button class="lnk" data-go="projects">‹ '+esc(pLabel())+'</button><div class="hd" style="margin-top:8px"><h1>'+esc(p.name)+'</h1><button class="btn gh" data-a="editProject" data-id="'+p.id+'">'+esc(t('edit'))+'</button></div>'+(p.desc?'<p class="sub">'+esc(p.desc)+'</p>':'');
+ if(on('tasks'))o+='<div class="card"><span class="chip a">'+esc(t('progress'))+' '+Math.round(pr*100)+'%</span><div class="bar"><i style="width:'+Math.round(pr*100)+'%"></i></div></div><h2>'+esc(t('tasks'))+'</h2>'+tlist(sortT(S.tasks.filter(x=>x.project===p.id&&!x.done)).concat(S.tasks.filter(x=>x.project===p.id&&x.done)))+'<p><button class="btn gh" data-a="newTask" data-p="'+p.id+'">+ '+esc(t('newTask'))+'</button></p>';
+ if(on('notes')){const ns=S.notes.filter(x=>x.project===p.id);o+='<h2>'+esc(t('notes'))+'</h2>'+(ns.length?'<div class="grid g2">'+ns.map(noteCard).join('')+'</div>':'<div class="card emp">'+esc(t('empty'))+'</div>')+'<p><button class="btn gh" data-a="newNote" data-p="'+p.id+'">+ '+esc(t('newNote'))+'</button></p>'}
+ return o};
+V.notes=()=>{const q=nq.toLowerCase(),tags=[...new Set(S.notes.flatMap(n=>n.tags))].sort();
+ const a=S.notes.filter(n=>(!q||(n.title+' '+n.body+' '+n.tags.join(' ')).toLowerCase().includes(q))&&(!ntag||n.tags.includes(ntag))).sort((x,y)=>(y.pin-x.pin)||(y.updated-x.updated));
+ return'<div class="hd"><h1>'+esc(t('notes'))+'</h1><button class="btn" data-a="newNote">+ '+esc(t('newNote'))+'</button></div><div class="cap"><input class="inp" id="nq" type="search" placeholder="'+esc(t('searchNotes'))+'" value="'+esc(nq)+'"></div>'+
+ (tags.length?'<div class="tabs" style="margin-top:8px"><button class="'+(!ntag?'on':'')+'" data-ntag="">'+esc(t('all'))+'</button>'+tags.map(g=>'<button class="'+(ntag===g?'on':'')+'" data-ntag="'+esc(g)+'">#'+esc(g)+'</button>').join('')+'</div>':'')+
+ '<div id="nlist">'+(a.length?'<div class="grid g2">'+a.map(noteCard).join('')+'</div>':'<div class="card emp">'+esc(t('empty'))+'</div>')+'</div>'};
+const links=b=>[...new Set((b.match(/\[\[([^\]\n]+)\]\]/g)||[]).map(s=>s.slice(2,-2).trim()).filter(Boolean))];
+function noteSide(n){const ls=links(n.body),bl=S.notes.filter(x=>x.id!==n.id&&n.title&&links(x.body).some(l=>l.toLowerCase()===n.title.toLowerCase()));
+ return(ls.length?'<h2>'+esc(t('linksTo'))+'</h2><div class="meta">'+ls.map(l=>'<button class="chip a" data-a="openLink" data-l="'+esc(l)+'">'+esc(l)+'</button>').join('')+'</div>':'')+(bl.length?'<h2>'+esc(t('linkedFrom'))+'</h2><div class="meta">'+bl.map(x=>'<button class="chip a" data-go="note" data-arg="'+x.id+'">'+esc(x.title)+'</button>').join('')+'</div>':'')}
+V.note=()=>{const n=S.notes.find(x=>x.id===arg);if(!n){route='notes';return V.notes()}
+ return'<div class="hd"><button class="lnk" data-go="notes">‹ '+esc(t('notes'))+'</button><span><button class="btn gh" data-a="pin" data-id="'+n.id+'">'+esc(t(n.pin?'unpin':'pin'))+'</button> <button class="btn rd" data-a="delNote" data-id="'+n.id+'">'+esc(t('del'))+'</button></span></div><div class="card editor"><input class="inp ttl" id="nt" placeholder="'+esc(t('title'))+'" value="'+esc(n.title)+'"><textarea id="nb" placeholder="'+esc(t('body'))+'">'+esc(n.body)+'</textarea></div><p class="hint">'+esc(t('linkHint'))+'</p><div class="fr" style="margin-top:10px"><div class="f"><label>'+esc(t('tags'))+'</label><input class="inp" id="ng" placeholder="'+esc(t('tagsHint'))+'" value="'+esc(n.tags.join(', '))+'"></div>'+(on('projects')?'<div class="f"><label>'+esc(pOne())+'</label><select id="np">'+pOpts(n.project)+'</select></div>':'')+'</div><div id="nside">'+noteSide(n)+'</div>'};
+function goalCard(g){const pct=g.target>0?g.current/g.target:0;return'<div class="card"><div class="ring">'+ringH(pct,'<div style="flex:1;min-width:0"><b style="cursor:pointer" data-a="editGoal" data-id="'+g.id+'">'+esc(g.name)+'</b><div style="color:var(--tx2);font-size:14px">'+g.current+' / '+g.target+' '+esc(g.unit)+' · '+Math.round(Math.min(1,pct)*100)+'%'+(g.due?' · '+esc(fmt(g.due)):'')+'</div></div>')+'</div><div class="step"><button data-a="gstep" data-id="'+g.id+'" data-n="-1" aria-label="-1">−</button><button data-a="gstep" data-id="'+g.id+'" data-n="1" aria-label="+1">+</button></div></div>'}
+V.goals=()=>'<div class="hd"><h1>'+esc(t('goals'))+'</h1><button class="btn" data-a="newGoal">+ '+esc(t('newGoal'))+'</button></div>'+(S.goals.length?'<div class="grid g2">'+S.goals.map(goalCard).join('')+'</div>':'<div class="card emp">'+esc(t('empty'))+'</div>');
+V.review=()=>{const T=iso(),wk=addD(T,-6),dn=S.tasks.filter(x=>x.done&&x.doneAt>=wk).length,cr=S.tasks.filter(x=>x.created>=wk).length,fm=S.focus.filter(x=>x.date>=wk).reduce((s,x)=>s+x.min,0);
+ return'<h1>'+esc(t('weeklyReview'))+'</h1><p class="sub">'+esc(fmt(wk))+' – '+esc(fmt(T))+'</p><div class="grid g3"><div class="card stat"><b>'+dn+'</b><span>'+esc(t('doneThisWeek'))+'</span></div><div class="card stat"><b>'+cr+'</b><span>'+esc(t('createdThisWeek'))+'</span></div><div class="card stat"><b>'+fm+'</b><span>'+esc(t('focusMinutes'))+'</span></div></div>'+
+ '<div class="card" style="margin-top:14px">'+['wins','lessons','nextFocus'].map(k=>'<div class="f"><label>'+esc(t(k))+'</label><textarea id="rv_'+k+'" style="min-height:76px"></textarea></div>').join('')+'<div class="acts"><button class="btn" data-a="saveReview">'+esc(t('saveReview'))+'</button></div></div>'+
+ (S.reviews.length?'<h2>'+esc(t('pastReviews'))+'</h2>'+S.reviews.slice().reverse().map(r=>'<div class="card" style="margin-bottom:12px"><span class="chip a">'+esc(fmt(r.date))+'</span>'+['wins','lessons','nextFocus'].filter(k=>r[k]).map(k=>'<p style="margin:10px 0 0"><b style="font-size:13px;color:var(--tx2)">'+esc(t(k))+'</b><br><span style="white-space:pre-wrap">'+esc(r[k])+'</span></p>').join('')+'</div>').join(''):'')};
+let F={len:25,left:25*60,run:false,task:'',iv:null};
+function fDraw(){const c=2*Math.PI*108,e=$('#ftm');if(!e)return;e.textContent=String(Math.floor(F.left/60)).padStart(2,'0')+':'+String(F.left%60).padStart(2,'0');$('#fring').setAttribute('stroke-dashoffset',(c*(1-F.left/(F.len*60))).toFixed(1));$('#fbtn').textContent=t(F.run?'pause':'start')}
+V.focus=()=>{const c=2*Math.PI*108;return'<h1>'+esc(t('focus'))+'</h1><div class="card"><div class="timer"><div class="box"><svg viewBox="0 0 240 240"><circle cx="120" cy="120" r="108" fill="none" stroke="var(--bg3)" stroke-width="10"/><circle id="fring" cx="120" cy="120" r="108" fill="none" stroke="var(--ac)" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="0"/></svg><div class="tm" id="ftm"></div></div></div><div style="text-align:center"><div class="tabs">'+[15,25,50].map(m=>'<button class="'+(F.len===m?'on':'')+'" data-flen="'+m+'">'+m+' '+esc(t('minutes'))+'</button>').join('')+'</div></div>'+
+ (on('tasks')?'<div class="f"><label>'+esc(t('focusOn'))+'</label><select id="ftask"><option value="">'+esc(t('noTask'))+'</option>'+sortT(openT()).map(x=>'<option value="'+x.id+'"'+(F.task===x.id?' selected':'')+'>'+esc(x.title)+'</option>').join('')+'</select></div>':'')+
+ '<div class="acts" style="justify-content:center"><button class="btn gh" data-a="freset">'+esc(t('reset'))+'</button><button class="btn" id="fbtn" data-a="ftoggle"></button></div></div>'};
+function fTick(){F.left--;if(F.left<=0){clearInterval(F.iv);F.run=false;S.focus.push({date:iso(),min:F.len,task:F.task});save();F.left=F.len*60;toast(t('sessionDone'))}fDraw()}
+V.settings=()=>{const s=S.settings;return'<h1>'+esc(t('settings'))+'</h1><h2>'+esc(t('language'))+'</h2><div class="card"><select id="slang">'+Object.keys(LANGS).map(k=>'<option value="'+k+'"'+(s.lang===k?' selected':'')+'>'+LANGS[k]+'</option>').join('')+'</select></div>'+
+ '<h2>'+esc(t('appearance'))+'</h2><div class="card"><div class="tabs">'+['auto','light','dark'].map(k=>'<button class="'+(s.theme===k?'on':'')+'" data-theme-set="'+k+'">'+esc(t(k))+'</button>').join('')+'</div><div class="f" style="margin:6px 0 0"><label>'+esc(t('accent'))+'</label><div class="dots">'+ACC.map(c=>'<button class="'+(s.accent===c?'on':'')+'" style="background:'+c+'" data-acc="'+c+'" aria-label="'+c+'"></button>').join('')+'</div></div></div>'+
+ '<h2>'+esc(t('modules'))+'</h2><div class="list">'+ALLMODS.map(k=>'<div class="row"><div class="t" style="cursor:default"><b>'+esc(label(k))+'</b></div><button class="sw'+(s.modules[k]?' on':'')+'" data-mod="'+k+'" role="switch" aria-checked="'+!!s.modules[k]+'" aria-label="'+esc(label(k))+'"></button></div>').join('')+'</div><p class="hint">'+esc(t('modulesHint'))+'</p>'+
+ '<h2>'+esc(t('data'))+'</h2><div class="card" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-a="exp">'+esc(t('exportBackup'))+'</button><button class="btn gh" data-a="imp">'+esc(t('importBackup'))+'</button><button class="btn gh" data-a="csv">'+esc(t('exportCsv'))+'</button><button class="btn gh" data-a="print">'+esc(t('print'))+'</button><button class="btn gh" data-a="sample">'+esc(t('loadSample'))+'</button><button class="btn rd" data-a="clear">'+esc(t('clearAll'))+'</button><input type="file" id="impf" accept=".json,application/json" hidden></div>'+
+ '<p class="hint">UNVERCO '+BRAND+' · '+esc(t('version'))+' '+VER+'</p>'};
+V.help=()=>'<h1>'+esc(t('help'))+'</h1>'+['How','Privacy','Install','Backup','Excel','Promise'].map(k=>'<h2>'+esc(t('help'+k))+'</h2><div class="card">'+esc(t('help'+k+'T'))+'</div>').join('');
+V.more=()=>'<h1>'+esc(t('more'))+'</h1><div class="list">'+navItems().slice(4).concat(['settings','help']).map(k=>'<div class="row" data-go="'+k+'" style="cursor:pointer"><span class="nav" style="padding:0;width:auto">'+svg(k)+'</span><div class="t"><b>'+esc(label(k))+'</b></div><span style="color:var(--tx2)">›</span></div>').join('')+'<div class="row" data-a="pal" style="cursor:pointer"><span class="nav" style="padding:0;width:auto">'+svg('search')+'</span><div class="t"><b>'+esc(t('search'))+'</b></div><span style="color:var(--tx2)">›</span></div></div>';
+function render(){if(ALLMODS.indexOf(route)>=0&&!on(route))route='home';theme();chrome();$('#view').innerHTML=V[route]();if(route==='focus')fDraw()}
+function pOpts(sel){return'<option value="">'+esc(t('none'))+'</option>'+S.projects.map(p=>'<option value="'+p.id+'"'+(sel===p.id?' selected':'')+'>'+esc(p.name)+'</option>').join('')}
+function sheet(h){$('#ov').innerHTML='<div class="sheet" role="dialog" aria-modal="true">'+h+'</div>';$('#ov').classList.add('on');const f=$('#ov input,#ov textarea');if(f&&matchMedia('(min-width:781px)').matches)f.focus()}
+function closeS(){$('#ov').classList.remove('on');$('#ov').innerHTML=''}
+const fld=(l,h)=>'<div class="f"><label>'+esc(l)+'</label>'+h+'</div>';
+const acts=(id,kind)=>'<div class="acts">'+(id?'<button class="btn rd" data-a="del" data-kind="'+kind+'" data-id="'+id+'">'+esc(t('del'))+'</button>':'')+'<button class="btn gh" data-a="close">'+esc(t('cancel'))+'</button><button class="btn" data-a="save" data-kind="'+kind+'" data-id="'+(id||'')+'">'+esc(t('save'))+'</button></div>';
+function formTask(id,proj){const x=S.tasks.find(k=>k.id===id)||{title:'',notes:'',due:'',pri:1,project:proj||'',rec:'never'},T=iso();
+ sheet('<h3>'+esc(t(id?'edit':'newTask'))+'</h3>'+fld(t('title'),'<input class="inp" id="f_title" value="'+esc(x.title)+'">')+'<div class="fr">'+fld(t('dueDate'),'<input class="inp" type="date" id="f_due" value="'+esc(x.due||'')+'">')+fld(t('priority'),'<select id="f_pri">'+[[1,'low'],[2,'medium'],[3,'high']].map(p=>'<option value="'+p[0]+'"'+(x.pri===p[0]?' selected':'')+'>'+esc(t(p[1]))+'</option>').join('')+'</select>')+'</div><div class="meta" style="margin:-4px 0 12px">'+[['today',T],['tomorrow',addD(T,1)],['nextWeek',addD(T,7)],['noDate','']].map(q=>'<button class="chip a" data-qd="'+q[1]+'">'+esc(t(q[0]))+'</button>').join('')+'</div><div class="fr">'+(on('projects')?fld(pOne(),'<select id="f_project">'+pOpts(x.project)+'</select>'):'')+fld(t('repeat'),'<select id="f_rec">'+['never','daily','weekly','monthly'].map(r=>'<option value="'+r+'"'+(x.rec===r?' selected':'')+'>'+esc(t(r))+'</option>').join('')+'</select>')+'</div>'+fld(t('details'),'<textarea id="f_notes" style="min-height:70px">'+esc(x.notes)+'</textarea>')+acts(id,'task'))}
+function formProject(id){const x=S.projects.find(k=>k.id===id)||{name:'',area:'work',status:'active',due:'',desc:''};
+ sheet('<h3>'+esc(id?t('edit'):ED==='deck'?t('newProject'):t('newCollection'))+'</h3>'+fld(t('name'),'<input class="inp" id="f_name" value="'+esc(x.name)+'">')+'<div class="fr">'+fld(t('area'),'<select id="f_area">'+AREAS.map(a=>'<option value="'+a+'"'+(x.area===a?' selected':'')+'>'+esc(t('area_'+a))+'</option>').join('')+'</select>')+fld(t('status'),'<select id="f_status">'+['active','paused','completed'].map(a=>'<option value="'+a+'"'+(x.status===a?' selected':'')+'>'+esc(t(a))+'</option>').join('')+'</select>')+'</div>'+fld(t('dueDate'),'<input class="inp" type="date" id="f_due" value="'+esc(x.due||'')+'">')+fld(t('description'),'<textarea id="f_desc" style="min-height:70px">'+esc(x.desc)+'</textarea>')+acts(id,'project'))}
+function formGoal(id){const x=S.goals.find(k=>k.id===id)||{name:'',target:10,current:0,unit:'',due:''};
+ sheet('<h3>'+esc(t(id?'edit':'newGoal'))+'</h3>'+fld(t('name'),'<input class="inp" id="f_name" value="'+esc(x.name)+'">')+'<div class="fr">'+fld(t('current'),'<input class="inp" type="number" inputmode="decimal" id="f_current" value="'+x.current+'">')+fld(t('target'),'<input class="inp" type="number" inputmode="decimal" id="f_target" value="'+x.target+'">')+'</div><div class="fr">'+fld(t('unit'),'<input class="inp" id="f_unit" value="'+esc(x.unit)+'">')+fld(t('dueDate'),'<input class="inp" type="date" id="f_due" value="'+esc(x.due||'')+'">')+'</div>'+acts(id,'goal'))}
+const val=id=>{const e=$('#'+id);return e?e.value.trim():''};
+function saveForm(kind,id){
+ if(kind==='task'){const title=val('f_title');if(!title)return $('#f_title').focus();const d={title,notes:val('f_notes'),due:val('f_due'),pri:+val('f_pri')||1,project:val('f_project'),rec:val('f_rec')||'never'};const x=S.tasks.find(k=>k.id===id);if(x)Object.assign(x,d);else S.tasks.push(Object.assign({id:uid(),done:false,doneAt:'',created:iso()},d))}
+ if(kind==='project'){const name=val('f_name');if(!name)return $('#f_name').focus();const d={name,area:val('f_area'),status:val('f_status'),due:val('f_due'),desc:val('f_desc')};const x=S.projects.find(k=>k.id===id);if(x)Object.assign(x,d);else S.projects.push(Object.assign({id:uid(),created:iso()},d))}
+ if(kind==='goal'){const name=val('f_name');if(!name)return $('#f_name').focus();const d={name,target:Math.max(0,+val('f_target')||0),current:Math.max(0,+val('f_current')||0),unit:val('f_unit'),due:val('f_due')};const x=S.goals.find(k=>k.id===id);if(x)Object.assign(x,d);else S.goals.push(Object.assign({id:uid(),created:iso()},d))}
+ save();closeS();render();toast(t('saved'))}
+function ask(m,ok,cb){sheet('<h3>'+esc(m)+'</h3><div class="acts"><button class="btn gh" data-a="close">'+esc(t('cancel'))+'</button><button class="btn" style="background:var(--red)" id="askok">'+esc(ok)+'</button></div>');$('#askok').onclick=()=>{closeS();cb()}}
+function delItem(kind,id){ask(t('confirmDelete'),t('del'),()=>delNow(kind,id))}
+function delNow(kind,id){
+ if(kind==='task')S.tasks=S.tasks.filter(x=>x.id!==id);
+ if(kind==='project'){S.projects=S.projects.filter(x=>x.id!==id);S.tasks.forEach(x=>{if(x.project===id)x.project=''});S.notes.forEach(x=>{if(x.project===id)x.project=''});if(route==='project')route='projects'}
+ if(kind==='goal')S.goals=S.goals.filter(x=>x.id!==id);
+ if(kind==='note'){S.notes=S.notes.filter(x=>x.id!==id);route='notes'}
+ save();closeS();render()}
+function toggle(id){const x=S.tasks.find(k=>k.id===id);if(!x)return;x.done=!x.done;x.doneAt=x.done?iso():'';
+ if(x.done&&x.rec&&x.rec!=='never'){const b=x.due||iso(),nx=x.rec==='daily'?addD(b,1):x.rec==='weekly'?addD(b,7):addM(b,1);S.tasks.push({id:uid(),title:x.title,notes:x.notes,due:nx,pri:x.pri,project:x.project,rec:x.rec,done:false,doneAt:'',created:iso()});x.rec='never'}
+ save();render()}
+function newNote(title,proj){const n={id:uid(),title:title||'',body:'',tags:[],project:proj||'',pin:false,updated:Date.now(),created:iso()};S.notes.push(n);save();go('note',n.id);const e=$(title?'#nb':'#nt');if(e)e.focus()}
+function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const cq=v=>{v=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+function csv(){const pn=id=>(S.projects.find(p=>p.id===id)||{}).name||'';const mk=(h,rows)=>'\ufeff'+[h].concat(rows).map(r=>r.map(cq).join(',')).join('\r\n');const pre='UNVERCO-'+FN+'-';
+ const out=[];if(on('tasks'))out.push(['tasks',mk([t('title'),t('dueDate'),t('priority'),pOne(),t('repeat'),t('done'),t('details')],S.tasks.map(x=>[x.title,x.due,t(['','low','medium','high'][x.pri]),pn(x.project),t(x.rec||'never'),x.doneAt,x.notes]))]);
+ if(on('projects'))out.push(['projects',mk([t('name'),t('area'),t('status'),t('dueDate'),t('description')],S.projects.map(x=>[x.name,t('area_'+x.area),t(x.status),x.due,x.desc]))]);
+ if(on('notes'))out.push(['notes',mk([t('title'),t('tags'),pOne(),t('notes')],S.notes.map(x=>[x.title,x.tags.join(', '),pn(x.project),x.body]))]);
+ if(on('goals'))out.push(['goals',mk([t('name'),t('current'),t('target'),t('unit'),t('dueDate')],S.goals.map(x=>[x.name,x.current,x.target,x.unit,x.due]))]);
+ out.forEach((o,i)=>setTimeout(()=>dl(pre+o[0]+'.csv',o[1],'text/csv;charset=utf-8'),i*350))}
+function validBackup(d){return d&&d.v===1&&d.settings&&['tasks','projects','notes','goals','reviews','focus'].every(k=>Array.isArray(d[k]))}
+function sample(){const T=iso(),p=['sp1','sp2','sp3'].map((k,i)=>({id:uid()+i,name:t(k),area:['work','home','learning'][i],status:'active',due:addD(T,[21,45,90][i]),desc:'',created:T}));S.projects.push(...p);
+ [['st1',0,3,0,'never',0],['st2',1,2,1,'never',0],['st3',3,2,1,'never',0],['st4',0,1,2,'daily',0],['st5',-1,3,-1,'monthly',0],['st6',5,1,-1,'weekly',0],['st1',-2,2,0,'never',1],['st4',-1,1,2,'never',1],['st4',-3,1,2,'never',1]].forEach((a,i)=>S.tasks.push({id:uid()+'t'+i,title:t(a[0]),notes:'',due:addD(T,a[1]),pri:a[2],project:a[3]>=0?p[a[3]].id:'',rec:a[4],done:!!a[5],doneAt:a[5]?addD(T,a[1]):'',created:addD(T,-3)}));
+ [['sn1','sn1b',0,['stag1'],1],['sn2','sn2b',0,['stag2'],0],['sn3','sn3b',1,['stag3'],0]].forEach((a,i)=>S.notes.push({id:uid()+'n'+i,title:t(a[0]),body:t(a[1]),tags:a[3].map(t),project:p[a[2]].id,pin:!!a[4],updated:Date.now()-i*1000,created:T}));
+ if(ALLMODS.indexOf('goals')>=0){S.goals.push({id:uid()+'g1',name:t('sg1'),target:12,current:5,unit:t('sg1u'),due:addD(T,200),created:T},{id:uid()+'g2',name:t('sg2'),target:2000,current:850,unit:t('sg2u'),due:addD(T,150),created:T})}
+ save();render()}
+let PI=0,PR=[];
+function palette(){sheet('');const s=$('.sheet');s.classList.add('pal');s.innerHTML='<input id="pq" placeholder="'+esc(t('typeToSearch'))+'" autocomplete="off"><div class="res" id="pres"></div>';$('#pq').focus();palDraw('')}
+function palDraw(q){const l=q.toLowerCase();PR=[];
+ navItems().concat(['settings','help']).forEach(k=>{if(!l||label(k).toLowerCase().includes(l))PR.push({h:label(k),s:t('goTo'),f:()=>go(k)})});
+ if(l){if(on('tasks'))S.tasks.filter(x=>x.title.toLowerCase().includes(l)).slice(0,5).forEach(x=>PR.push({h:x.title,s:t('tasks'),f:()=>formTask(x.id)}));
+  if(on('notes'))S.notes.filter(x=>(x.title+' '+x.body).toLowerCase().includes(l)).slice(0,5).forEach(x=>PR.push({h:x.title||t('untitled'),s:t('notes'),f:()=>go('note',x.id)}));
+  if(on('projects'))S.projects.filter(x=>x.name.toLowerCase().includes(l)).slice(0,5).forEach(x=>PR.push({h:x.name,s:pLabel(),f:()=>go('project',x.id)}));
+  if(on('tasks'))PR.push({h:t('createTask')+': '+q,s:'↵',f:()=>{S.tasks.push({id:uid(),title:q,notes:'',due:'',pri:1,project:'',rec:'never',done:false,doneAt:'',created:iso()});save();tf='inbox';go('tasks')}});
+  if(on('notes'))PR.push({h:t('createNote')+': '+q,s:'↵',f:()=>newNote(q)})}
+ PI=Math.min(PI,Math.max(0,PR.length-1));$('#pres').innerHTML=PR.map((r,i)=>'<button class="it'+(i===PI?' on':'')+'" data-pi="'+i+'"><span>'+esc(r.h)+'</span><small>'+esc(r.s)+'</small></button>').join('')}
+function palRun(i){const r=PR[i];if(!r)return;closeS();r.f()}
+document.addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');if(g){closeS();return go(g.dataset.go,g.dataset.arg)}
+ let x;if(x=e.target.closest('[data-tf]')){tf=x.dataset.tf;return render()}
+ if(x=e.target.closest('[data-ntag]')){ntag=x.dataset.ntag;return render()}
+ if(x=e.target.closest('[data-qd]')){$('#f_due').value=x.dataset.qd;return}
+ if(x=e.target.closest('[data-flen]')){if(!F.run){F.len=+x.dataset.flen;F.left=F.len*60;render()}return}
+ if(x=e.target.closest('[data-theme-set]')){S.settings.theme=x.dataset.themeSet;save();return render()}
+ if(x=e.target.closest('[data-acc]')){S.settings.accent=x.dataset.acc;save();return render()}
+ if(x=e.target.closest('[data-mod]')){const k=x.dataset.mod;S.settings.modules[k]=!S.settings.modules[k];save();return render()}
+ if(x=e.target.closest('[data-pi]'))return palRun(+x.dataset.pi);
+ if(e.target.id==='ov')return closeS();
+ const a=e.target.closest('[data-a]');if(!a)return;const d=a.dataset;
+ ({pal:()=>{PI=0;palette()},close:closeS,tog:()=>toggle(d.id),newTask:()=>formTask('',d.p),editTask:()=>formTask(d.id),newProject:()=>formProject(''),editProject:()=>formProject(d.id),newGoal:()=>formGoal(''),editGoal:()=>formGoal(d.id),
+ save:()=>saveForm(d.kind,d.id),del:()=>delItem(d.kind,d.id),newNote:()=>newNote('',d.p),delNote:()=>delItem('note',d.id),
+ pin:()=>{const n=S.notes.find(k=>k.id===d.id);n.pin=!n.pin;save();render()},
+ openLink:()=>{const n=S.notes.find(k=>k.title.toLowerCase()===d.l.toLowerCase());n?go('note',n.id):newNote(d.l)},
+ gstep:()=>{const g=S.goals.find(k=>k.id===d.id);g.current=Math.max(0,Math.round((g.current+ +d.n)*100)/100);save();render()},
+ saveReview:()=>{const r={id:uid(),date:iso(),wins:val('rv_wins'),lessons:val('rv_lessons'),nextFocus:val('rv_nextFocus')};if(!r.wins&&!r.lessons&&!r.nextFocus)return $('#rv_wins').focus();S.reviews.push(r);save();render();toast(t('reviewSaved'))},
+ ftoggle:()=>{F.run=!F.run;clearInterval(F.iv);if(F.run)F.iv=setInterval(fTick,1000);fDraw()},freset:()=>{clearInterval(F.iv);F.run=false;F.left=F.len*60;fDraw()},
+ exp:()=>dl('UNVERCO-'+FN+'-backup-'+iso()+'.json',JSON.stringify(S),'application/json'),imp:()=>$('#impf').click(),csv:csv,print:()=>window.print(),sample:sample,
+ clear:()=>ask(t('clearConfirm'),t('clearAll'),()=>{const st=S.settings;S=blank();S.settings=st;save();render()})
+ }[d.a]||(()=>{}))()});
+document.addEventListener('input',e=>{const id=e.target.id;
+ if(id==='nq'){nq=e.target.value;const q=nq.toLowerCase(),a=S.notes.filter(n=>(!q||(n.title+' '+n.body+' '+n.tags.join(' ')).toLowerCase().includes(q))&&(!ntag||n.tags.includes(ntag))).sort((x,y)=>(y.pin-x.pin)||(y.updated-x.updated));$('#nlist').innerHTML=a.length?'<div class="grid g2">'+a.map(noteCard).join('')+'</div>':'<div class="card emp">'+esc(t('empty'))+'</div>';return}
+ if(id==='pq'){PI=0;return palDraw(e.target.value.trim())}
+ if(['nt','nb','ng'].indexOf(id)>=0){const n=S.notes.find(x=>x.id===arg);if(!n)return;n.title=$('#nt').value.trim();n.body=$('#nb').value;n.tags=[...new Set($('#ng').value.split(/[,，]/).map(s=>s.trim().replace(/^#/,'')).filter(Boolean))];n.updated=Date.now();save();$('#nside').innerHTML=noteSide(n)}});
+document.addEventListener('change',e=>{const id=e.target.id;
+ if(id==='slang'){S.settings.lang=e.target.value;save();render()}
+ if(id==='np'){const n=S.notes.find(x=>x.id===arg);if(n){n.project=e.target.value;save()}}
+ if(id==='ftask')F.task=e.target.value;
+ if(id==='impf'){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!validBackup(d))throw 0;S=d;ALLMODS.forEach(k=>{if(S.settings.modules[k]===undefined)S.settings.modules[k]=true});save();render();toast(t('imported'))}catch(err){toast(t('importFail'))}};r.readAsText(f)}});
+document.addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();PI=0;return palette()}
+ if(e.key==='Escape'&&$('#ov').classList.contains('on'))return closeS();
+ if(e.target.id==='pq'){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();PI=(PI+(e.key==='ArrowDown'?1:-1)+PR.length)%Math.max(1,PR.length);palDraw(e.target.value.trim())}else if(e.key==='Enter'&&!e.isComposing){palRun(PI)}return}
+ if(e.key==='Enter'&&!e.isComposing&&e.target.id==='cap'){const v=e.target.value.trim();if(!v)return;if(e.target.dataset.kind==='note')newNote(v);else{S.tasks.push({id:uid(),title:v,notes:'',due:iso(),pri:1,project:'',rec:'never',done:false,doneAt:'',created:iso()});save();render();$('#cap').focus()}}
+ if(e.key==='Enter'&&!e.isComposing&&e.target.closest('.sheet')&&e.target.tagName==='INPUT'){const b=$('#ov [data-a=save]');if(b)b.click()}});
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
+render();
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
