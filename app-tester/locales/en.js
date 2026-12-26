@@ -189,7 +189,7 @@ export default {
   "help.intro": "Short answers about what you get, how it works, where your data is and what it does not do.",
   "help.how.q": "How does it work?",
   "help.how.s1": "Copy the test kit into your GitHub repository and enter your app in config.json (see the Setup tab).",
-  "help.how.s2": "On GitHub, run the App Tester workflow. It opens your app on phone-sized screens in desktop browser engines (Chromium, Firefox, WebKit, and Edge, Chrome and Firefox on Windows), in an Android emulator and in the iOS Simulator.",
+  "help.how.s2": "On GitHub, run the App Tester workflow. It opens your app on phone-sized screens in desktop browser engines (Chromium, Firefox, WebKit, and Edge, Chrome and Firefox on Windows), in an Android emulator and, if you turn it on, in the iOS Simulator.",
   "help.how.s3": "Download the result file (app-tester-results.json) from the finished run.",
   "help.how.s4": "Import it here. The panel shows the verdict, each failure, how to reproduce it and a ready fix prompt.",
   "help.how.s5": "Paste a fix prompt into your AI assistant, change your app, push, and run the workflow again.",
