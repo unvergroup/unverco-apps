@@ -1,6 +1,6 @@
 {
  "name": "UNVERCO Vacation Rental Office",
- "short_name": "Vacation Rental Office",
+ "short_name": "Vacation Office",
  "description": "Bookings, payouts, occupancy, expenses and year-end reports for short-term rental hosts",
  "start_url": "./",
  "scope": "./",
