@@ -189,7 +189,7 @@ export default {
   "help.intro": "Ne aldığın, nasıl çalıştığı, verilerinin nerede durduğu ve neleri yapmadığı hakkında kısa cevaplar.",
   "help.how.q": "Nasıl çalışır?",
   "help.how.s1": "Test kitini GitHub deponun içine kopyala ve uygulamanı config.json dosyasında belirt (Kurulum sekmesine bak).",
-  "help.how.s2": "GitHub’da App Tester iş akışını çalıştır. Uygulamanı telefon boyutlu ekranlarla masaüstü tarayıcı motorlarında (Chromium, Firefox, WebKit ve Windows’ta Edge, Chrome, Firefox), bir Android emülatöründe ve iOS Simülatörü’nde açar.",
+  "help.how.s2": "GitHub’da App Tester iş akışını çalıştır. Uygulamanı telefon boyutlu ekranlarla masaüstü tarayıcı motorlarında (Chromium, Firefox, WebKit ve Windows’ta Edge, Chrome, Firefox), bir Android emülatöründe ve açarsan iOS Simülatörü’nde açar.",
   "help.how.s3": "Bittiği zaman sonuç dosyasını (app-tester-results.json) çalıştırma sayfasından indir.",
   "help.how.s4": "Dosyayı buraya aktar. Panel kararı, her hatayı, nasıl yeniden üretileceğini ve hazır bir düzeltme istemini gösterir.",
   "help.how.s5": "Bir düzeltme istemini yapay zekâ asistanına yapıştır, uygulamanı değiştir, gönder ve iş akışını yeniden çalıştır.",

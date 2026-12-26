@@ -189,7 +189,7 @@ export default {
   "help.intro": "Respostas curtas sobre o que você recebe, como funciona, onde estão seus dados e o que ele não faz.",
   "help.how.q": "Como funciona?",
   "help.how.s1": "Copie o kit de testes para o seu repositório do GitHub e informe seu app no config.json (veja a aba Configuração).",
-  "help.how.s2": "No GitHub, execute o workflow App Tester. Ele abre seu app em telas do tamanho de um celular em motores de navegador de desktop (Chromium, Firefox, WebKit, e Edge, Chrome e Firefox no Windows), em um emulador de Android e no simulador de iOS.",
+  "help.how.s2": "No GitHub, execute o workflow App Tester. Ele abre seu app em telas do tamanho de um celular em motores de navegador de desktop (Chromium, Firefox, WebKit, e Edge, Chrome e Firefox no Windows), em um emulador de Android e, se você ativar, no simulador de iOS.",
   "help.how.s3": "Baixe o arquivo de resultados (app-tester-results.json) da execução concluída.",
   "help.how.s4": "Importe-o aqui. O painel mostra o veredito, cada erro, como reproduzi-lo e uma instrução de correção pronta.",
   "help.how.s5": "Cole uma instrução de correção no seu assistente de IA, altere seu app, envie as mudanças e execute o workflow de novo.",

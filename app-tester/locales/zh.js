@@ -189,7 +189,7 @@ export default {
   "help.intro": "用几句话说明你会得到什么、如何使用、数据存放在哪里，以及它不做什么。",
   "help.how.q": "它是如何工作的？",
   "help.how.s1": "把测试套件复制到你的 GitHub 仓库，并在 config.json 中填写你的应用（见“设置向导”标签页）。",
-  "help.how.s2": "在 GitHub 上运行 App Tester 工作流。它会用手机尺寸的屏幕，在桌面浏览器引擎（Chromium、Firefox、WebKit，以及 Windows 上的 Edge、Chrome 和 Firefox）、Android 模拟器和 iOS 模拟器中打开你的应用。",
+  "help.how.s2": "在 GitHub 上运行 App Tester 工作流。它会用手机尺寸的屏幕，在桌面浏览器引擎（Chromium、Firefox、WebKit，以及 Windows 上的 Edge、Chrome 和 Firefox）、Android 模拟器中打开你的应用；如果你开启，还会在 iOS 模拟器中打开。",
   "help.how.s3": "从运行完成的页面下载结果文件（app-tester-results.json）。",
   "help.how.s4": "在这里导入。面板会显示结论、每个失败项、复现方法和现成的修复提示词。",
   "help.how.s5": "把修复提示词粘贴到你的 AI 助手中，修改应用，推送，然后再次运行工作流。",
