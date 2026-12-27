@@ -260,6 +260,12 @@ export function layoutDoc({ doc, header = {}, mark = "", paper = "letter" }, mea
       const need = headingH + g.headH + g.rowH.reduce((a, b) => a + b, 0) + g.totalH + S.pad * 2;
       if (y + need > limit && need <= limit - P.m) { closePage(); newPage(); }
     }
+    // Ozet (kar/net satirlari) da bolunmez: "Net" tek basina sonraki sayfaya dusmesin.
+    if (!roll && sec.kind === "kv") {
+      const lh = Math.round(S.body * S.lh);
+      const need = (sec.heading ? Math.round(S.h3 * S.lh) * 2 + S.pad * 2 : 0) + (sec.rows?.length ?? 0) * (lh + S.pad * 2);
+      if (y + need > limit && need <= limit - P.m) { closePage(); newPage(); }
+    }
     heading(sec.heading);
     if (sec.kind === "table") (roll ? tableRoll : tableWide)(sec);
     else if (sec.kind === "kv") kvRows(sec.rows ?? []);

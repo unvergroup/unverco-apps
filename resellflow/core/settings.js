@@ -61,6 +61,9 @@ export const LEDGER_COLLECTION = "ledgerSettings";
 export const LEDGER_ID = "main";
 export const PAPERS = Object.freeze(["letter", "a4"]);
 export const UNITS = Object.freeze(["mi", "km"]);
+// Ac / kapat (Ayarlar > Ozellikler). Kapaliyken alan ve paneller gizlenir; veri SILINMEZ. Varsayilan: hepsi acik; yedekte tasinir.
+export const FEATURES = Object.freeze(["consign", "bin", "brand", "daily", "yoy", "compare", "sellthrough"]);
+export const sanitizeFeatures = (raw) => Object.fromEntries(FEATURES.map((k) => [k, raw?.[k] !== false]));
 
 export function defaultLedgerSettings(lang = "en") {
   return {
@@ -72,6 +75,7 @@ export function defaultLedgerSettings(lang = "en") {
     rateMilli: null, // kilometre orani (binde bir para birimi); null = oran girilmedi, tutar gosterilmez
     distanceUnit: "mi",
     seeded: false, // hazir kategoriler bir kez yazildi mi
+    features: sanitizeFeatures(),
   };
 }
 
@@ -95,6 +99,7 @@ export function sanitizeLedger(raw, lang = "en") {
     rateMilli: Number.isSafeInteger(r.rateMilli) && r.rateMilli > 0 && r.rateMilli <= 100000 ? r.rateMilli : null,
     distanceUnit: UNITS.includes(r.distanceUnit) ? r.distanceUnit : d.distanceUnit,
     seeded: r.seeded === true,
+    features: sanitizeFeatures(r.features),
   };
 }
 
