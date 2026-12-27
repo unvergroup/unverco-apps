@@ -92,8 +92,8 @@ async function main() {
         if (err && err.code === "stale_currency") reconcileCurrency().then((changed) => (changed ? show(route) : undefined)).catch(console.error);
       },
       // Onay penceresi: { title, message, confirmLabel?, danger? } -> Promise<boolean>
-      confirm: async ({ title, message, confirmLabel, danger = true }) => {
-        const { confirmed } = await confirmDialog({ title, message, confirmLabel: confirmLabel ?? ctx.i18n.t("common.delete"), cancelLabel: ctx.i18n.t("common.cancel"), danger });
+      confirm: async ({ title, message, confirmLabel, cancelLabel, danger = true }) => {
+        const { confirmed } = await confirmDialog({ title, message, confirmLabel: confirmLabel ?? ctx.i18n.t("common.delete"), cancelLabel: cancelLabel ?? ctx.i18n.t("common.cancel"), danger });
         return confirmed;
       },
       // Yazdir: { title, node, paper } -> isletme basligi (musteri logosu dahil) eklenir, yazdirma penceresi acilir.

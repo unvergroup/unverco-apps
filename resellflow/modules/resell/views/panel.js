@@ -1,6 +1,6 @@
 // Pano ust bolumu: gercek kar, satis ozeti, stok degeri, "hangi platform daha cok kazandiriyor" tablosu, dikkat listesi, kesinti kurulum karti.
 import { todayIso } from "../../../core/dates.js";
-import { button, h } from "../../../core/ui.js";
+import { button, h, fitText } from "../../../core/ui.js";
 import { periodRange, PERIODS } from "../../ledger/views/entries.js";
 import { selectField } from "../../ledger/views/common.js";
 import { totals } from "../../ledger/logic/calc.js";
@@ -23,7 +23,7 @@ export function resellPanel(ctx, data, redraw) {
   const trueProfit = s.profitMinor + other.incomeMinor - other.expenseMinor;
   const periodSel = selectField({ id: "rd-period", label: t("filter.period"), value: pick.period, options: PERIODS.map((p) => ({ value: p, label: t(`period.${p}`) })), onChange: (v) => { pick.period = v; redraw("#rd-period"); } });
 
-  const kpi = (id, label, value, cls = "") => h("div", { class: "rd-kpi", id }, h("dt", { text: label }), h("dd", { class: cls || undefined, text: value }));
+  const kpi = (id, label, value, cls = "") => h("div", { class: "rd-kpi", id }, h("dt", { text: label }), fitText(h("dd", { class: cls || undefined, text: value })));
   const plat = byPlatform(data.items, range);
   const th = (text, cls = "") => h("th", { scope: "col", class: cls || undefined, text });
   const platTable = plat.length ? h("div", { class: "mini-wrap" }, h("table", { class: "mini-table", id: "rd-platforms" },
@@ -44,7 +44,7 @@ export function resellPanel(ctx, data, redraw) {
     h("div", { class: "row rd-head" }, h("h3", { text: t("rd.title") }), periodSel.element),
     h("div", { class: "rd-hero", id: "rd-true-profit" },
       h("p", { class: "rd-hero-label", text: t("rd.trueProfit") }),
-      h("p", { class: `rd-hero-value${trueProfit < 0 ? " is-expense" : ""}`, text: fmt(trueProfit) }),
+      fitText(h("p", { class: `rd-hero-value${trueProfit < 0 ? " is-expense" : ""}`, text: fmt(trueProfit) })),
       h("p", { class: "muted rd-hero-note", text: t("rd.trueProfitNote") })),
     h("dl", { class: "rd-kpis" },
       kpi("rd-sold", t("rd.sold"), formatNumber(s.sold)),

@@ -273,8 +273,9 @@ export function breakdown(items, range, key) {
 /** Satis hizi: donemde satilan / (donemde satilan + DONEM SONUNDA aktif olan). Donem sonu bugunden ileriyse bugun alinir. */
 export function sellThrough(items, range, today = todayIso()) {
   const end = range && range.to < today ? range.to : today;
-  const sold = soldIn(items, range).length;
-  const active = items.filter((i) => i.acquired <= end
+  const soldList = new Set(soldIn(items, range)); // donemde satilmis sayilan, stokta ikinci kez sayilmaz (ileri tarihli satis)
+  const sold = soldList.size;
+  const active = items.filter((i) => !soldList.has(i) && i.acquired <= end
     && !(i.status === "sold" && i.saleDate <= end)
     && !(i.status === "gone" && i.goneDate <= end)).length;
   return { sold, active, rate: sold + active ? sold / (sold + active) : null };
@@ -307,6 +308,12 @@ export function yearCompare(items, year) {
 
 // ---------- konsinye ----------
 const ownerKey = (name) => String(name ?? "").trim().toLocaleLowerCase();
+export const sameOwner = (a, b) => ownerKey(a) === ownerKey(b);
+/** Bir sahibin adini tasiyan urun ve odeme kimlikleri (yeniden adlandirmada hepsi birlikte tasinir). */
+export function ownerRefs(items, payouts, name) {
+  const pick = (list) => (ownerKey(name) ? list.filter((r) => sameOwner(r.consignor, name)).map((r) => r.id) : []);
+  return { items: pick(items), payouts: pick(payouts) };
+}
 
 /** Sahip basina bakiye: toplam borc - toplam odeme. Eksi bakiye (ornek: odemeden sonra iade) GIZLENMEZ. */
 export function consignBalances(items, payouts) {

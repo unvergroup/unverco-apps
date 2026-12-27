@@ -862,7 +862,8 @@ select:not(.lang-select):not([multiple]), input[type="date"], input[type="time"]
   #rd-years-table tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
-  .yc-month .yc-value { order: -1; inline-size: 3.25rem; text-align: end; font-size: var(--fs-xs); }
+  .yc-month .yc-value { order: -1; flex: none; min-inline-size: 3.25rem; text-align: end; font-size: var(--fs-xs); }
+  .yc-bars { flex: 1 1 0; min-inline-size: 0; }
 }
 /* Dar ekran: ust cubuk tek satir; stok suzgecleri iki sutun (liste ilk ekranda gorunsun) */
 @media (min-width: 376px) and (max-width: 430px) {
@@ -874,4 +875,20 @@ select:not(.lang-select):not([multiple]), input[type="date"], input[type="time"]
   #inv-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2) var(--space-3); }
   #inv-filters > * { margin: 0; min-inline-size: 0; }
   #inv-filters > .field:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+/* Tutar ASLA iki satira bolunmez: once tek satir, kutuya sigmiyorsa yazi karakter sayisina (--ch, core/ui.js fitText) gore kuculur. */
+.rd-kpi dd, .rd-hero-value, .day-best-value strong, .an-table .num .an-v { white-space: nowrap; overflow-wrap: normal; }
+@supports (font-size: 1cqi) {
+  .rd-kpi, .rd-hero, .day-best { container-type: inline-size; }
+  .rd-kpi dd { font-size: min(clamp(1.25rem, 1rem + 1vw, 1.625rem), calc(100cqi / (var(--ch, 8) * .65))); }
+  .rd-hero-value { font-size: min(var(--fs-2xl), calc(100cqi / (var(--ch, 8) * .65))); }
+  .day-best-value strong { font-size: min(var(--fs-2xl), calc(100cqi / (var(--ch, 8) * .65))); }
+}
+@media (max-width: 760px) {
+  .an-table .num .an-v { display: block; }
+  .an-table td::before { white-space: normal; }
+  @supports (font-size: 1cqi) {
+    .an-table td { container-type: inline-size; }
+    .an-table .num .an-v { font-size: min(1em, calc(100cqi / (var(--ch, 8) * .65))); }
+  }
 }

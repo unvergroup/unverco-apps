@@ -10,7 +10,7 @@ import { csvCell } from "../../../core/backup.js";
 import { errText, fill, loadData, openForm, selectField, withId } from "../../ledger/views/common.js";
 import { periodRange, PERIODS } from "../../ledger/views/entries.js";
 import {
-  CONSIGN_BASES, ITEM_LIMITS, ITEM_STATUSES, ageDays, cleanItem, cleanPayout, cleanPlatform, daysToSell, feeFor, filterItems, haulItems, payoutOf, profitOf,
+  CONSIGN_BASES, ITEM_LIMITS, ITEM_STATUSES, ageDays, cleanItem, cleanPayout, cleanPlatform, daysToSell, feeFor, filterItems, haulItems, ownerRefs, payoutOf, profitOf, sameOwner,
   validateItem, validatePlatform, validateSale,
 } from "../logic/items.js";
 
@@ -112,9 +112,43 @@ export async function openItemForm(ctx, { item = null } = {}) {
       }
       if (!v.valid) return false;
       const clean = cleanItem(rec);
-      if (i) await ctx.store.update("items", i.id, clean);
+      // Sahip adi degisince odemeler eski adda kalip bakiye bolunmesin: baska urunu yoksa odemeler tasinir, varsa sorulur.
+      let moved = null;
+      if (i && on.consign && i.consignor && clean.consignor && !sameOwner(i.consignor, clean.consignor)) {
+        const refs = ownerRefs(data.items, data.payouts, i.consignor);
+        const others = refs.items.filter((id) => id !== i.id);
+        if (!others.length) moved = { items: [], payouts: refs.payouts };
+        else if (await ctx.confirm({ title: t("con.rename"), message: t("con.renameAsk"), confirmLabel: t("con.renameAll"), cancelLabel: t("con.renameOne"), danger: false })) moved = { items: others, payouts: refs.payouts };
+      }
+      if (i) await saveOwnerMove(ctx, moved ?? { items: [], payouts: [] }, clean.consignor, (tx) => tx.update("items", i.id, clean));
       else await ctx.store.add("items", clean, { check: limitCheck });
       ctx.notify(t(i ? "msg.saved" : "msg.created"), "success");
+      return true;
+    },
+  });
+}
+
+// ---------- konsinye sahibi ----------
+// Urun ve odemelerdeki sahip adini TEK atomik yazmada degistirir (also: ayni yazmaya giren ek degisiklik).
+const saveOwnerMove = (ctx, refs, name, also) => ctx.store.transactMany(["items", "payouts"], (tx) => {
+  also?.(tx);
+  for (const id of refs.items) tx.update("items", id, { consignor: name });
+  for (const id of refs.payouts) tx.update("payouts", id, { consignor: name });
+});
+
+export async function openRenameOwnerForm(ctx, owner) {
+  const { t } = ctx.i18n;
+  const data = await loadData(ctx);
+  const name = withId(field({ label: t("con.newName"), value: owner.consignor, maxlength: ITEM_LIMITS.consignor, autocomplete: "off", required: true }), "con-new-name");
+  return openForm(ctx, {
+    title: t("con.rename"),
+    groups: [{ legend: owner.consignor, nodes: [name.element] }],
+    onSave: async () => {
+      name.setError("");
+      const to = name.input.value.trim();
+      if (!to) { name.setError(t("msg.required")); return false; }
+      await saveOwnerMove(ctx, ownerRefs(data.items, data.payouts, owner.consignor), to);
+      ctx.notify(t("con.renamed"), "success");
       return true;
     },
   });
@@ -203,7 +237,7 @@ export async function openSaleForm(ctx, opts = {}) {
     const prof = it ? profitOf(draft) : 0;
     const due = it ? payoutOf(draft) : 0;
     profitLine.textContent = s ? t("sale.profitLine", { profit: ctx.money.format(prof), cost: ctx.money.format(it?.costMinor ?? 0) }) : "";
-    ownerLine.textContent = s && it?.consignor ? t("sale.ownerLine", { name: it.consignor, amount: ctx.money.format(due) }) : "";
+    ownerLine.textContent = s && data.features.consign && it?.consignor ? t("sale.ownerLine", { name: it.consignor, amount: ctx.money.format(due) }) : "";
     profitLine.classList.toggle("is-expense", prof < 0);
   };
   for (const f of [price, shipCharged, shipCost, other]) f.input.addEventListener("input", paint);

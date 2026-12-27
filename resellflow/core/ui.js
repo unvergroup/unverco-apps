@@ -45,6 +45,12 @@ function append(el, children) {
   }
 }
 
+/** Tutar ogesine karakter sayisini yazar; app.css yazi boyunu kutuya gore kucultur (tutar satira bolunmez). CSSOM: CSP uyumlu. */
+export function fitText(node) {
+  node.style.setProperty("--ch", String(node.textContent.length));
+  return node;
+}
+
 let uid = 0;
 export const nextId = (p = "id") => `${p}-${++uid}`;
 

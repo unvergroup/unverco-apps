@@ -1,10 +1,10 @@
 // Pano analiz kartlari: konsinye bakiyeleri, "Karsilastir" tablosu, gunluk kazanc, yillar arasi grafik + erisilebilir tablo.
 // Hesap logic/items.js'te (saf); burada yalniz cizim. Kullanici verisi YALNIZ metin dugumu (h()). Cubuk olculeri CSSOM ile (CSP: satir ici stil metni yok).
 import { todayIso } from "../../../core/dates.js";
-import { button, h } from "../../../core/ui.js";
+import { button, h, fitText } from "../../../core/ui.js";
 import { selectField } from "../../ledger/views/common.js";
 import { BREAKDOWN_KEYS, breakdown, consignBalances, daily, yearCompare } from "../logic/items.js";
-import { openPayoutForm } from "./inventory.js";
+import { openPayoutForm, openRenameOwnerForm } from "./inventory.js";
 
 const pick = { compare: "category", metric: "sales" };
 const DAY_ROWS = 10; // ilk gorunen gun sayisi; "Show more" ile donemin kalani acilir
@@ -20,7 +20,7 @@ function anTable({ id, caption, head, cols, rows }) {
     h("caption", { class: "sr-only", text: caption }),
     h("thead", {}, h("tr", {}, h("th", { scope: "col", text: head }), ...cols.map((c) => h("th", { scope: "col", class: "num", text: c })))),
     h("tbody", {}, ...rows.map((r) => h("tr", { class: r.cls }, h("th", { scope: "row", text: r.head }),
-      ...r.cells.map((c, k) => h("td", { class: `num ${c.cls ?? ""}`.trim(), "data-label": cols[k], text: c.text })))))));
+      ...r.cells.map((c, k) => h("td", { class: `num ${c.cls ?? ""}`.trim(), "data-label": cols[k] }, fitText(h("span", { class: "an-v", text: c.text })))))))));
 }
 const card = (id, title, ...kids) => h("section", { class: "card stack an-card", id, "aria-label": title }, h("h3", { text: title }), ...kids);
 const signCls = (v) => (v < 0 ? "is-expense" : "");
@@ -48,7 +48,8 @@ function consignCard(ctx, data, redraw) {
             if (!(await ctx.confirm({ title: t("con.deletePayTitle"), message: t("con.deletePayText") }))) return;
             try { await ctx.store.remove("payouts", p.id); ctx.notify(t("msg.saved"), "success"); await redraw("#rd-consign"); } catch (e) { ctx.fail(e); }
           } }))))) : null,
-      h("div", { class: "row action-row" }, button({ id: `con-pay-${k}`, label: t("con.pay"), variant: "primary", onClick: async () => { if (await openPayoutForm(ctx, c)) await redraw(`#con-pay-${k}`); } })));
+      h("div", { class: "row action-row" }, button({ id: `con-pay-${k}`, label: t("con.pay"), variant: "primary", onClick: async () => { if (await openPayoutForm(ctx, c)) await redraw(`#con-pay-${k}`); } }),
+        button({ id: `con-rename-${k}`, label: t("con.rename"), onClick: async () => { if (await openRenameOwnerForm(ctx, c)) await redraw("#rd-consign"); } })));
   });
   return card("rd-consign", t("con.title"),
     h("ul", { class: "con-list" }, ...rows),
@@ -79,7 +80,7 @@ function dailyCard(ctx, data, range, redraw) {
   if (!days.length) return card("rd-daily", t("day.title"), h("p", { class: "muted an-empty", text: t("day.empty") }));
   return card("rd-daily", t("day.title"),
     h("div", { class: "day-best", id: "rd-best-day" }, h("p", { class: "muted", text: t("day.best") }),
-      h("p", { class: "day-best-value" }, h("strong", { class: signCls(best.profitMinor) || undefined, text: fmt(best.profitMinor) }), h("span", { text: formatDate(best.date, { dateStyle: "medium" }) }))),
+      h("p", { class: "day-best-value" }, fitText(h("strong", { class: signCls(best.profitMinor) || undefined, text: fmt(best.profitMinor) })), h("span", { text: formatDate(best.date, { dateStyle: "medium" }) }))),
     anTable({ id: "rd-daily-table", caption: t("day.title"), head: t("entry.date"), cols: [t("rd.col.sold"), t("rd.sales"), t("rd.col.profit")],
       rows: days.slice(0, shownDays).map((d) => ({ cls: d.date === best.date ? "is-best" : undefined, head: formatDate(d.date, { dateStyle: "medium" }),
         cells: [{ text: formatNumber(d.sold) }, { text: fmt(d.salesMinor) }, { text: fmt(d.profitMinor), cls: `an-main ${signCls(d.profitMinor)}` }] })) }),

@@ -7,7 +7,7 @@ export default Object.freeze({
   fileSlug: "resellflow", // indirilen dosya adlarinda kullanilir (CSV, yedek, PDF); appId ic kimliktir
   version: "1.1.0",
   released: "2026-12-27", // surumun yayin tarihi (dist-web/version.json "date"; ayni girdi -> ayni bayt)
-  schemaVersion: 1,
+  schemaVersion: 2,
   preview: false,
   updateApp: "resellflow", // version.json "app" alani
   // Telefonda ac: kisa adres (Ayarlar ve Yardim'da yazili; QR bu adresi semasiyla birlikte tasir, scripts/qr-uret.py). Yonlendirme canlida.
