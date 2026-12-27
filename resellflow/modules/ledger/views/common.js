@@ -21,7 +21,9 @@ export const fill = (el, ...kids) => el.replaceChildren(...kids.flat().filter((k
 /** Ilk acilis / tum veri silindikten sonra: hazir kategoriler ve en az bir isletme. */
 export async function ensureBase(ctx) {
   const s = await ctx.ledger.get();
-  if (!s.seeded || (await ctx.store.count("categories")) === 0) {
+  // Yeni surumde eklenen hazir kategori (ornek: consignor_payouts) eski kullaniciya da eklenir; hazir kategori silinemez, yalniz gizlenir.
+  const haveCats = new Set((await ctx.store.list("categories")).map((c) => c.id));
+  if (!s.seeded || presetCategoryRecords().some((p) => !haveCats.has(p.id))) {
     await ctx.store.transact("categories", (list) => {
       const have = new Set(list.map((c) => c.id));
       const t = new Date().toISOString();
@@ -45,8 +47,9 @@ export async function ensureBase(ctx) {
 /** Etkin isletmenin verisi + kategoriler. */
 export async function loadData(ctx) {
   const business = await ensureBase(ctx);
-  const [entries, trips, categories, businesses, ledger, items, platforms] = await Promise.all([
+  const [entries, trips, categories, businesses, ledger, items, platforms, payouts] = await Promise.all([
     ctx.store.list("entries"), ctx.store.list("trips"), ctx.store.list("categories"), ctx.business.list(), ctx.ledger.get(), ctx.store.list("items"), ctx.store.list("platforms"),
+    ctx.store.list("payouts"),
   ]);
   const catById = new Map(categories.map((c) => [c.id, c]));
   const nm = await namerFor(ctx); // kayitli hazir icerik secili dilde gosterilir
@@ -59,6 +62,8 @@ export async function loadData(ctx) {
     allEntries: entries.map((e) => nm.entry(e)),
     entries: loc,
     items: myItems,
+    payouts: ofBusiness(payouts, business.id).map((p) => nm.payout(p)),
+    features: ledger.features,
     platforms: platforms.filter((p) => !p.hidden),
     allPlatforms: platforms,
     pfById, pfName,

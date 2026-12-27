@@ -3,8 +3,10 @@
 // L: { t, tn, formatDate, formatCurrency, formatNumber, category(id), method(k), monthName(m), unit, digits, currency }
 import { byCategory, monthRange, monthlyTable, profitAndLoss, totals, yearRange, inRange } from "../logic/calc.js";
 import { mileageSummary, milesText, rateText } from "../logic/mileage.js";
+import { consignBalances, isActive, payoutOf } from "../../resell/logic/items.js";
 
 export const REPORTS = Object.freeze(["month", "pl", "categories", "mileage"]);
+export const STOCK_REPORTS = Object.freeze(["bins", "consignment"]); // Ayarlar > Ozellikler ile gizlenebilir
 
 const notesOf = (L, now) => [L.t("report.generated", { date: L.formatDate(now, { dateStyle: "long" }) }), L.t("disclaimer.tax")];
 const emptyDoc = (L, { id, title, period, now }) => ({ id, title, period, sections: [{ kind: "empty", text: L.t("report.empty") }], notes: notesOf(L, now), empty: true });
@@ -123,8 +125,61 @@ export function mileageDoc(L, { trips, year, rateMilli, now = new Date() }) {
   return { id: "mileage", title, period, sections, notes: notesOf(L, now), empty: false };
 }
 
+// ---- 5. Raf sayim listesi: aktif urunler rafa gore gruplu, onay kutusu sutunu, maliyet toplami. Rafi olmayanlar en sonda. ----
+export function binsDoc(L, { items, now = new Date() }) {
+  const title = L.t("report.bins.title");
+  const period = L.t("report.asOf", { date: L.formatDate(now, { dateStyle: "long" }) });
+  const active = items.filter(isActive);
+  if (!active.length) return emptyDoc(L, { id: "bins", title, period, now });
+  const bins = [...new Set(active.map((i) => i.bin ?? ""))].sort((a, b) => (!a ? 1 : !b ? -1 : a.localeCompare(b, undefined, { numeric: true })));
+  const sumCost = (list) => list.reduce((n, i) => n + i.costMinor, 0);
+  const withSku = active.some((i) => i.sku);
+  const sections = bins.map((bin) => {
+    const list = active.filter((i) => (i.bin ?? "") === bin).sort((a, b) => a.title.localeCompare(b.title));
+    return {
+      kind: "table", heading: bin || L.t("report.bins.none"),
+      columns: [{ key: "box", label: L.t("report.bins.check"), nowrap: true }, { key: "title", label: L.t("item.title"), primary: true }, ...(withSku ? [{ key: "sku", label: L.t("item.sku") }] : []), { key: "cost", label: L.t("report.bins.cost"), num: true, amount: true }],
+      rows: list.map((i) => ({ box: "☐", title: i.title, sku: i.sku, cost: L.formatCurrency(i.costMinor) })),
+      total: { label: L.t("report.subtotal"), value: L.formatCurrency(sumCost(list)) },
+    };
+  });
+  sections.push({ kind: "kv", heading: L.t("report.summary"), rows: [[L.t("inv.list"), L.formatNumber(active.length)], [L.t("rd.stockCost"), L.formatCurrency(sumCost(active)), true]] });
+  return { id: "bins", title, period, sections, notes: notesOf(L, now), empty: false };
+}
+
+// ---- 6. Konsinye ekstresi: sahip basina satilanlar, borc, odemeler, bakiye (tum zamanlar). consignor verilirse YALNIZ o sahip. ----
+export function consignmentDoc(L, { items, payouts, consignor = "", now = new Date() }) {
+  const title = L.t("report.consignment.title");
+  const period = L.t("report.asOf", { date: L.formatDate(now, { dateStyle: "long" }) });
+  const owners = consignBalances(items, payouts).filter((c) => !consignor || c.consignor === consignor);
+  if (!owners.length) return emptyDoc(L, { id: "consignment", title, period, now });
+  const sections = [];
+  for (const c of owners) {
+    const head = (label) => [c.consignor, label].join(L.t("punct.sep"));
+    if (c.sold.length) {
+      sections.push({
+        kind: "table", heading: head(L.t("report.consignment.sold")),
+        columns: [{ key: "date", label: L.t("sale.date"), primary: true, nowrap: true }, { key: "title", label: L.t("item.title"), primary: true }, { key: "price", label: L.t("sale.price"), num: true }, { key: "due", label: L.t("con.share"), num: true, amount: true }],
+        rows: c.sold.map((i) => ({ date: L.formatDate(i.saleDate, { dateStyle: "short" }), title: i.title, price: L.formatCurrency(i.saleMinor), due: L.formatCurrency(payoutOf(i)) })),
+        total: { label: L.t("con.owedTotal"), value: L.formatCurrency(c.owedMinor) },
+      });
+    }
+    if (c.payments.length) {
+      sections.push({
+        kind: "table", heading: head(L.t("con.payments")),
+        columns: [{ key: "date", label: L.t("entry.date"), primary: true, nowrap: true }, { key: "note", label: L.t("entry.note") }, { key: "amount", label: L.t("entry.amount"), num: true, amount: true }],
+        rows: c.payments.map((p) => ({ date: L.formatDate(p.date, { dateStyle: "short" }), note: p.note, amount: L.formatCurrency(p.amountMinor) })),
+        total: { label: L.t("con.paidTotal"), value: L.formatCurrency(c.paidMinor) },
+      });
+    }
+    sections.push({ kind: "kv", heading: head(L.t("con.balance")), rows: [[L.t("con.owedTotal"), L.formatCurrency(c.owedMinor)], [L.t("con.paidTotal"), L.formatCurrency(c.paidMinor)], [L.t("con.balance"), L.formatCurrency(c.balanceMinor), true]] });
+    if (c.balanceMinor < 0) sections.push({ kind: "note", text: L.t("con.owesYou", { amount: L.formatCurrency(-c.balanceMinor) }) });
+  }
+  return { id: "consignment", title, period, sections, notes: notesOf(L, now), empty: false };
+}
+
 // Dilin kendi ayraclari belgeyle birlikte gider (cizim katmanlari sabit ": " / " · " yazmaz; punct.colon / punct.sep).
 export function buildReport(id, L, args) {
-  const doc = id === "month" ? monthDoc(L, args) : id === "categories" ? categoriesDoc(L, args) : id === "mileage" ? mileageDoc(L, args) : plDoc(L, args);
+  const doc = id === "bins" ? binsDoc(L, args) : id === "consignment" ? consignmentDoc(L, args) : id === "month" ? monthDoc(L, args) : id === "categories" ? categoriesDoc(L, args) : id === "mileage" ? mileageDoc(L, args) : plDoc(L, args);
   return { ...doc, punct: { colon: L.t("punct.colon"), sep: L.t("punct.sep") } };
 }

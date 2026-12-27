@@ -21,7 +21,14 @@ export function createNamer(all, lang) {
     /** Varsayilan isletme adi ("My business", "İşletmem" ...): secili dilin adi; baska ad aynen. */
     businessName: (s) => (bizDefault.has(s) ? text("biz.defaultName") : s),
     entry(e) { return e.source === "sample" ? { ...e, party: this.sampleText(e.party), note: this.sampleText(e.note) } : e; },
-    item(i) { return i.source2 === "sample" ? { ...i, title: this.sampleText(i.title), source: this.sampleText(i.source), note: this.sampleText(i.note), category: this.sampleText(i.category) } : i; },
+    item(i) {
+      if (i.source2 !== "sample") return i;
+      const out = { ...i };
+      for (const k of ["title", "source", "note", "category", "brand", "bin", "consignor"]) if (i[k]) out[k] = this.sampleText(i[k]);
+      return out;
+    },
+    /** Ornek sahibine yazilan odeme de ayni adla gruplanir (dil degisince bakiye bolunmez). */
+    payout(p) { return { ...p, consignor: this.sampleText(p.consignor), note: p.source === "sample" ? this.sampleText(p.note) : p.note }; },
     trip(t) { return t.source === "sample" ? { ...t, purpose: this.sampleText(t.purpose), note: this.sampleText(t.note) } : t; },
     business(b) {
       if (!b || typeof b.name !== "string") return b;

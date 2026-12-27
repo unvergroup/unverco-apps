@@ -7,7 +7,8 @@ import { byCategory, monthRange, monthlyTable, totals, yearRange, yearsOf } from
 import { buildSample } from "../logic/sample.js";
 import { bar, disclaimer, labels, loadData, selectField, fill } from "./common.js";
 import { openEntryForm } from "./entries.js";
-import { buildItemSample, resellPanel } from "../../resell/views/panel.js";
+import { resellPanel } from "../../resell/views/panel.js";
+import { buildResellSample } from "../../resell/logic/sample.js";
 import { openItemForm } from "../../resell/views/inventory.js";
 
 let chosenYear = null;
@@ -66,8 +67,9 @@ export async function mountDashboard(ctx, root) {
     const sample = guard(async () => {
       const s = buildSample(today, t, data.business.id);
       const pfId = (key) => data.allPlatforms.find((p) => p.key === key)?.id ?? "";
-      const items = buildItemSample(today, t, data.business.id, pfId);
-      await ctx.store.transactMany(["entries", "trips", "items"], (tx) => {
+      const { items, payouts } = buildResellSample(today, t, data.business.id, pfId);
+      await ctx.store.transactMany(["entries", "trips", "items", "payouts"], (tx) => {
+        for (const p of payouts) tx.add("payouts", p);
         for (const e of s.entries) tx.add("entries", e);
         for (const tr of s.trips) tx.add("trips", tr);
         for (const it of items) tx.add("items", it);
@@ -77,10 +79,11 @@ export async function mountDashboard(ctx, root) {
       ctx.notify(t("sample.loaded", { n: formatNumber(s.entries.length + items.length) }), "success");
       await draw("#dash-kpi-month");
     });
-    const hasSample = data.entries.some((e) => e.source === "sample") || data.trips.some((tr) => tr.source === "sample") || data.items.some((i) => i.source2 === "sample");
+    const hasSample = data.entries.some((e) => e.source === "sample") || data.trips.some((tr) => tr.source === "sample") || data.items.some((i) => i.source2 === "sample") || data.payouts.some((p) => p.source === "sample");
     const removeSample = guard(async () => {
       if (!(await ctx.confirm({ title: t("sample.removeTitle"), message: t("sample.removeText") }))) return;
-      await ctx.store.transactMany(["entries", "trips", "items"], (tx) => {
+      await ctx.store.transactMany(["entries", "trips", "items", "payouts"], (tx) => {
+        for (const p of tx.list("payouts").filter((x) => x.source === "sample" && x.businessId === data.business.id)) tx.remove("payouts", p.id);
         for (const it of tx.list("items").filter((x) => x.source2 === "sample" && x.businessId === data.business.id)) tx.remove("items", it.id);
         for (const e of tx.list("entries").filter((x) => x.source === "sample" && x.businessId === data.business.id)) tx.remove("entries", e.id);
         for (const tr of tx.list("trips").filter((x) => x.source === "sample" && x.businessId === data.business.id)) tx.remove("trips", tr.id);

@@ -1,7 +1,7 @@
 // Ayarlar ekrani (ResellFlow): isletmeler, kategoriler, kilometre, yazdirma, dil ve bicim, veri, gizlilik / lisans.
 // Kullanici verisi yalniz textContent. ctx: { i18n, settings, config, store, ledger, business, notify, fail, refresh, updateSettings }
 import { CURRENCIES, LANGS, LANG_NAMES, LOCALES } from "./i18n.js";
-import { THEMES, applyLanguage, checkBackupDays, PAPERS, UNITS } from "./settings.js";
+import { FEATURES, THEMES, applyLanguage, checkBackupDays, PAPERS, UNITS } from "./settings.js";
 import { backupNow, deleteAllNow, restoreNow, usage, SIZE_WARN_BYTES } from "./data-actions.js";
 import { currencyDigits } from "./money.js";
 import { guardWrite } from "./safe.js";
@@ -37,6 +37,19 @@ export async function renderSettings(container, ctx) {
     saved();
     await ctx.refresh();
   }));
+
+  // ---- Ozellikler (ac / kapat) ----
+  const features = h("div", { class: "card stack", id: "set-features" },
+    h("h3", { text: t("set.features") }), h("p", { class: "muted", text: t("set.featuresHint") }),
+    ...FEATURES.map((k) => {
+      const box = h("input", { type: "checkbox", id: `set-feature-${k}`, checked: led.features[k] });
+      box.addEventListener("change", guard(async () => {
+        const cur = (await ctx.ledger.get()).features;
+        await ctx.ledger.save({ features: { ...cur, [k]: box.checked } });
+        saved();
+      }));
+      return h("label", { class: "check", for: box.id }, box, h("span", { text: t(`set.feature.${k}`) }));
+    }));
 
   // ---- Yazdirma ----
   const paper = select({ id: "set-paper", label: t("set.paper"), value: led.paper, options: PAPERS.map((p) => ({ value: p, label: t(`set.paper.${p}`) })) });
@@ -101,7 +114,7 @@ export async function renderSettings(container, ctx) {
 
   container.replaceChildren(
     h("h2", { text: t("settings.title") }),
-    businesses, categories, mileage, printing, format, data,
+    businesses, categories, features, mileage, printing, format, data,
     h("div", { class: "card stack", id: "set-help" },
       h("h3", { text: t("set.help") }),
       h("p", { class: "muted", text: t("set.helpText") }),

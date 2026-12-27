@@ -48,7 +48,7 @@ export function sanitizeAppData(data, { lang = "en" } = {}) {
   const catById = new Map(out.categories.map((c) => [c.id, c]));
   const bizIds = new Set(out.businesses.map((b) => b.id));
   const firstBiz = out.businesses[0]?.id ?? "";
-  for (const col of ["entries", "trips", "items"]) {
+  for (const col of ["entries", "trips", "items", "payouts"]) {
     out[col] = out[col].map((r) => {
       let rec = r;
       if (!bizIds.has(rec.businessId) && firstBiz) { rec = { ...rec, businessId: firstBiz }; repaired++; }
@@ -57,7 +57,7 @@ export function sanitizeAppData(data, { lang = "en" } = {}) {
         if (!cat || cat.type !== rec.type) { rec = { ...rec, categoryId: `cat-${OTHER_KEY[rec.type]}` }; repaired++; }
       }
       return rec;
-    }).filter((r) => (col === "entries" ? r.amount > 0 : col === "trips" ? r.miles10 > 0 : true) || (dropped++, false));
+    }).filter((r) => (col === "entries" ? r.amount > 0 : col === "trips" ? r.miles10 > 0 : col === "payouts" ? r.amountMinor > 0 : true) || (dropped++, false));
   }
   const led = Array.isArray(data[LEDGER_COLLECTION]) ? data[LEDGER_COLLECTION].find((r) => r && r.id === LEDGER_ID) : null;
   out[LEDGER_COLLECTION] = led ? [{ ...sanitizeLedger(led, lang), seeded: true, id: LEDGER_ID, createdAt: ts(led.createdAt), updatedAt: ts(led.updatedAt) }] : [];
@@ -76,7 +76,7 @@ export function rescaleDataset(data, from, to) {
     if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, /^(price|amount)$|Minor$/.test(k) ? sc(x) : walk(x)]));
     return v;
   };
-  return { data: { ...data, entries: walk(data.entries ?? []), items: walk(data.items ?? []), platforms: walk(data.platforms ?? []) }, changed: true };
+  return { data: { ...data, entries: walk(data.entries ?? []), items: walk(data.items ?? []), platforms: walk(data.platforms ?? []), payouts: walk(data.payouts ?? []) }, changed: true };
 }
 
 export async function rescaleStoreForCurrency(store, from, to) {

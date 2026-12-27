@@ -10,12 +10,12 @@ import { csvCell } from "../../../core/backup.js";
 import { errText, fill, loadData, openForm, selectField, withId } from "../../ledger/views/common.js";
 import { periodRange, PERIODS } from "../../ledger/views/entries.js";
 import {
-  ITEM_LIMITS, ITEM_STATUSES, ageDays, cleanItem, cleanPlatform, daysToSell, feeFor, filterItems, profitOf, splitCost,
+  CONSIGN_BASES, ITEM_LIMITS, ITEM_STATUSES, ageDays, cleanItem, cleanPayout, cleanPlatform, daysToSell, feeFor, filterItems, haulItems, payoutOf, profitOf,
   validateItem, validatePlatform, validateSale,
 } from "../logic/items.js";
 
 const PAGE = 100;
-const state = { status: "active", platform: "", period: "all", q: "", shown: PAGE };
+const state = { status: "active", platform: "", period: "all", q: "", bin: "", shown: PAGE };
 export const setInventoryFilter = (patch) => Object.assign(state, patch, { shown: PAGE });
 
 const moneyIn = (ctx, minor) => (minor ? localizeNumber(formatMinorPlain(minor), ctx.i18n.decimal) : "");
@@ -56,6 +56,17 @@ export async function openItemForm(ctx, { item = null } = {}) {
   const source = withId(field({ label: t("item.source"), value: i?.source ?? "", maxlength: ITEM_LIMITS.source, autocomplete: "off" }), "item-source");
   const note = withId(field({ label: t("item.note"), value: i?.note ?? "", multiline: true, maxlength: ITEM_LIMITS.note }), "item-note");
   note.input.rows = 2;
+  // 1.1.0 alanlari: ozellik kapaliysa cizilmez, kayitli deger korunur (rec, ...(i) ile baslar).
+  const datalist = (input, id, values) => { input.setAttribute("list", id); return h("datalist", { id }, ...[...new Set(values.filter(Boolean))].slice(0, 100).map((v) => h("option", { value: v }))); };
+  const brand = withId(field({ label: t("item.brand"), value: i?.brand ?? "", maxlength: ITEM_LIMITS.brand, autocomplete: "off" }), "item-brand");
+  const bin = withId(field({ label: t("item.bin"), value: i?.bin ?? "", maxlength: ITEM_LIMITS.bin, autocomplete: "off", hint: t("item.binHint") }), "item-bin");
+  const consignor = withId(field({ label: t("item.consignor"), value: i?.consignor ?? "", maxlength: ITEM_LIMITS.consignor, autocomplete: "off", hint: t("item.consignorHint") }), "item-consignor");
+  const share = withId(field({ label: t("item.consignPct"), value: i?.consignor ? localizeNumber(String((i.consignBp ?? 0) / 100), ctx.i18n.decimal) : "", inputmode: "decimal", autocomplete: "off", placeholder: "50" }), "item-consign-pct");
+  const basis = selectField({ id: "item-consign-basis", label: t("item.consignBasis"), value: i?.consignBasis ?? "net", options: CONSIGN_BASES.map((v) => ({ value: v, label: t(`con.basis.${v}`) })) });
+  const on = data.features;
+  const brandNodes = on.brand ? [brand.element, datalist(brand.input, "item-brand-list", data.items.map((x) => x.brand))] : [];
+  const binNodes = on.bin ? [bin.element, datalist(bin.input, "item-bin-list", data.items.map((x) => x.bin))] : [];
+  const consignNodes = on.consign ? [consignor.element, datalist(consignor.input, "item-consignor-list", data.items.map((x) => x.consignor)), share.element, basis.element] : [];
 
   const extra = [];
   if (i) {
@@ -68,25 +79,36 @@ export async function openItemForm(ctx, { item = null } = {}) {
     title: i ? t("item.edit") : t("item.new"),
     groups: [
       { legend: "", nodes: [title.element, cost.element, acquired.element, listPrice.element, listedOn.element] },
-      { legend: t("item.more"), nodes: [category.element, catList, sku.element, source.element, note.element] },
+      ...(consignNodes.length ? [{ legend: t("con.title"), nodes: consignNodes }] : []),
+      { legend: t("item.more"), nodes: [category.element, catList, ...brandNodes, ...binNodes, sku.element, source.element, note.element] },
     ],
     extraActions: extra,
     onSave: async () => {
-      for (const f of [title, cost, acquired, listPrice, category, sku, source, note]) f.setError("");
+      for (const f of [title, cost, acquired, listPrice, category, sku, source, note, brand, bin, consignor, share]) f.setError("");
       const listedId = listedOn.input.value;
       const rec = {
         ...(i ?? {}), businessId: i?.businessId ?? data.business.id, title: title.input.value, costMinor: readMoney(ctx, cost), acquired: acquired.input.value,
         listMinor: readMoney(ctx, listPrice), listedOn: listedId, category: category.input.value, sku: sku.input.value, source: source.input.value, note: note.input.value,
       };
+      if (on.brand) rec.brand = brand.input.value;
+      if (on.bin) rec.bin = bin.input.value;
+      if (on.consign) {
+        const pctText = share.input.value.trim();
+        const pct = pctText ? parseNumberText(pctText, { decimal: ctx.i18n.decimal }) : NaN;
+        rec.consignor = consignor.input.value;
+        rec.consignBp = Number.isFinite(pct) ? Math.round(pct * 100) : -1;
+        rec.consignBasis = basis.input.value;
+        if (!rec.consignor.trim() && pctText) { consignor.setError(t("msg.required")); return false; }
+      }
       if (!i || i.status === "stock" || i.status === "listed") {
         rec.status = listedId ? "listed" : "stock";
         if (listedId && !(i?.listedDate)) rec.listedDate = todayIso();
       }
       const v = validateItem(rec);
-      const show = { title, costMinor: cost, acquired, listMinor: listPrice, category, sku, source, note };
+      const show = { title, costMinor: cost, acquired, listMinor: listPrice, category, sku, source, note, brand, bin, consignor, consignBp: share };
       for (const [k, code] of Object.entries(v.errors)) {
         const max = { title: ITEM_LIMITS.title, category: ITEM_LIMITS.category, sku: ITEM_LIMITS.sku, source: ITEM_LIMITS.source, note: ITEM_LIMITS.note }[k];
-        show[k]?.setError(code === "invalid" ? t("msg.invalidValue") : errText(ctx, code, max));
+        show[k]?.setError(k === "consignBp" ? t("item.consignPctError") : code === "invalid" ? t("msg.invalidValue") : errText(ctx, code, max ?? ITEM_LIMITS[k]));
       }
       if (!v.valid) return false;
       const clean = cleanItem(rec);
@@ -109,12 +131,15 @@ export async function openHaulForm(ctx) {
   const category = withId(field({ label: t("item.category"), value: "", maxlength: ITEM_LIMITS.category, autocomplete: "off" }), "haul-category");
   const titles = withId(field({ label: t("haul.titles"), value: "", multiline: true, hint: t("haul.hint") }), "haul-titles");
   titles.input.rows = 5;
+  const brand = withId(field({ label: t("item.brand"), value: "", maxlength: ITEM_LIMITS.brand, autocomplete: "off" }), "haul-brand");
+  const bin = withId(field({ label: t("item.bin"), value: "", maxlength: ITEM_LIMITS.bin, autocomplete: "off", hint: t("item.binHint") }), "haul-bin");
+  const on = data.features;
   return openForm(ctx, {
     title: t("haul.title"),
-    groups: [{ legend: "", nodes: [count.element, total.element, acquired.element, source.element, category.element, titles.element] }],
+    groups: [{ legend: "", nodes: [count.element, total.element, acquired.element, source.element, category.element, ...(on.brand ? [brand.element] : []), ...(on.bin ? [bin.element] : []), titles.element] }],
     saveLabel: t("haul.save"),
     onSave: async () => {
-      for (const f of [count, total, acquired, source, category, titles]) f.setError("");
+      for (const f of [count, total, acquired, source, category, titles, brand, bin]) f.setError("");
       const lines = titles.input.value.split("\n").map((s) => s.trim()).filter(Boolean);
       const nText = count.input.value.trim();
       const n = nText ? parseNumberText(nText, { decimal: ctx.i18n.decimal }) : lines.length;
@@ -125,10 +150,12 @@ export async function openHaulForm(ctx) {
       if (!acquired.input.value) { acquired.setError(t("msg.required")); ok = false; }
       if (lines.some((l) => l.length > ITEM_LIMITS.title)) { titles.setError(t("msg.tooLong", { max: ITEM_LIMITS.title })); ok = false; }
       if (source.input.value.trim().length > ITEM_LIMITS.source) { source.setError(t("msg.tooLong", { max: ITEM_LIMITS.source })); ok = false; }
+      for (const [f, max] of [[brand, ITEM_LIMITS.brand], [bin, ITEM_LIMITS.bin]]) if (f.input.value.trim().length > max) { f.setError(t("msg.tooLong", { max })); ok = false; }
       if (!ok) return false;
-      const costs = splitCost(totalMinor, n);
-      const recs = costs.map((c, k) => cleanItem({ businessId: data.business.id, title: lines[k] || (source.input.value.trim() ? t("haul.itemFrom", { n: formatNumber(k + 1), source: source.input.value.trim() }) : t("haul.itemName", { n: formatNumber(k + 1) })), costMinor: c,
-        acquired: acquired.input.value, source: source.input.value, category: category.input.value, status: "stock" }));
+      const from = source.input.value.trim();
+      const recs = haulItems({ count: n, totalMinor, titles: lines, businessId: data.business.id, acquired: acquired.input.value, source: source.input.value, category: category.input.value,
+        brand: on.brand ? brand.input.value : "", bin: on.bin ? bin.input.value : "",
+        nameOf: (k) => (from ? t("haul.itemFrom", { n: formatNumber(k), source: from }) : t("haul.itemName", { n: formatNumber(k) })) });
       const now = data.items.length;
       if (now + recs.length > ITEM_LIMITS.items) throw Object.assign(new Error("limit"), { code: "limit_reached" });
       await ctx.store.transactMany(["items"], (tx) => { for (const r of recs) tx.add("items", r); });
@@ -160,6 +187,7 @@ export async function openSaleForm(ctx, opts = {}) {
   const feeHint = h("p", { class: "field-hint", id: "sale-fee-hint" });
   fee.element.insertBefore(feeHint, fee.element.querySelector(".field-error"));
   const profitLine = h("p", { class: "sale-profit", id: "sale-profit", role: "status" });
+  const ownerLine = h("p", { class: "field-hint", id: "sale-owner", role: "status" });
   let feeTouched = editing;
   fee.input.addEventListener("input", () => { feeTouched = true; paint(); });
 
@@ -171,8 +199,11 @@ export async function openSaleForm(ctx, opts = {}) {
     const sc = Math.max(0, readMoney(ctx, shipCharged));
     if (!feeTouched && rate) fee.input.value = moneyIn(ctx, feeFor(p, s, sc)) || localizeNumber("0.00", ctx.i18n.decimal);
     const it = cur();
-    const prof = it ? s + sc - Math.max(0, readMoney(ctx, shipCost)) - Math.max(0, readMoney(ctx, fee)) - Math.max(0, readMoney(ctx, other)) - it.costMinor : 0;
+    const draft = { ...it, status: "sold", saleMinor: s, shipChargedMinor: sc, shipCostMinor: Math.max(0, readMoney(ctx, shipCost)), feeMinor: Math.max(0, readMoney(ctx, fee)), otherMinor: Math.max(0, readMoney(ctx, other)) };
+    const prof = it ? profitOf(draft) : 0;
+    const due = it ? payoutOf(draft) : 0;
     profitLine.textContent = s ? t("sale.profitLine", { profit: ctx.money.format(prof), cost: ctx.money.format(it?.costMinor ?? 0) }) : "";
+    ownerLine.textContent = s && it?.consignor ? t("sale.ownerLine", { name: it.consignor, amount: ctx.money.format(due) }) : "";
     profitLine.classList.toggle("is-expense", prof < 0);
   };
   for (const f of [price, shipCharged, shipCost, other]) f.input.addEventListener("input", paint);
@@ -187,7 +218,7 @@ export async function openSaleForm(ctx, opts = {}) {
 
   return openForm(ctx, {
     title: editing ? t("sale.edit") : t("sale.title"),
-    groups: [{ legend: item ? item.title : "", nodes: [...(pick ? [pick.element] : []), soldOn.element, date.element, price.element, shipCharged.element, shipCost.element, fee.element, other.element, profitLine] }],
+    groups: [{ legend: item ? item.title : "", nodes: [...(pick ? [pick.element] : []), soldOn.element, date.element, price.element, shipCharged.element, shipCost.element, fee.element, other.element, ownerLine, profitLine] }],
     saveLabel: t("sale.save"),
     extraActions: extra,
     onSave: async () => {
@@ -203,6 +234,33 @@ export async function openSaleForm(ctx, opts = {}) {
       if (!v.valid) return false;
       await ctx.store.update("items", it.id, cleanItem({ ...it, ...sale, status: "sold" }));
       ctx.notify(t("sale.saved"), "success");
+      return true;
+    },
+  });
+}
+
+// ---------- konsinye odemesi ----------
+export async function openPayoutForm(ctx, owner) {
+  const { t } = ctx.i18n;
+  const data = await loadData(ctx);
+  const date = withId(field({ label: t("entry.date"), type: "date", value: todayIso(), required: true }), "payout-date");
+  const amount = moneyField(ctx, "payout-amount", t("entry.amount"), Math.max(0, owner.balanceMinor), { required: true });
+  const note = withId(field({ label: t("entry.note"), value: "", maxlength: ITEM_LIMITS.note, autocomplete: "off" }), "payout-note");
+  return openForm(ctx, {
+    title: t("con.pay"),
+    groups: [{ legend: owner.consignor, nodes: [date.element, amount.element, note.element] }],
+    onSave: async () => {
+      date.setError(""); amount.setError("");
+      const amountMinor = readMoney(ctx, amount, { required: true });
+      let ok = true;
+      if (!date.input.value) { date.setError(t("msg.required")); ok = false; }
+      if (amountMinor <= 0) { amount.setError(t("msg.invalidAmount")); ok = false; }
+      if (!ok) return false;
+      // Yalniz ornek urunleri olan sahibe yazilan odeme de ornek sayilir: "ornek veriyi kaldir" onu da siler.
+      const mine = data.items.filter((x) => x.consignor === owner.consignor);
+      const source = mine.length && mine.every((x) => x.source2 === "sample") ? "sample" : "";
+      await ctx.store.add("payouts", cleanPayout({ businessId: data.business.id, consignor: owner.consignor, date: date.input.value, amountMinor, note: note.input.value, source }), { check: (n) => { if (n >= ITEM_LIMITS.payouts) throw Object.assign(new Error("limit"), { code: "limit_reached" }); } });
+      ctx.notify(t("con.paid"), "success");
       return true;
     },
   });
@@ -285,13 +343,15 @@ export function exportItemsCsv(ctx, data, rows) {
   const d = ctx.i18n.csv.delimiter;
   const m = (v) => localizeNumber(formatMinorPlain(v), ctx.i18n.csv.decimal);
   const head = [t("item.title"), t("item.sku"), t("item.category"), t("item.source"), t("item.acquired"), t("item.cost"), t("inv.status"), t("item.listedOn"), t("item.list"),
-    t("sale.platform"), t("sale.date"), t("sale.price"), t("sale.shipCharged"), t("sale.shipCost"), t("sale.fee"), t("sale.other"), t("item.profit"), t("item.daysCol"), t("item.note")];
+    t("sale.platform"), t("sale.date"), t("sale.price"), t("sale.shipCharged"), t("sale.shipCost"), t("sale.fee"), t("sale.other"), t("item.profit"), t("item.daysCol"), t("item.note"),
+    t("item.brand"), t("item.bin"), t("item.consignor"), t("item.consignPct"), t("item.consignBasis"), t("con.share")];
   const lines = [head.map((x) => csvCell(x, d)).join(d)];
   for (const i of rows) {
     const sold = i.status === "sold";
     lines.push([i.title, i.sku, i.category, i.source, i.acquired, m(i.costMinor), t(`status.${i.status}`), data.pfName(i.listedOn), i.listMinor ? m(i.listMinor) : "",
       sold ? data.pfName(i.soldOn) : "", sold ? i.saleDate : "", sold ? m(i.saleMinor) : "", sold ? m(i.shipChargedMinor) : "", sold ? m(i.shipCostMinor) : "", sold ? m(i.feeMinor) : "",
-      sold ? m(i.otherMinor) : "", sold ? m(profitOf(i)) : "", sold ? String(daysToSell(i)) : "", i.note].map((x) => csvCell(String(x ?? ""), d)).join(d));
+      sold ? m(i.otherMinor) : "", sold ? m(profitOf(i)) : "", sold ? String(daysToSell(i)) : "", i.note,
+      i.brand, i.bin, i.consignor, i.consignor ? localizeNumber(String((i.consignBp ?? 0) / 100), ctx.i18n.csv.decimal) : "", i.consignor ? t(`con.basis.${i.consignBasis}`) : "", sold && i.consignor ? m(payoutOf(i)) : ""].map((x) => csvCell(String(x ?? ""), d)).join(d));
   }
   if (downloadText(`${ctx.config.fileSlug}-items-${todayIso()}.csv`, `﻿${lines.join("\r\n")}\r\n`, "text/csv")) { ctx.notify(t("csv.done"), "success"); return true; }
   return false;
@@ -308,7 +368,9 @@ export async function mountInventory(ctx, root) {
     const data = await loadData(ctx);
     const range = periodRange(state.period);
     if (state.platform && !data.pfById.has(state.platform)) state.platform = "";
-    const rows = filterItems(data.items, { status: state.status === "all" ? "" : state.status, platform: state.platform, q: state.q, range });
+    const bins = [...new Set(data.items.map((x) => x.bin).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    if (state.bin && (!data.features.bin || !bins.includes(state.bin))) state.bin = "";
+    const rows = filterItems(data.items, { status: state.status === "all" ? "" : state.status, platform: state.platform, q: state.q, range, bin: state.bin });
     const sel = (id, label, value, options, key) => selectField({ id, label, value, options, onChange: (v) => { state[key] = v; state.shown = PAGE; draw(`#${id}`); } }).element;
     const search = withId(field({ label: t("common.search"), type: "search", value: state.q, autocomplete: "off" }), "inv-search");
     search.input.addEventListener("change", () => { state.q = search.input.value; state.shown = PAGE; draw("#inv-search"); });
@@ -330,6 +392,10 @@ export async function mountInventory(ctx, root) {
       }
       return a;
     };
+    const tags = (i) => {
+      const list = [data.features.bin && i.bin ? ["bin", i.bin] : null, data.features.brand && i.brand ? ["brand", i.brand] : null, data.features.consign && i.consignor ? ["consign", i.consignor] : null].filter(Boolean);
+      return list.length ? h("span", { class: "tags" }, ...list.map(([k, v]) => h("span", { class: `tag tag-${k}`, title: t(k === "consign" ? "item.consignor" : `item.${k}`), text: v }))) : null;
+    };
     const line = (i) => {
       const sold = i.status === "sold";
       const sub = sold
@@ -340,6 +406,7 @@ export async function mountInventory(ctx, root) {
         h("button", { type: "button", class: "entry-btn", on: { click: after(() => openItemForm(ctx, { item: i })) } },
           h("span", { class: "entry-main" },
             h("span", { class: "entry-cat", text: i.title }),
+            tags(i),
             h("span", { class: "entry-sub", text: [t(`status.${i.status}`), ...sub].filter(Boolean).join(t("punct.sep")) })),
           h("span", { class: `entry-amt ${sold ? (amount < 0 ? "is-expense" : "is-income") : ""}`.trim(), title: sold ? t("item.profit") : t("item.cost"),
             text: sold ? fmt(amount) : `${fmt(i.costMinor)}${i.listMinor ? ` → ${fmt(i.listMinor)}` : ""}` })),
@@ -363,6 +430,7 @@ export async function mountInventory(ctx, root) {
       h("div", { class: "card filters", id: "inv-filters" },
         sel("inv-status", t("inv.status"), state.status, [{ value: "active", label: t("status.active") }, ...ITEM_STATUSES.map((s) => ({ value: s, label: t(`status.${s}`) })), { value: "all", label: t("common.all") }], "status"),
         sel("inv-platform", t("sale.platform"), state.platform, [{ value: "", label: t("common.all") }, ...platformOptions(ctx, data)], "platform"),
+        data.features.bin && bins.length ? sel("inv-bin", t("item.bin"), state.bin, [{ value: "", label: t("common.all") }, ...bins.map((v) => ({ value: v, label: v }))], "bin") : null,
         sel("inv-period", t("filter.period"), state.period, PERIODS.map((p) => ({ value: p, label: t(`period.${p}`) })), "period"),
         search.element),
       h("dl", { class: "card sum-strip", id: "inv-sum" },

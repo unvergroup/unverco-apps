@@ -7,7 +7,11 @@ export const ITEM_STATUSES = Object.freeze(["stock", "listed", "sold", "gone"]);
 export const PLATFORM_KEYS = Object.freeze([
   "ebay", "poshmark", "mercari", "etsy", "depop", "vinted", "facebook", "whatnot", "kleinanzeigen", "leboncoin", "wallapop", "local", "other",
 ]);
-export const ITEM_LIMITS = Object.freeze({ items: 20000, platforms: 60, title: 140, sku: 40, category: 60, source: 120, note: 500, platformName: 40, haul: 200 });
+export const ITEM_LIMITS = Object.freeze({ items: 20000, platforms: 60, title: 140, sku: 40, category: 60, source: 120, note: 500, platformName: 40, haul: 200, brand: 60, bin: 40, consignor: 80, payouts: 5000 });
+export const CONSIGN_BASES = Object.freeze(["net", "sale"]); // sahibin payinin tabani: net tahsilat ya da yalniz satis fiyati
+export const MAX_CONSIGN_BP = 10000; // %100 (yuzde * 100)
+// 1.1.0 ile gelen alanlar: eski kayitta YOKLUGU bozukluk sayilmaz (modules/ledger/logic/schema.js cleanRecord).
+export const ITEM_ADDED_DEFAULTS = Object.freeze({ brand: "", bin: "", consignor: "", consignBp: 0, consignBasis: "net" });
 export const MAX_MONEY = 10 ** 11;
 export const MAX_FEE_BP = 5000; // %50 ust sinir (yuzde * 100)
 export const AGING_DAYS = 90; // bu kadar gundur satilmayan urun "dikkat" listesine girer
@@ -31,7 +35,8 @@ export function validateItem(i) {
   if (!Number.isSafeInteger(i.costMinor) || i.costMinor < 0 || i.costMinor > MAX_MONEY) errors.costMinor = "invalid";
   if (i.listMinor !== 0 && (!Number.isSafeInteger(i.listMinor) || i.listMinor < 0 || i.listMinor > MAX_MONEY)) errors.listMinor = "invalid";
   if (!isIsoDate(i.acquired)) errors.acquired = "required";
-  for (const [k, max] of [["sku", ITEM_LIMITS.sku], ["category", ITEM_LIMITS.category], ["source", ITEM_LIMITS.source], ["note", ITEM_LIMITS.note]]) {
+  if (str(i.consignor) && !(Number.isSafeInteger(i.consignBp) && i.consignBp >= 0 && i.consignBp <= MAX_CONSIGN_BP)) errors.consignBp = "invalid";
+  for (const [k, max] of [["brand", ITEM_LIMITS.brand], ["bin", ITEM_LIMITS.bin], ["consignor", ITEM_LIMITS.consignor], ["sku", ITEM_LIMITS.sku], ["category", ITEM_LIMITS.category], ["source", ITEM_LIMITS.source], ["note", ITEM_LIMITS.note]]) {
     if (str(i[k]).length > max) errors[k] = "too_long";
   }
   return { valid: Object.keys(errors).length === 0, errors };
@@ -76,6 +81,11 @@ export function cleanItem(r) {
     listMinor: money0(r.listMinor),
     listedOn: str(r.listedOn).slice(0, 60),
     listedDate: isIsoDate(r.listedDate) ? r.listedDate : "",
+    brand: str(r.brand).slice(0, ITEM_LIMITS.brand),
+    bin: str(r.bin).slice(0, ITEM_LIMITS.bin),
+    consignor: str(r.consignor).slice(0, ITEM_LIMITS.consignor),
+    consignBp: str(r.consignor) && Number.isSafeInteger(r.consignBp) && r.consignBp >= 0 && r.consignBp <= MAX_CONSIGN_BP ? r.consignBp : 0,
+    consignBasis: str(r.consignor) && CONSIGN_BASES.includes(r.consignBasis) ? r.consignBasis : "net",
     status,
     saleDate: sold && isIsoDate(r.saleDate) ? r.saleDate : "",
     soldOn: sold ? str(r.soldOn).slice(0, 60) : "",
@@ -117,9 +127,16 @@ export function feeFor(platform, saleMinor, shipChargedMinor = 0) {
   return Math.round((base * num(platform.feeBp)) / 10000) + num(platform.fixedMinor);
 }
 
-/** Satilan urunun kari (iade kaybi haric). */
+/** Konsinye: satista sahibine borc. net = satis + alinan kargo - etiket - kesinti - diger; sale = yalniz satis fiyati. Alt sinir 0. */
+export function payoutOf(i) {
+  if (i.status !== "sold" || !i.consignor) return 0;
+  const base = i.consignBasis === "sale" ? num(i.saleMinor) : num(i.saleMinor) + num(i.shipChargedMinor) - num(i.shipCostMinor) - num(i.feeMinor) - num(i.otherMinor);
+  return Math.max(0, Math.round((base * num(i.consignBp)) / 10000));
+}
+
+/** Satilan urunun kari (iade kaybi haric; konsinyede sahibin payi dusulur). */
 export const profitOf = (i) => (i.status === "sold"
-  ? num(i.saleMinor) + num(i.shipChargedMinor) - num(i.shipCostMinor) - num(i.feeMinor) - num(i.otherMinor) - num(i.costMinor) : 0);
+  ? num(i.saleMinor) + num(i.shipChargedMinor) - num(i.shipCostMinor) - num(i.feeMinor) - num(i.otherMinor) - num(i.costMinor) - payoutOf(i) : 0);
 export const returnLoss = (i) => (i.returns || []).reduce((n, x) => n + num(x.lossMinor), 0);
 export const daysToSell = (i) => (i.status === "sold" && i.saleDate ? Math.max(0, diffDays(i.acquired, i.saleDate)) : null);
 export const ageDays = (i, today = todayIso()) => Math.max(0, diffDays(i.acquired, today));
@@ -131,6 +148,11 @@ export function splitCost(totalMinor, n) {
   const base = Math.floor(num(totalMinor) / count);
   let rest = num(totalMinor) - base * count;
   return Array.from({ length: count }, () => base + (rest-- > 0 ? 1 : 0));
+}
+
+/** Toplu alim: n urun kaydi; maliyet kurusu kurusuna bolunur, marka / raf / kaynak / kategori hepsine yazilir. */
+export function haulItems({ count, totalMinor, titles = [], nameOf, ...common }) {
+  return splitCost(totalMinor, count).map((costMinor, k) => cleanItem({ ...common, title: titles[k] || nameOf(k + 1), costMinor, status: "stock" }));
 }
 
 const inR = (d, r) => !r || (typeof d === "string" && d >= r.from && d <= r.to);
@@ -180,13 +202,14 @@ export const agingItems = (items, today = todayIso()) => items.filter((i) => isA
   .sort((a, b) => (a.acquired < b.acquired ? -1 : a.acquired > b.acquired ? 1 : 0));
 
 /** Liste suzgeci: { status ("" | "active" | durum), platform, q }. Satilanlar satis tarihine, digerleri alis tarihine gore yeniden eskiye. */
-export function filterItems(items, { status = "", platform = "", q = "", range = null } = {}) {
+export function filterItems(items, { status = "", platform = "", q = "", range = null, bin = "" } = {}) {
   const needle = String(q ?? "").trim().toLocaleLowerCase();
   const dateOf = (i) => (i.status === "sold" ? i.saleDate : i.status === "gone" ? i.goneDate : i.acquired);
   return items.filter((i) => (!status || (status === "active" ? isActive(i) : i.status === status))
     && (!platform || i.soldOn === platform || (i.status !== "sold" && i.listedOn === platform))
     && (!range || inR(dateOf(i), range))
-    && (!needle || [i.title, i.sku, i.category, i.source, i.note].some((s) => String(s ?? "").toLocaleLowerCase().includes(needle))))
+    && (!bin || i.bin === bin)
+    && (!needle || [i.title, i.sku, i.category, i.source, i.note, i.brand, i.bin, i.consignor].some((s) => String(s ?? "").toLocaleLowerCase().includes(needle))))
     .sort((a, b) => (dateOf(a) === dateOf(b) ? String(b.createdAt ?? "").localeCompare(String(a.createdAt ?? "")) : dateOf(a) < dateOf(b) ? 1 : -1));
 }
 
@@ -205,6 +228,7 @@ export function bookEntries(items, platformName = (k) => k) {
       add(i, 4, "expense", "platform_fees", num(i.feeMinor), i.saleDate);
       add(i, 5, "expense", "shipping_labels", num(i.shipCostMinor), i.saleDate);
       add(i, 6, "expense", "selling_supplies", num(i.otherMinor), i.saleDate);
+      add(i, 8, "expense", "consignor_payouts", payoutOf(i), i.saleDate); // tahakkuk: satis tarihinde
     }
     if (i.status === "gone") add(i, 7, "expense", "inventory_loss", num(i.costMinor), i.goneDate);
     (i.returns || []).forEach((x, k) => add(i, 10 + k, "expense", "returns", num(x.lossMinor), x.date));
@@ -214,5 +238,107 @@ export function bookEntries(items, platformName = (k) => k) {
 
 export const BOOK_CATEGORIES = Object.freeze({
   income: Object.freeze(["resale_sales", "shipping_charged"]),
-  expense: Object.freeze(["cogs", "platform_fees", "shipping_labels", "selling_supplies", "returns", "inventory_loss"]),
+  expense: Object.freeze(["cogs", "platform_fees", "shipping_labels", "selling_supplies", "returns", "inventory_loss", "consignor_payouts"]),
 });
+
+// ---------- analiz ----------
+export const BREAKDOWN_KEYS = Object.freeze(["category", "brand", "source", "bin", "consignor", "platform"]);
+const soldIn = (items, range) => items.filter((i) => i.status === "sold" && inR(i.saleDate, range));
+const roiOf = (profit, cost) => (cost > 0 ? profit / cost : null);
+
+/** Donemde satilanlarin toplami: ortalama satis fiyati (kargo haric), urun basi ortalama kar, ROI (kar / maliyet; maliyet 0 ise null). */
+export function performance(items, range) {
+  let sold = 0, price = 0, profit = 0, cost = 0;
+  for (const i of soldIn(items, range)) { sold += 1; price += num(i.saleMinor); profit += profitOf(i); cost += num(i.costMinor); }
+  return { sold, avgSaleMinor: sold ? Math.round(price / sold) : null, avgProfitMinor: sold ? Math.round(profit / sold) : null, roi: roiOf(profit, cost) };
+}
+
+/** Kategori / marka / kaynak / raf / konsinye / platform kirilimi (yalniz donemde satilanlar), kara gore buyukten kucuge. "" = girilmemis. */
+export function breakdown(items, range, key) {
+  if (!BREAKDOWN_KEYS.includes(key)) throw new Error(`breakdown: ${key}`);
+  const map = new Map();
+  for (const i of soldIn(items, range)) {
+    const value = String((key === "platform" ? i.soldOn : i[key]) ?? "");
+    const id = value.toLocaleLowerCase();
+    const m = map.get(id) ?? { value, sold: 0, salesMinor: 0, priceMinor: 0, profitMinor: 0, costMinor: 0, days: 0 };
+    m.sold += 1; m.salesMinor += num(i.saleMinor) + num(i.shipChargedMinor); m.priceMinor += num(i.saleMinor);
+    m.profitMinor += profitOf(i); m.costMinor += num(i.costMinor); m.days += daysToSell(i) ?? 0;
+    map.set(id, m);
+  }
+  return [...map.values()].map((m) => ({ value: m.value, sold: m.sold, salesMinor: m.salesMinor, profitMinor: m.profitMinor,
+    avgSaleMinor: Math.round(m.priceMinor / m.sold), avgProfitMinor: Math.round(m.profitMinor / m.sold), avgDays: Math.round(m.days / m.sold), roi: roiOf(m.profitMinor, m.costMinor) }))
+    .sort((a, b) => b.profitMinor - a.profitMinor || a.value.localeCompare(b.value));
+}
+
+/** Satis hizi: donemde satilan / (donemde satilan + DONEM SONUNDA aktif olan). Donem sonu bugunden ileriyse bugun alinir. */
+export function sellThrough(items, range, today = todayIso()) {
+  const end = range && range.to < today ? range.to : today;
+  const sold = soldIn(items, range).length;
+  const active = items.filter((i) => i.acquired <= end
+    && !(i.status === "sold" && i.saleDate <= end)
+    && !(i.status === "gone" && i.goneDate <= end)).length;
+  return { sold, active, rate: sold + active ? sold / (sold + active) : null };
+}
+
+/** Gun gun satis (yalniz satis olan gunler, yeniden eskiye) ve en cok kar edilen gun. */
+export function daily(items, range) {
+  const map = new Map();
+  for (const i of soldIn(items, range)) {
+    const d = map.get(i.saleDate) ?? { date: i.saleDate, sold: 0, salesMinor: 0, profitMinor: 0 };
+    d.sold += 1; d.salesMinor += num(i.saleMinor) + num(i.shipChargedMinor); d.profitMinor += profitOf(i);
+    map.set(i.saleDate, d);
+  }
+  const days = [...map.values()].sort((a, b) => (a.date < b.date ? 1 : -1));
+  const best = days.reduce((b, d) => (!b || d.profitMinor > b.profitMinor ? d : b), null);
+  return { days, best };
+}
+
+/** Bu yil ve gecen yil, ay ay satis ve urun kari (iade ve zarar dusulmus; panodaki "urun kari" ile ayni hesap). */
+export function yearCompare(items, year) {
+  const month = (y, m) => {
+    const mm = String(m).padStart(2, "0");
+    const s = summary(items, { from: `${y}-${mm}-01`, to: `${y}-${mm}-31` });
+    return { salesMinor: s.salesMinor + s.shipChargedMinor, profitMinor: s.profitMinor, sold: s.sold };
+  };
+  const months = Array.from({ length: 12 }, (_, k) => ({ month: k + 1, cur: month(year, k + 1), prev: month(year - 1, k + 1) }));
+  const has = (side) => months.some((r) => r[side].sold || r[side].salesMinor || r[side].profitMinor);
+  return { year, months, hasCur: has("cur"), hasPrev: has("prev") };
+}
+
+// ---------- konsinye ----------
+const ownerKey = (name) => String(name ?? "").trim().toLocaleLowerCase();
+
+/** Sahip basina bakiye: toplam borc - toplam odeme. Eksi bakiye (ornek: odemeden sonra iade) GIZLENMEZ. */
+export function consignBalances(items, payouts) {
+  const map = new Map();
+  const get = (name) => {
+    const k = ownerKey(name);
+    if (!map.has(k)) map.set(k, { consignor: String(name).trim(), activeCount: 0, sold: [], payments: [], owedMinor: 0, paidMinor: 0, balanceMinor: 0 });
+    return map.get(k);
+  };
+  for (const i of items) {
+    if (!i.consignor) continue;
+    const c = get(i.consignor);
+    if (isActive(i)) c.activeCount += 1;
+    if (i.status === "sold") { c.sold.push(i); c.owedMinor += payoutOf(i); }
+  }
+  for (const p of payouts) {
+    if (!ownerKey(p.consignor)) continue;
+    const c = get(p.consignor);
+    c.payments.push(p); c.paidMinor += num(p.amountMinor);
+  }
+  const byDate = (key) => (a, b) => (a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0);
+  return [...map.values()].map((c) => ({ ...c, sold: c.sold.sort(byDate("saleDate")), payments: c.payments.sort(byDate("date")), balanceMinor: c.owedMinor - c.paidMinor }))
+    .sort((a, b) => a.consignor.localeCompare(b.consignor));
+}
+
+export function cleanPayout(r) {
+  return {
+    businessId: str(r.businessId),
+    consignor: str(r.consignor).slice(0, ITEM_LIMITS.consignor) || "?",
+    date: isIsoDate(r.date) ? r.date : todayIso(),
+    amountMinor: money0(r.amountMinor),
+    note: str(r.note).slice(0, ITEM_LIMITS.note),
+    source: r.source === "sample" ? "sample" : "",
+  };
+}
