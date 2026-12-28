@@ -192,8 +192,7 @@ def main():
         print("ORTAM", meta, flush=True)
         label = f"Android {release} (API {sdk}) emülatör"
         # Chrome ilk acilis ekranlarini kapat (derlenmis ucreti olmayan resmi bayraklar)
-        # --disable-gpu: emulatorde (SwiftShader/Vulkan) GPU cizimi Chrome cokmelerine eslik ediyor; yazilimla cizilir.
-        adb("shell", "echo '_ --disable-fre --no-default-browser-check --no-first-run --disable-gpu' > /data/local/tmp/chrome-command-line; chmod 755 /data/local/tmp/chrome-command-line", check=False)
+        adb("shell", "echo '_ --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line; chmod 755 /data/local/tmp/chrome-command-line", check=False)
         adb("shell", "am", "set-debug-app", "--persistent", CHROME, check=False)
         adb("shell", "pm", "grant", CHROME, "android.permission.POST_NOTIFICATIONS", check=False)
         adb("shell", "am", "force-stop", CHROME, check=False)
