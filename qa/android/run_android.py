@@ -192,7 +192,8 @@ def main():
         print("ORTAM", meta, flush=True)
         label = f"Android {release} (API {sdk}) emülatör"
         # Chrome ilk acilis ekranlarini kapat (derlenmis ucreti olmayan resmi bayraklar)
-        adb("shell", "echo '_ --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line; chmod 755 /data/local/tmp/chrome-command-line", check=False)
+        # --disable-gpu: emulatorde (SwiftShader/Vulkan) GPU cizimi Chrome cokmelerine eslik ediyor; yazilimla cizilir.
+        adb("shell", "echo '_ --disable-fre --no-default-browser-check --no-first-run --disable-gpu' > /data/local/tmp/chrome-command-line; chmod 755 /data/local/tmp/chrome-command-line", check=False)
         adb("shell", "am", "set-debug-app", "--persistent", CHROME, check=False)
         adb("shell", "pm", "grant", CHROME, "android.permission.POST_NOTIFICATIONS", check=False)
         adb("shell", "am", "force-stop", CHROME, check=False)
@@ -300,6 +301,9 @@ def main():
                     cokti = hata is not None or any("socket is already closed" in (r.get("detail") or "") for r in res.rows[n0:])
                     if not cokti:
                         break
+                    # Kok neden icin cokme ANININ logu (kosu sonundaki logcat-son.txt cokmeyi kacirabiliyor).
+                    (out / f"logcat-cokme-{app['id']}-{deneme}.txt").write_text(
+                        adb("logcat", "-d", "-t", "3000", check=False), encoding="utf-8", errors="replace")
                     if deneme == 1:
                         # Altyapi cokmesi: bu uygulamanin yarim satirlari silinir, Chrome yeniden baslar, uygulama bir kez daha sinanir.
                         print(f"ALTYAPI: Chrome coktu ({app['id']}); yeniden baslatilip bir kez daha sinaniyor", flush=True)
