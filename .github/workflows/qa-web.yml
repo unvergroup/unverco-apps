@@ -30,6 +30,7 @@ on:
       - 'quote-and-invoice/**'
       - 'wedding-guest-list/**'
       - 'workbench/**'
+      - 'yacht-office/**'
       - 'qa/apps.json'
       - 'qa/profiles.json'
       - 'qa/lib/**'
@@ -65,6 +66,7 @@ on:
       - 'quote-and-invoice/**'
       - 'wedding-guest-list/**'
       - 'workbench/**'
+      - 'yacht-office/**'
       - 'qa/apps.json'
       - 'qa/profiles.json'
       - 'qa/lib/**'
@@ -114,7 +116,7 @@ jobs:
           fetch-depth: 0
       - name: Uygulama surumunu sec (isteğe bağlı)
         if: ${{ github.event.inputs.app_ref != '' }}
-        run: git checkout "${{ github.event.inputs.app_ref }}" -- app-tester autolog bakery-pricing claimtag paycheckplan subscription-finder move-report challenge-studio habit-tracker-2027 homeschool-planner income-expense-tracker resellflow lab-tracker paylog pet-business-tracker quote-and-invoice wedding-guest-list workbench life-organizer linked-notes church-office rental-office vacation-rental-office
+        run: git checkout "${{ github.event.inputs.app_ref }}" -- app-tester autolog bakery-pricing claimtag paycheckplan subscription-finder move-report challenge-studio habit-tracker-2027 homeschool-planner income-expense-tracker resellflow lab-tracker paylog pet-business-tracker quote-and-invoice wedding-guest-list workbench life-organizer linked-notes church-office rental-office vacation-rental-office yacht-office
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
