@@ -76,6 +76,8 @@ export function parseField(field, input, { units, refIds } = {}) {
     }
     case "money": {
       const norm = normNumber(raw);
+      // Kurustan ince tutar reddedilir, yuvarlanmaz: "19.999" 20.00 olmaz; "1.250" (Avrupa yazimiyla 1250) sessizce 1.25 olmaz.
+      if (norm && /\.\d{3,}$/.test(norm)) return { ok: false, error: "money" };
       const minor = norm ? parseMoney(norm) : NaN;
       if (!Number.isFinite(minor)) return { ok: false, error: "money" };
       if (minor < 0) return { ok: false, error: "range" };
@@ -108,7 +110,7 @@ export const ERROR_TEXT = {
   date: "Enter a valid date.",
   time: "Enter a time, for example 14:30.",
   option: "Choose one of the options.",
-  money: "Enter an amount, for example 1250.00 or 1,250.00.",
+  money: "Enter an amount with at most two decimals, for example 1250.00 or 1,250.00.",
   ref: "Choose an item from the list.",
 };
 
