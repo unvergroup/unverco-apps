@@ -366,6 +366,9 @@ a.tile:hover { border-color: var(--line); }
 /* Olcum (WebKit, 852x393): uzun secenek metni select kutusunun ICINDEN tasip sayfayi 26 px genisletiyordu. Kutu icerigini keser. */
 .field select, .viewer-tools select, .vessel-pick select { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .field { min-width: 0; }
+/* Safari (WebKit): select kutusunun ic metni, kutu dar olsa bile ust ogenin kaydirma genisligine eklenir (olculdu: alan 208 px, scrollWidth 391).
+   Alan yatayda kirpilir; odak halkasi kesilmesin diye 5 px ic bosluk + ayni kadar eksi dis bosluk. */
+.field { overflow-x: clip; padding-inline: 5px; margin-inline: -5px; }
 .cards .chip, td .chip, .card-row .chip { width: fit-content; justify-self: start; }
 @media print {
   :root { color-scheme: light; }
