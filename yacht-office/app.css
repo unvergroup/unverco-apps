@@ -363,6 +363,9 @@ a.tile:hover { border-color: var(--line); }
 /* Safari'de uzun secenek metni secim kutusunu ve sayfayi genisletmesin (iPhone yatay, Ayarlar). */
 .set-grid > *, .form-grid > * { min-width: 0; }
 .set-grid select, .form-grid select, .viewer-tools select { max-width: 100%; min-width: 0; width: 100%; }
+/* Olcum (WebKit, 852x393): uzun secenek metni select kutusunun ICINDEN tasip sayfayi 26 px genisletiyordu. Kutu icerigini keser. */
+.field select, .viewer-tools select, .vessel-pick select { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.field { min-width: 0; }
 .cards .chip, td .chip, .card-row .chip { width: fit-content; justify-self: start; }
 @media print {
   :root { color-scheme: light; }

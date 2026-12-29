@@ -7,9 +7,9 @@ export const CURRENCIES = ["EUR", "USD", "GBP", "CHF", "AUD", "NZD", "CAD", "TRY
 // Yacht Office yalniz Ingilizce (urun karari, 29.12.2026): kullanici isterse tarayicinin cevirisini kullanir.
 // Yerel ayar yalniz tarih ve sayi BICIMINI secer.
 export const LOCALES = [
-  { id: "en-GB", label: "Day first: 8 June (United Kingdom style)" },
-  { id: "en-US", label: "Month first: June 8 (United States style)" },
-  { id: "en-AU", label: "Day first: 8 June (Australia style)" },
+  { id: "en-GB", label: "Day first: 8 June (UK style)" },
+  { id: "en-US", label: "Month first: June 8 (US style)" },
+  { id: "en-AU", label: "Day first: 8 June (Australian style)" },
 ];
 export const LANGS = ["en"];
 export const MESSAGES = { en };
