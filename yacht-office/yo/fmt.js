@@ -59,7 +59,7 @@ export function parseField(field, input, { units, refIds } = {}) {
       if (n < 0 && !field.neg) return { ok: false, error: "range" };
       if ((typeof field.min === "number" && n < field.min) || (typeof field.max === "number" && n > field.max)) return { ok: false, error: "range" };
       const stored = field.unit === "dist" ? toNm(n, units?.dist) : field.unit === "vol" ? toL(n, units?.vol) : n;
-      return { ok: true, value: round(stored, 3) };
+      return { ok: true, value: round(stored, 6) }; // 6 ondalik: koordinatta metre, birim cevriminde (galon -> litre -> galon) kayipsiz
     }
     case "int": {
       const n = parseNum(raw);

@@ -131,6 +131,8 @@ a { color: var(--accent); }
 .row-open:hover { color: var(--accent); }
 .actions-col { width: 1%; white-space: nowrap; }
 .row-actions { display: flex; gap: 6px; justify-content: flex-end; }
+/* Islem dugmeleri (Edit, Delete) yatay kayan tabloda hep gorunur: sutun saga yapisir. */
+.data-table td.actions-col, .data-table th.actions-col { position: sticky; right: 0; background: var(--panel); box-shadow: -10px 0 12px -10px rgba(0, 0, 0, .45); }
 .empty { text-align: center; padding: 34px 20px; background: var(--panel); border: 1px dashed var(--line); border-radius: var(--r); margin-bottom: 20px; }
 .empty h3 { margin-bottom: 6px; }
 .empty p { color: var(--ink2); max-width: 52ch; margin: 0 auto 18px; }
@@ -333,6 +335,7 @@ a.tile:hover { border-color: var(--line); }
 }
 /* Dar ekran: satirlar karta doner, yatay tasma olmaz. */
 @media (max-width: 720px) {
+  .data-table td.actions-col, .data-table th.actions-col { position: static; box-shadow: none; }
   .data-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .data-table, .data-table tbody, .data-table tr, .data-table td { display: block; width: 100%; }
   .data-table tr { border-bottom: 1px solid var(--line); padding: 10px 0; }
@@ -352,7 +355,14 @@ a.tile:hover { border-color: var(--line); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 
 /* ---- Yazdirma: yalniz belge. Kagit her temada beyaz. */
-@media (pointer: coarse) { .btn-small { min-height: 44px; } .th-sort { min-height: 44px; } .cal-bar { min-height: 28px; } }
+@media (pointer: coarse) {
+  .btn-small { min-height: 44px; } .th-sort { min-height: 44px; } .cal-bar { min-height: 44px; }
+  /* Dokunmatik ekranda her baglanti en az 44 px yuksekliginde dokunma alani verir (Bridge'deki "See all", tarih satirlari). */
+  #panel a:not(.btn):not(.icon-btn) { min-height: 44px; display: inline-flex; align-items: center; }
+}
+/* Safari'de uzun secenek metni secim kutusunu ve sayfayi genisletmesin (iPhone yatay, Ayarlar). */
+.set-grid > *, .form-grid > * { min-width: 0; }
+.set-grid select, .form-grid select, .viewer-tools select { max-width: 100%; min-width: 0; width: 100%; }
 .cards .chip, td .chip, .card-row .chip { width: fit-content; justify-self: start; }
 @media print {
   :root { color-scheme: light; }

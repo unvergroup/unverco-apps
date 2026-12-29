@@ -58,13 +58,13 @@ function setPaper(paper) {
  * Belge goruntuleyici. Secim denetimleri BIR KEZ kurulur; bir secim degisince yalniz belge yeniden cizilir.
  * (Her degisiklikte butun ekrani yeniden kurmak odagi dusuruyor, tarih klavyeyle yazilamiyordu.)
  */
-async function viewer(container, ctx, { title, back, backLabel, params = [], build, preset = null, wholeYear = false }) {
+async function viewer(container, ctx, { title, back, backLabel, params = [], build, preset = null, wholeYear = false, yearEnd = false }) {
   let p = null;
   const draw = async () => {
     const { data, env } = await loadAll(ctx);
     const year = Number(env.today.slice(0, 4));
     // Donem: yilin basi - bugun; rezervasyon raporlarinda bugunden bir yil sonrasi (yaklasan charter'lar yil donumunde de gorunsun).
-    p ??= { vesselId: ctx.prefs.vesselId || (params.includes("vessel1") ? data.vessels[0]?.id ?? "" : ""), from: `${year}-01-01`, to: wholeYear ? addDays(env.today, 365) : env.today, year, bookingId: "", passageId: "", floatplanId: "", checklistId: "", runId: "", projectId: "", serviceId: "", ...(preset ?? {}) };
+    p ??= { vesselId: ctx.prefs.vesselId || (params.includes("vessel1") ? data.vessels[0]?.id ?? "" : ""), from: `${year}-01-01`, to: wholeYear ? addDays(env.today, 365) : yearEnd ? `${year}-12-31` : env.today, year, bookingId: "", passageId: "", floatplanId: "", checklistId: "", runId: "", projectId: "", serviceId: "", ...(preset ?? {}) };
     let doc = null;
     const host = h("div", {});
     const csvBtn = h("button", { type: "button", class: "btn", on: { click: async () => { try { const csv = docCsv(doc); if (csv && (await downloadText(`${fileBase()}.csv`, csv, "text/csv")) !== "cancelled") ctx.notify("CSV file ready.", "success"); } catch (e) { ctx.fail(e); } } } }, icon("down", { size: 18 }), " Export CSV");
@@ -133,7 +133,7 @@ export function reportScreen(container, ctx, id, recId = "") {
   if (!r || !ctx.isOn(r.mod)) return reportsHub(container, ctx);
   const key = r.params.map((x) => ID_PARAM[x]).find(Boolean);
   return viewer(container, ctx, { title: r.title, back: "#/reports", backLabel: "Reports", params: r.params, build: (a) => r.build(r.params.includes("range") ? a : { ...a, p: { ...a.p, from: "", to: "" } }), // donem secimi olmayan rapora donem basilmaz
-     wholeYear: r.wholeYear === true, preset: recId && key ? { [key]: recId, ...(key === "vesselId" ? {} : { vesselId: "" }) } : null });
+     wholeYear: r.wholeYear === true, yearEnd: r.yearEnd === true, /* gelir-gider: yil sonuna kadar; Bridge ve yillik maliyetle ayni toplam */ preset: recId && key ? { [key]: recId, ...(key === "vesselId" ? {} : { vesselId: "" }) } : null });
 }
 
 export function listPrintScreen(container, ctx, defId, parentId) {

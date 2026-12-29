@@ -242,7 +242,15 @@ export function openForm(ctx, def, rec, opts = {}) {
         if (opts.parent) out[def.parent.k] = opts.parent.rec.id;
         if (opts.parent && opts.parent.rec.vesselId) out.vesselId = opts.parent.rec.vesselId;
         try {
+          // Baska sekmede silinmis tekneye ya da ust kayda yazilmaz (sahipsiz kayit olusmaz).
+          const fresh = await ctx.store.exportAll();
+          if (out.vesselId && !(fresh.vessels ?? []).some((v) => v.id === out.vesselId)) { const r = rows.find((x) => x.field.k === "vesselId"); const msg = "This vessel no longer exists. It was deleted in another tab or window."; if (r) { r.setError(msg); r.el.focus(); } else ctx.notify(msg, "warn"); return; }
+          if (opts.parent && !(fresh[opts.parent.def.id] ?? []).some((p) => p.id === opts.parent.rec.id)) { ctx.notify(`This ${opts.parent.def.one} no longer exists. It was deleted in another tab or window.`, "warn"); return; }
           saved = editing ? await ctx.store.update(def.id, rec.id, out) : await ctx.store.add(def.id, out);
+          // Kayit baska tekneye tasindiysa alt kayitlari da (odeme, APA, log girdisi) ayni tekneye gecer.
+          if (editing && def.children && rec.vesselId !== saved.vesselId) {
+            await ctx.store.transform((all) => { let hit = false; const next = { ...all }; const walk = (d, id) => { for (const cid of d.children ?? []) { const c = DEF[cid]; next[cid] = (next[cid] ?? []).map((x) => { if (x[c.parent.k] !== id) return x; walk(c, x.id); if (x.vesselId === saved.vesselId) return x; hit = true; return { ...x, vesselId: saved.vesselId }; }); } }; walk(def, saved.id); return hit ? next : null; });
+          }
           if (hook.afterSave) await hook.afterSave(saved, { ctx, editing, data });
           ctx.notify(`${cap(def.one)} ${editing ? "saved" : "added"}.`, "success");
           // Kayit surerken ekran degistiyse pencere kapatilmistir ve yeni ekran eski veriyle cizilmistir: yenile.
@@ -305,7 +313,13 @@ export function deletionPlan(def, rec, data) {
   return { deps, cleared, next };
 }
 
+let removing = false; // "Sil"e cift tik iki onay penceresi acmasin
 export async function removeRecord(ctx, def, rec) {
+  if (removing) return false;
+  removing = true;
+  try { return await removeRecordOnce(ctx, def, rec); } finally { removing = false; }
+}
+async function removeRecordOnce(ctx, def, rec) {
   const at = globalThis.location?.hash; // onaydan ONCE: onay kapanir kapanmaz ekran degisebilir
   const { data } = await loadAll(ctx);
   const plan = deletionPlan(def, rec, data);
@@ -506,7 +520,14 @@ export async function listScreen(container, ctx, def, opts = {}) {
         if (!file) return;
         const res = importCsvRecords(def, file.text, { env, data, vesselId: ctx.prefs.vesselId || (data.vessels.length === 1 ? data.vessels[0].id : ""), parent });
         if (res.empty || (!res.records.length && !res.skipped.length)) return ctx.notify("That file has no rows to import. The first row must hold the column names.", "warn");
+        // Var olan bir kayitla birebir ayni satir yeniden eklenmez (ayni dosyayi iki kez ice aktarmak kayitlari cogaltmaz).
+        const keyOf = (r) => JSON.stringify([r.vesselId ?? "", def.parent ? r[def.parent.k] ?? "" : "", r.cur ?? "", ...def.fields.map((x) => (r[x.k] === undefined || r[x.k] === null || r[x.k] === "" || r[x.k] === false ? null : r[x.k]))]);
+        const have = new Set((data[def.id] ?? []).map(keyOf));
+        const before = res.records.length;
+        res.records = res.records.filter((r) => { const k = keyOf(r); if (have.has(k)) return false; have.add(k); return true; });
+        const same = before - res.records.length;
         const lines = [`${res.records.length} ${res.records.length === 1 ? "row" : "rows"} will be added.`];
+        if (same) lines.push(`${same} ${same === 1 ? "row is" : "rows are"} already in the list and will not be added again.`);
         if (res.skipped.length) lines.push(`${res.skipped.length} skipped. First problem, line ${res.skipped[0].line}: ${res.skipped[0].reason}`);
         if (res.unknown.length) lines.push(`Columns not used: ${res.unknown.slice(0, 6).join(", ")}.`);
         if (res.truncated) lines.push(`Only the first ${IMPORT_MAX} rows are read.`);

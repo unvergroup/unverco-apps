@@ -116,6 +116,7 @@ export async function checklistsScreen(container, ctx) {
 }
 
 /** Bir kontrol listesini calistir (yeni) ya da kayitli calistirmayi ac. */
+let runDraft = { key: "", done: [], by: "", notes: "" };
 export async function checklistRun(container, ctx, { templateId = "", runId = "" }) {
   const { data, env } = await loadAll(ctx);
   const run = runId ? data.runs.find((r) => r.id === runId) : null;
@@ -123,6 +124,13 @@ export async function checklistRun(container, ctx, { templateId = "", runId = ""
   if (!run && !tpl) return checklistsScreen(container, ctx);
   const items = lines(run ? run.items : tpl.items);
   const done = new Set(run ? String(run.done ?? "").split(",").filter(Boolean).map(Number) : []);
+  // Yarim kalan doldurma korunur: ustten tekne degistirmek ya da ekranin yeniden cizilmesi isaretleri silmez.
+  const draftKey = run ? "" : templateId;
+  const draft = draftKey && runDraft.key === draftKey ? runDraft : null;
+  if (draft) for (const i of draft.done) if (i < items.length) done.add(i);
+  const keepDraft = () => { if (draftKey) setTimeout(() => { runDraft = { key: draftKey, done: [...done], by: by.value, notes: notes.value }; }, 0); };
+  container.addEventListener("change", keepDraft);
+  container.addEventListener("input", keepDraft);
   const vessels = data.vessels;
   const bar = h("i");
   const count = h("p", { class: "muted", role: "status" });
@@ -130,9 +138,9 @@ export async function checklistRun(container, ctx, { templateId = "", runId = ""
   const byId = nextId("f");
   const notesId = nextId("f");
   const vesselId = nextId("f");
-  const by = h("input", { id: byId, type: "text", maxlength: 120, value: run?.by ?? "", autocomplete: "off" });
+  const by = h("input", { id: byId, type: "text", maxlength: 120, value: run?.by ?? draft?.by ?? "", autocomplete: "off" });
   const notes = h("textarea", { id: notesId, rows: 3, maxlength: 2000 });
-  notes.value = run?.notes ?? "";
+  notes.value = run?.notes ?? draft?.notes ?? "";
   const vsel = h("select", { id: vesselId }, vessels.map((v) => h("option", { value: v.id, text: DEF.vessels.name(v), translate: "no" })));
   vsel.value = run?.vesselId ?? (ctx.prefs.vesselId || vessels[0]?.id || "");
   // Cift tik tek kayit: ilk kayit bitmeden gelen ikinci cagri yok sayilir.
@@ -140,6 +148,7 @@ export async function checklistRun(container, ctx, { templateId = "", runId = ""
     const fields = { date: run?.date ?? env.today, name: run?.name ?? tpl.name, by: by.value.trim(), items: items.join("\n"), done: [...done].sort((a, b) => a - b).join(","), notes: notes.value.trim(), vesselId: vsel.value || null };
     try {
       if (run) await ctx.store.update("runs", run.id, fields); else await ctx.store.add("runs", fields);
+      runDraft = { key: "", done: [], by: "", notes: "" };
       ctx.notify("Checklist saved.", "success");
       ctx.go("#/checklists");
       await new Promise((r) => setTimeout(r, 1000)); // ekran degisene kadar ikinci tik kaydi yinelemesin
@@ -155,7 +164,7 @@ export async function checklistRun(container, ctx, { templateId = "", runId = ""
       vessels.length ? h("div", { class: "field" }, h("label", { for: vesselId, text: "Vessel" }), vsel) : null,
       h("div", { class: "field" }, h("label", { for: byId, text: "Done by" }), by),
       h("div", { class: "field wide" }, h("label", { for: notesId, text: "Notes" }), notes)),
-      h("div", { class: "dialog-actions" }, h("button", { type: "button", class: "btn", text: "Cancel", on: { click: () => ctx.go("#/checklists") } }), h("button", { type: "button", class: "btn btn-primary", text: "Save checklist", on: { click: save } })))));
+      h("div", { class: "dialog-actions" }, h("button", { type: "button", class: "btn", text: "Cancel", on: { click: () => { runDraft = { key: "", done: [], by: "", notes: "" }; ctx.go("#/checklists"); } } }), h("button", { type: "button", class: "btn btn-primary", text: "Save checklist", on: { click: save } })))));
 }
 
 // ---------------------------------------------------------------- Ayarlar

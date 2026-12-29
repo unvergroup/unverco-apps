@@ -337,7 +337,7 @@ export const REPORTS = [
     } },
 
   // ---- Office
-  { id: "ledger", group: "Office", mod: "ledger", title: "Income and expenses", blurb: "Every entry in a period, with totals.", params: ["vessel", "range"],
+  { id: "ledger", group: "Office", mod: "ledger", title: "Income and expenses", blurb: "Every entry in a period, with totals.", params: ["vessel", "range"], yearEnd: true,
     build: ({ data, env, p }) => {
       const rows = sortBy(byVessel(data.ledger, p).filter((r) => inRange(r.date, p)), "date");
       const s = ledgerSummary(rows);

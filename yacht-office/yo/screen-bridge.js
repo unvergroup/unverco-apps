@@ -70,9 +70,9 @@ export async function bridgeScreen(container, ctx) {
       const next = items.find((i) => i.state !== "ok");
       middle = h("div", { class: "next" },
         // Hic kayit yokken "her sey yolunda" denmez: izlenen bir sey yoktur.
-        h("p", { class: "cap", text: next ? "First thing to deal with" : items.length ? "All clear" : "Nothing tracked yet" }),
+        h("p", { class: "cap", text: next ? "First thing to deal with" : items.length ? "All clear" : "No dates tracked yet" }),
         h("b", { translate: "no", text: next ? next.name : items.length ? "Nothing is due soon or overdue" : "Add your first dates" }),
-        h("p", { text: next ? `${next.detail}. ${STATE_TEXT[next.state]}${dueLabel(next) ? `: ${dueLabel(next)}` : ""}.` : items.length ? "Based on the dates and intervals you have entered." : "Add documents, safety equipment and maintenance tasks to see what is due." }),
+        h("p", { text: next ? `${next.detail}. ${STATE_TEXT[next.state]}${dueLabel(next) ? `: ${dueLabel(next)}` : ""}.` : items.length ? "Based on the dates and intervals you have entered." : (ready.score === null ? "" : "The readiness figure counts only the tank levels so far. ") + "Add documents, safety equipment and maintenance tasks to see what is due." }),
         h("div", { class: "row" },
           on("log") ? h("button", { type: "button", class: "btn btn-primary", text: "Log a passage", on: { click: async () => { if (await openForm(ctx, DEF.passages, null, { preset: { date: env.today } })) draw(); } } }) : null,
           h("button", { type: "button", class: "btn", text: "See due dates", on: { click: () => ctx.go("#/due") } })));
