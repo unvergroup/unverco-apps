@@ -1,0 +1,247 @@
+// Diger ekranlar: bitis tarihleri, kontrol listeleri, ayarlar, yardim, telefon menusu; ornek veri yukle / kaldir.
+import { backupNow, restoreNow, deleteAllNow } from "../core/data-actions.js";
+import { CURRENCIES, LOCALES } from "../core/i18n.js";
+import { confirmDialog, h, nextId } from "../core/ui.js";
+import { DEF, DEFS, GROUPS, MODULES } from "./defs.js";
+import { loadAll, openForm, removeRecord, chip, STATE_TEXT } from "./engine.js";
+import { icon } from "./icons.js";
+import { dueItems, dueLabel } from "./reports.js";
+import { buildSample, isSample, sampleRemovalPlan } from "./sample.js";
+import { singleFlight } from "../core/safe.js";
+import { THEMES } from "./prefs.js";
+
+// ---------------------------------------------------------------- Ornek veri
+
+export async function loadSample(ctx) {
+  try {
+    const sample = buildSample((await loadAll(ctx)).env.today, ctx.i18n.currency);
+    let already = false;
+    await ctx.store.transform((all) => {
+      already = Object.values(all).some((list) => list.some(isSample));
+      if (already) return null;
+      const merged = { ...all };
+      for (const [col, rows] of Object.entries(sample)) merged[col] = [...(merged[col] ?? []), ...rows];
+      return merged;
+    });
+    if (already) { ctx.notify("Sample data is already here. Remove it in Settings before loading it again.", "info"); return false; }
+    ctx.setPrefs({ vesselId: sample.vessels[0].id, sampleLoaded: true });
+    ctx.notify("Sample data loaded. Remove it at any time in Settings.", "success");
+    return true;
+  } catch (e) { ctx.fail(e); return false; }
+}
+export async function removeSample(ctx) {
+  try {
+    const plan = sampleRemovalPlan(await ctx.store.exportAll(), DEFS);
+    const lines = [`${plan.removed} sample ${plan.removed === 1 ? "record" : "records"} will be removed.`, "Nothing you added or changed is deleted."];
+    if (plan.kept) lines.push(`${plan.kept} sample ${plan.kept === 1 ? "record stays" : "records stay"}, because you changed ${plan.kept === 1 ? "it" : "them"} or your own records belong to ${plan.kept === 1 ? "it" : "them"}. From now on ${plan.kept === 1 ? "it counts" : "they count"} as your own, and you can delete ${plan.kept === 1 ? "it" : "them"} yourself.`);
+    const { confirmed } = await confirmDialog({ title: "Remove sample data?", message: lines.join(" "), confirmLabel: "Remove sample data", cancelLabel: "Cancel", danger: true });
+    if (!confirmed) return false;
+    // Onay sirasinda veri degismis olabilir: taze veriyle yeniden planla, tek kilit altinda uygula.
+    let fresh = plan;
+    await ctx.store.transform((all) => { fresh = sampleRemovalPlan(all, DEFS); return fresh.next; });
+    const now = fresh.idMap[ctx.prefs.vesselId] ?? ctx.prefs.vesselId;
+    const active = fresh.next.vessels?.some((v) => v.id === now) ? now : "";
+    ctx.setPrefs({ vesselId: active, sampleLoaded: false });
+    ctx.notify(fresh.kept ? `Sample data removed. ${fresh.kept} sample ${fresh.kept === 1 ? "record was" : "records were"} kept.` : "Sample data removed.", "success");
+    return true;
+  } catch (e) { ctx.fail(e); return false; }
+}
+
+// ---------------------------------------------------------------- Bitis tarihleri
+
+export async function dueScreen(container, ctx) {
+  let area = "";
+  const draw = async () => {
+    const { data, env } = await loadAll(ctx);
+    const all = dueItems(data, env, { vesselId: ctx.prefs.vesselId, isOn: ctx.isOn });
+    const areas = [...new Set(all.map((i) => i.area))];
+    if (area && !areas.includes(area)) area = "";
+    const items = area ? all.filter((i) => i.area === area) : all;
+    const block = (state, title) => {
+      const list = items.filter((i) => i.state === state);
+      if (!list.length) return null;
+      return h("section", { class: "card" }, h("div", { class: "card-head" }, h("h2", { text: `${title} (${list.length})` })),
+        h("ul", { class: "att" }, list.map((i) => h("li", { class: i.state }, h("a", { href: i.route }, h("i"), h("div", {}, h("b", { translate: "no", text: i.name }), h("span", { translate: "no", text: [i.detail, i.vessel && !ctx.prefs.vesselId ? DEF.vessels.name(env.refs.vessels.get(i.vessel) ?? {}) : ""].filter(Boolean).join(", ") })), h("em", { text: dueLabel(i) || STATE_TEXT[i.state] }))))));
+    };
+    const id = nextId("a");
+    const sel = h("select", { id, on: { change: () => { area = sel.value; draw(); } } }, h("option", { value: "", text: "Everything" }), areas.map((a) => h("option", { value: a, text: a })));
+    sel.value = area;
+    container.replaceChildren(h("section", { class: "screen" },
+      h("div", { class: "screen-head" }, h("div", {}, h("h1", { text: "Due dates" }), h("p", { class: "sub", text: "Documents, safety equipment, crew certificates, jobs and maintenance on one screen, most urgent first." })),
+        h("div", { class: "head-actions" }, h("button", { type: "button", class: "btn", on: { click: () => ctx.go("#/reports/due-dates") } }, icon("print", { size: 18 }), " Print"))),
+      all.length ? h("div", { class: "viewer-tools" }, h("div", { class: "field" }, h("label", { for: id, text: "Show" }), sel)) : null,
+      all.length ? [block("overdue", "Overdue"), block("soon", "Due soon"), block("ok", "Up to date")] : h("div", { class: "empty" }, h("h3", { text: "Nothing with a date yet" }), h("p", { text: "Add expiry dates to documents and safety equipment, certificates to crew, and intervals to maintenance tasks. They will line up here." }))));
+  };
+  ctx.onExternalChange(draw);
+  await draw();
+}
+
+// ---------------------------------------------------------------- Kontrol listeleri
+
+const lines = (s) => String(s ?? "").split("\n").map((x) => x.trim()).filter(Boolean);
+
+export async function checklistsScreen(container, ctx) {
+  const draw = async () => {
+    const { data, env } = await loadAll(ctx);
+    const lists = [...data.checklists].sort((a, b) => String(a.name).localeCompare(String(b.name)));
+    const runs = data.runs.filter((r) => !ctx.prefs.vesselId || r.vesselId === ctx.prefs.vesselId).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 50);
+    const add = async () => { if (await openForm(ctx, DEF.checklists, null)) draw(); };
+    container.replaceChildren(h("section", { class: "screen" },
+      h("div", { class: "screen-head" }, h("div", {}, h("h1", { text: "Checklists" }), h("p", { class: "sub", text: "Write a checklist once, run it before every departure, and keep a dated record of each run." })),
+        h("div", { class: "head-actions" }, h("button", { type: "button", class: "btn btn-primary", on: { click: add } }, icon("plus", { size: 18 }), " Add checklist"))),
+      lists.length ? h("div", { class: "tiles" }, lists.map((c) => h("div", { class: "tile" },
+        h("h3", { translate: "no", text: c.name }),
+        h("p", { text: `${c.kind ? `${c.kind}. ` : ""}${lines(c.items).length} ${lines(c.items).length === 1 ? "step" : "steps"}.` }),
+        h("div", { class: "row" },
+          h("button", { type: "button", class: "btn btn-primary btn-small", text: "Start", "aria-label": `Start ${c.name}`, on: { click: () => ctx.go(`#/checklists/start/${c.id}`) } }),
+          h("button", { type: "button", class: "btn btn-small", text: "Edit", "aria-label": `Edit ${c.name}`, on: { click: async () => { if (await openForm(ctx, DEF.checklists, c)) draw(); } } }),
+          h("button", { type: "button", class: "btn btn-small", text: "Print blank", on: { click: () => ctx.go(`#/reports/checklist-blank/${c.id}`) } }),
+          h("button", { type: "button", class: "btn btn-small btn-quiet-danger", text: "Delete", "aria-label": `Delete ${c.name}`, on: { click: async () => { if (await removeRecord(ctx, DEF.checklists, c)) draw(); } } })))))
+        : h("div", { class: "empty" }, h("h3", { text: "No checklists yet" }), h("p", { text: "Add your own, one step per line. Sample data includes departure, anchoring, charter turnaround and winterising lists you can copy from." }), h("div", { class: "row center" }, h("button", { type: "button", class: "btn btn-primary", text: "Add checklist", on: { click: add } }))),
+      h("h2", { class: "group-title", text: "Completed" }),
+      runs.length ? h("div", { class: "table-wrap" }, h("table", { class: "data-table" }, h("caption", { text: "Completed checklists" }),
+        h("thead", {}, h("tr", {}, ["Checklist", "Date", "Done by", "Steps done"].map((t) => h("th", { scope: "col", text: t })), h("th", { scope: "col", class: "actions-col" }, h("span", { class: "sr-only", text: "Actions" })))),
+        h("tbody", {}, runs.map((r) => { const total = lines(r.items).length; const done = String(r.done ?? "").split(",").filter(Boolean).length; return h("tr", {},
+          h("td", { "data-label": "Checklist" }, h("button", { type: "button", class: "row-open", translate: "no", text: r.name, on: { click: () => ctx.go(`#/checklists/run/${r.id}`) } })),
+          h("td", { "data-label": "Date", translate: "no", text: env.i18n.formatDate(r.date) }),
+          h("td", { class: r.by ? "" : "cell-empty", "data-label": "Done by", translate: "no", text: r.by ?? "" }),
+          h("td", { "data-label": "Steps done" }, chip(done >= total ? "ok" : "soon", `${done} of ${total}`)),
+          h("td", { class: "actions-col" }, h("div", { class: "row-actions" },
+            h("button", { type: "button", class: "btn btn-small", text: "Print", on: { click: () => ctx.go(`#/reports/checklist-done/${r.id}`) } }),
+            h("button", { type: "button", class: "btn btn-small btn-quiet-danger", text: "Delete", "aria-label": `Delete ${r.name}`, on: { click: async () => { if (await removeRecord(ctx, DEF.runs, r)) draw(); } } })))); }))))
+        : h("p", { class: "muted", text: "Runs you save show here, with who did them and when." })));
+  };
+  ctx.onExternalChange(draw);
+  await draw();
+}
+
+/** Bir kontrol listesini calistir (yeni) ya da kayitli calistirmayi ac. */
+let runDraft = { key: "", done: [], by: "", notes: "" };
+export async function checklistRun(container, ctx, { templateId = "", runId = "" }) {
+  const { data, env } = await loadAll(ctx);
+  const run = runId ? data.runs.find((r) => r.id === runId) : null;
+  const tpl = templateId ? data.checklists.find((c) => c.id === templateId) : null;
+  if (!run && !tpl) return checklistsScreen(container, ctx);
+  const items = lines(run ? run.items : tpl.items);
+  const done = new Set(run ? String(run.done ?? "").split(",").filter(Boolean).map(Number) : []);
+  // Yarim kalan doldurma korunur: ustten tekne degistirmek ya da ekranin yeniden cizilmesi isaretleri silmez.
+  const draftKey = run ? "" : templateId;
+  const draft = draftKey && runDraft.key === draftKey ? runDraft : null;
+  if (draft) for (const i of draft.done) if (i < items.length) done.add(i);
+  const keepDraft = () => { if (draftKey) setTimeout(() => { runDraft = { key: draftKey, done: [...done], by: by.value, notes: notes.value }; }, 0); };
+  container.addEventListener("change", keepDraft);
+  container.addEventListener("input", keepDraft);
+  const vessels = data.vessels;
+  const bar = h("i");
+  const count = h("p", { class: "muted", role: "status" });
+  const paint = () => { bar.style.width = `${items.length ? (done.size / items.length) * 100 : 0}%`; count.textContent = `${done.size} of ${items.length} done`; };
+  const byId = nextId("f");
+  const notesId = nextId("f");
+  const vesselId = nextId("f");
+  const by = h("input", { id: byId, type: "text", maxlength: 120, value: run?.by ?? draft?.by ?? "", autocomplete: "off" });
+  const notes = h("textarea", { id: notesId, rows: 3, maxlength: 2000 });
+  notes.value = run?.notes ?? draft?.notes ?? "";
+  const vsel = h("select", { id: vesselId }, vessels.map((v) => h("option", { value: v.id, text: DEF.vessels.name(v), translate: "no" })));
+  vsel.value = run?.vesselId ?? (ctx.prefs.vesselId || vessels[0]?.id || "");
+  // Cift tik tek kayit: ilk kayit bitmeden gelen ikinci cagri yok sayilir.
+  const save = singleFlight(async () => {
+    const fields = { date: run?.date ?? env.today, name: run?.name ?? tpl.name, by: by.value.trim(), items: items.join("\n"), done: [...done].sort((a, b) => a - b).join(","), notes: notes.value.trim(), vesselId: vsel.value || null };
+    try {
+      if (run) await ctx.store.update("runs", run.id, fields); else await ctx.store.add("runs", fields);
+      runDraft = { key: "", done: [], by: "", notes: "" };
+      ctx.notify("Checklist saved.", "success");
+      ctx.go("#/checklists");
+      await new Promise((r) => setTimeout(r, 1000)); // ekran degisene kadar ikinci tik kaydi yinelemesin
+    } catch (e) { ctx.fail(e); }
+  });
+  paint();
+  container.replaceChildren(h("section", { class: "screen" },
+    h("button", { type: "button", class: "back", on: { click: () => ctx.go("#/checklists") } }, icon("back", { size: 18 }), " Checklists"),
+    h("div", { class: "screen-head" }, h("div", {}, h("h1", { translate: "no", text: run?.name ?? tpl.name }), h("p", { class: "sub", translate: "no", text: env.i18n.formatDate(run?.date ?? env.today) }))),
+    h("div", { class: "card" }, count, h("div", { class: "progress" }, bar),
+      h("ul", { class: "steps" }, items.map((text, i) => { const id = nextId("s"); const box = h("input", { type: "checkbox", id, checked: done.has(i), on: { change: () => { if (box.checked) done.add(i); else done.delete(i); paint(); } } }); return h("li", {}, h("label", { for: id }, box, h("span", { translate: "no", text }))); }))),
+    h("div", { class: "card" }, h("div", { class: "set-grid" },
+      vessels.length ? h("div", { class: "field" }, h("label", { for: vesselId, text: "Vessel" }), vsel) : null,
+      h("div", { class: "field" }, h("label", { for: byId, text: "Done by" }), by),
+      h("div", { class: "field wide" }, h("label", { for: notesId, text: "Notes" }), notes)),
+      h("div", { class: "dialog-actions" }, h("button", { type: "button", class: "btn", text: "Cancel", on: { click: () => { runDraft = { key: "", done: [], by: "", notes: "" }; ctx.go("#/checklists"); } } }), h("button", { type: "button", class: "btn btn-primary", text: "Save checklist", on: { click: save } })))));
+}
+
+// ---------------------------------------------------------------- Ayarlar
+
+export async function settingsScreen(container, ctx) {
+  const draw = async () => {
+    const all = await ctx.store.exportAll();
+    const hasSample = Object.values(all).some((list) => list.some(isSample));
+    const total = Object.values(all).reduce((a, l) => a + l.length, 0);
+    const pick = (label, value, options, onChange, hint) => { const id = nextId("s"); const sel = h("select", { id, on: { change: () => onChange(sel.value) } }, options.map((o) => h("option", { value: o.value, text: o.label }))); sel.value = value; return h("div", { class: "field" }, h("label", { for: id, text: label }), sel, hint ? h("p", { class: "field-hint", text: hint }) : null); };
+    const setP = (patch) => { ctx.setPrefs(patch); draw(); };
+    const toggle = (m) => { const id = nextId("t"); const box = h("input", { type: "checkbox", id, checked: ctx.isOn(m.id), on: { change: () => { const off = new Set(ctx.prefs.off); if (box.checked) off.delete(m.id); else off.add(m.id); ctx.setPrefs({ off: [...off] }); } } }); return h("label", { class: "check", for: id }, box, h("span", { text: m.label })); };
+    container.replaceChildren(h("section", { class: "screen" },
+      h("div", { class: "screen-head" }, h("div", {}, h("h1", { text: "Settings" }))),
+      h("section", { class: "card" }, h("div", { class: "card-head" }, h("h2", { text: "Display and units" })), h("div", { class: "set-grid" },
+        pick("Theme", ctx.prefs.theme, THEMES.map((t) => ({ value: t, label: { day: "Day", dusk: "Dusk", night: "Night (red, for the helm after dark)" }[t] })), (v) => setP({ theme: v })),
+        pick("Date and number format", ctx.settings.locale, LOCALES.map((l) => ({ value: l.id, label: l.label })), (v) => ctx.updateSettings({ ...ctx.settings, locale: v })),
+        pick("Currency for new entries", ctx.settings.currency, CURRENCIES.map((c) => ({ value: c, label: c })), (v) => ctx.updateSettings({ ...ctx.settings, currency: v }), "Each entry keeps its own currency. Totals are shown per currency; no exchange rate is applied."),
+        pick("Distance", ctx.prefs.dist, [{ value: "nm", label: "Nautical miles" }, { value: "km", label: "Kilometres" }, { value: "mi", label: "Statute miles" }], (v) => setP({ dist: v })),
+        pick("Volume", ctx.prefs.vol, [{ value: "L", label: "Litres" }, { value: "gal", label: "US gallons" }], (v) => setP({ vol: v })),
+        pick("Paper size for printing", ctx.prefs.paper, [{ value: "a4", label: "A4" }, { value: "letter", label: "Letter" }], (v) => setP({ paper: v })))),
+      h("section", { class: "card" }, h("div", { class: "card-head" }, h("h2", { text: "Sections" })), h("p", { class: "muted", text: "Switch off what you do not use. A section that is off disappears from the menu, the Bridge and the reports. Its records are kept and come back when you switch it on again." }), h("div", { class: "toggles" }, MODULES.map(toggle))),
+      h("section", { class: "card" }, h("div", { class: "card-head" }, h("h2", { text: "Your data" })),
+        h("p", { class: "muted", text: `${total} ${total === 1 ? "record" : "records"} on this device. ${ctx.i18n.t("settings.privacy")} Back up often: a backup file is the only copy outside this browser.` }),
+        h("div", { class: "row" },
+          h("button", { type: "button", class: "btn btn-primary", text: "Back up data", on: { click: () => backupNow(ctx) } }),
+          h("button", { type: "button", class: "btn", text: "Restore from backup", on: { click: async () => { await restoreNow(ctx); } } }),
+          hasSample ? h("button", { type: "button", class: "btn", text: "Remove sample data", on: { click: async () => { if (await removeSample(ctx)) ctx.refresh(); } } }) : h("button", { type: "button", class: "btn", text: "Load sample data", on: { click: async () => { if (await loadSample(ctx)) ctx.refresh(); } } }),
+          h("button", { type: "button", class: "btn btn-quiet-danger", text: "Delete all data", on: { click: async () => { await deleteAllNow(ctx); if (!Object.values(await ctx.store.exportAll()).some((l) => l.length)) { ctx.setPrefs({ vesselId: "", sampleLoaded: false }); ctx.refresh(); } } } }))),
+      h("section", { class: "card" }, h("div", { class: "card-head" }, h("h2", { text: "About" })),
+        h("p", { translate: "no", text: `${ctx.config.appName} ${ctx.config.version}` }),
+        h("p", { class: "muted", text: "Copyright (c) UNVERCO. All rights reserved. English only; it works with your browser's Translate feature." }),
+        h("div", { class: "row" }, h("button", { type: "button", class: "btn", text: "Check for updates", on: { click: () => ctx.checkUpdate() } }), h("a", { class: "btn", href: "#/help", text: "Help" })))));
+  };
+  await draw();
+}
+
+// ---------------------------------------------------------------- Yardim
+
+const HELP = [
+  ["What Yacht Office is", ["A record-keeping and management app for a yacht, a boat or a small charter fleet. It keeps the ship's log, maintenance, documents, safety equipment, spares, crew, charters, APA accounts and running costs in one place.", "It runs in your web browser, on a computer, a tablet or a phone, and it works without an internet connection."]],
+  ["What it is not", ["It is not a navigation aid. It has no charts, GPS tracking, AIS, weather or tides. Positions in the log are the ones you type in.", "It has no cloud sync and no accounts. Data entered on one device stays on that device until you move it with a backup file.", "It does not take online bookings or payments.", "It does not write charter agreements and does not give legal, tax or safety advice. It does not replace an official log book or any record your flag state requires."]],
+  ["Where your data is", ["Everything is saved in this browser, on this device. Your records are not sent to UNVERCO or to anyone else.", "Safari may also delete a website's data if you do not open it for a while. Adding the app to the Home Screen or Dock, and backing up often, protects your records.", "Clearing the browser's site data, or removing the app from a phone's home screen, deletes the data. Use Settings, Back up data, and keep the file somewhere safe.", "To use another device, back up on the first one and restore on the second. Restoring replaces what is there.", "The app has no password, and backup files are not encrypted. Anyone who can use this device or open a backup file can read your records, including passport numbers and guest allergies."]],
+  ["Vessels", ["Add each vessel under Fleet and vessels. Pick the active vessel at the top of the screen; lists and the Bridge then show that vessel. Choose All vessels to see everything."]],
+  ["Engine hours and maintenance", ["Under Maintenance, add an hours meter for each engine and generator, with today's reading.", "When you log a passage, enter the engine hours run and pick the meter. Those hours are added to the last reading, so you do not keep hours in two places. If you edit or delete the passage, the total follows.", "A passage adds its hours to one meter. With twin engines, update the other meter with New reading.", "Each maintenance task can be due by engine hours, by days, or both. It is due when the first of the two is reached. Mark done creates a service record and restarts the interval."]],
+  ["The readiness figure on the Bridge", ["It counts everything with a date or an interval: maintenance tasks and open jobs, safety equipment, documents, crew certificates, warranties and berth contracts that end soon, and the three tank levels. Each overdue item counts in full and each item due soon counts for about a third. 100% means nothing is due soon or overdue. It is a summary of your own records, not a judgement that the vessel is safe to sail."]],
+  ["Charters and the APA account", ["APA (Advance Provisioning Allowance) is the money the charterer pays in advance for running costs such as fuel, food and berthing.", "A booking can be an enquiry, an option, a confirmed or a completed charter. Two bookings that hold the same dates on the same vessel are flagged. The day one charter ends and the next begins is allowed.", "Open a booking to record payments, APA spending with receipt numbers, guest preference sheets and the check-in and check-out records.", "The APA statement shows the advance received, every expense and the balance to refund or collect.", "Fuel stops can be marked as paid by the owner, the APA or the charterer, so it is clear who paid for what."]],
+  ["Printing and PDF", ["Every list has a Print button, and Reports and printing has a full set of stand-alone reports. Each opens as a preview; press Print or save as PDF.", "On a computer and on Android, the browser's print window opens. Choose Save as PDF there to keep a file.", "On an iPhone or iPad, when the app was added to the Home Screen, the report is made into a PDF and the share sheet opens: choose Print or Save to Files.", "Set A4 or Letter in Settings."]],
+  ["Spreadsheets", ["Every list exports to a CSV file that opens in Excel, Numbers and Google Sheets.", "To bring a list in, use Import CSV. The first row must hold column names that match the field names you see in the form, for example Item, Part number, Quantity on board."]],
+  ["Using another language", ["The app is in English. To read it in another language, use your browser's Translate feature (in Chrome and Edge: right-click the page, Translate; in Safari: the page menu in the address bar). Your own entries, names, numbers and amounts are left as you typed them.", "Your browser's Translate feature is provided by the browser maker and may send page text to its service.", "On an iPhone or iPad, the Home Screen app has no Translate option. Safari can translate the page, but it keeps its own separate data: back up in the Home Screen app and restore in Safari to see your records there.", "Printed reports and PDFs made on an iPhone are in English."]],
+  ["Install on a phone or computer", ["iPhone and iPad: open the app's address in Safari, tap Share, then Add to Home Screen. Do this before you enter your records: the Home Screen app and Safari do not share data.", "Android: open it in Chrome, tap the menu, then Add to Home screen or Install app.", "Computer: in Chrome or Edge, use the install icon in the address bar.", "After the first visit it opens without a connection."]],
+  ["Updates", ["Use the update button at the top right of any screen. Updating never deletes your data."]],
+];
+export async function helpScreen(container) {
+  container.replaceChildren(h("section", { class: "screen prose" }, h("div", { class: "screen-head" }, h("div", {}, h("h1", { text: "Help" }), h("p", { class: "sub", text: "How Yacht Office works, what you get and what it does not do." }))),
+    HELP.map(([title, paras]) => [h("h2", { text: title }), paras.length > 1 ? h("ul", {}, paras.map((p) => h("li", { text: p }))) : h("p", { text: paras[0] })])));
+}
+export const HELP_TEXT = HELP;
+
+// ---------------------------------------------------------------- Gezinme ogeleri (yan menu + telefon menusu ayni kaynaktan)
+
+export function navItems(ctx) {
+  const out = [{ group: "", items: [{ route: "#/bridge", label: "Bridge", icon: "helm" }, { route: "#/due", label: "Due dates", icon: "bell" }] }];
+  for (const g of GROUPS) {
+    const items = DEFS.filter((d) => d.group === g.id && !d.hidden && !d.parent && ctx.isOn(d.mod)).map((d) => ({ route: `#/l/${d.id}`, label: d.nav, icon: d.icon }));
+    if (g.id === "voyages" && ctx.isOn("checklists")) items.splice(1, 0, { route: "#/checklists", label: "Checklists", icon: "check" });
+    if (g.id === "office") items.push({ route: "#/reports", label: "Reports and printing", icon: "chart" }, { route: "#/settings", label: "Settings", icon: "gear" }, { route: "#/help", label: "Help", icon: "help" });
+    if (items.length) out.push({ group: g.label, items });
+  }
+  return out;
+}
+
+export async function moreScreen(container, ctx) {
+  const id = nextId("th");
+  const sel = h("select", { id, on: { change: () => ctx.setPrefs({ theme: sel.value }) } }, THEMES.map((t) => h("option", { value: t, text: { day: "Day", dusk: "Dusk", night: "Night" }[t] })));
+  sel.value = ctx.prefs.theme;
+  container.replaceChildren(h("section", { class: "screen" }, h("div", { class: "screen-head" }, h("div", {}, h("h1", { text: "Menu" }))),
+    h("div", { class: "card" }, h("div", { class: "field" }, h("label", { for: id, text: "Theme" }), sel)),
+    navItems(ctx).map((g) => h("nav", { class: "card nav", "aria-label": g.group || "Main" }, g.group ? h("h2", { text: g.group }) : null, g.items.map((it) => h("a", { href: it.route }, icon(it.icon), it.label))))));
+}

@@ -1,0 +1,16 @@
+{
+  "name": "UNVERCO Yacht Office",
+  "short_name": "Yacht Office",
+  "description": "Ship's log, maintenance, documents, crew and charter records for a yacht or a small fleet. Works offline. Your records stay on your device.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#061523",
+  "theme_color": "#061523",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
