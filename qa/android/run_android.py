@@ -262,7 +262,8 @@ def main():
                 return c, AndroidDrv(c, screencap)
 
             def cokme(x):
-                return "socket is already closed" in str(x) or "WebSocketConnectionClosed" in type(x).__name__
+                # 30 Ara 2026: Chrome donunca CDP yaniti gelmiyor ve queue.Empty firliyor; bu da cokme sayilir (yeniden baslat, yeniden sina).
+                return "socket is already closed" in str(x) or "WebSocketConnectionClosed" in type(x).__name__ or type(x).__name__ == "Empty"
 
             for app in apps:
                 n0 = len(res.rows)
