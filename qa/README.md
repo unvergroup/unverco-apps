@@ -170,9 +170,10 @@ Ayrıca depoda `qa/` klasörü GitHub Pages ile birlikte yayınlanır (zararsız
 
 ## 12 Aralık 2026 eki: yazdırma içeriği, kurulum, görsel kıyas
 
-- **Yazdırma kapsamı:** 18 uygulamanın 12'sinde yazdırma testi var (önce 5). Eklenenler: Pet Business Tracker, Claimtag, Income and Expense Tracker,
-  Bakery Pricing, ResellFlow, Challenge Studio, Lab Results Tracker. **Henüz yok:** AutoLog, PayLog, Workbench, Quote and Invoice, Homeschool Planner
-  (yazdır düğmesi yolculuk ekranlarında değil; kayıt açmak gerekiyor) ve Wedding Guest List (yazdırma ekranı önce masa düzeni istiyor).
+- **Yazdırma kapsamı (30 Ara 2026):** 25 uygulamanın 17'sinde yazdırma testi var. 12 Ara'da eklenenler: Pet Business Tracker, Claimtag,
+  Income and Expense Tracker, Bakery Pricing, ResellFlow, Challenge Studio, Lab Results Tracker. 30 Ara'da eklenenler: Life Organizer, Linked Notes,
+  Church Office, Yacht Office. **Henüz yok (8):** AutoLog, PayLog, Workbench, Quote and Invoice, Homeschool Planner, Rental Office,
+  Vacation Rental Office (yazdır düğmesi kayıt ya da rapor ayrıntısında; önce veri girmek gerekiyor) ve Wedding Guest List (önce masa düzeni istiyor).
 - **Görsel kıyas temel görüntü saklamaz** (kural 22): önceki sürüm her koşuda git geçmişinden çıkarılır. Bilerek yapılan tasarım değişikliği de UYARI verir;
   fark görseline bakılır. Sıkı CSP'li tek dosyalık uygulamalarda (AutoLog vb.) animasyon dondurma stili engellenir; kararsız ekran ikinci çekimle ayıklanır.
 - **Kendi testleri:** `python qa/selftest.py chromium` (4 bozuk/sağlam yazdırma örneği), `python qa/kurulum-kontrol.py --test` (10 mutasyon),
