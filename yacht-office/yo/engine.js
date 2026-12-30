@@ -384,7 +384,10 @@ export function importCsvRecords(def, text, { env, data, vesselId = "", parent =
   const headUnit = grid[0].map((t) => UNIT_IN_HEADER[(/\(\s*([a-z]+)\s*\)\s*$/i.exec(String(t).trim())?.[1] ?? "").toLowerCase()] ?? null);
   const known = new Set(def.fields.flatMap((x) => [norm(x.label), norm(x.k)]));
   const unknown = grid[0].filter((_, i) => !known.has(head[i]) && !["vessel", "currency"].includes(head[i]));
-  const vesselByName = new Map((data.vessels ?? []).map((v) => [norm(DEF.vessels.name(v)), v.id]));
+  // Ayni ada (ya da yalniz noktalama farkiyla ayni ada) sahip iki tekne varsa satir TAHMINLE baglanmaz, atlanir.
+  const vesselByName = new Map();
+  for (const v of data.vessels ?? []) { const key = norm(DEF.vessels.name(v)); vesselByName.set(key, vesselByName.has(key) ? "" : v.id); }
+  const vesselTwice = (name) => vesselByName.get(norm(name)) === "";
   // Disa aktarmada formul korumasi icin eklenen bastaki tek tirnak geri alinir ("'+34 600" -> "+34 600").
   const clean = (v) => String(v ?? "").replace(/^'(?=[=+\-@\t\r])/, "");
   const records = [];
@@ -396,7 +399,7 @@ export function importCsvRecords(def, text, { env, data, vesselId = "", parent =
     else if (def.vessel) {
       const i = head.indexOf("vessel");
       const named = i >= 0 ? clean(row[i]).trim() : "";
-      if (named) { rec.vesselId = vesselByName.get(norm(named)) ?? ""; if (!rec.vesselId) bad ||= `Vessel: "${named}" is not one of your vessels.`; }
+      if (named) { rec.vesselId = vesselByName.get(norm(named)) ?? ""; if (!rec.vesselId) bad ||= vesselTwice(named) ? `Vessel: "${named}" matches more than one of your vessels. Rename one of them first.` : `Vessel: "${named}" is not one of your vessels.`; }
       else { rec.vesselId = vesselId; if (!rec.vesselId) bad ||= "Vessel: choose the active vessel first, or add a Vessel column."; }
     }
     def.fields.forEach((x) => {

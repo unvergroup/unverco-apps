@@ -168,7 +168,18 @@ export function csvValue(field, rec, env = {}) {
   const v = rec?.[field.k];
   if (v === undefined || v === null) return "";
   if (field.type === "money") return formatMinorPlain(v);
-  if (field.type === "num" && field.unit) return round(field.unit === "dist" ? fromNm(v, env.units?.dist) : fromL(v, env.units?.vol), 2);
+  if (field.type === "num" && field.unit) {
+    // CSV gidis-donusu: yazilan deger yeniden iceri alininca AYNI saklanan degeri vermeli (yoksa ikinci ice aktarim kayit cogaltir
+    // ve 2 ondaliktan ince giris kaybolur). Bunu saglayan en kisa ondalik yazilir: 12.345 km -> "12.345", 10 km -> "10".
+    const dist = field.unit === "dist";
+    const shown = dist ? fromNm(v, env.units?.dist) : fromL(v, env.units?.vol);
+    if (typeof shown !== "number" || !Number.isFinite(shown)) return "";
+    for (let d = 2; d <= 8; d += 1) {
+      const c = round(shown, d);
+      if (round(dist ? toNm(c, env.units?.dist) : toL(c, env.units?.vol), 6) === v) return c;
+    }
+    return round(shown, 8);
+  }
   if (field.type === "bool") return v ? "Yes" : "No";
   if (field.type === "ref") return show(field, rec, env);
   return v;
