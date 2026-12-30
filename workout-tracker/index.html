@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline Workout Tracker</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.4 system-ui,sans-serif;background:#f4f5f8;color:#1b2030;overflow-wrap:anywhere}
+header{background:#2d5a27;color:#fff;padding:18px 16px}header div,main{max-width:960px;margin:0 auto}h1{margin:0;font-size:24px}header p{margin:4px 0 0;opacity:.85}
+main{padding:14px 12px 40px;display:grid;gap:14px}.kutular{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kutu,form,.liste{background:#fff;border-radius:12px;box-shadow:0 1px 3px #0002;padding:14px}.kutu span{display:block;color:#5b6275;font-size:13px}.kutu b{font-size:22px;color:#2d5a27}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}label{display:grid;gap:3px;font-size:13px;color:#4a5164;min-width:0}
+input,select,button{font:inherit;min-height:42px;border:1px solid #c6cad6;border-radius:8px;padding:6px 10px;background:#fff;color:inherit;width:100%;min-width:0}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;max-width:100%;text-align:left}input[type=date]::-webkit-date-and-time-value{text-align:left}
+button{cursor:pointer;width:auto}button[type=submit]{background:#2d5a27;color:#fff;border:0;align-self:end}
+h2{margin:0;font-size:15px}.arac{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.arac label{flex:1 1 140px}.arac button{align-self:end}
+ul{list-style:none;margin:0;padding:0}li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-top:1px solid #e6e8ef}
+.satir{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px}.dug{display:flex;gap:8px}.satir em{white-space:nowrap}.satir span:first-child{flex:0 0 96px}.satir i{height:10px;border-radius:6px;background:#2d5a27}.satir em{font-style:normal;margin-left:auto}
+li div{flex:1 1 180px;min-width:0}li small{display:block;color:#5b6275}li strong{margin-left:auto}.yakin{color:#a34800;font-weight:600}
+@media print{body{background:#fff}header,.gunler button[aria-pressed=true],.satir i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+form,.arac,#durum,.dug{display:none!important}.kutu,.liste{box-shadow:none}li,.kutu,.satir{break-inside:avoid}
+body.yaz-liste main>*:not(#kayitlar){display:none}body.yaz-ozet #kayitlar{display:none}}
+</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#2d5a27"><meta name="mobile-web-app-capable" content="yes"></head><body>
+<header><div><h1>Offline Workout Tracker</h1><p>Log what you did and keep your streak, offline</p></div></header>
+<main>
+<section class="kutular">
+<div class="kutu"><span>Last 7 days</span><b id="ay">0</b></div>
+<div class="kutu"><span>Last 30 days</span><b id="yil">0</b></div>
+<div class="kutu"><span>Day streak</span><b id="yakin">0</b></div>
+</section>
+<section class="liste" aria-label="By category"><h2>Last 30 days by category</h2><div id="dagilim"></div></section>
+<form id="add-form">
+<label>Name<input id="f-name" name="name" type="text" maxlength="60" required></label>
+<label>Sets<input id="f-amount" name="amount" type="number" min="0" max="1000000" step="0.01" required></label>
+<input type="hidden" name="cycle" value="once">
+<label>Date<input id="f-date" name="date" type="date" required></label>
+<label>Category<select id="f-cat" name="category"><option value="Chest">Chest</option><option value="Back">Back</option><option value="Legs">Legs</option><option value="Shoulders">Shoulders</option><option value="Arms">Arms</option><option value="Core">Core</option></select></label>
+<label>Note<input id="f-note" name="note" type="text" maxlength="120"></label>
+<button type="submit" id="kaydet">Add</button>
+<button type="button" id="vazgec" hidden>Cancel edit</button>
+</form>
+<section class="liste" id="kayitlar">
+<div class="arac">
+<label>Search<input id="q" type="search"></label>
+<label>Category filter<select id="cat"><option value="">All categories</option><option value="Chest">Chest</option><option value="Back">Back</option><option value="Legs">Legs</option><option value="Shoulders">Shoulders</option><option value="Arms">Arms</option><option value="Core">Core</option></select></label>
+
+<button type="button" id="disa">Export</button>
+<button type="button" id="ice">Import</button>
+<input id="dosya" type="file" accept=".json,application/json" hidden aria-label="Backup file">
+<button type="button" id="csv">Excel / Sheets</button>
+<button type="button" id="yazliste">Print list</button>
+<button type="button" id="yazozet">Print summary</button>
+</div>
+<p id="durum" role="status"></p>
+<ul id="list"></ul>
+</section>
+</main>
+<script>
+(function(){
+var T={"anahtar":"unverco-offline-workout-tracker","kategoriler":["Chest","Back","Legs","Shoulders","Arms","Core"],"ornekler":[{"ad":"Push day session","tutar":18,"donem":"once","gunSonra":0,"kategori":"Chest","not":"Bench press felt strong"},{"ad":"Pull day routine","tutar":16,"donem":"once","gunSonra":1,"kategori":"Back","not":"Added weighted pull-ups"},{"ad":"Leg day heavy","tutar":20,"donem":"once","gunSonra":3,"kategori":"Legs","not":"Squats 3x5 at 135kg"},{"ad":"Shoulder focus","tutar":14,"donem":"once","gunSonra":5,"kategori":"Shoulders","not":"Overhead press progress"},{"ad":"Arm finisher","tutar":12,"donem":"once","gunSonra":8,"kategori":"Arms","not":"Superset curls and extensions"},{"ad":"Core circuit","tutar":10,"donem":"once","gunSonra":12,"kategori":"Core","not":"Planks held 60s each"}],"kayit":"entry","tur":"gunluk","birim":"sets","tekil":"set"};
+var G=T.tur==='gunluk';
+var $=function(i){return document.getElementById(i)},form=$('add-form'),duzenlenen=null,veri={cur:'$',items:[]},sonGorunen=[];
+var iki=function(n){return String(n).padStart(2,'0')};
+var yaz=function(d){return d.getFullYear()+'-'+iki(d.getMonth()+1)+'-'+iki(d.getDate())};
+var oku=function(s){var p=String(s).split('-').map(Number);return new Date(p[0],p[1]-1,p[2])};
+var bugun=function(){var d=new Date();d.setHours(0,0,0,0);return d};
+var gecerliTarih=function(s){return /^\d{4}-\d{2}-\d{2}$/.test(s)&&yaz(oku(s))===s&&s>='2000'&&s<'2101'};
+function temiz(x){
+  if(!x||typeof x!=='object')return null;
+  var ad=String(x.name==null?'':x.name).trim(),tutar=x.amount===null||x.amount===''?NaN:Math.round(Number(x.amount)*100)/100;
+  if(!ad||!isFinite(tutar)||tutar<0||tutar>1000000||!gecerliTarih(String(x.date)))return null;
+  return{id:String(x.id||Date.now().toString(36)+Math.random().toString(36).slice(2)),name:ad.slice(0,60),amount:tutar,
+    cycle:G?'once':['once','weekly','monthly','yearly'].indexOf(x.cycle)>=0?x.cycle:'monthly',date:String(x.date),
+    category:T.kategoriler.indexOf(x.category)>=0?x.category:T.kategoriler[0],note:String(x.note==null?'':x.note).slice(0,120),day:Number(x.day)>=1&&Number(x.day)<=31?Number(x.day):oku(x.date).getDate()};
+}
+function adim(d,x){
+  if(x.cycle==='weekly')return new Date(d.getFullYear(),d.getMonth(),d.getDate()+7);
+  var ay=d.getMonth()+(x.cycle==='monthly'?1:12),y=d.getFullYear();return new Date(y,ay,Math.min(x.day,new Date(y,ay+1,0).getDate()));
+}
+function ilerlet(x){
+  if(x.cycle==='once')return;
+  var d=oku(x.date),n=0,b=bugun();
+  while(d<b&&n++<3000)d=adim(d,x);
+  x.date=yaz(d);
+}
+var SIMGE=['$','€','£','₺','¥'];
+function tekil(l){var g={};l.forEach(function(x){while(g[x.id])x.id+='-2';g[x.id]=1});return l}
+function yukle(){
+  var ham=localStorage.getItem(T.anahtar);
+  if(ham===null){
+    veri.items=T.ornekler.map(function(o,i){var d=bugun();d.setDate(d.getDate()+(G?-o.gunSonra:o.gunSonra));
+      return temiz({id:'ornek'+i,name:o.ad,amount:o.tutar,cycle:o.donem,date:yaz(d),category:o.kategori,note:o.not})}).filter(Boolean);
+  }else{
+    try{var v=JSON.parse(ham)||{},hepsi=v.items||[];veri.cur=SIMGE.indexOf(v.cur)>=0?v.cur:'$';veri.items=tekil(hepsi.map(temiz).filter(Boolean));if(veri.items.length<hepsi.length)uyar(ham)}catch(e){veri.items=[];uyar(ham)}
+  }
+  veri.items.forEach(ilerlet);
+  kaydet();
+}
+function kaydet(){try{localStorage.setItem(T.anahtar,JSON.stringify(veri))}catch(e){$('durum').textContent='Not saved: browser storage is full or blocked. Use Export to keep a copy.'}}
+function indir(metin,ek){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([metin],{type:'application/json'}));a.download=T.anahtar+ek;a.click()}
+function uyar(ham){
+  try{localStorage.setItem(T.anahtar+'-corrupt',ham)}catch(e){}
+  var b=el('button','Download the old copy');b.type='button';b.onclick=function(){indir(ham,'-recovered.json')};
+  $('durum').textContent='Some saved data could not be read. A copy was kept. ';$('durum').appendChild(b);
+}
+var para=function(n){return G?n.toLocaleString('en-US',{maximumFractionDigits:2})+' '+(n===1?T.tekil:T.birim):veri.cur+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
+var gunOnce=function(x){return Math.round((bugun()-oku(x.date))/86400000)};
+var toplam=function(n){return veri.items.filter(function(x){var g=gunOnce(x);return g>=0&&g<n}).reduce(function(t,x){return t+x.amount},0)};
+var aylik=function(x){if(G){var g=gunOnce(x);return g>=0&&g<30?x.amount:0}return x.cycle==='weekly'?x.amount*52/12:x.cycle==='monthly'?x.amount:x.cycle==='yearly'?x.amount/12:0};
+function el(ad,metin,sinif){var e=document.createElement(ad);if(metin!=null)e.textContent=metin;if(sinif)e.className=sinif;return e}
+function ciz(){
+  var ay=veri.items.reduce(function(t,x){return t+aylik(x)},0),b=bugun(),son=new Date(b);son.setDate(son.getDate()+30);
+  var yakin=[];veri.items.forEach(function(x){var d=oku(x.date),n=0;while(d<=son&&n++<10){if(d>=b)yakin.push(x);if(x.cycle==='once')break;d=adim(d,x)}});
+  if(G){
+    var gunler={};veri.items.forEach(function(x){gunler[x.date]=1});
+    var g=new Date(b),seri=0;if(!gunler[yaz(g)])g.setDate(g.getDate()-1);
+    while(gunler[yaz(g)]){seri++;g.setDate(g.getDate()-1)}
+    $('ay').textContent=para(toplam(7));$('yil').textContent=para(toplam(30));$('yakin').textContent=seri+(seri===1?' day':' days');
+  }else{
+    $('ay').textContent=para(ay);$('yil').textContent=para(ay*12);
+    $('yakin').textContent=yakin.length+' · '+para(yakin.reduce(function(t,x){return t+x.amount},0));
+    $('cur').value=veri.cur;
+  }
+  var pay=T.kategoriler.map(function(k){return{k:k,t:veri.items.filter(function(x){return x.category===k}).reduce(function(t,x){return t+aylik(x)},0)}}).filter(function(x){return x.t>0}).sort(function(a,c){return c.t-a.t});
+  $('dagilim').replaceChildren.apply($('dagilim'),pay.map(function(x){var d=el('div',null,'satir'),c=el('i');c.style.width=Math.max(2,Math.round(x.t/pay[0].t*50))+'%';
+    d.appendChild(el('span',x.k));d.appendChild(c);d.appendChild(el('em',para(x.t)+' · '+Math.round(x.t/ay*100)+'%'));return d}));
+  if(!pay.length)$('dagilim').textContent='Nothing to show yet.';
+  var q=$('q').value.trim().toLowerCase(),k=$('cat').value;
+  var gorunen=veri.items.filter(function(x){return(!k||x.category===k)&&(x.name+' '+x.note).toLowerCase().indexOf(q)>=0})
+    .sort(function(a,c){return G?c.date.localeCompare(a.date):a.date.localeCompare(c.date)});
+  sonGorunen=gorunen;
+  $('list').replaceChildren.apply($('list'),gorunen.map(function(x){
+    var li=el('li'),d=el('div'),gun=Math.round((oku(x.date)-b)/86400000);
+    d.appendChild(el('b',x.name));
+    d.appendChild(el('small',x.category+(G?'':' · '+({once:'one time',weekly:'weekly',monthly:'monthly',yearly:'yearly'})[x.cycle])+(x.note?' · '+x.note:'')));
+    d.appendChild(G?el('small',gun===0?'Today':x.date):el('small',gun<0?'Past: '+x.date:gun===0?'Due today':'Due '+x.date+' (in '+gun+' days)',gun<=7?'yakin':''));
+    var duz=el('button','Edit','edit'),sil=el('button','Delete','del');duz.type=sil.type='button';
+    duz.setAttribute('aria-label','Edit '+x.name);sil.setAttribute('aria-label','Delete '+x.name);
+    duz.onclick=function(){duzenlenen=x.id;['name','amount','cycle','date','category','note'].forEach(function(a){form.elements[a].value=x[a]});
+      $('kaydet').textContent='Save changes';$('vazgec').hidden=false;$('f-name').focus()};
+    sil.onclick=function(){if(!confirm('Delete '+x.name+'?'))return;veri.items=veri.items.filter(function(y){return y.id!==x.id});
+      if(duzenlenen===x.id)sifirla();$('durum').textContent='Entry deleted.';kaydet();ciz();$('q').focus()};
+    var dug=el('span',null,'dug');dug.appendChild(duz);dug.appendChild(sil);li.appendChild(d);li.appendChild(el('strong',para(x.amount)));li.appendChild(dug);return li;
+  }));
+  if(!gorunen.length)$('list').appendChild(el('li',veri.items.length?'No '+T.kayit+' matches your search.':'Your list is empty. Add your first '+T.kayit+' above.'));
+}
+function sifirla(){duzenlenen=null;form.reset();$('f-date').value=yaz(bugun());$('kaydet').textContent='Add';$('vazgec').hidden=true}
+form.addEventListener('submit',function(e){
+  e.preventDefault();
+  var f=form.elements,x=temiz({id:duzenlenen,name:f.name.value,amount:f.amount.value===''?NaN:f.amount.value,cycle:f.cycle.value,date:f.date.value,category:f.category.value,note:f.note.value});
+  if(!x){$('durum').textContent='Please enter a name, an amount and a date between 2000 and 2100.';return}
+  if(G&&oku(x.date)>bugun()){$('durum').textContent='The date cannot be in the future.';return}
+  ilerlet(x);
+  if(duzenlenen)veri.items=veri.items.map(function(y){return y.id===duzenlenen?x:y});else veri.items.push(x);
+  $('durum').textContent='Saved: '+x.name;sifirla();kaydet();ciz();
+});
+$('vazgec').onclick=sifirla;
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&duzenlenen)sifirla()});
+$('q').addEventListener('input',ciz);
+$('cat').addEventListener('change',ciz);
+if(!G)$('cur').addEventListener('change',function(){veri.cur=this.value;kaydet();ciz()});
+$('disa').onclick=function(){
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(veri,null,1)],{type:'application/json'}));
+  a.download=T.anahtar+'-backup.json';a.click();
+};
+function csvIndir(satirlar){
+  var h=function(v){var s=String(v);if(typeof v!=='number'&&/^[=+\-@\t\r]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+satirlar.map(function(r){return r.map(h).join(',')}).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  a.download=T.anahtar+'.csv';a.click();
+}
+function yazdir(s){document.body.className=s;window.print()}
+// iPhone afterprint'i çıktı hazırlanmadan gönderir; seçim o anda değil, sayfaya yeniden dokunulunca silinir.
+['pointerdown','keydown'].forEach(function(o){document.addEventListener(o,function(){document.body.className=''},true)});
+$('yazliste').onclick=function(){yazdir('yaz-liste')};
+$('yazozet').onclick=function(){yazdir('yaz-ozet')};
+$('csv').onclick=function(){
+  csvIndir([['Name',G?T.birim:'Amount ('+veri.cur+')','Repeats','Date','Category','Note']].concat(sonGorunen.map(function(x){return[x.name,x.amount,G?'':x.cycle,x.date,x.category,x.note]})));
+};
+$('ice').onclick=function(){$('dosya').click()};
+$('dosya').addEventListener('change',function(){
+  var d=this.files[0],kutu=this;if(!d)return;
+  d.text().then(function(s){
+    var v=JSON.parse(s),ham=v&&v.items;if(!Array.isArray(ham))throw 0;
+    var yeni=ham.map(temiz);if(yeni.some(function(x){return !x||(G&&oku(x.date)>bugun())}))throw 0;
+    var say=yeni.length+(yeni.length===1?' entry':' entries');
+    if(!confirm('Replace your list with '+say+' from this file?')){$('durum').textContent='Import cancelled.';return}
+    yeni.forEach(ilerlet);tekil(yeni);
+    veri={cur:SIMGE.indexOf(v.cur)>=0?v.cur:veri.cur,items:yeni};sifirla();$('durum').textContent='Loaded '+say+'.'+(ham.some(function(x){return T.kategoriler.indexOf(x.category)<0})?' Unknown categories were filed under '+T.kategoriler[0]+'.':'');kaydet();ciz();
+  }).catch(function(){$('durum').textContent='This file is not a valid backup. Nothing was changed.'}).then(function(){kutu.value=''});
+});
+window.addEventListener('storage',function(e){if(e.key===T.anahtar&&e.newValue!==null){yukle();ciz()}});
+var sonGun=new Date().toDateString();setInterval(function(){var g=new Date().toDateString();if(g!==sonGun){sonGun=g;ciz()}},60000);
+sifirla();yukle();ciz();
+})();
+</script><script>
+if(/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(function(){});
+  // Telefon yer açarken kayıtları silmesin.
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
+  if(/iPad|iPhone|iPod/.test(navigator.userAgent)&&!navigator.standalone){
+    var p=document.createElement('p');p.textContent='To install: tap Share, then Add to Home Screen.';p.style.cssText='text-align:center;padding:0 12px';document.body.appendChild(p);
+  }
+}
+</script></body></html>
