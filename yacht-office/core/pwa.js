@@ -22,7 +22,9 @@ export function initPwa({ onUpdate, onInstallAvailable, swUrl = "sw.js", win = g
     deferred = null;
   });
 
-  if ("serviceWorker" in nav) {
+  // Indirilen tek dosyada (file://) servis calisani yoktur: kayit denenmez (Safari konsola CSP hatasi yaziyordu).
+  const served = /^https?:$/.test(win.location?.protocol ?? "");
+  if (served && "serviceWorker" in nav) {
     nav.serviceWorker.addEventListener("controllerchange", () => {
       if (updateRequested) win.location.reload();
     });
