@@ -355,7 +355,8 @@ a.tile:hover { border-color: var(--line); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 
 /* ---- Yazdirma: yalniz belge. Kagit her temada beyaz. */
-@media (pointer: coarse) {
+/* Android emulatoru ve fareli tabletler birincil isaretciyi "fine" bildirir; dokunmatik ekrani olan her cihaz any-pointer ile yakalanir. */
+@media (pointer: coarse), (any-pointer: coarse) {
   .btn-small { min-height: 44px; } .th-sort { min-height: 44px; } .cal-bar { min-height: 44px; }
   /* Dokunmatik ekranda her baglanti en az 44 px yuksekliginde dokunma alani verir (Bridge'deki "See all", tarih satirlari). */
   #panel a:not(.btn):not(.icon-btn) { min-height: 44px; display: inline-flex; align-items: center; }
