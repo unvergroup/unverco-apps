@@ -357,9 +357,11 @@ a.tile:hover { border-color: var(--line); }
 /* ---- Yazdirma: yalniz belge. Kagit her temada beyaz. */
 /* Android emulatoru ve fareli tabletler birincil isaretciyi "fine" bildirir; dokunmatik ekrani olan her cihaz any-pointer ile yakalanir. */
 @media (pointer: coarse), (any-pointer: coarse) {
-  .btn-small { min-height: 44px; } .th-sort { min-height: 44px; } .cal-bar { min-height: 44px; }
+  .btn-small { min-height: 44px; } .th-sort { min-height: 44px; min-width: 44px; } .cal-bar { min-height: 44px; }
+  /* Olcum (GitHub, 9 dokunmatik profil): satiri acan dugme 36 px yuksekti; kisa baglantilar 38 px genisti. */
+  .row-open { min-height: 44px; }
   /* Dokunmatik ekranda her baglanti en az 44 px yuksekliginde dokunma alani verir (Bridge'deki "See all", tarih satirlari). */
-  #panel a:not(.btn):not(.icon-btn) { min-height: 44px; display: inline-flex; align-items: center; }
+  #panel a:not(.btn):not(.icon-btn) { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; }
 }
 /* Safari'de uzun secenek metni secim kutusunu ve sayfayi genisletmesin (iPhone yatay, Ayarlar). */
 .set-grid > *, .form-grid > * { min-width: 0; }
