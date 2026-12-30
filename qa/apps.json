@@ -3481,15 +3481,8 @@
         }
       ],
       "persistence": {
-        "label": "Bir kayit sil, sayfayi yenile",
-        "steps": [
-          {
-            "click": "#list .del"
-          },
-          {
-            "sleep": 500
-          }
-        ],
+        "label": "Bir kayit ekle, sayfayi yenile",
+        "steps": [{"fill": ["#f-name", "QA Persist"]}, {"fill": ["#f-amount", "7"]}, {"click": "#kaydet"}, {"sleep": 500}],
         "probe": "#list",
         "ready": "#list li"
       },
