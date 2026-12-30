@@ -5,7 +5,7 @@ export default Object.freeze({
   mode: "full",
   demoLimits: Object.freeze({}),
   storagePrefix: "unverco-yacht-office",
-  version: "1.0.0",
+  version: "1.0.1",
   schemaVersion: 1,                // veri semasi; degisince store.js'e goc ekle
   updateApp: "unverco-yacht-office",
   updateUrl: null,                 // indirilen tek dosya icin barindirilan version.json adresi (yayin adiminda dolar)

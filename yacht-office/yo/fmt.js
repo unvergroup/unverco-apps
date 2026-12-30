@@ -164,6 +164,8 @@ export function show(field, rec, env = {}) {
 }
 
 /** CSV'ye yazilacak deger: sayi sayi olarak, para ondalik metin, tarih ISO. */
+// Ustel yazim (5e-7, 1e+21) CSV'ye girmez: geri alinirken sayi sayilmaz. Cok kucuk deger duz ondalikla, cok buyuk deger tam sayiyla yazilir.
+const plain = (n) => (/e/i.test(String(n)) ? (Math.abs(n) < 1 ? n.toFixed(10).replace(/0+$/, "").replace(/\.$/, "") : BigInt(Math.round(n)).toString()) : n);
 export function csvValue(field, rec, env = {}) {
   const v = rec?.[field.k];
   if (v === undefined || v === null) return "";
@@ -176,9 +178,9 @@ export function csvValue(field, rec, env = {}) {
     if (typeof shown !== "number" || !Number.isFinite(shown)) return "";
     for (let d = 2; d <= 8; d += 1) {
       const c = round(shown, d);
-      if (round(dist ? toNm(c, env.units?.dist) : toL(c, env.units?.vol), 6) === v) return c;
+      if (round(dist ? toNm(c, env.units?.dist) : toL(c, env.units?.vol), 6) === v) return plain(c);
     }
-    return round(shown, 8);
+    return plain(round(shown, 8));
   }
   if (field.type === "bool") return v ? "Yes" : "No";
   if (field.type === "ref") return show(field, rec, env);

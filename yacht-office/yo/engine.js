@@ -378,7 +378,7 @@ export function importCsvRecords(def, text, { env, data, vesselId = "", parent =
   if (grid.length < 2) return { records: [], skipped: [], unknown: [], empty: true };
   // Yalniz SONDAKI birim parantezi atilir ("Distance (km)" -> distance). Etiketin kendi parantezi kalir:
   // "Every (engine hours)" ile "Every (days)" ayri sutunlardir, birbirine karismamalidir.
-  const norm = (s) => String(s).toLowerCase().replace(/\(\s*(nm|km|mi|l|gal)\s*\)\s*$/, "").replace(/[^a-z0-9]/g, "");
+  const norm = (s) => String(s).toLowerCase().replace(/\(\s*(nm|km|mi|l|gal)\s*\)\s*$/, "").replace(/[^\p{L}\p{N}]/gu, ""); // her alfabe: "Άρτεμις" ile "Ποσειδών" ayni sayilmaz
   const hook = HOOKS[def.id] ?? {};
   const head = grid[0].map((t) => norm(t));
   const headUnit = grid[0].map((t) => UNIT_IN_HEADER[(/\(\s*([a-z]+)\s*\)\s*$/i.exec(String(t).trim())?.[1] ?? "").toLowerCase()] ?? null);
@@ -386,8 +386,14 @@ export function importCsvRecords(def, text, { env, data, vesselId = "", parent =
   const unknown = grid[0].filter((_, i) => !known.has(head[i]) && !["vessel", "currency"].includes(head[i]));
   // Ayni ada (ya da yalniz noktalama farkiyla ayni ada) sahip iki tekne varsa satir TAHMINLE baglanmaz, atlanir.
   const vesselByName = new Map();
-  for (const v of data.vessels ?? []) { const key = norm(DEF.vessels.name(v)); vesselByName.set(key, vesselByName.has(key) ? "" : v.id); }
-  const vesselTwice = (name) => vesselByName.get(norm(name)) === "";
+  const vesselExact = new Map();
+  for (const v of data.vessels ?? []) {
+    const name = String(DEF.vessels.name(v)).trim(); const key = norm(name);
+    vesselByName.set(key, vesselByName.has(key) ? "" : v.id);
+    vesselExact.set(name, vesselExact.has(name) ? "" : v.id);
+  }
+  const vesselOf = (name) => vesselExact.get(name.trim()) || (vesselExact.get(name.trim()) === "" ? "" : vesselByName.get(norm(name)) ?? "");
+  const vesselTwice = (name) => vesselExact.get(name.trim()) === "" || vesselByName.get(norm(name)) === "";
   // Disa aktarmada formul korumasi icin eklenen bastaki tek tirnak geri alinir ("'+34 600" -> "+34 600").
   const clean = (v) => String(v ?? "").replace(/^'(?=[=+\-@\t\r])/, "");
   const records = [];
@@ -399,7 +405,7 @@ export function importCsvRecords(def, text, { env, data, vesselId = "", parent =
     else if (def.vessel) {
       const i = head.indexOf("vessel");
       const named = i >= 0 ? clean(row[i]).trim() : "";
-      if (named) { rec.vesselId = vesselByName.get(norm(named)) ?? ""; if (!rec.vesselId) bad ||= vesselTwice(named) ? `Vessel: "${named}" matches more than one of your vessels. Rename one of them first.` : `Vessel: "${named}" is not one of your vessels.`; }
+      if (named) { rec.vesselId = vesselOf(named); if (!rec.vesselId) bad ||= vesselTwice(named) ? `Vessel: "${named}" matches more than one of your vessels. Rename one of them first.` : `Vessel: "${named}" is not one of your vessels.`; }
       else { rec.vesselId = vesselId; if (!rec.vesselId) bad ||= "Vessel: choose the active vessel first, or add a Vessel column."; }
     }
     def.fields.forEach((x) => {
@@ -408,12 +414,15 @@ export function importCsvRecords(def, text, { env, data, vesselId = "", parent =
       if (x.type === "ref" && raw.trim()) {
         const rdef = DEF[x.ref];
         const pool = (data[x.ref] ?? []).filter((r) => !rdef.vessel || !rec.vesselId || r.vesselId === rec.vesselId);
-        const hits = pool.filter((r) => norm(rdef.name(r)) === norm(raw));
+        const exact = pool.filter((r) => String(rdef.name(r)).trim() === raw.trim());
+      const hits = exact.length === 1 ? exact : pool.filter((r) => norm(rdef.name(r)) === norm(raw));
         if (hits.length !== 1) { bad ||= `${x.label}: "${raw.trim()}" ${hits.length ? "matches more than one entry" : "was not found"} in ${rdef.nav}.`; return; }
         raw = hits[0].id;
       }
       const units = x.unit && i >= 0 && headUnit[i] && headUnit[i][0] === x.unit ? { ...env.units, [x.unit]: headUnit[i][1] } : env.units;
-      const out = parseField(x, raw.trim() === "" && x.def !== undefined ? x.def : raw, { units });
+      // Varsayilan yalniz sutun dosyada YOKSA (ya da alan zorunluysa) uygulanir. Sutun var ve hucre bossa deger bos kalir:
+      // aksi halde bos birakilmis secim alani geri alinirken varsayilanla dolar ve ayni dosya kayit cogaltir (Kasif, 30.12.2026).
+      const out = parseField(x, raw.trim() === "" && x.def !== undefined && (i < 0 || x.req) ? x.def : raw, { units });
       if (!out.ok) bad ||= `${x.label}: ${ERROR_TEXT[out.error]}`;
       else if (out.value !== undefined) rec[x.k] = out.value;
     });
@@ -521,10 +530,14 @@ export async function listScreen(container, ctx, def, opts = {}) {
       try {
         const file = await pickTextFile(".csv,text/csv,text/plain");
         if (!file) return;
+        // UTF-8 olmayan dosya (eski Excel "CSV", UTF-16) sessizce bozuk harfle kaydedilmez.
+        if (/[\uFFFD\u0000]/.test(file.text)) return ctx.notify("This file is not saved as UTF-8, so some letters would be damaged. In Excel choose Save As, CSV UTF-8, then import it again.", "warn");
         const res = importCsvRecords(def, file.text, { env, data, vesselId: ctx.prefs.vesselId || (data.vessels.length === 1 ? data.vessels[0].id : ""), parent });
         if (res.empty || (!res.records.length && !res.skipped.length)) return ctx.notify("That file has no rows to import. The first row must hold the column names.", "warn");
         // Var olan bir kayitla birebir ayni satir yeniden eklenmez (ayni dosyayi iki kez ice aktarmak kayitlari cogaltmaz).
-        const keyOf = (r) => JSON.stringify([r.vesselId ?? "", def.parent ? r[def.parent.k] ?? "" : "", r.cur ?? "", ...def.fields.map((x) => (r[x.k] === undefined || r[x.k] === null || r[x.k] === "" || r[x.k] === false ? null : r[x.k]))]);
+        // Para birimi yazilmamis eski kayit, ice aktarimin yazacagi varsayilanla ayni sayilir (yoksa ayni dosya kayit cogaltir).
+        const curOf = (r) => (hasMoney(def) ? r.cur || parent?.rec.cur || env.i18n.currency : "");
+        const keyOf = (r) => JSON.stringify([r.vesselId ?? "", def.parent ? r[def.parent.k] ?? "" : "", curOf(r), ...def.fields.map((x) => (r[x.k] === undefined || r[x.k] === null || r[x.k] === "" || r[x.k] === false ? null : r[x.k]))]);
         const have = new Set((data[def.id] ?? []).map(keyOf));
         const before = res.records.length;
         res.records = res.records.filter((r) => { const k = keyOf(r); if (have.has(k)) return false; have.add(k); return true; });
