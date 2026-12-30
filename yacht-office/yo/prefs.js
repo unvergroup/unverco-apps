@@ -1,5 +1,6 @@
 // Yacht Office tercihleri (tema, birimler, kagit, etkin tekne, kapali bolumler). Kucuk ve senkron: localStorage.
 import { MODULES } from "./defs.js";
+import { regionOf } from "../core/settings.js";
 
 export const THEMES = ["day", "dusk", "night"];
 export const DEFAULT_PREFS = Object.freeze({ theme: "dusk", dist: "nm", vol: "L", paper: "a4", vesselId: "", off: [], sampleLoaded: false });
@@ -18,11 +19,13 @@ export function sanitizePrefs(raw) {
   };
 }
 
-/** Ilk acilista kagit boyutu cihaz dilinden: ABD / Kanada Letter, digerleri A4. */
+// Letter kagit kullanan ulkeler (ABD, Kanada ve Latin Amerika'nin bir bolumu, Filipinler).
+const LETTER = new Set(["US", "CA", "MX", "PH", "CL", "CO", "VE", "PR", "DO", "CR", "PA", "GT"]);
+/** Ilk acilista kagit ve hacim birimi cihazin bolgesinden: ABD -> Letter + US galon; Kanada -> Letter + litre; digerleri A4 + litre.
+ *  Bolge bilinmiyorsa ABD olcusu (bkz. core/settings.js regionOf). */
 export function firstRunPrefs(languages = globalThis.navigator?.languages) {
-  const first = String((Array.isArray(languages) ? languages[0] : "") || "").toLowerCase();
-  const us = first === "en-us" || first === "en-ca" || first === "es-us";
-  return sanitizePrefs({ paper: us ? "letter" : "a4", vol: first === "en-us" ? "gal" : "L" });
+  const region = regionOf(languages);
+  return sanitizePrefs({ paper: LETTER.has(region) ? "letter" : "a4", vol: region === "US" ? "gal" : "L" });
 }
 
 export function loadPrefs(storage, key, languages) {
