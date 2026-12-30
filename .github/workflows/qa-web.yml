@@ -107,7 +107,7 @@ jobs:
   web:
     name: web-${{ matrix.engine }}
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 90  # 30 Ara 2026: 25 uygulamanin tam kosusu 55 dakikaya sigmiyor
     strategy:
       fail-fast: false
       matrix:

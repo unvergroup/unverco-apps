@@ -22,6 +22,8 @@ def poll(drv, sel, present=True, timeout=10.0):
 def do_step(drv, s, last):
     if "goto" in s:
         drv.js("(function(h){location.hash=h;return 1;})", s["goto"])
+    if "fill" in s:
+        drv.js("(function(a){var e=document.querySelector(a[0]);e.value=a[1];e.dispatchEvent(new Event('input',{bubbles:true}));return 1;})", s["fill"])
     if "select" in s:
         drv.js("(function(a){var e=document.querySelector(a[0]);e.value=a[1];e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));return 1;})", s["select"])
     if "click" in s:
