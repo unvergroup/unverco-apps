@@ -266,7 +266,7 @@ def main():
 
             for app in apps:
                 n0 = len(res.rows)
-                for deneme in (1, 2):
+                for deneme in (1, 2, 3):  # 30 Ara 2026: emulatorde Chrome art arda iki kez coktu (Rental Office); bir deneme daha
                     hata = None
                     try:
                         if taban_alti:
@@ -300,9 +300,9 @@ def main():
                     cokti = hata is not None or any("socket is already closed" in (r.get("detail") or "") for r in res.rows[n0:])
                     if not cokti:
                         break
-                    if deneme == 1:
+                    if deneme < 3:
                         # Altyapi cokmesi: bu uygulamanin yarim satirlari silinir, Chrome yeniden baslar, uygulama bir kez daha sinanir.
-                        print(f"ALTYAPI: Chrome coktu ({app['id']}); yeniden baslatilip bir kez daha sinaniyor", flush=True)
+                        print(f"ALTYAPI: Chrome coktu ({app['id']}); yeniden baslatilip yeniden sinaniyor", flush=True)
                         meta.setdefault("chrome_yeniden_baslatma", []).append(app["id"])
                         del res.rows[n0:]
                         res.save()
@@ -312,7 +312,7 @@ def main():
                             pass
                         cdp, drv = yeniden_baglan()
                     elif hata is not None:
-                        res.add("Chrome (Android)", label, app["name"], "Ana yolculuk", KALDI, f"Chrome iki denemede de coktu: {hata}"[:300])
+                        res.add("Chrome (Android)", label, app["name"], "Ana yolculuk", KALDI, f"Chrome uc denemede de coktu: {hata}"[:300])
             cdp.close()
     except Exception:
         traceback.print_exc()
