@@ -705,3 +705,7 @@ html[data-toast-space="37"] { scroll-padding-bottom: 296px; }
 html[data-toast-space="38"] { scroll-padding-bottom: 304px; }
 html[data-toast-space="39"] { scroll-padding-bottom: 312px; }
 html[data-toast-space="40"] { scroll-padding-bottom: 320px; }
+
+/* 16 Ara 2026: iOS Safari select ve tarih alaninda min-height yok sayar (olculdu 25-27 px): sabit yukseklik.
+   Dil secici ve coklu secim haric. Denetim: araclar/hizli-on-kontrol.py duragan kural (hata defteri Ek 17). */
+select:not(.lang-select):not([multiple]), input[type="date"], input[type="time"], input[type="month"] { height: var(--tap, 44px); box-sizing: border-box; }

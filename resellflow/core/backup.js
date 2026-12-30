@@ -10,7 +10,7 @@ import { RECORD_LIMITS } from "../modules/ledger/logic/schema.js";
 
 // ResellFlow yedegi: uygulama kimligi ve veri koleksiyonlari (cagiranlar config.appId verir; bunlar varsayilandir).
 export const APP_ID = "unvercorf";
-export const BACKUP_COLLECTIONS = Object.freeze(["businesses", "categories", "entries", "trips", "items", "platforms"]);
+export const BACKUP_COLLECTIONS = Object.freeze(["businesses", "categories", "entries", "trips", "items", "platforms", "payouts"]);
 
 export class BackupError extends Error {
   constructor(code, message) {

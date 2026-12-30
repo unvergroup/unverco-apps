@@ -1,11 +1,11 @@
 // ResellFlow veri semasi: koleksiyonlar, sinirlar, hazir kategoriler, dogrulama ve temizleme. Saf; DOM / ag yok.
 // Tutarlar en kucuk birimin TAMSAYISIdir (cent). Mesafe ONDALIK BIR basamakli sayi olarak onda bir tamsayi tutulur (miles10: 12.5 mi = 125).
 import { isIsoDate } from "../../../core/dates.js";
-import { ITEM_LIMITS, cleanItem, cleanPlatform } from "../../resell/logic/items.js";
+import { ITEM_ADDED_DEFAULTS, ITEM_LIMITS, cleanItem, cleanPayout, cleanPlatform } from "../../resell/logic/items.js";
 
-export const COLLECTIONS = Object.freeze({ entries: "entries", categories: "categories", trips: "trips", businesses: "businesses", items: "items", platforms: "platforms" });
+export const COLLECTIONS = Object.freeze({ entries: "entries", categories: "categories", trips: "trips", businesses: "businesses", items: "items", platforms: "platforms", payouts: "payouts" });
 
-export const RECORD_LIMITS = Object.freeze({ entries: 20000, categories: 200, trips: 10000, businesses: 5, items: ITEM_LIMITS.items, platforms: ITEM_LIMITS.platforms });
+export const RECORD_LIMITS = Object.freeze({ entries: 20000, categories: 200, trips: 10000, businesses: 5, items: ITEM_LIMITS.items, platforms: ITEM_LIMITS.platforms, payouts: ITEM_LIMITS.payouts });
 export const MAX_BUSINESSES = 5;
 export const MAX_AMOUNT = 10 ** 11; // 1 milyar USD (en kucuk birimde)
 export const TEXT_LIMITS = Object.freeze({ party: 120, note: 500, categoryName: 60, purpose: 160, businessName: 120, businessLine: 160 });
@@ -22,7 +22,7 @@ export const SCOPES = Object.freeze(["business", "personal"]);
 export const PRESET_CATEGORIES = Object.freeze({
   income: Object.freeze(["resale_sales", "shipping_charged", "sales", "services", "tips", "interest", "other_income"]),
   expense: Object.freeze([
-    "cogs", "platform_fees", "shipping_labels", "selling_supplies", "returns", "inventory_loss", "storage",
+    "cogs", "platform_fees", "shipping_labels", "selling_supplies", "returns", "inventory_loss", "consignor_payouts", "storage",
     "advertising", "bank_fees", "contractors", "education", "equipment", "home_office", "insurance", "meals",
     "phone_internet", "professional", "rent", "software", "supplies", "travel", "utilities", "vehicle", "other_expense",
   ]),
@@ -110,6 +110,8 @@ export function cleanRecord(collection, raw, { keepMeta = true } = {}) {
     if (!key && !rec.name) rec.name = "?";
   } else if (collection === "items") {
     rec = cleanItem(r);
+  } else if (collection === "payouts") {
+    rec = cleanPayout(r);
   } else if (collection === "platforms") {
     rec = cleanPlatform(r);
   } else if (collection === "businesses") {
@@ -123,7 +125,8 @@ export function cleanRecord(collection, raw, { keepMeta = true } = {}) {
   }
   const record = { ...rec, ...meta };
   const comparable = (o) => JSON.stringify(Object.fromEntries(Object.keys(rec).map((k) => [k, o[k]])));
-  return { record, repaired: keepMeta && comparable(r) !== comparable(rec) };
+  const before = collection === "items" ? { ...ITEM_ADDED_DEFAULTS, ...r } : r; // eski yedek: yeni alanin yoklugu onarim sayilmaz
+  return { record, repaired: keepMeta && comparable(before) !== comparable(rec) };
 }
 
 /** Kategori gorunen adi: kullanici adi verdiyse o, yoksa hazir adin cevirisi. */

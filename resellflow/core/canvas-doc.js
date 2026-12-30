@@ -75,8 +75,8 @@ export function layoutDoc({ doc, header = {}, mark = "", paper = "letter" }, mea
     if (mark) ops.push({ t: "text", x: W / 2, y: h - P.m + (roll ? 0 : Math.round(S.small * 0.2)), text: mark, font: font(S.small), color: MUTED, align: "center" });
     page.height = h;
   };
-  const ensure = (need, onBreak) => {
-    if (y + need <= limit) return false;
+  const ensure = (need, onBreak, lim = limit) => {
+    if (y + need <= lim) return false;
     closePage(); newPage();
     if (onBreak) onBreak();
     return true;
@@ -84,11 +84,11 @@ export function layoutDoc({ doc, header = {}, mark = "", paper = "letter" }, mea
   const text = (x, yy, t, fnt, { color = INK, align = "left" } = {}) => ops.push({ t: "text", x, y: yy, text: t, font: fnt, color, align });
   const rule = (yy, color = RULE, w = 2) => ops.push({ t: "line", x1: left, y1: yy, x2: right, y2: yy, color, w });
   /** Sarilan paragraf; her satir kendi sayfa kontrolunu yapar. */
-  const para = (t, size, { bold = false, color = INK, x = left, maxW = cw, align = "left", gapAfter = 0 } = {}) => {
+  const para = (t, size, { bold = false, color = INK, x = left, maxW = cw, align = "left", gapAfter = 0, lim = limit } = {}) => {
     const fnt = font(size, bold);
     const lh = Math.round(size * S.lh);
     for (const ln of wrapText(t, fnt, maxW, measure)) {
-      ensure(lh);
+      ensure(lh, null, lim);
       text(align === "right" ? x + maxW : align === "center" ? x + maxW / 2 : x, y + size, ln, fnt, { color, align });
       y += lh;
     }
@@ -260,13 +260,27 @@ export function layoutDoc({ doc, header = {}, mark = "", paper = "letter" }, mea
       const need = headingH + g.headH + g.rowH.reduce((a, b) => a + b, 0) + g.totalH + S.pad * 2;
       if (y + need > limit && need <= limit - P.m) { closePage(); newPage(); }
     }
+    // Ozet (kar/net satirlari) da bolunmez: "Net" tek basina sonraki sayfaya dusmesin.
+    if (!roll && sec.kind === "kv") {
+      const lh = Math.round(S.body * S.lh);
+      const need = (sec.heading ? Math.round(S.h3 * S.lh) * 2 + S.pad * 2 : 0) + (sec.rows?.length ?? 0) * (lh + S.pad * 2);
+      if (y + need > limit && need <= limit - P.m) { closePage(); newPage(); }
+    }
     heading(sec.heading);
     if (sec.kind === "table") (roll ? tableRoll : tableWide)(sec);
     else if (sec.kind === "kv") kvRows(sec.rows ?? []);
     else para(str(sec.text), S.body, { color: sec.kind === "empty" ? MUTED : INK });
     y += S.pad * 3;
   }
-  for (const n of Array.isArray(doc?.notes) ? doc.notes : []) para(str(n), S.small, { color: MUTED });
+  // Dipnotlar (olusturma tarihi, vergi uyarisi): satir arasi pay (S.pad * 8) yalniz dipnotlara acilir; yine sigmazsa
+  // dipnotlar birlikte yeni sayfaya gecer. Uzun ceviride (de, pt) son satir tek basina 2. sayfaya dusmesin (Ek 14).
+  const notes = (Array.isArray(doc?.notes) ? doc.notes : []).map(str);
+  const nfnt = font(S.small);
+  const nlh = Math.round(S.small * S.lh);
+  const notesLim = limit + S.pad * 8;
+  const notesH = notes.reduce((a, n) => a + wrapText(n, nfnt, cw, measure).length * nlh, 0);
+  if (y + notesH > notesLim && notesH <= notesLim - P.m) { closePage(); newPage(); }
+  for (const n of notes) para(n, S.small, { color: MUTED, lim: notesLim });
   closePage();
   return { width: W, pages };
 }

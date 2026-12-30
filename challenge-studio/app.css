@@ -625,3 +625,4 @@ select:not([multiple]){-webkit-appearance:none;appearance:none;height:auto;line-
   background-color:var(--surface-2);background-repeat:no-repeat;background-size:6px 6px,6px 6px;
   background-image:linear-gradient(45deg,transparent 50%,var(--text-2) 50%),linear-gradient(135deg,var(--text-2) 50%,transparent 50%);
   background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%}
+select:not(.lang-select):not([multiple]), input[type="date"], input[type="time"], input[type="month"] { height: var(--tap, 44px); box-sizing: border-box; }

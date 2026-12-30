@@ -50,6 +50,10 @@ def gizlilik(kok, apps):
     for d in apps:
         if not NOINDEX.search(open(os.path.join(kok, d, "index.html"), encoding="utf-8").read()):
             eksik.append(f"{d}: index.html'de noindex yok")
+        cfg = os.path.join(kok, d, "config.js")
+        # Satilan tam surum barindirmasi demo modda yayinlanmamali (16 Ara 2026: lab-tracker kaynaktan kopyalaninca demo kaldi)
+        if not d.endswith("-demo") and os.path.isfile(cfg) and re.search(r'\bmode:\s*"demo"', open(cfg, encoding="utf-8").read()):
+            eksik.append(f"{d}: config.js mode demo (tam surum olmali)")
     rd = os.path.join(kok, "README.md")
     if os.path.isfile(rd):
         m = open(rd, encoding="utf-8").read().lower()
@@ -81,6 +85,10 @@ if __name__ == "__main__":
         open(os.path.join(t, "x", "index.html"), "w").write('<meta charset="utf-8">')
         assert gizlilik(t, ["x"]), "mutasyon yakalanmadi: noindex"
         open(os.path.join(t, "x", "index.html"), "w").write('<meta name="robots" content="noindex, nofollow">')
+        open(os.path.join(t, "x", "config.js"), "w").write('export default { mode: "demo" }')
+        assert gizlilik(t, ["x"]), "mutasyon yakalanmadi: demo mod"
+        os.remove(os.path.join(t, "x", "config.js"))
+        open(os.path.join(t, "x", "index.html"), "w").write('<meta name="robots" content="noindex, nofollow">')
         open(os.path.join(t, "README.md"), "w").write("The folders are the hosted versions of apps sold on Etsy")
         assert gizlilik(t, ["x"]), "mutasyon yakalanmadi: README"
         # tasindi isareti yalniz isaretli klasoru dislar; isaretsiz klasor uygulama sayilir
@@ -90,7 +98,7 @@ if __name__ == "__main__":
         open(os.path.join(t, "eski", ".tasindi"), "w").write("")
         assert "eski" not in uygulamalar(t), "mutasyon yakalanmadi: tasindi"
         shutil.rmtree(t)
-        print("kapsam-kontrol: TEST GECTI (7 mutasyon yakalandi)")
+        print("kapsam-kontrol: TEST GECTI (8 mutasyon yakalandi)")
         sys.exit(0)
     e = denetle(apps, aj, wf) + gizlilik(KOK, apps)
     for x in e:

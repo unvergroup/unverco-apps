@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DbBYXzaX4JQkDeCiXv66yH9q7Mf3YOF3joG/MdYcdQ4='; style-src 'sha256-g6HyUxmS7rQYZdgNMommXPxAPTrY1Xq3zRJrTIWU/6w='; font-src data:; img-src 'self' data: blob:; connect-src https://unvergroup.github.io/unverco-apps/workbench/version.json; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NKsP6z5ZENoYMB3oEIaDxVHF7GAVqr2Tmy5lkLjCero='; style-src 'sha256-jcHaACh3nTlsjZ3WGCwMmhEJz5wiDIcuibAnoVuAkyE='; font-src data:; img-src 'self' data: blob:; connect-src https://unvergroup.github.io/unverco-apps/workbench/version.json; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
   <meta name="robots" content="noindex, nofollow">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -609,6 +609,7 @@ input[type="date"], input[type="time"], input[type="month"], input[type="week"],
 .tpl-item .btn { flex: none; }
 h1, h2, h3 { overflow-wrap: break-word; }
 .module-root > h2:first-child > .h2-text { min-inline-size: 0; }
+select:not(.lang-select):not([multiple]), input[type="date"], input[type="time"], input[type="month"] { height: var(--tap, 44px); box-sizing: border-box; }
 
 @media print {
 @page { size: auto; margin: 0; }
@@ -8852,8 +8853,8 @@ const __default = Object.freeze({
   mode: "full",
   demoLimits: Object.freeze({}),
   storagePrefix: "unv-wb",
-  version: "1.4.2",
-  released: "2026-12-07",
+  version: "1.4.3",
+  released: "2026-12-16",
   schemaVersion: 1,
   links: Object.freeze({
     wb: Object.freeze({ app: "workbench", shortUrl: "app.unverco.com/workbench", updateUrl: "https://unvergroup.github.io/unverco-apps/workbench/version.json" }),
@@ -11292,6 +11293,7 @@ return { SAMPLE_PREFIX, isSampleId, contentSig, isPristineSample, planRemoval, S
 __m["core/click-guard.js"] = (function () {
 const QUIET_MS = 800;
 const NEAR_PX = 30;
+const NAV = "nav, [role=tablist], [data-nav]";
 const CONTROL = "button, a[href], summary, [role=button], [role=tab], [role=menuitem]";
 
 function controlKey(el) {
@@ -11299,9 +11301,9 @@ function controlKey(el) {
   return `${(el.tagName || "").toLowerCase()}|${a("data-action") || el.id || a("aria-label") || (el.textContent || "").trim().slice(0, 60)}`;
 }
 
-function decide(state, { x, y, key, now, rapid = false }) {
+function decide(state, { x, y, key, now, rapid = false, nav = false, multi = false }) {
   const near = state && now - state.t < QUIET_MS && Math.hypot(x - state.x, y - state.y) <= NEAR_PX;
-  if (near && key !== state.key && !rapid) return { swallow: true, next: state };
+  if (near && key !== state.key && !rapid && !(nav && !multi)) return { swallow: true, next: state };
   return { swallow: false, next: { x, y, t: now, key } };
 }
 
@@ -11314,7 +11316,7 @@ function installClickGuard(doc = typeof document !== "undefined" ? document : nu
     if (!el || el.disabled) return;
     const dlg = el.closest("dialog");
     const scope = dlg && doc.querySelectorAll ? [...doc.querySelectorAll("dialog[open]")].indexOf(dlg) : -1;
-    const r = decide(state, { x: e.clientX, y: e.clientY, key: `${scope}:${controlKey(el)}`, now: Date.now(), rapid: Boolean(el.closest("[data-rapid]")) });
+    const r = decide(state, { x: e.clientX, y: e.clientY, key: `${scope}:${controlKey(el)}`, now: Date.now(), rapid: Boolean(el.closest("[data-rapid]")), nav: Boolean(el.closest(NAV)), multi: e.detail >= 2 });
     state = r.next;
     if (r.swallow) { e.preventDefault(); e.stopImmediatePropagation(); }
   };
@@ -12784,6 +12786,7 @@ async function checkForUpdate({ currentVersion, versionUrl, app, win = globalThi
     if (waiting && sw.controller) return { kind: "sw-available", apply: () => applyWaiting(waiting, win) };
     return { kind: "latest", version: currentVersion };
   }
+  if (!versionUrl) return { kind: "manual" };
   if (nav.onLine === false) return { kind: "offline" };
   const ctrl = typeof win.AbortController === "function" ? new win.AbortController() : null;
   const timer = setTimeout(() => ctrl && ctrl.abort(), timeoutMs);
@@ -13151,19 +13154,19 @@ function layoutDoc({ doc, header = {}, mark = "", paper = "letter", punct = {} }
     if (mark) ops.push({ t: "text", x: W / 2, y: h - P.m + (roll ? 0 : Math.round(S.small * 0.2)), text: mark, font: font(S.small), color: MUTED, align: "center" });
     page.height = h;
   };
-  const ensure = (need, onBreak) => {
-    if (y + need <= limit) return false;
+  const ensure = (need, onBreak, lim = limit) => {
+    if (y + need <= lim) return false;
     closePage(); newPage();
     if (onBreak) onBreak();
     return true;
   };
   const text = (x, yy, t, fnt, { color = INK, align = "left" } = {}) => ops.push({ t: "text", x, y: yy, text: t, font: fnt, color, align });
   const rule = (yy, color = RULE, w = 2) => ops.push({ t: "line", x1: left, y1: yy, x2: right, y2: yy, color, w });
-  const para = (t, size, { bold = false, color = INK, x = left, maxW = cw, align = "left", gapAfter = 0 } = {}) => {
+  const para = (t, size, { bold = false, color = INK, x = left, maxW = cw, align = "left", gapAfter = 0, lim = limit } = {}) => {
     const fnt = font(size, bold);
     const lh = Math.round(size * S.lh);
     for (const ln of wrapText(t, fnt, maxW, measure)) {
-      ensure(lh);
+      ensure(lh, null, lim);
       text(align === "right" ? x + maxW : align === "center" ? x + maxW / 2 : x, y + size, ln, fnt, { color, align });
       y += lh;
     }
@@ -13307,7 +13310,13 @@ function layoutDoc({ doc, header = {}, mark = "", paper = "letter", punct = {} }
     else para(str(sec.text), S.body, { color: sec.kind === "empty" ? MUTED : INK });
     y += S.pad * 3;
   }
-  for (const n of Array.isArray(doc?.notes) ? doc.notes : []) para(str(n), S.small, { color: MUTED });
+  const notes = (Array.isArray(doc?.notes) ? doc.notes : []).map(str);
+  const nfnt = font(S.small);
+  const nlh = Math.round(S.small * S.lh);
+  const notesLim = limit + S.pad * 8;
+  const notesH = notes.reduce((a, n) => a + wrapText(n, nfnt, cw, measure).length * nlh, 0);
+  if (y + notesH > notesLim && notesH <= notesLim - P.m) { closePage(); newPage(); }
+  for (const n of notes) para(n, S.small, { color: MUTED, lim: notesLim });
   closePage();
   return { width: W, pages };
 }

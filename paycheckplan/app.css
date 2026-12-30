@@ -938,3 +938,7 @@ details.qa { border: 1px solid var(--glass-edge); border-radius: 14px; backgroun
 @media (max-width: 480px) { .dlg-foot .btn { flex: 1 1 auto; } }
 /* Kurulum alt dugmeleri (ornek veri, yedekten geri yukle): 320 px'te uzun etiket sarar, tasmaz */
 .setup-foot .btn { white-space: normal; max-width: 100%; text-align: center; }
+
+/* 16 Ara 2026: iOS Safari select ve tarih alaninda min-height yok sayar (olculdu 25-27 px): sabit yukseklik.
+   Dil secici ve coklu secim haric. Denetim: araclar/hizli-on-kontrol.py duragan kural (hata defteri Ek 17). */
+select:not(.lang-select):not([multiple]), input[type="date"], input[type="time"], input[type="month"] { height: var(--tap, 44px); box-sizing: border-box; }

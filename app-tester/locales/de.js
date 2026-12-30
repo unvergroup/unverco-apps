@@ -189,7 +189,7 @@ export default {
   "help.intro": "Kurze Antworten darauf, was du bekommst, wie es funktioniert, wo deine Daten liegen und was es nicht tut.",
   "help.how.q": "Wie funktioniert es?",
   "help.how.s1": "Kopiere das Test-Kit in dein GitHub-Repository und trage deine App in config.json ein (siehe Tab „Anleitung“).",
-  "help.how.s2": "Starte auf GitHub den Workflow App Tester. Er öffnet deine App mit Handy-Bildschirmgrößen in Desktop-Browser-Engines (Chromium, Firefox, WebKit sowie Edge, Chrome und Firefox unter Windows), in einem Android-Emulator und im iOS-Simulator.",
+  "help.how.s2": "Starte auf GitHub den Workflow App Tester. Er öffnet deine App mit Handy-Bildschirmgrößen in Desktop-Browser-Engines (Chromium, Firefox, WebKit sowie Edge, Chrome und Firefox unter Windows), in einem Android-Emulator und, wenn du ihn einschaltest, im iOS-Simulator.",
   "help.how.s3": "Lade die Ergebnisdatei (app-tester-results.json) aus dem fertigen Lauf herunter.",
   "help.how.s4": "Importiere sie hier. Das Panel zeigt das Ergebnis, jeden Fehler, wie du ihn reproduzierst, und eine fertige Korrekturanweisung.",
   "help.how.s5": "Füge eine Korrekturanweisung in deinen KI-Assistenten ein, ändere deine App, lade sie hoch und starte den Workflow erneut.",

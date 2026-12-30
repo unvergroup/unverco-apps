@@ -48,6 +48,10 @@ export async function mountHelp(ctx, root) {
       qa("need", false, h("p", { text: t("help.need.a", { check: t("upd.check") }) })),
       qa("data", false, h("p", { text: t("help.data.a", { backup: t("backup.download"), restore: t("settings.restore") }) })),
       showsPhone(ctx) ? qa("phone", false, h("p", { text: t("help.phone.a") }), phoneCard(ctx, "help-qr")) : null,
+      qa("consign", false, h("p", { text: t("help.consign.a") })),
+      qa("bins", false, h("p", { text: t("help.bins.a") })),
+      qa("compare", false, h("p", { text: t("help.compare.a") })),
+      qa("years", false, h("p", { text: t("help.years.a") })),
       qa("updates", false, h("p", { text: t("help.updates.a") })),
       qa("limits", false, h("p", { text: t("help.limits.a") })),
       h("p", { class: "muted", id: "help-disclaimer", text: t("disclaimer.tax") })));

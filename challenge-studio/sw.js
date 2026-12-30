@@ -1,5 +1,5 @@
 const PRODUCT = "unverco-challenge";
-const VERSION = "1.0.5";
+const VERSION = "1.0.6";
 const CACHE = PRODUCT + "-v" + VERSION;
 const PRECACHE = [
   "./",
@@ -35,6 +35,7 @@ const PRECACHE = [
   "core/store.js",
   "core/sync.js",
   "core/ui.js",
+  "core/update-notice.js",
   "core/update.js",
   "fonts/bricolage-700.woff",
   "fonts/inter-400.woff",

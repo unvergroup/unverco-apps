@@ -286,3 +286,7 @@ dialog.dlg.wide { width: min(820px, calc(100vw - 24px)); } dialog.dlg::backdrop 
 /* Cince (zh): bosluksuz metin her karakterden sonra kirilir; Han metninde buyuk harf / harf araligi yok. */
 :lang(zh) { line-break: strict; word-break: normal; overflow-wrap: anywhere; letter-spacing: 0; text-transform: none; }
 :lang(zh) .wordmark, :lang(zh) h1, :lang(zh) h2, :lang(zh) h3 { letter-spacing: 0; }
+
+/* 16 Ara 2026: iOS Safari select ve tarih alaninda min-height yok sayar (olculdu 25-27 px): sabit yukseklik.
+   Dil secici ve coklu secim haric. Denetim: araclar/hizli-on-kontrol.py duragan kural (hata defteri Ek 17). */
+select:not(.lang-select):not([multiple]), input[type="date"], input[type="time"], input[type="month"] { height: var(--tap, 44px); box-sizing: border-box; }

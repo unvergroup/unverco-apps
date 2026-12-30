@@ -723,3 +723,7 @@ input[type="date"], input[type="time"], input[type="month"], input[type="week"],
   .bar-row .bar { grid-column: 1; grid-row: 2; }
   .bar-row .bar-value { grid-column: 2; grid-row: 2; }
 }
+
+/* 16 Ara 2026: iOS Safari select ve tarih alaninda min-height yok sayar (olculdu 25-27 px): sabit yukseklik.
+   Dil secici ve coklu secim haric. Denetim: araclar/hizli-on-kontrol.py duragan kural (hata defteri Ek 17). */
+select:not(.lang-select):not([multiple]), input[type="date"], input[type="time"], input[type="month"] { height: var(--tap, 44px); box-sizing: border-box; }

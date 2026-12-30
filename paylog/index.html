@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QvH2vkQKUbo+1vefPskySIP1c2nFzXEVpiEmG1l+Khg='; style-src 'sha256-92KlxeuL8v+aoQL6oa+qWhdLcfYlXZF9rrfd6PNqCTE='; font-src data:; img-src 'self' data: blob:; connect-src https://unvergroup.github.io/unverco-apps/paylog/version.json; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p9plxp7OnYoxN6HKHa7FqYOeMlzESwcYn4GF2wvYzZw='; style-src 'sha256-Y395g5m8XuckTKPKRCnHy6y/fJKeBEcxiGdgPPgJIfA='; font-src data:; img-src 'self' data: blob:; connect-src https://unvergroup.github.io/unverco-apps/paylog/version.json; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1a5c3a">
   <meta name="color-scheme" content="light dark">
@@ -566,6 +566,7 @@ input[type="date"], input[type="time"], input[type="month"], input[type="week"],
 .qrtext p + p { margin-block-start: var(--space-2); }
 .qrscan { font-weight: 650; }
 .qraddr { font-weight: 650; color: var(--text); overflow-wrap: anywhere; }
+select:not(.lang-select):not([multiple]), input[type="date"], input[type="time"], input[type="month"] { height: var(--tap, 44px); box-sizing: border-box; }
 
 @media print {
 @page { size: auto; margin: 0; }
@@ -3408,8 +3409,8 @@ const __default = Object.freeze({
   mode: "full",
   demoLimits: Object.freeze({}),
   storagePrefix: "paylog",
-  version: "1.1.2",
-  released: "2026-12-07",
+  version: "1.1.3",
+  released: "2026-12-16",
   schemaVersion: 1,
   updateApp: "paylog",
   shortUrl: "app.unverco.com/paylog",
@@ -4664,6 +4665,7 @@ return { setDownloadsEnabled, downloadsAreEnabled, downloadText, pickTextFile };
 __m["core/click-guard.js"] = (function () {
 const QUIET_MS = 800;
 const NEAR_PX = 30;
+const NAV = "nav, [role=tablist], [data-nav]";
 const CONTROL = "button, a[href], summary, [role=button], [role=tab], [role=menuitem]";
 
 function controlKey(el) {
@@ -4671,9 +4673,9 @@ function controlKey(el) {
   return `${(el.tagName || "").toLowerCase()}|${a("data-action") || el.id || a("aria-label") || (el.textContent || "").trim().slice(0, 60)}`;
 }
 
-function decide(state, { x, y, key, now, rapid = false }) {
+function decide(state, { x, y, key, now, rapid = false, nav = false, multi = false }) {
   const near = state && now - state.t < QUIET_MS && Math.hypot(x - state.x, y - state.y) <= NEAR_PX;
-  if (near && key !== state.key && !rapid) return { swallow: true, next: state };
+  if (near && key !== state.key && !rapid && !(nav && !multi)) return { swallow: true, next: state };
   return { swallow: false, next: { x, y, t: now, key } };
 }
 
@@ -4686,7 +4688,7 @@ function installClickGuard(doc = typeof document !== "undefined" ? document : nu
     if (!el || el.disabled) return;
     const dlg = el.closest("dialog");
     const scope = dlg && doc.querySelectorAll ? [...doc.querySelectorAll("dialog[open]")].indexOf(dlg) : -1;
-    const r = decide(state, { x: e.clientX, y: e.clientY, key: `${scope}:${controlKey(el)}`, now: Date.now(), rapid: Boolean(el.closest("[data-rapid]")) });
+    const r = decide(state, { x: e.clientX, y: e.clientY, key: `${scope}:${controlKey(el)}`, now: Date.now(), rapid: Boolean(el.closest("[data-rapid]")), nav: Boolean(el.closest(NAV)), multi: e.detail >= 2 });
     state = r.next;
     if (r.swallow) { e.preventDefault(); e.stopImmediatePropagation(); }
   };
@@ -5725,19 +5727,19 @@ function layoutDoc({ doc, header = {}, mark = "", paper = "letter" }, measure) {
     if (mark) ops.push({ t: "text", x: W / 2, y: h - P.m + (roll ? 0 : Math.round(S.small * 0.2)), text: mark, font: font(S.small), color: MUTED, align: "center" });
     page.height = h;
   };
-  const ensure = (need, onBreak) => {
-    if (y + need <= limit) return false;
+  const ensure = (need, onBreak, lim = limit) => {
+    if (y + need <= lim) return false;
     closePage(); newPage();
     if (onBreak) onBreak();
     return true;
   };
   const text = (x, yy, t, fnt, { color = INK, align = "left" } = {}) => ops.push({ t: "text", x, y: yy, text: t, font: fnt, color, align });
   const rule = (yy, color = RULE, w = 2) => ops.push({ t: "line", x1: left, y1: yy, x2: right, y2: yy, color, w });
-  const para = (t, size, { bold = false, color = INK, x = left, maxW = cw, align = "left", gapAfter = 0 } = {}) => {
+  const para = (t, size, { bold = false, color = INK, x = left, maxW = cw, align = "left", gapAfter = 0, lim = limit } = {}) => {
     const fnt = font(size, bold);
     const lh = Math.round(size * S.lh);
     for (const ln of wrapText(t, fnt, maxW, measure)) {
-      ensure(lh);
+      ensure(lh, null, lim);
       text(align === "right" ? x + maxW : align === "center" ? x + maxW / 2 : x, y + size, ln, fnt, { color, align });
       y += lh;
     }
@@ -5881,7 +5883,13 @@ function layoutDoc({ doc, header = {}, mark = "", paper = "letter" }, measure) {
     else para(str(sec.text), S.body, { color: sec.kind === "empty" ? MUTED : INK });
     y += S.pad * 3;
   }
-  for (const n of Array.isArray(doc?.notes) ? doc.notes : []) para(str(n), S.small, { color: MUTED });
+  const notes = (Array.isArray(doc?.notes) ? doc.notes : []).map(str);
+  const nfnt = font(S.small);
+  const nlh = Math.round(S.small * S.lh);
+  const notesLim = limit + S.pad * 8;
+  const notesH = notes.reduce((a, n) => a + wrapText(n, nfnt, cw, measure).length * nlh, 0);
+  if (y + notesH > notesLim && notesH <= notesLim - P.m) { closePage(); newPage(); }
+  for (const n of notes) para(n, S.small, { color: MUTED, lim: notesLim });
   closePage();
   return { width: W, pages };
 }
@@ -6066,6 +6074,7 @@ async function checkForUpdate({ currentVersion, versionUrl, app, win = globalThi
     if (waiting && sw.controller) return { kind: "sw-available", apply: () => applyWaiting(waiting, win) };
     return { kind: "latest", version: currentVersion };
   }
+  if (!versionUrl) return { kind: "manual" };
   if (nav.onLine === false) return { kind: "offline" };
   const ctrl = typeof win.AbortController === "function" ? new win.AbortController() : null;
   const timer = setTimeout(() => ctrl && ctrl.abort(), timeoutMs);

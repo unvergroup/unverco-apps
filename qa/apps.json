@@ -2137,6 +2137,1330 @@
           ]
         }
       ]
+    },
+    {
+      "id": "lo",
+      "name": "Life Organizer",
+      "dir": "life-organizer",
+      "version_regex": "-(\\d+\\.\\d+\\.\\d+)'",
+      "version_file": "sw.js",
+      "main": "#view",
+      "journey": [
+        {
+          "label": "Ana ekran",
+          "wait": "#view h1",
+          "sleep": 800,
+          "check": true,
+          "shot": "01-ana"
+        },
+        {
+          "label": "Ekran tasks",
+          "click": [
+            "#side [data-go=\"tasks\"]",
+            "#tab [data-go=\"tasks\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "02-tasks"
+        },
+        {
+          "label": "Ekran projects",
+          "click": [
+            "#side [data-go=\"projects\"]",
+            "#tab [data-go=\"projects\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "03-projects"
+        },
+        {
+          "label": "Ekran notes",
+          "click": [
+            "#side [data-go=\"notes\"]",
+            "#tab [data-go=\"notes\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "04-notes"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"goals\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran goals",
+          "click": [
+            "#side [data-go=\"goals\"]",
+            "#view .list [data-go=\"goals\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "05-goals"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"review\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran review",
+          "click": [
+            "#side [data-go=\"review\"]",
+            "#view .list [data-go=\"review\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "06-review"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"focus\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran focus",
+          "click": [
+            "#side [data-go=\"focus\"]",
+            "#view .list [data-go=\"focus\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "07-focus"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"settings\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran settings",
+          "click": [
+            "#side [data-go=\"settings\"]",
+            "#view .list [data-go=\"settings\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "08-settings"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"help\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran help",
+          "click": [
+            "#side [data-go=\"help\"]",
+            "#view .list [data-go=\"help\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "09-help"
+        },
+        {
+          "label": "Ana ekrana don",
+          "click": [
+            "#side [data-go=\"home\"]",
+            "#tab [data-go=\"home\"]"
+          ],
+          "wait": "#view h1",
+          "sleep": 600,
+          "check": true,
+          "shot": "10-ana-donus"
+        }
+      ],
+      "persistence": {
+        "label": "Dili Almanca yap, sayfayi yenile",
+        "steps": [
+          {
+            "click": [
+              "#tab [data-go=\"more\"]",
+              "#side [data-go=\"settings\"]"
+            ],
+            "sleep": 500
+          },
+          {
+            "click": [
+              "#side [data-go=\"settings\"]",
+              "#view .list [data-go=\"settings\"]"
+            ]
+          },
+          {
+            "wait": "#slang"
+          },
+          {
+            "select": [
+              "#slang",
+              "de"
+            ]
+          },
+          {
+            "sleep": 900
+          }
+        ],
+        "probe": "#side",
+        "ready": "#view h1"
+      },
+      "offline": {
+        "ready": "#view h1"
+      },
+      "_profil": "duman testi: tum gezinme ekranlari + dil kaliciligi (24 Ara 2026, ARGE)"
+    },
+    {
+      "id": "ln",
+      "name": "Linked Notes",
+      "dir": "linked-notes",
+      "version_regex": "-(\\d+\\.\\d+\\.\\d+)'",
+      "version_file": "sw.js",
+      "main": "#view",
+      "journey": [
+        {
+          "label": "Ana ekran",
+          "wait": "#view h1",
+          "sleep": 800,
+          "check": true,
+          "shot": "01-ana"
+        },
+        {
+          "label": "Ekran notes",
+          "click": [
+            "#side [data-go=\"notes\"]",
+            "#tab [data-go=\"notes\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "02-notes"
+        },
+        {
+          "label": "Ekran projects",
+          "click": [
+            "#side [data-go=\"projects\"]",
+            "#tab [data-go=\"projects\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "03-projects"
+        },
+        {
+          "label": "Ekran tasks",
+          "click": [
+            "#side [data-go=\"tasks\"]",
+            "#tab [data-go=\"tasks\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "04-tasks"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"settings\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran settings",
+          "click": [
+            "#side [data-go=\"settings\"]",
+            "#view .list [data-go=\"settings\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "05-settings"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"help\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran help",
+          "click": [
+            "#side [data-go=\"help\"]",
+            "#view .list [data-go=\"help\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "06-help"
+        },
+        {
+          "label": "Ana ekrana don",
+          "click": [
+            "#side [data-go=\"home\"]",
+            "#tab [data-go=\"home\"]"
+          ],
+          "wait": "#view h1",
+          "sleep": 600,
+          "check": true,
+          "shot": "07-ana-donus"
+        }
+      ],
+      "persistence": {
+        "label": "Dili Almanca yap, sayfayi yenile",
+        "steps": [
+          {
+            "click": [
+              "#tab [data-go=\"more\"]",
+              "#side [data-go=\"settings\"]"
+            ],
+            "sleep": 500
+          },
+          {
+            "click": [
+              "#side [data-go=\"settings\"]",
+              "#view .list [data-go=\"settings\"]"
+            ]
+          },
+          {
+            "wait": "#slang"
+          },
+          {
+            "select": [
+              "#slang",
+              "de"
+            ]
+          },
+          {
+            "sleep": 900
+          }
+        ],
+        "probe": "#side",
+        "ready": "#view h1"
+      },
+      "offline": {
+        "ready": "#view h1"
+      },
+      "_profil": "duman testi: tum gezinme ekranlari + dil kaliciligi (24 Ara 2026, ARGE)"
+    },
+    {
+      "id": "co",
+      "name": "Church Office",
+      "dir": "church-office",
+      "version_regex": "-(\\d+\\.\\d+\\.\\d+)'",
+      "version_file": "sw.js",
+      "main": "#view",
+      "journey": [
+        {
+          "label": "Ana ekran",
+          "wait": "#view h1",
+          "sleep": 800,
+          "check": true,
+          "shot": "01-ana"
+        },
+        {
+          "label": "Ekran people",
+          "click": [
+            "#side [data-go=\"people\"]",
+            "#tab [data-go=\"people\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "02-people"
+        },
+        {
+          "label": "Ekran attendance",
+          "click": [
+            "#side [data-go=\"attendance\"]",
+            "#tab [data-go=\"attendance\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "03-attendance"
+        },
+        {
+          "label": "Ekran giving",
+          "click": [
+            "#side [data-go=\"giving\"]",
+            "#tab [data-go=\"giving\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "04-giving"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"households\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran households",
+          "click": [
+            "#side [data-go=\"households\"]",
+            "#view .list [data-go=\"households\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "05-households"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"groups\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran groups",
+          "click": [
+            "#side [data-go=\"groups\"]",
+            "#view .list [data-go=\"groups\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "06-groups"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"care\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran care",
+          "click": [
+            "#side [data-go=\"care\"]",
+            "#view .list [data-go=\"care\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "07-care"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"prayer\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran prayer",
+          "click": [
+            "#side [data-go=\"prayer\"]",
+            "#view .list [data-go=\"prayer\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "08-prayer"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"records\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran records",
+          "click": [
+            "#side [data-go=\"records\"]",
+            "#view .list [data-go=\"records\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "09-records"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"pledges\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran pledges",
+          "click": [
+            "#side [data-go=\"pledges\"]",
+            "#view .list [data-go=\"pledges\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "10-pledges"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"expenses\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran expenses",
+          "click": [
+            "#side [data-go=\"expenses\"]",
+            "#view .list [data-go=\"expenses\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "11-expenses"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"funds\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran funds",
+          "click": [
+            "#side [data-go=\"funds\"]",
+            "#view .list [data-go=\"funds\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "12-funds"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"events\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran events",
+          "click": [
+            "#side [data-go=\"events\"]",
+            "#view .list [data-go=\"events\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "13-events"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"schedule\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran schedule",
+          "click": [
+            "#side [data-go=\"schedule\"]",
+            "#view .list [data-go=\"schedule\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "14-schedule"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"services\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran services",
+          "click": [
+            "#side [data-go=\"services\"]",
+            "#view .list [data-go=\"services\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "15-services"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"inventory\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran inventory",
+          "click": [
+            "#side [data-go=\"inventory\"]",
+            "#view .list [data-go=\"inventory\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "16-inventory"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"reports\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran reports",
+          "click": [
+            "#side [data-go=\"reports\"]",
+            "#view .list [data-go=\"reports\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "17-reports"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"settings\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran settings",
+          "click": [
+            "#side [data-go=\"settings\"]",
+            "#view .list [data-go=\"settings\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "18-settings"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"help\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran help",
+          "click": [
+            "#side [data-go=\"help\"]",
+            "#view .list [data-go=\"help\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "19-help"
+        },
+        {
+          "label": "Ana ekrana don",
+          "click": [
+            "#side [data-go=\"home\"]",
+            "#tab [data-go=\"home\"]"
+          ],
+          "wait": "#view h1",
+          "sleep": 600,
+          "check": true,
+          "shot": "20-ana-donus"
+        }
+      ],
+      "persistence": {
+        "label": "Dili Almanca yap, sayfayi yenile",
+        "steps": [
+          {
+            "click": [
+              "#tab [data-go=\"more\"]",
+              "#side [data-go=\"settings\"]"
+            ],
+            "sleep": 500
+          },
+          {
+            "click": [
+              "#side [data-go=\"settings\"]",
+              "#view .list [data-go=\"settings\"]"
+            ]
+          },
+          {
+            "wait": "#slang"
+          },
+          {
+            "select": [
+              "#slang",
+              "de"
+            ]
+          },
+          {
+            "sleep": 900
+          }
+        ],
+        "probe": "#side",
+        "ready": "#view h1"
+      },
+      "offline": {
+        "ready": "#view h1"
+      },
+      "_profil": "duman testi: tum gezinme ekranlari + dil kaliciligi (25 Ara 2026, ARGE)"
+    },
+    {
+      "id": "ro",
+      "name": "Rental Office",
+      "dir": "rental-office",
+      "version_regex": "-(\\d+\\.\\d+\\.\\d+)'",
+      "version_file": "sw.js",
+      "main": "#view",
+      "journey": [
+        {
+          "label": "Ana ekran",
+          "wait": "#view h1",
+          "sleep": 800,
+          "check": true,
+          "shot": "01-ana"
+        },
+        {
+          "label": "Ekran rent",
+          "click": [
+            "#side [data-go=\"rent\"]",
+            "#tab [data-go=\"rent\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "02-rent"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"leases\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran leases",
+          "click": [
+            "#side [data-go=\"leases\"]",
+            "#view .list [data-go=\"leases\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "03-leases"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"tenants\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran tenants",
+          "click": [
+            "#side [data-go=\"tenants\"]",
+            "#view .list [data-go=\"tenants\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "04-tenants"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"props\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran props",
+          "click": [
+            "#side [data-go=\"props\"]",
+            "#view .list [data-go=\"props\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "05-props"
+        },
+        {
+          "label": "Ekran money",
+          "click": [
+            "#side [data-go=\"money\"]",
+            "#tab [data-go=\"money\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "06-money"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"maint\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran maint",
+          "click": [
+            "#side [data-go=\"maint\"]",
+            "#view .list [data-go=\"maint\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "07-maint"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"loans\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran loans",
+          "click": [
+            "#side [data-go=\"loans\"]",
+            "#view .list [data-go=\"loans\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "08-loans"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"miles\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran miles",
+          "click": [
+            "#side [data-go=\"miles\"]",
+            "#view .list [data-go=\"miles\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "09-miles"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"vendors\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran vendors",
+          "click": [
+            "#side [data-go=\"vendors\"]",
+            "#view .list [data-go=\"vendors\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "10-vendors"
+        },
+        {
+          "label": "Ekran reports",
+          "click": [
+            "#side [data-go=\"reports\"]",
+            "#tab [data-go=\"reports\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "11-reports"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"settings\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran settings",
+          "click": [
+            "#side [data-go=\"settings\"]",
+            "#view .list [data-go=\"settings\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "12-settings"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"help\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran help",
+          "click": [
+            "#side [data-go=\"help\"]",
+            "#view .list [data-go=\"help\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "13-help"
+        },
+        {
+          "label": "Ana ekrana don",
+          "click": [
+            "#side [data-go=\"home\"]",
+            "#tab [data-go=\"home\"]"
+          ],
+          "wait": "#view h1",
+          "sleep": 600,
+          "check": true,
+          "shot": "14-ana-donus"
+        }
+      ],
+      "persistence": {
+        "label": "Dili Almanca yap, sayfayi yenile",
+        "steps": [
+          {
+            "click": [
+              "#tab [data-go=\"more\"]",
+              "#side [data-go=\"settings\"]"
+            ],
+            "sleep": 500
+          },
+          {
+            "click": [
+              "#side [data-go=\"settings\"]",
+              "#view .list [data-go=\"settings\"]"
+            ]
+          },
+          {
+            "wait": "#lang"
+          },
+          {
+            "select": [
+              "#lang",
+              "de"
+            ]
+          },
+          {
+            "sleep": 900
+          }
+        ],
+        "probe": "#side",
+        "ready": "#view h1"
+      },
+      "offline": {
+        "ready": "#view h1"
+      },
+      "_profil": "duman testi: tum gezinme ekranlari + dil kaliciligi (26 Ara 2026, ARGE)"
+    },
+    {
+      "id": "vr",
+      "name": "Vacation Rental Office",
+      "dir": "vacation-rental-office",
+      "version_regex": "-(\\d+\\.\\d+\\.\\d+)'",
+      "version_file": "sw.js",
+      "main": "#view",
+      "journey": [
+        {
+          "label": "Ana ekran",
+          "wait": "#view h1",
+          "sleep": 800,
+          "check": true,
+          "shot": "01-ana"
+        },
+        {
+          "label": "Ekran books",
+          "click": [
+            "#side [data-go=\"books\"]",
+            "#tab [data-go=\"books\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "02-books"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"props\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran props",
+          "click": [
+            "#side [data-go=\"props\"]",
+            "#view .list [data-go=\"props\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "03-props"
+        },
+        {
+          "label": "Ekran money",
+          "click": [
+            "#side [data-go=\"money\"]",
+            "#tab [data-go=\"money\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "04-money"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"maint\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran maint",
+          "click": [
+            "#side [data-go=\"maint\"]",
+            "#view .list [data-go=\"maint\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "05-maint"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"loans\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran loans",
+          "click": [
+            "#side [data-go=\"loans\"]",
+            "#view .list [data-go=\"loans\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "06-loans"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"miles\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran miles",
+          "click": [
+            "#side [data-go=\"miles\"]",
+            "#view .list [data-go=\"miles\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "07-miles"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"vendors\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran vendors",
+          "click": [
+            "#side [data-go=\"vendors\"]",
+            "#view .list [data-go=\"vendors\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "08-vendors"
+        },
+        {
+          "label": "Ekran reports",
+          "click": [
+            "#side [data-go=\"reports\"]",
+            "#tab [data-go=\"reports\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "09-reports"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"settings\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran settings",
+          "click": [
+            "#side [data-go=\"settings\"]",
+            "#view .list [data-go=\"settings\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "10-settings"
+        },
+        {
+          "click": [
+            "#tab [data-go=\"more\"]",
+            "#side [data-go=\"help\"]"
+          ],
+          "sleep": 500
+        },
+        {
+          "label": "Ekran help",
+          "click": [
+            "#side [data-go=\"help\"]",
+            "#view .list [data-go=\"help\"]"
+          ],
+          "sleep": 800,
+          "check": true,
+          "shot": "11-help"
+        },
+        {
+          "label": "Ana ekrana don",
+          "click": [
+            "#side [data-go=\"home\"]",
+            "#tab [data-go=\"home\"]"
+          ],
+          "wait": "#view h1",
+          "sleep": 600,
+          "check": true,
+          "shot": "12-ana-donus"
+        }
+      ],
+      "persistence": {
+        "label": "Dili Almanca yap, sayfayi yenile",
+        "steps": [
+          {
+            "click": [
+              "#tab [data-go=\"more\"]",
+              "#side [data-go=\"settings\"]"
+            ],
+            "sleep": 500
+          },
+          {
+            "click": [
+              "#side [data-go=\"settings\"]",
+              "#view .list [data-go=\"settings\"]"
+            ]
+          },
+          {
+            "wait": "#lang"
+          },
+          {
+            "select": [
+              "#lang",
+              "de"
+            ]
+          },
+          {
+            "sleep": 900
+          }
+        ],
+        "probe": "#side",
+        "ready": "#view h1"
+      },
+      "offline": {
+        "ready": "#view h1"
+      },
+      "_profil": "duman testi: tum gezinme ekranlari + dil kaliciligi (26 Ara 2026, ARGE)"
+    },
+    {
+      "id": "yo",
+      "name": "Yacht Office",
+      "dir": "yacht-office",
+      "version_regex": "VERSION\\s*=\\s*\"([^\"]+)\"",
+      "version_file": "sw.js",
+      "main": "#panel",
+      "journey": [
+        {
+          "label": "Ilk acilis ekrani",
+          "wait": ".welcome h1",
+          "sleep": 600,
+          "check": true,
+          "shot": "01-ilk-acilis"
+        },
+        {
+          "label": "Ornek veriyi yukle",
+          "click": ".welcome .row .btn:not(.btn-primary)",
+          "wait": ".bridge",
+          "sleep": 900
+        },
+        {
+          "label": "Bridge",
+          "wait": ".bridge",
+          "sleep": 500,
+          "check": true,
+          "shot": "02-bridge"
+        },
+        {
+          "label": "Ekran due",
+          "goto": "#/due",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "03-due"
+        },
+        {
+          "label": "Ekran bookings",
+          "goto": "#/l/bookings",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "04-bookings"
+        },
+        {
+          "label": "Ekran booking",
+          "goto": "#/r/bookings/sample-bookings-k1",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "05-booking"
+        },
+        {
+          "label": "Ekran maintenance",
+          "goto": "#/l/tasks",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "06-maintenance"
+        },
+        {
+          "label": "Ekran log",
+          "goto": "#/l/passages",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "07-log"
+        },
+        {
+          "label": "Ekran passage",
+          "goto": "#/r/passages/sample-passages-p5",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "08-passage"
+        },
+        {
+          "label": "Ekran spares",
+          "goto": "#/l/spares",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "09-spares"
+        },
+        {
+          "label": "Ekran ledger",
+          "goto": "#/l/ledger",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "10-ledger"
+        },
+        {
+          "label": "Ekran crew",
+          "goto": "#/l/people",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "11-crew"
+        },
+        {
+          "label": "Ekran checklists",
+          "goto": "#/checklists",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "12-checklists"
+        },
+        {
+          "label": "Ekran reports",
+          "goto": "#/reports",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "13-reports"
+        },
+        {
+          "label": "Ekran charter-file",
+          "goto": "#/reports/charter-file/sample-bookings-k3",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "14-charter-file"
+        },
+        {
+          "label": "Ekran apa",
+          "goto": "#/reports/apa-statement/sample-bookings-k3",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "15-apa"
+        },
+        {
+          "label": "Ekran rapor-passage",
+          "goto": "#/reports/passage",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "18-rapor-passage"
+        },
+        {
+          "label": "Ekran rapor-floatplan",
+          "goto": "#/reports/floatplan",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "19-rapor-floatplan"
+        },
+        {
+          "label": "Ekran rapor-work-order",
+          "goto": "#/reports/work-order",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "20-rapor-work-order"
+        },
+        {
+          "label": "Ekran rapor-bookings",
+          "goto": "#/reports/bookings",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "21-rapor-bookings"
+        },
+        {
+          "label": "Ekran settings",
+          "goto": "#/settings",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "16-settings"
+        },
+        {
+          "label": "Ekran help",
+          "goto": "#/help",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "17-help"
+        }
+      ],
+      "persistence": {
+        "label": "Bir yedek parcadan 1 kullan, sayfayi yenile",
+        "steps": [
+          {
+            "goto": "#/l/spares"
+          },
+          {
+            "sleep": 900
+          },
+          {
+            "wait": ".data-table tbody tr"
+          },
+          {
+            "click": ".data-table tbody tr .btn-small"
+          },
+          {
+            "sleep": 1200
+          }
+        ],
+        "probe": "#panel",
+        "ready": ".data-table tbody tr"
+      },
+      "offline": {
+        "ready": "#panel h1"
+      },
+      "_profil": "Yacht Office 1.0.0 (aday): ilk acilis, ornek veri, 15 ekran (2 rapor dahil), kalicilik, cevrimdisi"
     }
   ]
 }

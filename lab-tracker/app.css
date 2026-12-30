@@ -285,7 +285,7 @@ td .row { flex-wrap: nowrap; justify-content: flex-end; }
   .big { font-size: 44px; }
   .paper { padding: 20px 16px; }
   .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; justify-content: space-around; background: var(--side); border-top: 1px solid var(--line); padding: 6px 4px calc(8px + env(safe-area-inset-bottom)); }
-  .tabbar a { flex: 1 1 0; min-width: 0; text-align: center; padding: 8px 2px; font-size: 11.5px; color: var(--mute); text-decoration: none; border-radius: 10px; min-height: var(--tap); overflow-wrap: anywhere; }
+  .tabbar a { flex: 1 1 auto; min-width: 0; text-align: center; padding: 8px 2px; font-size: 11.5px; color: var(--mute); text-decoration: none; border-radius: 10px; min-height: var(--tap); overflow-wrap: anywhere; }
   .tabbar a[aria-current="page"] { color: var(--acc); font-weight: 700; }
   #toast-region { bottom: 64px; }
 }

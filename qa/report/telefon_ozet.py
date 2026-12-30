@@ -69,6 +69,11 @@ def main(d):
             if r:
                 sonuc = "KALDI" if c["KALDI"] else "GEÇTİ"
                 if c["KALDI"]: product_fail = True
+                elif j["conclusion"] != "success":
+                    # 30 Ara 2026: Android kosucusu yarida coktu (CDP zaman asimi), o ana kadarki satirlar gectigi icin
+                    # ozet "HEPSI GECTI" dedi; siradaki uygulamalar hic sinanmamisti. Yarim kosu gecmis sayilmaz.
+                    sonuc = "ALTYAPI"; infra = True
+                    notlar.append(f"{name}/{j['name']}: iş yarıda kesildi ({j['conclusion']}); {len(r)} satır var ama kalan uygulamalar sınanmadı")
             elif j["conclusion"] in ("cancelled", "skipped") or j["status"] != "completed":
                 kuyruk = not j.get("runner_name") and j["conclusion"] == "cancelled" and (sure or 0) >= 600
                 if kuyruk and key == "ios":

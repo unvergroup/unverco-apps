@@ -110,7 +110,16 @@ class SeleniumDrv:
     def click(self, sel):
         from selenium.webdriver.common.by import By
         el = self.d.find_element(By.CSS_SELECTOR, sel)
-        self.d.execute_script("arguments[0].scrollIntoView({block:'center'})", el)
+        # Kaydirma animasyonu (scroll-behavior:smooth) bitmeden dokunulursa dokunus baska satira duser
+        # (25 Ara 2026, church-office More listesi). Aninda kaydir, konum sabitlenince dokun.
+        self.d.execute_script("arguments[0].scrollIntoView({block:'center',behavior:'instant'})", el)
+        import time as _t
+        _y = None
+        for _ in range(14):
+            _t.sleep(0.15)
+            _n = self.d.execute_script("return Math.round(arguments[0].getBoundingClientRect().top)", el)
+            if _n == _y: break
+            _y = _n
         el.click()
     def shot(self, path): self.d.save_screenshot(path)
     def console_errors(self): return None

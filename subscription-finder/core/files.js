@@ -21,7 +21,20 @@ export function downloadText(filename, text, mime = "application/json") {
 export function decodeText(bytes) {
   const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
   const text = new TextDecoder("utf-8").decode(u8);
-  return text.includes("\uFFFD") ? new TextDecoder("windows-1252").decode(u8) : text;
+  return text.includes("\uFFFD") ? decodeCp1252(u8) : text;
+}
+
+// windows-1252 elle cozulur: bazi ortamlarda TextDecoder("windows-1252") ya hic yok ya da (sistem ICU'lu Node 20)
+// 0x80-0x9F'yi ISO-8859-1 gibi cozup "€" yerine kontrol karakteri verir. WHATWG tablosu buradadir.
+const CP1252_80 = "\u20AC\u0081\u201A\u0192\u201E\u2026\u2020\u2021\u02C6\u2030\u0160\u2039\u0152\u008D\u017D\u008F"
+  + "\u0090\u2018\u2019\u201C\u201D\u2022\u2013\u2014\u02DC\u2122\u0161\u203A\u0153\u009D\u017E\u0178";
+export function decodeCp1252(u8) {
+  let out = "";
+  for (let i = 0; i < u8.length; i++) {
+    const b = u8[i];
+    out += b >= 0x80 && b <= 0x9f ? CP1252_80[b - 0x80] : String.fromCharCode(b);
+  }
+  return out;
 }
 
 // Kullaniciya dosya sectirir; { name, text } ya da vazgecilirse null doner.
