@@ -3461,6 +3461,75 @@
         "ready": "#panel h1"
       },
       "_profil": "Yacht Office 1.0.0 (aday): ilk acilis, ornek veri, 15 ekran (2 rapor dahil), kalicilik, cevrimdisi"
+    },
+    {
+      "id": "wt",
+      "name": "Offline Workout Tracker",
+      "dir": "workout-tracker",
+      "main": "main",
+      "journey": [
+        {
+          "label": "Ana ekran",
+          "wait": "#list li",
+          "sleep": 500,
+          "check": true,
+          "shot": "01-ana"
+        },
+        {
+          "label": "Kayit ekle",
+          "click": "#f-name"
+        }
+      ],
+      "persistence": {
+        "label": "Bir kayit sil, sayfayi yenile",
+        "steps": [
+          {
+            "click": "#list .del"
+          },
+          {
+            "sleep": 500
+          }
+        ],
+        "probe": "#list",
+        "ready": "#list li"
+      },
+      "offline": {
+        "ready": "#list li"
+      },
+      "print": [
+        {
+          "label": "Liste",
+          "steps": [
+            {
+              "click": "#yazliste"
+            },
+            {
+              "sleep": 500
+            }
+          ],
+          "pages": 1,
+          "papers": [
+            "Letter",
+            "A4"
+          ]
+        },
+        {
+          "label": "Ozet",
+          "steps": [
+            {
+              "click": "#yazozet"
+            },
+            {
+              "sleep": 500
+            }
+          ],
+          "pages": 1,
+          "papers": [
+            "Letter",
+            "A4"
+          ]
+        }
+      ]
     }
   ]
 }
