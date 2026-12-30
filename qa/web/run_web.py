@@ -60,6 +60,8 @@ class Runner:
     def step(self, pg, s, last):
         if "goto" in s:
             pg.evaluate("h => { location.hash = h; }", s["goto"])
+        if "fill" in s:
+            pg.fill(s["fill"][0], s["fill"][1], timeout=STEP_MS)
         if "select" in s:
             pg.select_option(s["select"][0], s["select"][1], timeout=STEP_MS)
         if "click" in s:
