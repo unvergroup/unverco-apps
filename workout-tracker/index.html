@@ -165,7 +165,8 @@ function csvIndir(satirlar){
   a.download=T.anahtar+'.csv';a.click();
 }
 function yazdir(s){document.body.className=s;window.print()}
-window.addEventListener('afterprint',function(){document.body.className=''});
+// iPhone afterprint'i çıktı hazırlanmadan gönderir; seçim o anda değil, sayfaya yeniden dokunulunca silinir.
+['pointerdown','keydown'].forEach(function(o){document.addEventListener(o,function(){document.body.className=''},true)});
 $('yazliste').onclick=function(){yazdir('yaz-liste')};
 $('yazozet').onclick=function(){yazdir('yaz-ozet')};
 $('csv').onclick=function(){
