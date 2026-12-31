@@ -119,9 +119,12 @@ export function csvCell(value) {
   if (typeof value === "number") return Number.isFinite(value) ? String(value) : "";
   if (value instanceof Date) return Number.isNaN(value.getTime()) ? "" : value.toISOString();
   let s = String(value);
-  // Formul korumasi. Duz eksi sayi ya da tutar ("-12.5", "-€1,610.00") formul degildir, tirnaklanmaz.
-  if (typeof value === "string" && /^[=+\-@\t\r]/.test(s) && !/^-(?:[A-Z]{0,3}\p{Sc}\s?|[A-Z]{3}\s)?\d[\d.,\s]*$/u.test(s)) s = "'" + s;
-  if (/[",\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+  // Formula guard, applied to whatever the value turns into (an array in a hand-edited backup is text too).
+  // A plain negative number or amount ("-12.5", "-€1,610.00") is not a formula and is left alone.
+  if (/^'*[=+\-@\t\r]/.test(s) && !/^-(?:[A-Z]{0,3}\p{Sc}\s?|[A-Z]{3}\s)?\d[\d.,\s]*$/u.test(s)) s = "'" + s;
+  // A spreadsheet set to ";" or tab would split the cell and run what follows: guard that too.
+  s = s.replace(/([;\t])(?='*[=+\-@])/g, "$1'");
+  if (/[",;\t\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
   return s;
 }
 

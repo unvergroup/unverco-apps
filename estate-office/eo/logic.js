@@ -207,16 +207,19 @@ export function parseCsv(text) {
   const count = (ch) => first.split(ch).length - 1;
   const sep = count("\t") > count(",") && count("\t") >= count(";") ? "\t" : count(";") > count(",") ? ";" : ",";
   const rows = [];
+  let openedAt = 0;
+  let line = 1;
   let row = [];
   let cell = "";
   let q = false;
   for (let i = 0; i < src.length; i++) {
     const ch = src[i];
+    if (ch === "\n" || (ch === "\r" && src[i + 1] !== "\n")) line += 1;
     if (q) {
       if (ch === '"') {
         if (src[i + 1] === '"') { cell += '"'; i++; } else q = false;
       } else cell += ch;
-    } else if (ch === '"' && cell === "") q = true;
+    } else if (ch === '"' && cell === "") { q = true; openedAt = line; }
     else if (ch === sep) { row.push(cell); cell = ""; }
     else if (ch === "\n" || ch === "\r") {
       if (ch === "\r" && src[i + 1] === "\n") i++;
@@ -224,6 +227,10 @@ export function parseCsv(text) {
       if (row.some((c) => c.trim() !== "")) rows.push(row);
       row = [];
     } else cell += ch;
+  }
+  if (q) {
+    const message = `Nothing was imported: a quotation mark opened on line ${openedAt} is never closed. Fix that line and import the file again.`;
+    throw Object.assign(new Error(message), { userMessage: message });
   }
   row.push(cell);
   if (row.some((c) => c.trim() !== "")) rows.push(row);

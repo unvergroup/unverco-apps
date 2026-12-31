@@ -9,13 +9,14 @@ import { errorKey } from "./core/safe.js";
 import { createSync } from "./core/sync.js";
 import { button, h, toast } from "./core/ui.js";
 import { DEF } from "./eo/defs.js";
+import { watchLayout } from "./eo/fit.js";
 import { chip, closeAllDialogs, detailScreen, dueText, listScreen, loadAll, openForm, removeRecord } from "./eo/engine.js";
 import { bindEngine } from "./eo/hooks.js";
 import { icon } from "./eo/icons.js";
 import { isOn, loadPrefs, savePrefs, THEMES } from "./eo/prefs.js";
 import { dueItems } from "./eo/reports.js";
 import { bridgeScreen } from "./eo/screen-bridge.js";
-import { listPrintScreen, recordPrintScreen, reportScreen, reportsHub } from "./eo/screen-docs.js";
+import { listPrintScreen, recordPrintScreen, reportScreen, reportsHub, setRunningHead } from "./eo/screen-docs.js";
 import { checklistRun, checklistsScreen, dueScreen, helpScreen, moreScreen, navItems, settingsScreen } from "./eo/screen-misc.js";
 
 bindEngine({ openForm, removeRecord, chip, dueText });
@@ -48,7 +49,7 @@ async function main() {
     notify: (message, kind = "info") => toast(message, { kind, closeLabel: "Close" }),
     fail: (err) => {
       console.error(err); // yalniz yerel konsol; hicbir yere gonderilmez
-      ctx.notify(ctx.i18n.t(errorKey(err)), "error");
+      ctx.notify(err?.userMessage ?? ctx.i18n.t(errorKey(err)), "error");
     },
     onExternalChange: (fn) => { reload = fn; },
     go: (route) => { if (location.hash === route) render(); else location.hash = route; },
@@ -72,6 +73,7 @@ async function main() {
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_COLOR[ctx.prefs.theme]);
   };
   applyTheme();
+  watchLayout(panel);
 
   // ---- Guncelleme (kural 20: her ekranda sag ustte)
   const say = (text, ...actions) => bar.replaceChildren(h("div", { class: "banner row", role: "status" }, h("span", { text }), h("span", { class: "row" }, ...actions)));
@@ -131,6 +133,7 @@ async function main() {
   async function render() {
     const mine = ++seq;
     closeAllDialogs();
+    setRunningHead("");
     reload = null;
     const r = route();
     const safe = (x) => { try { return decodeURIComponent(x ?? ""); } catch { return ""; } }; // bozuk adres ("%") uygulamayi dusurmez: Overview acilir

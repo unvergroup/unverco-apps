@@ -91,7 +91,7 @@ export async function checklistsScreen(container, ctx) {
         h("div", { class: "head-actions" }, h("button", { type: "button", class: "btn btn-primary", on: { click: add } }, icon("plus", { size: 18 }), " Add checklist"))),
       lists.length ? h("div", { class: "tiles" }, lists.map((c) => h("div", { class: "tile" },
         h("h3", { translate: "no", text: c.name }),
-        h("p", { text: `${c.kind ? `${c.kind}. ` : ""}${lines(c.items).length} ${lines(c.items).length === 1 ? "step" : "steps"}.` }),
+        h("p", { text: `${c.kind && c.kind.toLowerCase() !== String(c.name).trim().toLowerCase() ? `${c.kind}. ` : ""}${lines(c.items).length} ${lines(c.items).length === 1 ? "step" : "steps"}.` }),
         h("div", { class: "row" },
           h("button", { type: "button", class: "btn btn-primary btn-small", text: "Start", "aria-label": `Start ${c.name}`, on: { click: () => ctx.go(`#/checklists/start/${c.id}`) } }),
           h("button", { type: "button", class: "btn btn-small", text: "Edit", "aria-label": `Edit ${c.name}`, on: { click: async () => { if (await openForm(ctx, DEF.checklists, c)) draw(); } } }),

@@ -395,7 +395,7 @@ export function importCsvRecords(def, text, { env, data, propertyId = "", parent
   const propertyOf = (name) => propertyExact.get(name.trim()) || (propertyExact.get(name.trim()) === "" ? "" : propertyByName.get(norm(name)) ?? "");
   const propertyTwice = (name) => propertyExact.get(name.trim()) === "" || propertyByName.get(norm(name)) === "";
   // Disa aktarmada formul korumasi icin eklenen bastaki tek tirnak geri alinir ("'+34 600" -> "+34 600").
-  const clean = (v) => String(v ?? "").replace(/^'(?=[=+\-@\t\r])/, "");
+  const clean = (v) => String(v ?? "").replace(/^'(?='*[=+\-@\t\r])/, "").replace(/([;\t])'(?='*[=+\-@])/g, "$1");
   const records = [];
   const skipped = [];
   grid.slice(1, IMPORT_MAX + 1).forEach((row, n) => {
@@ -421,7 +421,7 @@ export function importCsvRecords(def, text, { env, data, propertyId = "", parent
       }
       const units = x.unit && i >= 0 && headUnit[i] && headUnit[i][0] === x.unit ? { ...env.units, [x.unit]: headUnit[i][1] } : env.units;
       // Varsayilan yalniz sutun dosyada YOKSA (ya da alan zorunluysa) uygulanir. Sutun var ve hucre bossa deger bos kalir:
-      // aksi halde bos birakilmis secim alani geri alinirken varsayilanla dolar ve ayni dosya kayit cogaltir (Kasif, 30.12.2026).
+      // aksi halde bos birakilmis secim alani geri alinirken varsayilanla dolar ve ayni dosya kayit cogaltir (30.12.2026).
       const out = parseField(x, raw.trim() === "" && x.def !== undefined && (i < 0 || x.req) ? x.def : raw, { units });
       if (!out.ok) bad ||= `${x.label}: ${ERROR_TEXT[out.error]}`;
       else if (out.value !== undefined) rec[x.k] = out.value;
@@ -465,6 +465,16 @@ export async function listScreen(container, ctx, def, opts = {}) {
     const rows = sortRows(matches, fieldOf(def, state.sortK) ?? cols[0], state.dir, env);
     const noProperty = def.property && !parent && data.properties.length === 0;
 
+    // Cards have no column headings, so sorting is offered as a choice instead.
+    const sortPicker = (cols, env) => {
+      const id = nextId("so");
+      const words = (x) => (x.type === "date" || x.type === "datetime" ? ["oldest first", "newest first"] : numeric(x) || x.type === "time" ? ["low to high", "high to low"] : ["A to Z", "Z to A"]);
+      const sel = h("select", { id, on: { change: () => { const [k, dir] = sel.value.split(":"); state.sortK = k; state.dir = Number(dir); Promise.resolve(draw()).then(() => document.querySelector(".sort-pick select")?.focus()); } } },
+        cols.flatMap((x) => words(x).map((w, i) => h("option", { value: `${x.k}:${i ? -1 : 1}`, text: `${labelOf(x, env.units)}, ${w}` }))));
+      sel.value = `${state.sortK}:${state.dir}`;
+      return h("div", { class: "sort-pick" }, h("label", { for: id, text: "Sort by" }), sel);
+    };
+
     // Tekne listesi degisince ust cubuktaki tekne secici de yenilenir (tam cizim).
     const reload = () => (opts.onChange ? opts.onChange() : def.id === "properties" ? ctx.refresh() : draw());
     const add = async () => { if (await openForm(ctx, def, null, { parent })) reload(); };
@@ -493,6 +503,7 @@ export async function listScreen(container, ctx, def, opts = {}) {
         h("div", { class: "search" }, icon("search", { size: 18 }), h("label", { class: "sr-only", for: searchId, text: `Search ${def.nav}` }),
           h("input", { id: searchId, type: "search", placeholder: "Search", value: state.q, autocomplete: "off", on: { input: (e) => { state.q = e.target.value; state.shown = PAGE; draw({ keepFocus: true }); } } })),
         h("span", { class: "count", text: needle ? `${rows.length} of ${all.length}` : `${all.length} ${all.length === 1 ? "record" : "records"}` }),
+        rows.length ? sortPicker(cols, env) : null,
         h("div", { class: "tool-btns" },
           h("button", { type: "button", class: "btn", on: { click: () => ctx.go(parent ? `#/print/list/${def.id}/${parent.rec.id}` : `#/print/list/${def.id}`) } }, icon("print", { size: 18 }), " Print"),
           h("button", { type: "button", class: "btn", on: { click: () => exportCsv(all, env) } }, icon("down", { size: 18 }), " Export CSV"),
@@ -502,12 +513,12 @@ export async function listScreen(container, ctx, def, opts = {}) {
       if (!rows.length) body.push(h("div", { class: "empty" }, h("h3", { text: "Nothing matches your search" }), button({ label: "Clear search", onClick: () => { state.q = ""; draw(); } })));
       else {
         const sortBtn = (x) => h("button", { type: "button", class: "th-sort", on: { click: () => { if (state.sortK === x.k) state.dir = -state.dir; else { state.sortK = x.k; state.dir = 1; } draw(); } } }, labelOf(x, env.units), state.sortK === x.k ? h("span", { "aria-hidden": "true", text: state.dir === 1 ? " \u25B2" : " \u25BC" }) : null);
-        const thead = h("tr", {}, cols.map((x) => h("th", { scope: "col", class: numeric(x) ? "num" : "", "aria-sort": state.sortK === x.k ? (state.dir === 1 ? "ascending" : "descending") : null }, sortBtn(x))), extra.map((c) => h("th", { scope: "col", text: c.label })), h("th", { scope: "col", class: "actions-col" }, h("span", { class: "sr-only", text: "Actions" })));
+        const thead = h("tr", {}, cols.map((x) => h("th", { scope: "col", class: numeric(x) ? "num" : "", "data-keep": x.type === "money" || x.k === def.due || CHIP_FIELDS[x.k] || KEEP_KEYS.has(x.k) ? "1" : null, "data-first": x.k === "kind" ? "2" : x.k === "category" ? "1" : null, "aria-sort": state.sortK === x.k ? (state.dir === 1 ? "ascending" : "descending") : null }, sortBtn(x))), extra.map((c) => h("th", { scope: "col", "data-keep": "1", text: c.label })), h("th", { scope: "col", class: "actions-col" }, h("span", { class: "sr-only", text: "Actions" })));
         const tbody = rows.slice(0, state.shown).map((r) => h("tr", {},
           cols.map((x, i) => {
             const content = cell(def, x, r, env);
             const inner = i === 0 ? h("button", { type: "button", class: "row-open", on: { click: () => open(r) } }, content || h("span", { class: "muted", text: "(no name)" })) : content;
-            return h("td", { class: `${numeric(x) ? "num" : ""}${FIXED.has(x.type) ? " fixed" : ""}${content === "" && i !== 0 ? " cell-empty" : ""}`.trim(), "data-label": labelOf(x, env.units) }, inner);
+            return h("td", { class: `${numeric(x) ? "num" : ""}${FIXED.has(x.type) || PHONE_KEYS.has(x.k) ? " fixed" : ""}${content === "" && i !== 0 ? " cell-empty" : ""}`.trim(), "data-label": labelOf(x, env.units) }, inner);
           }),
           extra.map((c) => { const v = c.render(r); return h("td", { "data-label": c.label, class: v === "" || v == null ? "cell-empty" : "" }, v ?? ""); }),
           h("td", { class: "actions-col" }, h("div", { class: "row-actions" },
@@ -565,6 +576,9 @@ export async function listScreen(container, ctx, def, opts = {}) {
   await draw();
 }
 const numeric = (x) => ["num", "int", "money", "pct"].includes(x.type);
+// Columns that are never hidden to make a list fit: times that come in pairs, telephone numbers and stock counts.
+const KEEP_KEYS = new Set(["from", "to", "planFrom", "planTo", "actFrom", "actTo", "phone", "qty", "warrantyEnd"]);
+const PHONE_KEYS = new Set(["phone", "afterHours"]); // a telephone number never wraps
 const FIXED = new Set(["num", "int", "money", "pct", "date", "time", "datetime", "select", "bool"]);
 let idCounter = 0;
 const newId = () => (globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID() : `id-${Date.now().toString(36)}-${++idCounter}-${Math.random().toString(36).slice(2, 8)}`);

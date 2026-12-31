@@ -17,24 +17,54 @@ export async function reportsHub(container, ctx) {
     groups.map(({ g, list }) => [h("h2", { class: "group-title", text: g }), h("div", { class: "tiles" }, list.map((r) => h("a", { class: "tile", href: `#/reports/${r.id}` }, h("h3", { text: r.title }), h("p", { text: r.blurb }), h("span", { class: "muted" }, icon("print", { size: 16 }), " Open"))))])));
 }
 
+// Dates and telephone numbers are kept on one line wherever they appear in a document.
+const UNBROKEN = /(\+\d[\d ()-]{5,18}\d|\(\d{3}\) \d{3}-\d{4}|\b[A-Z][a-z]{2} \d{1,2}, \d{4}\b|\b\d{1,2} [A-Z][a-z]{2,8} \d{4}\b)/;
+const unbroken = (value) => String(value ?? "").split(UNBROKEN).map((part, i) => (i % 2 ? h("span", { class: "nw", text: part }) : part));
+const PHONE_COLS = new Set(["phone", "afterHours"]);
+
+/** A table. The last two rows stay with the total, so a total never starts a page on its own. */
+function paperTable(s) {
+  const row = (r) => h("tr", {}, s.columns.map((c) => h("td", { class: c.num ? "num" : PHONE_COLS.has(c.key) ? "nw" : "", translate: "no" }, unbroken(r[c.key]))));
+  const cut = s.total ? Math.max(0, s.rows.length - 2) : s.rows.length;
+  return h("table", { class: s.columns.length > 6 ? "dense" : "" },
+    h("thead", {}, h("tr", {}, s.columns.map((c) => h("th", { scope: "col", class: c.num ? "num" : "", text: c.label })))),
+    cut ? h("tbody", {}, s.rows.slice(0, cut).map(row)) : null,
+    cut < s.rows.length ? h("tbody", { class: "keep" }, s.rows.slice(cut).map(row)) : null,
+    s.total ? h("tfoot", {}, h("tr", {}, h("td", { colspan: String(Math.max(1, s.columns.length - 1)), text: s.total.label }), h("td", { class: "num", translate: "no", text: s.total.value }))) : null);
+}
+
 /** Belge modelini ekranda "kagit" olarak cizer. Kullanici verisi translate="no". */
 export function renderPaper(doc, { brand = "UNVERCO Estate Office" } = {}) {
-  const sections = doc.sections.map((s) => {
+  // Blocks that must not be split over two pages: every label/value block, together with the text that belongs to it.
+  const blocks = [];
+  for (const s of doc.sections) {
     const head = s.heading ? h("h3", { translate: "no", text: s.heading }) : null;
-    if (s.kind === "table") {
-      return [head, h("table", {},
-        h("thead", {}, h("tr", {}, s.columns.map((c) => h("th", { scope: "col", class: c.num ? "num" : "", text: c.label })))),
-        h("tbody", {}, s.rows.map((r) => h("tr", {}, s.columns.map((c) => h("td", { class: c.num ? "num" : "", translate: "no", text: String(r[c.key] ?? "") }))))),
-        s.total ? h("tfoot", {}, h("tr", {}, h("td", { colspan: String(Math.max(1, s.columns.length - 1)), text: s.total.label }), h("td", { class: "num", translate: "no", text: s.total.value }))) : null)];
-    }
-    if (s.kind === "kv") return [head, h("dl", {}, s.rows.map(([k, v, strong]) => [h("dt", { class: strong ? "strong" : "", text: k }), h("dd", { class: strong ? "strong" : "", translate: "no", text: v })]))];
-    return [head, h("p", { class: s.kind === "empty" ? "none" : "", translate: s.kind === "empty" ? null : "no", text: s.text })];
-  });
-  return h("article", { class: "paper", "aria-label": doc.title },
+    let body;
+    if (s.kind === "table") body = paperTable(s);
+    else if (s.kind === "kv") body = h("dl", {}, s.rows.map(([k, v, strong]) => [h("dt", { class: strong ? "strong" : "", text: k }), h("dd", { class: strong ? "strong" : "", translate: "no" }, unbroken(v))]));
+    else body = h("p", { class: s.kind === "empty" ? "none" : "", translate: s.kind === "empty" ? null : "no" }, unbroken(s.text));
+    if (s.join && blocks.length) blocks.at(-1).nodes.push(head, body);
+    else blocks.push({ nodes: [head, body], keep: s.kind === "kv", totals: s.kind === "kv" && s.heading === "Totals" });
+  }
+  return h("article", { class: doc.compact ? "paper compact" : "paper", "aria-label": doc.title },
     h("div", { class: "mark" }, h("span", { translate: "no", text: brand }), h("span", { translate: "no", text: doc.period || "" })),
     h("h2", { translate: "no", text: doc.title }),
-    sections,
+    blocks.map((b) => (b.keep ? h("div", { class: b.totals ? "keep totals" : "keep" }, b.nodes) : b.nodes)),
     doc.notes?.length ? h("div", { class: "notes" }, doc.notes.map((n) => h("p", { text: n }))) : null);
+}
+
+// Document name and page number at the foot of every printed page (@page margin boxes).
+// Browsers without support ignore the rule; a constructed style sheet is not blocked by the content security policy.
+let runningHead = null;
+export function setRunningHead(title) {
+  if (!globalThis.document?.adoptedStyleSheets) return;
+  try {
+    runningHead ??= new CSSStyleSheet();
+    const name = String(title ?? "").replace(/\s+/g, " ").slice(0, 70).replace(/["\\]/g, "\\$&");
+    const box = "font: 8pt system-ui, sans-serif; color: #555;";
+    runningHead.replaceSync(title ? `@page { @bottom-left { content: "${name}"; ${box} } @bottom-right { content: "Page " counter(page) " of " counter(pages); ${box} } }` : "");
+    if (!document.adoptedStyleSheets.includes(runningHead)) document.adoptedStyleSheets = [...document.adoptedStyleSheets, runningHead];
+  } catch { /* the page prints without the footer */ }
 }
 
 /** Belgenin tablolarini ve ozet (etiket-deger) bolumlerini CSV yapar; toplam satirlari dahil (tablo yoksa null). */
@@ -72,6 +102,7 @@ async function viewer(container, ctx, { title, back, backLabel, params = [], bui
     const show = () => {
       doc = build({ data, env, p, isOn: ctx.isOn });
       host.replaceChildren(renderPaper(doc));
+      setRunningHead(doc.title);
       csvBtn.hidden = !docCsv(doc);
     };
     const pick = (label, key, options, { all = "" } = {}) => {

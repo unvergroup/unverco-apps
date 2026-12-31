@@ -31,15 +31,21 @@ export function downloadText(filename, text, mime = "application/json", opts = {
   return deliverFile({ filename, data: text, mime: `${mime};charset=utf-8` }, opts);
 }
 
-// Kullaniciya dosya sectirir; { name, text } ya da vazgecilirse null doner.
+const MAX_TEXT_BYTES = 50 * 1024 * 1024;
+
+// Kullaniciya dosya sectirir; { name, text } ya da vazgecilirse null doner. Files over 50 MB are refused unread.
 export function pickTextFile(accept = ".json,application/json") {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const input = document.createElement("input");
     input.type = "file";
     input.accept = accept;
     input.addEventListener("change", async () => {
       const f = input.files && input.files[0];
-      resolve(f ? { name: f.name, text: await f.text() } : null);
+      if (f && f.size > MAX_TEXT_BYTES) {
+        const message = "This file is larger than 50 MB, so it was not opened. Choose a smaller CSV or backup file.";
+        return reject(Object.assign(new Error(message), { userMessage: message }));
+      }
+      try { resolve(f ? { name: f.name, text: await f.text() } : null); } catch (e) { reject(e); }
     });
     input.addEventListener("cancel", () => resolve(null));
     input.click();
