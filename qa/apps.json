@@ -3747,6 +3747,332 @@
           ]
         }
       ]
+    },
+    {
+      "id": "eo",
+      "name": "Estate Office",
+      "dir": "estate-office",
+      "version_regex": "VERSION\\s*=\\s*\"([^\"]+)\"",
+      "version_file": "sw.js",
+      "main": "#panel",
+      "journey": [
+        {
+          "label": "Ilk acilis ekrani",
+          "wait": ".welcome h1",
+          "sleep": 600,
+          "check": true,
+          "shot": "01-ilk-acilis"
+        },
+        {
+          "label": "Ornek veriyi yukle",
+          "click": ".welcome .row .btn:not(.btn-primary)",
+          "wait": ".bridge",
+          "sleep": 900
+        },
+        {
+          "label": "Overview",
+          "wait": ".bridge",
+          "sleep": 500,
+          "check": true,
+          "shot": "02-overview"
+        },
+        {
+          "label": "Ekran due",
+          "goto": "#/due",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "03-due"
+        },
+        {
+          "label": "Ekran stays",
+          "goto": "#/l/stays",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "04-stays"
+        },
+        {
+          "label": "Ekran stay",
+          "goto": "#/r/stays/sample-stays-st1",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "05-stay"
+        },
+        {
+          "label": "Ekran maintenance",
+          "goto": "#/l/tasks",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "06-maintenance"
+        },
+        {
+          "label": "Ekran valuables",
+          "goto": "#/l/valuables",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "07-valuables"
+        },
+        {
+          "label": "Ekran wine",
+          "goto": "#/l/wine",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "08-wine"
+        },
+        {
+          "label": "Ekran contents",
+          "goto": "#/l/contents",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "09-contents"
+        },
+        {
+          "label": "Ekran supplies",
+          "goto": "#/l/supplies",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "10-supplies"
+        },
+        {
+          "label": "Ekran ledger",
+          "goto": "#/l/ledger",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "11-ledger"
+        },
+        {
+          "label": "Ekran staff",
+          "goto": "#/l/people",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "12-staff"
+        },
+        {
+          "label": "Ekran manual",
+          "goto": "#/l/manual",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "13-manual"
+        },
+        {
+          "label": "Ekran checklists",
+          "goto": "#/checklists",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "14-checklists"
+        },
+        {
+          "label": "Ekran reports",
+          "goto": "#/reports",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "15-reports"
+        },
+        {
+          "label": "Ekran schedule-of-valuables",
+          "goto": "#/reports/insurance-schedule",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "16-schedule-of-valuables"
+        },
+        {
+          "label": "Ekran arrival-brief",
+          "goto": "#/reports/arrival-brief/sample-stays-st1",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "17-arrival-brief"
+        },
+        {
+          "label": "Ekran rapor-emergency",
+          "goto": "#/reports/emergency",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "18-rapor-emergency"
+        },
+        {
+          "label": "Ekran rapor-house-manual",
+          "goto": "#/reports/house-manual",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "19-rapor-house-manual"
+        },
+        {
+          "label": "Ekran rapor-work-order",
+          "goto": "#/reports/work-order",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "20-rapor-work-order"
+        },
+        {
+          "label": "Ekran rapor-stays",
+          "goto": "#/reports/stays",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "21-rapor-stays"
+        },
+        {
+          "label": "Ekran settings",
+          "goto": "#/settings",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "22-settings"
+        },
+        {
+          "label": "Ekran help",
+          "goto": "#/help",
+          "sleep": 1100,
+          "wait": "#panel h1",
+          "check": true,
+          "shot": "23-help"
+        }
+      ],
+      "persistence": {
+        "label": "Bir malzemeden 1 kullan, sayfayi yenile",
+        "steps": [
+          {
+            "goto": "#/l/supplies"
+          },
+          {
+            "sleep": 900
+          },
+          {
+            "wait": ".data-table tbody tr"
+          },
+          {
+            "click": ".data-table tbody tr .btn-small"
+          },
+          {
+            "sleep": 1200
+          }
+        ],
+        "probe": "#panel",
+        "ready": ".data-table tbody tr"
+      },
+      "offline": {
+        "ready": "#panel h1"
+      },
+      "_profil": "Estate Office 1.0.0: ilk acilis, ornek veri, 21 ekran (6 rapor dahil), kalicilik, cevrimdisi",
+      "print": [
+        {
+          "label": "Degerli esya cizelgesi",
+          "steps": [
+            {
+              "goto": "#/reports/insurance-schedule"
+            },
+            {
+              "sleep": 1100
+            },
+            {
+              "wait": "#print-doc"
+            },
+            {
+              "click": "#print-doc"
+            },
+            {
+              "sleep": 1300
+            }
+          ],
+          "maxPages": 12,
+          "papers": [
+            "Letter",
+            "A4"
+          ]
+        },
+        {
+          "label": "Varis ozeti",
+          "steps": [
+            {
+              "goto": "#/reports/arrival-brief/sample-stays-st1"
+            },
+            {
+              "sleep": 1100
+            },
+            {
+              "wait": "#print-doc"
+            },
+            {
+              "click": "#print-doc"
+            },
+            {
+              "sleep": 1300
+            }
+          ],
+          "maxPages": 12,
+          "papers": [
+            "Letter",
+            "A4"
+          ]
+        },
+        {
+          "label": "Ev el kitabi",
+          "steps": [
+            {
+              "goto": "#/reports/house-manual"
+            },
+            {
+              "sleep": 1100
+            },
+            {
+              "wait": "#print-doc"
+            },
+            {
+              "click": "#print-doc"
+            },
+            {
+              "sleep": 1300
+            }
+          ],
+          "maxPages": 12,
+          "papers": [
+            "Letter",
+            "A4"
+          ]
+        },
+        {
+          "label": "Acil durum sayfasi",
+          "steps": [
+            {
+              "goto": "#/reports/emergency"
+            },
+            {
+              "sleep": 1100
+            },
+            {
+              "wait": "#print-doc"
+            },
+            {
+              "click": "#print-doc"
+            },
+            {
+              "sleep": 1300
+            }
+          ],
+          "maxPages": 12,
+          "papers": [
+            "Letter",
+            "A4"
+          ]
+        }
+      ]
     }
   ]
 }

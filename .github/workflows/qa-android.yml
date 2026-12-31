@@ -31,6 +31,7 @@ on:
       - 'wedding-guest-list/**'
       - 'workbench/**'
       - 'yacht-office/**'
+      - 'estate-office/**'
       - 'qa/apps.json'
       - 'qa/profiles.json'
       - 'qa/lib/**'
@@ -65,6 +66,7 @@ on:
       - 'wedding-guest-list/**'
       - 'workbench/**'
       - 'yacht-office/**'
+      - 'estate-office/**'
       - 'qa/apps.json'
       - 'qa/profiles.json'
       - 'qa/lib/**'
@@ -106,7 +108,7 @@ jobs:
         with: { fetch-depth: 0 }
       - name: Uygulama surumunu sec
         if: ${{ github.event.inputs.app_ref != '' }}
-        run: git checkout "${{ github.event.inputs.app_ref }}" -- app-tester autolog bakery-pricing claimtag paycheckplan subscription-finder move-report challenge-studio habit-tracker-2027 homeschool-planner income-expense-tracker resellflow lab-tracker paylog pet-business-tracker quote-and-invoice wedding-guest-list workbench life-organizer linked-notes church-office rental-office vacation-rental-office yacht-office workout-tracker
+        run: git checkout "${{ github.event.inputs.app_ref }}" -- app-tester autolog bakery-pricing claimtag paycheckplan subscription-finder move-report challenge-studio habit-tracker-2027 homeschool-planner income-expense-tracker resellflow lab-tracker paylog pet-business-tracker quote-and-invoice wedding-guest-list workbench life-organizer linked-notes church-office rental-office vacation-rental-office yacht-office estate-office workout-tracker
       - uses: actions/setup-python@v5
         with: { python-version: '3.12', cache: pip, cache-dependency-path: qa/requirements-android.txt }
       - run: pip install -r qa/requirements-android.txt
