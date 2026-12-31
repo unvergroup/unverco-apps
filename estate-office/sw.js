@@ -1,7 +1,7 @@
 // Cevrimdisi onbellek. Surum numarasi config.js ile ayni olmali (test kontrol eder).
 // Strateji: once onbellek; yoksa ag; yalniz ayni kaynak (origin) GET istekleri.
 const PRODUCT = "unverco-estate-office";
-const VERSION = "1.0.0";
+const VERSION = "1.0.1";
 const CACHE = PRODUCT + "-v" + VERSION;
 const PRECACHE = [
   "./",
@@ -32,6 +32,7 @@ const PRECACHE = [
   "core/update.js",
   "eo/defs.js",
   "eo/engine.js",
+  "eo/fit.js",
   "eo/fmt.js",
   "eo/hooks.js",
   "eo/icons.js",

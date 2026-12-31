@@ -98,6 +98,7 @@ export const HOOKS = {
   },
 
   wine: {
+    validate: (v) => (typeof v.drinkFrom === "number" && typeof v.drinkTo === "number" && v.drinkTo < v.drinkFrom ? { errors: { drinkTo: "The Drink by year is before the Drink from year." } } : null),
     emptyText: "Add each wine with its bin and bottle count. Open a bottle with one tap and the count follows.",
     cols: ({ env }) => {
       const year = Number(env.today.slice(0, 4));
@@ -253,7 +254,10 @@ export const HOOKS = {
     },
   },
 
-  documents: { emptyText: "Add each policy and document with its expiry or renewal date. Anything close to its date shows on the Overview." },
+  documents: {
+    validate: (v) => (isIso(v.issued) && isIso(v.expires) && v.expires < v.issued ? { errors: { expires: "The expiry date is before the issue date." } } : null),
+    emptyText: "Add each policy and document with its expiry or renewal date. Anything close to its date shows on the Overview.",
+  },
   safety: { emptyText: "Add each item with its expiry or next test date. Anything close to its date shows on the Overview." },
   rooms: { emptyText: "Add each room. Paint colors, bulbs and filter sizes recorded here are on hand the next time something needs replacing." },
   equipment: { emptyText: "Add each system and appliance with its serial number and warranty date." },

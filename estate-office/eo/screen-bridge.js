@@ -123,11 +123,15 @@ export async function bridgeScreen(container, ctx) {
     if (on("stays")) {
       const days = [...Array(14).keys()].map((n) => addDays(env.today, n));
       const list = data.stays.filter((b) => mine(b) && b.status !== "Canceled" && b.from && b.to);
-      const cls = (day) => (list.some((x) => occupies(x, day) && x.status !== "Planned") ? "b" : list.some((x) => occupies(x, day)) ? "o" : "");
+      // Same classes and words as the Arrivals calendar, so a mark never means two things.
+      const cls = (day) => {
+        const on = list.filter((x) => occupies(x, day)).map((x) => x.status);
+        return !on.length ? "" : on.includes("In residence") ? "cal-option" : on.some((s) => s !== "Planned") ? "cal-confirmed" : "cal-enquiry";
+      };
       side = h("section", { class: "card" },
         h("div", { class: "card-head" }, h("h2", { text: "Next 14 days" }), h("a", { href: "#/l/stays", text: "Open the calendar" })),
         h("div", { class: "strip", role: "img", "aria-label": `${days.filter((d) => cls(d)).length} of the next 14 days have a stay or an event` }, days.map((d) => h("span", { text: new Intl.DateTimeFormat(i18n.locale, { weekday: "narrow" }).format(new Date(`${d}T12:00:00`)) })), days.map((d) => h("div", { class: cls(d) }))),
-        h("div", { class: "legend" }, h("span", {}, h("i", { class: "b" }), "Confirmed"), h("span", {}, h("i", { class: "cal-option" }), "Planned"), h("span", {}, h("i"), "Quiet")),
+        h("div", { class: "legend" }, h("span", {}, h("i", { class: "cal-confirmed" }), "Confirmed"), h("span", {}, h("i", { class: "cal-option" }), "In residence"), h("span", {}, h("i", { class: "cal-enquiry" }), "Planned"), h("span", {}, h("i"), "Quiet")),
         moneyBox);
     } else if (led) {
       side = h("section", { class: "card" }, h("div", { class: "card-head" }, h("h2", { text: `Running costs, ${year}` }), h("a", { href: `#/reports/annual-cost/${property.id}`, text: "Annual cost report" })), moneyBox);
@@ -158,7 +162,7 @@ export async function bridgeScreen(container, ctx) {
         last.length ? h("div", { class: "table-wrap plain" }, h("table", { class: "data-table" }, h("caption", { text: "Latest work done" }),
           h("thead", {}, h("tr", {}, ["Date", "Work done", "System", "Done by", "Cost"].map((t, n) => h("th", { scope: "col", class: n === 4 ? "num" : "", text: t })))),
           h("tbody", {}, last.map((p) => h("tr", {},
-            h("td", { "data-label": "Date", translate: "no", text: i18n.formatDate(p.date) }),
+            h("td", { class: "fixed", "data-label": "Date", translate: "no", text: i18n.formatDate(p.date) }),
             h("td", { "data-label": "Work done", translate: "no", text: DEF.services.name(p) }),
             ...["system", "vendor"].map((k) => { const t = show(f(k), p, env); return h("td", { class: t ? "" : "cell-empty", "data-label": f(k).label, translate: "no", text: t }); }),
             (() => { const t = show(f("amountMinor"), p, env); return h("td", { class: `num${t ? "" : " cell-empty"}`, "data-label": "Cost", translate: "no", text: t }); })())))))

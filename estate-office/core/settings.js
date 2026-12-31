@@ -14,7 +14,7 @@ export function sanitizeSettings(raw) {
 }
 
 // Ilk acilista (kayitli ayar yokken) tarih bicimi ve para birimi cihazin ILK dilinin bolgesinden secilir.
-// Bolge bilinmiyorsa ABD olcusu varsayilir (Murat, 30.12.2026: "Amerika standartlarinda olsun").
+// If the region is unknown, US conventions are assumed.
 // Kullanici sonra Ayarlar'dan degistirebilir; kayitli ayar her zaman once gelir.
 const REGION = {
   US: ["en-US", "USD"], CA: ["en-US", "CAD"], GB: ["en-GB", "GBP"], IE: ["en-GB", "EUR"], AU: ["en-AU", "AUD"], NZ: ["en-AU", "NZD"],

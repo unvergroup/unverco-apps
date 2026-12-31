@@ -103,6 +103,14 @@ const groupSections = (def, rows, env, groupOf, opts = {}) => {
   const groups = [...new Set(rows.map(groupOf))].sort((a, b) => a.localeCompare(b));
   return groups.length ? groups.map((g) => { const list = rows.filter((r) => groupOf(r) === g); return tableOf(def, opts.sort ? sortBy(list, opts.sort) : list, env, { keys: opts.keys, heading: g, extra: opts.extra ?? [], total: opts.total ? opts.total(list) : null }); }) : [{ heading: "", kind: "empty", text: opts.empty ?? "Nothing recorded." }];
 };
+// Totals rows; with two or more currencies each gets its own line instead of "A + B".
+const totalLines = (env, list) => {
+  const curs = [...new Set(list.flatMap(([, byCur]) => Object.keys(byCur)))];
+  return list.flatMap(([label, byCur], i) => {
+    const strong = i === list.length - 1;
+    return curs.length < 2 ? [[label, moneyOf(env, byCur), strong]] : curs.map((c) => [`${label} (${c || env.i18n.currency})`, env.i18n.formatCurrency(byCur[c] ?? 0, c || env.i18n.currency), strong]);
+  });
+};
 const catTotals = (env, byKey, heading, label = "Category") => {
   const keys = Object.keys(byKey).sort();
   return keys.length ? { heading, kind: "table", columns: [{ key: "c", label }, { key: "v", label: "Value", num: true }], rows: keys.map((k) => { const [c, cur] = k.split("|"); return { c, v: env.i18n.formatCurrency(byKey[k], cur || env.i18n.currency) }; }) } : null;
@@ -112,12 +120,12 @@ const MONEY_NOTE = "Amounts in different currencies are totaled separately. No e
 // params: "property" | "property1" | "property1opt" | "range" | "year" | "stay" | "run" | "checklist" | "project" | "service"
 export const REPORTS = [
   // ---- Estate
-  { id: "property-sheet", group: "Estate", mod: "properties", title: "Property fact sheet", blurb: "Address, size, shut-offs and key facts on one page.", params: ["property1"],
+  { id: "property-sheet", group: "Estate", mod: "properties", title: "Property fact sheet", blurb: "A single-sheet summary of address, size, shut-offs and key facts.", params: ["property1"],
     build: ({ data, env, p, isOn }) => {
       const v = one(data, "properties", p.propertyId);
       if (!v) return need("Property fact sheet", "a property");
       const count = (col) => data[col].filter((r) => r.propertyId === v.id).length;
-      return { title: "Property fact sheet", period: DEF.properties.name(v), sections: [
+      return { title: "Property fact sheet", compact: true, period: DEF.properties.name(v), sections: [
         kvOf(DEF.properties, v, env, { keys: ["name", "type", "address", "city", "region", "country", "status", ...(isOn("people") ? ["manager"] : [])], heading: "Property" }),
         kvOf(DEF.properties, v, env, { keys: ["yearBuilt", "livingArea", "lot", "bedrooms", "bathrooms"], heading: "Size" }),
         kvOf(DEF.properties, v, env, { keys: ["waterShutoff", "gasShutoff", "panel", "meetPoint", "nearestHospital"], heading: "Shut-offs and emergencies" }),
@@ -190,7 +198,7 @@ export const REPORTS = [
   { id: "schedule", group: "Household", mod: "shifts", title: "Staff schedule", blurb: "Planned and actual hours for a period, with a total for each person.", params: ["property", "range"], forward: 14,
     build: ({ data, env, p }) => {
       const rows = sortBy(byProperty(data.shifts, p).filter((r) => inRange(r.date, p)), "date");
-      const per = {};
+      const per = Object.create(null); // names are user data: "__proto__" must stay a name
       for (const r of rows) { const n = refName(env, "people", r.person) || "(no name)"; per[n] ??= { plan: 0, act: 0 }; per[n].plan += shiftHours(r.planFrom, r.planTo) ?? 0; per[n].act += shiftHours(r.actFrom, r.actTo) ?? 0; }
       const hrs = (v) => `${Math.round(v * 100) / 100} h`;
       return { title: "Staff schedule", period: periodText(env, p), sections: [
@@ -203,13 +211,13 @@ export const REPORTS = [
       const rows = sortBy(byProperty(data.stays, p).filter((r) => (!p.from || (r.to ?? "") >= p.from) && (!p.to || (r.from ?? "") <= p.to)), "from");
       return { title: "Arrivals and events", period: periodText(env, p), sections: [tableOf(DEF.stays, rows, env, { keys: ["title", "kind", "status", "from", "to", "arrTime", "guestsN", "rooms", "lead"], extra: [{ key: "_n", label: "Nights", num: true, value: (r) => String(nights(r)) }] })], notes: ["A stay is listed when any of its days falls in the period.", printed(env)] };
     } },
-  { id: "arrival-brief", group: "Household", mod: "stays", title: "Arrival brief", blurb: "One stay or event on one sheet: who, when, rooms, the preparation list and every preference sheet.", params: ["stay"],
+  { id: "arrival-brief", group: "Household", mod: "stays", title: "Arrival brief", blurb: "A single-sheet summary of one stay or event: who, when, rooms, the preparation list and the preference sheets.", params: ["stay"],
     build: ({ data, env, p }) => {
       const r = one(data, "stays", p.stayId);
       if (!r) return need("Arrival brief", "a stay or event");
       const tasks = sortBy(data.stayTasks.filter((t) => t.stayId === r.id), "by");
       const prefs = sortBy(data.preferences.filter((t) => t.stayId === r.id), "guest");
-      return { title: `Arrival brief: ${DEF.stays.name(r)}`, period: `${vname(env, r.propertyId)}, ${fmtDate(env, r.from)} to ${fmtDate(env, r.to)}`, sections: [
+      return { title: `Arrival brief: ${DEF.stays.name(r)}`, compact: true, period: `${vname(env, r.propertyId)}, ${fmtDate(env, r.from)} to ${fmtDate(env, r.to)}`, sections: [
         kvOf(DEF.stays, r, env, { keys: ["kind", "status", "from", "to", "arrTime", "guestsN", "host", "lead", "rooms", "transport"], heading: "The stay" }),
         r.menu ? text("Menus and dining plan", r.menu) : null,
         r.notes ? text("Notes", r.notes) : null,
@@ -323,7 +331,7 @@ export const REPORTS = [
   { id: "catalogue", group: "Collections", mod: "valuables", title: "Collection catalog", blurb: "Full detail for every piece: maker, dimensions, provenance, value and care notes.", params: ["property"],
     build: ({ data, env, p, isOn }) => {
       const rows = sortBy(byProperty(data.valuables, p), "title");
-      return { title: "Collection catalog", period: periodText(env, p), sections: rows.length ? rows.flatMap((r) => [kvOf(DEF.valuables, r, env, { keys: ["category", "maker", "year", "medium", "dimensions", "refNo", "roomId", "location", "acquired", "source", "costMinor", "insuredMinor", "appraised", "appraiser", "appraisalDue", ...(isOn("documents") ? ["policy"] : []), "condition", "onLoan"], heading: DEF.valuables.name(r) || "(no title)" }), r.provenance ? text("Provenance and papers", r.provenance) : null, r.notes ? text("Care notes", r.notes) : null].filter(Boolean)) : [{ heading: "", kind: "empty", text: "No art or valuables recorded." }], notes: [printed(env)] };
+      return { title: "Collection catalog", period: periodText(env, p), sections: rows.length ? rows.flatMap((r) => [kvOf(DEF.valuables, r, env, { keys: ["category", "maker", "year", "medium", "dimensions", "refNo", "roomId", "location", "acquired", "source", "costMinor", "insuredMinor", "appraised", "appraiser", "appraisalDue", ...(isOn("documents") ? ["policy"] : []), "condition", "onLoan"], heading: DEF.valuables.name(r) || "(no title)" }), r.provenance ? { ...text("Provenance and papers", r.provenance), join: true } : null, r.notes ? { ...text("Care notes", r.notes), join: true } : null].filter(Boolean)) : [{ heading: "", kind: "empty", text: "No art or valuables recorded." }], notes: [printed(env)] };
     } },
   { id: "valuables-by-room", group: "Collections", mod: "valuables", title: "Art and valuables by room", blurb: "What should be where: a room-by-room list for a walk-through.", params: ["property"],
     build: ({ data, env, p }) => ({ title: "Art and valuables by room", period: periodText(env, p), sections: groupSections(DEF.valuables, byProperty(data.valuables, p), env, (r) => refName(env, "rooms", r.roomId) || "No room set", { keys: ["title", "category", "maker", "location", "refNo", "onLoan"], sort: "title", extra: [{ key: "_c", label: "Seen", value: () => "[   ]" }], empty: "No art or valuables recorded." }), notes: [printed(env)] }) },
@@ -383,7 +391,7 @@ export const REPORTS = [
       return { title: `Annual cost of the property, ${p.year}`, period: vname(env, p.propertyId), sections: [
         keys.length ? { heading: "", kind: "table", columns: [{ key: "c", label: "Category" }, { key: "spent", label: "Spent", num: true }, ...(isOn("budget") ? [{ key: "budget", label: "Budget", num: true }, { key: "diff", label: "Left in budget", num: true }] : [])],
           rows: keys.map((k) => { const [c, cur] = k.split("|"); const spent = s.byCategory[k] ?? 0; const b = budget.filter((x) => x.category === c && (x.cur || "") === cur).reduce((a, x) => a + (x.amountMinor ?? 0), 0); const f = (v) => env.i18n.formatCurrency(v, cur || env.i18n.currency); return { c, spent: f(spent), budget: b ? f(b) : "", diff: b ? f(b - spent) : "" }; }) } : { heading: "", kind: "empty", text: "No expenses or budget for this year." },
-        { heading: "Totals", kind: "kv", rows: [["Income", moneyOf(env, s.income)], ["Expenses", moneyOf(env, s.expense)], ["Net", moneyOf(env, s.net), true]] },
+        { heading: "Totals", kind: "kv", rows: totalLines(env, [["Income", s.income], ["Expenses", s.expense], ["Net", s.net]]) },
       ], notes: [MONEY_NOTE, printed(env)] };
     } },
   { id: "staff-pay", group: "Office", mod: "staffpay", title: "Staff pay log", blurb: "Payments to staff in a period, with a total for each person.", params: ["range"], yearEnd: true,
