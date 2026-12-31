@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-FZwgzv9ybU6cA+Sn7EGtRRY9vrKAJkQoVpgirE46xaw=' 'sha256-98H5g67MRI3jWDUlt4NqXb5Ar24xfB2RNH8ta+8bv80='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-FZwgzv9ybU6cA+Sn7EGtRRY9vrKAJkQoVpgirE46xaw=' 'sha256-nHd9yqnhSfv2lndhrvqOaCsz6TrUyFJaMcF1VOL6+ZI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b1026">
@@ -23,7 +23,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
 a{color:var(--act)}
 #app{display:grid;grid-template-columns:256px minmax(0,1fr);height:100%}
-#side{background:linear-gradient(180deg,var(--navy),var(--navy2));color:#fff;padding:18px 12px;display:flex;flex-direction:column;gap:2px;overflow:auto}
+#side{background:linear-gradient(180deg,var(--navy),var(--navy2));color:#fff;padding:calc(18px + env(safe-area-inset-top,0px)) 12px 18px max(12px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:2px;overflow:auto}
 .brand{display:flex;align-items:center;gap:10px;padding:4px 10px 16px}
 .brand img{width:38px;height:38px;border-radius:10px}
 .brand b{font-size:15px;color:var(--gold2)}.brand small{display:block;color:#c5cae0;font-size:11px;letter-spacing:1.4px}
@@ -33,7 +33,7 @@ a{color:var(--act)}
 .nav:hover{background:rgba(255,255,255,.08)}.nav.on{background:linear-gradient(90deg,var(--gold),var(--gold2));color:var(--navy);font-weight:600}.nav.on svg{color:var(--navy)}
 .navh{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#aab1cf;padding:14px 11px 4px}
 #main{overflow:auto;padding:0 0 70px;min-width:0}
-#top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;justify-content:flex-end;padding:8px 18px;background:var(--bg);border-bottom:1px solid var(--ln)}
+#top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;justify-content:flex-end;padding:calc(8px + env(safe-area-inset-top,0px)) 18px 8px;background:var(--bg);border-bottom:1px solid var(--ln)}
 #top .ttl{margin-right:auto;font-weight:600;color:var(--tx2);font-size:14px}
 .ib{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;color:var(--tx)}.ib:hover{background:var(--bg3)}.ib svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .wrap{max-width:1040px;margin:0 auto;padding:18px 28px}
@@ -152,7 +152,7 @@ body{overflow:visible;background:#fff}#side,#tab,#top,#toast,#ov,#warn,.np,.hero
 <script>
 'use strict';
 /* UNVERCO rental app core: state, helpers, ledger math */
-const VER='1.0.0';
+const VER='1.0.1';
 const LANGS={en:'English',de:'Deutsch',fr:'Français',es:'Español',zh:'中文',tr:'Türkçe'};
 const LOC={en:'en-US',de:'de-DE',fr:'fr-FR',es:'es-ES',zh:'zh-CN',tr:'tr-TR'};
 const CUR=['USD','EUR','GBP','CAD','AUD','NZD','CHF','SEK','NOK','DKK','MXN','BRL','JPY','CNY','INR','ZAR','AED','TRY'];
