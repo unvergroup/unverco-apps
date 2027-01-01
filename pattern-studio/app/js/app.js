@@ -292,11 +292,11 @@ async function once(fn) {
 
 // ---------- editing ----------
 const room = (k = 1) => { if (doc.items.length + k <= MAX_ITEMS) return true; say('limit'); return false; };
-function add(src) {
+function add(src, extra) {
   if (!room()) return;
   commit(() => {
     const n = doc.items.length;
-    doc.items.push({ id: uid(), src, tint: null, x: wrap(T / 2 + (n % 5) * 130), y: wrap(T / 2 + (n % 7) * 90), size: 240, rot: 0, flip: false, a: 1 });
+    doc.items.push({ id: uid(), src, tint: null, x: wrap(T / 2 + (n % 5) * 130), y: wrap(T / 2 + (n % 7) * 90), size: 240, rot: 0, flip: false, a: 1, ...extra });
     sel = doc.items.length - 1;
   });
 }
@@ -454,8 +454,7 @@ $('addtext').onclick = async () => {
   const cv = document.createElement('canvas'), c = cv.getContext('2d'), face = font ? `220px "${font}", Georgia, serif` : '700 220px Georgia, serif';
   c.font = face; cv.width = Math.min(2000, Math.ceil(c.measureText(word).width) + 120); cv.height = 360;
   c.font = face; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = $('ink').value; c.fillText(word, cv.width / 2, 180, cv.width - 80);
-  add(cv.toDataURL('image/png'));
-  change(i => { i.size = 520; if (textPaint && !off.metal) i.tint = textPaint; });
+  add(cv.toDataURL('image/png'), { size: 520, tint: textPaint && !off.metal ? textPaint : null });
   $('word').blur();
 };
 function buildFonts() {
@@ -640,7 +639,7 @@ $('restore').onchange = async e => {
 };
 
 // ---------- home, new project, update ----------
-const VERSION = '3.0.0';
+const VERSION = '3.0.1';
 // The current design is kept under My projects before a new one starts, so nothing is lost.
 async function freshProject() {
   if (doc.items.length) {
