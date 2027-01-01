@@ -4075,6 +4075,92 @@
       ]
     },
     {
+      "id": "money",
+      "name": "2027 Money Dashboard",
+      "dir": "money-dashboard-2027",
+      "main": "main",
+      "version_file": "config.js",
+      "version_regex": "VERSION:\\s*\"([^\"]+)\"",
+      "journey": [
+        {
+          "label": "Ozet ekrani",
+          "wait": ".card",
+          "sleep": 500,
+          "check": true,
+          "shot": "01-ozet"
+        },
+        {
+          "label": "Param ekrani",
+          "click": "[data-tab=money]",
+          "wait": "[data-p=\"income.salary\"]",
+          "check": true,
+          "shot": "02-param"
+        },
+        {
+          "label": "Maas yaz",
+          "fill": [
+            "[data-p=\"income.salary\"]",
+            "3600"
+          ]
+        },
+        {
+          "label": "12 ay",
+          "click": "[data-tab=year]",
+          "sleep": 500,
+          "check": true,
+          "shot": "03-yil"
+        },
+        {
+          "label": "Ozete don",
+          "click": "[data-tab=dash]",
+          "wait": ".card"
+        }
+      ],
+      "persistence": {
+        "label": "Maas yaz, sayfayi yenile",
+        "steps": [
+          {
+            "click": "[data-tab=money]"
+          },
+          {
+            "fill": [
+              "[data-p=\"income.salary\"]",
+              "4200"
+            ]
+          },
+          {
+            "sleep": 600
+          },
+          {
+            "click": "[data-tab=dash]"
+          }
+        ],
+        "probe": ".cards",
+        "ready": ".card"
+      },
+      "offline": {
+        "ready": ".card"
+      },
+      "print": [
+        {
+          "label": "Ozet",
+          "steps": [
+            {
+              "click": "main [data-report=summary]"
+            },
+            {
+              "click": "#rprint"
+            }
+          ],
+          "pages": 1,
+          "papers": [
+            "Letter",
+            "A4"
+          ]
+        }
+      ]
+    },
+    {
       "id": "patternstudio",
       "name": "Pattern Studio",
       "dir": "pattern-studio/app",
