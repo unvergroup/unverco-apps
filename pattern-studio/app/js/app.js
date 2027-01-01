@@ -1,4 +1,4 @@
-import { T, REPEATS, instances, tileSize, wrap, scatter, rng, setDpi, cleanProject, colorsOf, applyColorway, symmetry, PALETTES, applyPalette, zip } from './core.js';
+import { T, REPEATS, instances, tileSize, wrap, scatter, rng, setDpi, cleanProject, colorsOf, applyColorway, symmetry, PALETTES, applyPalette, zip, MAX_ITEMS, MAX_POINTS, uid, pointCount, place } from './core.js';
 import { PRODUCTS, drawMockup } from './mockup.js';
 import { LANGS, S, t } from './i18n.js';
 
@@ -45,7 +45,7 @@ const starter = i => {
     const gap = (u, v) => Math.min(Math.abs(u - v), T - Math.abs(u - v));
     if (filled.every(f => Math.hypot(gap(x, f[1] % T), gap(y, f[2] % T)) > (f[3] + size) * 0.55)) { filled.push([n, x, y, size, rand() * 6.28]); k++; }
   }
-  const base = { ...empty(), repeat, items: filled.map(([n, x, y, size, rot]) => ({ src: SAMPLES[n], tint: null, x, y, size, rot, flip: false, a: 1 })) };
+  const base = { ...empty(), repeat, items: filled.map(([n, x, y, size, rot]) => ({ id: uid(), src: SAMPLES[n], tint: null, x, y, size, rot, flip: false, a: 1 })) };
   return applyPalette(base, PALETTES[pal]);
 };
 
@@ -68,11 +68,12 @@ function source(it) {
   const key = it.tint + it.src;
   let c = tinted.get(key);
   if (!c) {
-    const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    const full = 1600 / Math.max(img.naturalWidth, img.naturalHeight), k = it.src.startsWith('data:image/svg') ? full : Math.min(1, full);
     c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
     const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height);
     x.globalCompositeOperation = 'source-in'; x.fillStyle = it.tint; x.fillRect(0, 0, c.width, c.height);
     tinted.set(key, c);
+    while (tinted.size > 48) tinted.delete(tinted.keys().next().value);
   }
   return c;
 }
@@ -80,7 +81,7 @@ function box(img, size) {
   const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, k = size / Math.max(w, h);
   return [w * k, h * k];
 }
-const reach = it => it.pts ? it.size / 2 + it.width : it.size * 0.75;
+const reach = it => it.pts ? it.size * 0.71 + it.width * scaleOf(it) : it.size * 0.75;
 const scaleOf = it => it.pts ? it.size / it.base : 1;
 
 // ---------- painting ----------
@@ -148,12 +149,18 @@ function sync() {
     return b;
   }));
   const [w, h] = tileSize(doc.repeat, +$('size').value), dpi = +$('dpi').value;
-  $('inches').textContent = `${(w / dpi).toFixed(1)} × ${(h / dpi).toFixed(1)} in (${(w / dpi * 2.54).toFixed(1)} × ${(h / dpi * 2.54).toFixed(1)} cm) · ${w} × ${h} px`;
+  const fmt = v => v.toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  $('inches').textContent = `${fmt(w / dpi)} × ${fmt(h / dpi)} ${t(lang, 'inch')} (${fmt(w / dpi * 2.54)} × ${fmt(h / dpi * 2.54)} cm) · ${w} × ${h} px`;
+  // A brick sheet only tiles with an even number of repeats.
+  const odd = doc.repeat === 'brick';
+  for (const o of $('across').options) o.disabled = odd && +o.value % 2 === 1;
+  if ($('across').selectedOptions[0].disabled) $('across').value = '4';
 }
-function commit(fn) { snap(); fn(); sync(); draw(); autosave(); }
+function commit(fn) { drag = pinch = null; snap(); fn(); sync(); draw(); autosave(); }
 function change(fn) { if (doc.items[sel]) commit(() => fn(doc.items[sel])); }
-function load(next) { commit(() => { doc = next; sel = -1; }); }
-function travel(from, to) { if (!from.length) return; to.push(clone(doc)); doc = from.pop(); sel = -1; sync(); draw(); autosave(); }
+let savedName = '';
+function load(next) { savedName = ''; commit(() => { doc = next; sel = -1; }); }
+function travel(from, to) { if (!from.length) return; drag = pinch = null; to.push(clone(doc)); doc = from.pop(); sel = -1; sync(); draw(); autosave(); }
 const say = key => $('msg').textContent = key ? t(lang, key) : '';
 
 // ---------- storage ----------
@@ -164,19 +171,19 @@ const db = new Promise((ok, no) => {
 });
 async function store(mode, fn) {
   const tx = (await db).transaction('p', mode), req = fn(tx.objectStore('p'));
+  if (mode === 'readwrite') tx.commit?.();
   return new Promise((ok, no) => { tx.oncomplete = () => ok(req.result); tx.onerror = tx.onabort = () => no(tx.error); });
 }
-let timer = 0;
+// Queued at once (IndexedDB keeps the order), so a change made just before closing is not lost.
 function autosave() {
-  clearTimeout(timer);
-  timer = setTimeout(() => store('readwrite', s => s.put(clone(doc), 'current')).catch(() => say('full')), 250);
+  store('readwrite', s => s.put(clone(doc), 'current')).catch(() => say('full'));
 }
 async function listProjects() {
   const keys = (await store('readonly', s => s.getAllKeys())).filter(k => k.startsWith('n:'));
   $('plist').replaceChildren(...keys.map(k => {
     const li = document.createElement('li'), name = document.createElement('span'), open = document.createElement('button'), del = document.createElement('button');
     name.textContent = k.slice(2); open.textContent = t(lang, 'open'); del.textContent = t(lang, 'del');
-    open.onclick = async () => { load(cleanProject(await store('readonly', s => s.get(k)))); $('dlg-projects').close(); };
+    open.onclick = async () => { try { load(cleanProject(await store('readonly', s => s.get(k)))); savedName = k.slice(2); say(); } catch { say('badfile'); } $('dlg-projects').close(); };
     del.onclick = async () => { if (confirm(t(lang, 'del') + ': ' + k.slice(2))) { await store('readwrite', s => s.delete(k)); listProjects(); } };
     li.append(name, open, del); return li;
   }));
@@ -194,10 +201,10 @@ export async function exportCanvas(long) {
   await ready();
   return tileCanvas(long);
 }
-const canvasBytes = async cv => {
+const canvasBytes = async (cv, dpi = +$('dpi').value) => {
   const blob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
   if (!blob) throw new Error('canvas');
-  return setDpi(new Uint8Array(await blob.arrayBuffer()), +$('dpi').value);
+  return setDpi(new Uint8Array(await blob.arrayBuffer()), dpi);
 };
 // A sheet filled with `across` repeats; the repeat count, not the size, sets the motif scale.
 function sheetCanvas(long, across) {
@@ -210,15 +217,14 @@ function sheetCanvas(long, across) {
 }
 async function packBytes() {
   await ready();
-  const keep = doc, files = [], long = Math.min(3600, +$('size').value);
-  try {
-    for (let i = 0; i < PALETTES.length; i++) {
-      doc = applyPalette(keep, PALETTES[i]);
-      const cv = sheetCanvas(long, +$('across').value);
-      files.push([fileName('png').replace('.png', `-${i + 1}.png`), await canvasBytes(cv)]);
-      doc = keep;
-    }
-  } finally { doc = keep; }
+  const start = clone(doc), files = [], long = Math.min(3600, +$('size').value), across = +$('across').value, dpi = +$('dpi').value, name = fileName('png');
+  for (let i = 0; i < PALETTES.length; i++) {
+    // The variant is painted without pausing, so edits made while the pack is built are never touched.
+    const live = doc;
+    let cv;
+    try { doc = applyPalette(start, PALETTES[i]); cv = sheetCanvas(long, across); } finally { doc = live; }
+    files.push([name.replace('.png', `-${i + 1}.png`), await canvasBytes(cv, dpi)]);
+  }
   return zip(files);
 }
 const pngBlob = async cv => new Blob([await canvasBytes(cv)], { type: 'image/png' });
@@ -268,14 +274,16 @@ async function once(fn) {
   if (busy) return;
   busy = true; say('working');
   await new Promise(r => setTimeout(r, 30));
-  try { await fn(); say('done'); } catch { say('toobig'); } finally { busy = false; }
+  try { await fn(); say('done'); } catch (e) { console.warn(e); say('toobig'); } finally { busy = false; }
 }
 
 // ---------- editing ----------
+const room = (k = 1) => { if (doc.items.length + k <= MAX_ITEMS) return true; say('limit'); return false; };
 function add(src) {
+  if (!room()) return;
   commit(() => {
     const n = doc.items.length;
-    doc.items.push({ src, tint: null, x: wrap(T / 2 + (n % 5) * 130), y: wrap(T / 2 + (n % 7) * 90), size: 240, rot: 0, flip: false, a: 1 });
+    doc.items.push({ id: uid(), src, tint: null, x: wrap(T / 2 + (n % 5) * 130), y: wrap(T / 2 + (n % 7) * 90), size: 240, rot: 0, flip: false, a: 1 });
     sel = doc.items.length - 1;
   });
 }
@@ -292,13 +300,13 @@ function finishStroke(pts) {
   const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
   const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
   const size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys), 30);
-  return { pts: pts.map(p => [p[0] - cx, p[1] - cy]), x: cx, y: cy, size, base: size, width: +$('width').value, color: $('ink').value, rot: 0, flip: false, a: 1 };
+  return { id: uid(), pts: pts.map(p => [p[0] - cx, p[1] - cy]), size, base: size, width: +$('width').value, color: $('ink').value, a: 1, ...place(doc.repeat, { x: cx, y: cy }) };
 }
 const fingers = new Map();
 let pinch = null;
 const spread = () => { const [p, q] = [...fingers.values()]; return { d: Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, a: Math.atan2(q[1] - p[1], q[0] - p[0]) }; };
 const strokes = () => {
-  const n = off.symmetry ? 1 : +$('sym').value, mirror = !off.symmetry && $('symmirror').checked;
+  const { n, mirror } = drag;
   doc.items.splice(drag.from, doc.items.length - drag.from, ...symmetry(drag.pts, n, mirror).map(finishStroke));
 };
 $('edit').onpointerdown = e => {
@@ -306,18 +314,22 @@ $('edit').onpointerdown = e => {
   fingers.set(e.pointerId, [x, y]);
   $('edit').setPointerCapture(e.pointerId);
   if (fingers.size === 2) {
-    if (drag?.pts) { doc = past.pop(); sel = -1; }
+    if (drag?.pts) { doc = past.pop(); future = drag.redo; sel = -1; }
     drag = null;
     const it = doc.items[sel];
-    if (it) { snap(); pinch = { ...spread(), size: it.size, rot: it.rot }; }
+    if (it) pinch = { ...spread(), size: it.size, rot: it.rot, moved: false };
+    sync(); draw();
     return;
   }
   if (!e.isPrimary) return;
   if (mode === 'brush') {
-    snap(); drag = { pts: [[x, y]], from: doc.items.length }; strokes(); sel = -1;
+    const n = off.symmetry ? 1 : +$('sym').value, mirror = !off.symmetry && $('symmirror').checked, copies = n * (mirror ? 2 : 1);
+    if (!room(copies) || pointCount(doc.items) + copies > MAX_POINTS) return say('limit');
+    const redo = future;
+    snap(); drag = { pts: [[x, y]], from: doc.items.length, n, mirror, redo, left: Math.floor((MAX_POINTS - pointCount(doc.items)) / copies) }; strokes(); sel = -1;
   } else {
     const h = hit(x, y); sel = h ? h.k : -1;
-    if (h) { const it = doc.items[sel]; drag = { x, y, ix: it.x, iy: it.y, sx: h.at.sx, sy: h.at.sy, moved: false }; showTab('edit'); }
+    if (h) { const it = doc.items[sel]; drag = { x, y, ix: it.x, iy: it.y, rot: it.rot, flip: it.flip, sx: h.at.sx, sy: h.at.sy, moved: false }; showTab('edit'); }
   }
   sync(); draw();
 };
@@ -327,18 +339,21 @@ $('edit').onpointermove = e => {
   fingers.set(e.pointerId, [x, y]);
   if (pinch && fingers.size === 2) {
     const now = spread(), it = doc.items[sel];
+    if (!it) return;
+    if (!pinch.moved) { snap(); pinch.moved = true; }
     it.size = Math.min(2 * T, Math.max(30, pinch.size * now.d / pinch.d)); it.rot = pinch.rot + now.a - pinch.a;
     return draw();
   }
   if (!drag || !e.isPrimary) return;
   if (drag.pts) {
     const l = drag.pts[drag.pts.length - 1];
-    if (Math.hypot(x - l[0], y - l[1]) < 3 || drag.pts.length >= 4000) return;
+    if (Math.hypot(x - l[0], y - l[1]) < 3 || drag.pts.length >= Math.min(4000, drag.left)) return;
     drag.pts.push([x, y]); strokes();
   } else {
     if (!drag.moved) { if (Math.hypot(x - drag.x, y - drag.y) < 4) return; snap(); drag.moved = true; }
     const it = doc.items[sel];
-    it.x = wrap(drag.ix + (x - drag.x) * drag.sx); it.y = wrap(drag.iy + (y - drag.y) * drag.sy);
+    if (!it) return;
+    Object.assign(it, place(doc.repeat, { x: drag.ix + (x - drag.x) * drag.sx, y: drag.iy + (y - drag.y) * drag.sy, rot: drag.rot, flip: drag.flip }));
   }
   draw();
 };
@@ -347,12 +362,13 @@ $('edit').onpointerup = $('edit').onpointercancel = e => {
   if (drag || pinch) { drag = pinch = null; sync(); draw(); autosave(); }
 };
 document.addEventListener('keydown', e => {
-  if (e.target.matches('input,select') || document.querySelector('dialog[open]')) return;
-  const key = e.key.toLowerCase();
+  const key = e.key.toLowerCase(), typing = e.target.matches('input:not([type=range]):not([type=checkbox]):not([type=color]),select');
+  if (typing || document.querySelector('dialog[open]')) return;
+  if (e.target.matches('input') && !(e.ctrlKey || e.metaKey)) return;
   if ((e.ctrlKey || e.metaKey) && (key === 'z' || key === 'y')) { e.preventDefault(); return key === 'y' || e.shiftKey ? travel(future, past) : travel(past, future); }
   if (!doc.items[sel]) return;
   const step = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] }[key];
-  if (step) { e.preventDefault(); const k = e.shiftKey ? 20 : 2; change(i => { i.x = wrap(i.x + step[0] * k); i.y = wrap(i.y + step[1] * k); }); }
+  if (step) { e.preventDefault(); const k = e.shiftKey ? 20 : 2; change(i => Object.assign(i, place(doc.repeat, { x: i.x + step[0] * k, y: i.y + step[1] * k, rot: i.rot, flip: i.flip }))); }
   if (key === 'delete' || key === 'backspace') { e.preventDefault(); $('del').click(); }
 });
 
@@ -399,6 +415,8 @@ let sliding = false;
 const slider = (id, fn) => {
   $(id).oninput = e => { const it = doc.items[sel]; if (!it) return; if (!sliding) { snap(); sliding = true; } fn(it, +e.target.value); draw(); };
   $(id).onchange = () => { sliding = false; sync(); autosave(); };
+  // Released on the starting value, a slider sends no change event.
+  for (const ev of ['pointerup', 'pointercancel', 'blur']) $(id).addEventListener(ev, () => { if (sliding) { sliding = false; sync(); autosave(); } });
 };
 slider('r-size', (i, v) => i.size = v);
 slider('r-angle', (i, v) => i.rot = v * Math.PI / 180);
@@ -412,6 +430,7 @@ $('addtext').onclick = () => {
   c.font = font; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = $('ink').value; c.fillText(word, cv.width / 2, 150, cv.width - 40);
   add(cv.toDataURL('image/png'));
 };
+$('ink').oninput = $('ink2').oninput = e => { $('ink').value = $('ink2').value = e.target.value; };
 $('knock').onclick = async () => {
   const it = doc.items[sel];
   if (!it?.src) return;
@@ -437,12 +456,16 @@ $('file').onchange = e => {
     r.onload = async () => {
       // Large photos are reduced once, so saving and undo stay light.
       const img = new Image(); img.src = r.result;
-      try { await img.decode(); } catch { return; }
+      try { await img.decode(); } catch { return say('badimage'); }
       const long = Math.max(img.naturalWidth, img.naturalHeight);
-      if (long <= 2000 || f.type === 'image/svg+xml') return add(r.result);
-      const c = document.createElement('canvas'), k = 2000 / long;
-      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); add(c.toDataURL('image/png'));
+      if (f.type === 'image/svg+xml') return add(r.result);
+      // Only formats a saved project accepts are kept as they are; others (BMP, AVIF…) become PNG.
+      if (long <= 2000 && /^data:image\/(png|jpeg|webp|gif)[;,]/.test(r.result)) return add(r.result);
+      const c = document.createElement('canvas'), k = Math.min(1, 2000 / long);
+      c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const url = c.toDataURL('image/png');
+      if (url.startsWith('data:image/png')) add(url); else say('badimage');
     };
     r.readAsDataURL(f);
   }
@@ -457,7 +480,10 @@ $('rotate').onclick = () => change(i => i.rot += Math.PI / 12);
 $('flip').onclick = () => change(i => i.flip = !i.flip);
 $('recolor').onclick = () => change(i => i.pts ? i.color = $('ink').value : i.tint = $('ink').value);
 $('original').onclick = () => change(i => { if (!i.pts) i.tint = null; });
-$('copy').onclick = () => change(i => { doc.items.push({ ...i, x: wrap(i.x + 130), y: wrap(i.y + 130) }); sel = doc.items.length - 1; });
+$('copy').onclick = () => {
+  const i = doc.items[sel];
+  if (i && room() && pointCount(doc.items) + (i.pts?.length || 0) <= MAX_POINTS) change(() => { doc.items.push({ ...i, id: uid(), ...place(doc.repeat, { x: i.x + 130, y: i.y + 130, rot: i.rot, flip: i.flip }) }); sel = doc.items.length - 1; });
+};
 $('front').onclick = () => change(() => { doc.items.push(...doc.items.splice(sel, 1)); sel = doc.items.length - 1; });
 $('back').onclick = () => change(() => { doc.items.unshift(...doc.items.splice(sel, 1)); sel = 0; });
 $('del').onclick = () => change(() => { doc.items.splice(sel, 1); sel = -1; });
@@ -468,7 +494,9 @@ $('auto').onclick = () => {
   const motifs = [...new Map(doc.items.filter(i => i.src).map(i => [(i.tint || '') + i.src, i])).values()];
   if (!motifs.length) return;
   const count = Math.min(100, Math.max(2, Math.round(+$('count').value) || 12));
-  commit(() => { doc.items = [...doc.items.filter(i => i.pts), ...scatter(motifs, count, seed++)]; sel = -1; });
+  const lines = doc.items.filter(i => i.pts);
+  if (lines.length + count > MAX_ITEMS) return say('limit');
+  commit(() => { doc.items = [...lines, ...scatter(motifs, count, seed++).map(m => ({ ...m, id: uid() }))]; sel = -1; });
 };
 $('repeat').onchange = e => commit(() => doc.repeat = e.target.value);
 $('bg').onchange = e => commit(() => doc.bg = e.target.value);
@@ -488,9 +516,11 @@ $('print').onclick = () => once(async () => {
 
 // ---------- projects ----------
 document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { if (b.dataset.open === 'dlg-projects') listProjects(); $(b.dataset.open).showModal(); });
-$('pname').onchange = e => commit(() => doc.name = e.target.value.slice(0, 60));
+$('pname').onchange = e => { doc.name = e.target.value.slice(0, 60); autosave(); };
 $('psave').onclick = async () => {
-  doc.name = $('pname').value.trim().slice(0, 60) || new Date().toISOString().slice(0, 16).replace('T', ' ');
+  const name = $('pname').value.trim().slice(0, 60) || new Date().toISOString().slice(0, 16).replace('T', ' ');
+  try { if (name !== savedName && await store('readonly', s => s.count('n:' + name)) && !confirm(t(lang, 'overwrite') + ': ' + name)) return; } catch { return say('full'); }
+  doc.name = savedName = name;
   sync(); autosave();
   try { await store('readwrite', s => s.put(clone(doc), 'n:' + doc.name)); listProjects(); } catch { say('full'); }
 };
@@ -500,7 +530,7 @@ $('restore').onchange = async e => {
   const f = e.target.files[0]; e.target.value = '';
   if (!f) return;
   try { const p = cleanProject(JSON.parse(await f.text())); load(p); say(); }
-  catch { say('badfile'); }
+  catch (err) { say(err.message === 'too big' ? 'limit' : 'badfile'); }
   $('dlg-projects').close();
 };
 
@@ -536,7 +566,7 @@ async function start() {
   $('lang').value = lang;
   let last = null;
   try { last = await store('readonly', s => s.get('current')); } catch { /* private mode: start fresh */ }
-  if (last) { try { doc = cleanProject(last); } catch { doc = empty(); } }
+  if (last) { try { doc = cleanProject(last); savedName = doc.name; } catch { doc = empty(); } }
   else doc = starter(0);
   applyFeatures(); applyLang(); renderFeatures();
   await ready(); drawNow();

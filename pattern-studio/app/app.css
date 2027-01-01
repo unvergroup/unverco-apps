@@ -11,7 +11,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,440px);gap:14
 .board{position:relative;max-width:min(100%,calc(100vh - 230px));min-width:min(100%,320px);margin:10px auto 0}
 canvas#edit,canvas#preview,canvas#mock{width:100%;aspect-ratio:1;border-radius:12px;display:block;box-shadow:0 14px 40px rgba(0,0,0,.45);background:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0 0/24px 24px}
 #edit{touch-action:none;cursor:grab}
-#mini{position:absolute;right:10px;bottom:10px;width:24%;border-radius:8px;border:2px solid var(--gold);box-shadow:0 6px 18px rgba(0,0,0,.5);pointer-events:none;background:#fff}
+#mini{width:52px;height:52px;border-radius:8px;border:2px solid var(--gold);background:#fff;flex:none}
 h2{font-size:12px;margin:16px 0 8px;color:var(--gold);text-transform:uppercase;letter-spacing:.1em}
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
 .view-bar{justify-content:center}
@@ -33,7 +33,9 @@ button[aria-pressed=true],.primary{background:linear-gradient(180deg,#f1d98e,#c8
 button:disabled,input:disabled{opacity:.35;cursor:default}
 label{display:inline-flex;gap:8px;align-items:center;min-height:44px;max-width:100%;flex-wrap:wrap}
 input[type=color]{width:44px;height:44px;border:0;background:none;padding:0}
-input[type=file]{display:none}
+.btn{position:relative}
+.btn input[type=file]{position:absolute;opacity:0;width:1px;height:1px;min-width:0;min-height:0}
+.btn:focus-within{outline:2px solid var(--gold);outline-offset:2px}
 input[type=number]{width:80px}
 input[type=range]{max-width:160px;accent-color:var(--gold)}
 .check input{width:22px;height:22px;min-height:0;min-width:0;accent-color:var(--gold)}
@@ -50,6 +52,8 @@ dialog form{margin-top:12px;text-align:right}
 .way{width:44px;padding:0;border:2px solid var(--gold)}
 #msg{min-height:1.4em;color:var(--gold);margin:10px 0 0}
 #sheet{display:none}
+@media(max-width:400px){.tabs button{font-size:12px;padding:0}}
+@media(orientation:landscape) and (max-height:500px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.board{min-width:0;max-width:min(100%,calc(100vh - 70px))}}
 @media print{
   body{background:#fff;padding:0}
   body>*:not(#sheet){display:none!important}

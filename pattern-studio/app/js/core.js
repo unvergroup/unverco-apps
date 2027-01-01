@@ -33,6 +33,22 @@ export function tileSize(type, long) {
 const mod = (v, m) => ((v % m) + m) % m;
 export const wrap = v => mod(v, T);
 
+export const MAX_ITEMS = 1500, MAX_POINTS = 120000;
+export const uid = () => Math.random().toString(36).slice(2, 10) || 'a';
+export const pointCount = items => items.reduce((n, i) => n + (i.pts ? i.pts.length : 0), 0);
+// Moves an item to the equivalent spot inside the first tile of its repeat, so the endless pattern does not change.
+export function place(type, it) {
+  let { x, y, rot = 0, flip = false } = it;
+  if (type === 'halfdrop') { const k = Math.floor(x / T); x -= k * T; y = mod(y - k * T / 2, T); }
+  else if (type === 'brick') { const k = Math.floor(y / T); y -= k * T; x = mod(x - k * T / 2, T); }
+  else if (type === 'mirror') {
+    x = mod(x, 2 * T); y = mod(y, 2 * T);
+    if (x > T) { x = 2 * T - x; rot = -rot; flip = !flip; }
+    if (y > T) { y = 2 * T - y; rot = Math.PI - rot; flip = !flip; }
+  } else { x = wrap(x); y = wrap(y); }
+  return { x, y, rot, flip };
+}
+
 export function rng(seed) {
   let a = seed >>> 0;
   return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -82,29 +98,36 @@ const num = (v, lo, hi, d) => Number.isFinite(v) ? Math.min(hi, Math.max(lo, v))
 // Accepts only what the app itself writes; anything else in an imported file is dropped.
 export function cleanProject(p) {
   if (!p || typeof p !== 'object' || !Array.isArray(p.items)) throw new Error('not a project');
-  const items = p.items.slice(0, 600).flatMap(i => {
+  // Never trim silently: a design above the limits is refused as a whole.
+  if (p.items.length > MAX_ITEMS || pointCount(p.items.filter(i => Array.isArray(i?.pts))) > MAX_POINTS) throw new Error('too big');
+  const seen = new Set();
+  const items = p.items.flatMap(i => {
     if (!i || typeof i !== 'object') return [];
-    const base = { x: num(i.x, -T, 2 * T, T / 2), y: num(i.y, -T, 2 * T, T / 2), size: num(i.size, 1, 2 * T, 240), rot: num(i.rot, -1000, 1000, 0), flip: !!i.flip, a: num(i.a, 0.05, 1, 1) };
+    let id = typeof i.id === 'string' && /^[a-z0-9]{1,12}$/.test(i.id) && !seen.has(i.id) ? i.id : uid();
+    seen.add(id);
+    const base = { id, x: num(i.x, -T, 2 * T, T / 2), y: num(i.y, -T, 2 * T, T / 2), size: num(i.size, 1, 2 * T, 240), rot: num(i.rot, -1000, 1000, 0), flip: !!i.flip, a: num(i.a, 0.05, 1, 1) };
     if (typeof i.src === 'string' && /^data:image\/(png|jpeg|webp|gif|svg\+xml)[;,]/.test(i.src)) return [{ ...base, src: i.src, tint: HEX.test(i.tint) ? i.tint : null }];
     if (Array.isArray(i.pts)) {
-      const pts = i.pts.slice(0, 4000).filter(q => Array.isArray(q) && Number.isFinite(q[0]) && Number.isFinite(q[1])).map(q => [q[0], q[1]]);
+      const pts = i.pts.filter(q => Array.isArray(q) && Number.isFinite(q[0]) && Number.isFinite(q[1])).map(q => [q[0], q[1]]);
       return pts.length ? [{ ...base, pts, base: num(i.base, 1, 2 * T, base.size), width: num(i.width, 1, 200, 12), color: HEX.test(i.color) ? i.color : '#333333' }] : [];
     }
     return [];
   });
   const colorways = (Array.isArray(p.colorways) ? p.colorways : []).slice(0, 12)
-    .filter(c => c && HEX.test(c.bg) && Array.isArray(c.colors))
-    .map(c => ({ bg: c.bg, colors: c.colors.slice(0, 600).map(x => HEX.test(x) ? x : null) }));
+    .filter(c => c && HEX.test(c.bg) && c.colors && typeof c.colors === 'object')
+    .map(c => ({ bg: c.bg, colors: Object.fromEntries(Object.entries(c.colors).filter(([k]) => /^[a-z0-9]{1,12}$/.test(k)).slice(0, MAX_ITEMS).map(([k, v]) => [k, HEX.test(v) ? v : null])) }));
   return { name: String(p.name ?? '').slice(0, 60), repeat: Object.hasOwn(REPEATS, p.repeat) ? p.repeat : 'straight',
     bg: HEX.test(p.bg) ? p.bg : '#f6f1e7', clear: !!p.clear, items, colorways };
 }
 
-export const colorsOf = items => items.map(i => i.pts ? i.color : i.tint ?? null);
+// Colors are remembered per motif id, so reordering or deleting motifs does not mix them up.
+export const colorsOf = items => Object.fromEntries(items.map(i => [i.id, i.pts ? i.color : i.tint ?? null]));
 export function applyColorway(items, way) {
-  return items.map((i, k) => {
-    const c = way.colors[k];
+  return items.map(i => {
+    if (!Object.hasOwn(way.colors, i.id)) return i;
+    const c = way.colors[i.id];
     if (i.pts) return c ? { ...i, color: c } : i;
-    return { ...i, tint: c ?? null };
+    return { ...i, tint: c };
   });
 }
 

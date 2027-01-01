@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import zlib from 'node:zlib';
-import { T, REPEATS, instances, tileSize, scatter, crc32, setDpi, cleanProject, colorsOf, applyColorway } from '../app/js/core.js';
+import { T, REPEATS, instances, tileSize, scatter, crc32, setDpi, cleanProject, colorsOf, applyColorway, place, MAX_ITEMS } from '../app/js/core.js';
 import { S, LANGS } from '../app/js/i18n.js';
 
 test('every repeat is periodic: shifting by one tile gives the same copies', () => {
@@ -43,10 +43,30 @@ test('imported files are cleaned', () => {
   assert.equal(p.items[0].tint, null); assert.equal(p.items[0].x, 2 * T); assert.equal(p.items[1].color, '#333333');
 });
 test('a colorway restores colors', () => {
-  const items = [{ src: 'a', tint: '#112233' }, { pts: [[0, 0]], color: '#445566' }];
+  const items = [{ id: 'a1', src: 'a', tint: '#112233' }, { id: 'b2', pts: [[0, 0]], color: '#445566' }];
   const way = { colors: colorsOf(items) };
-  assert.deepEqual(applyColorway([{ src: 'a', tint: null }, { pts: [[0, 0]], color: '#000000' }], way), items);
+  assert.deepEqual(applyColorway([{ id: 'a1', src: 'a', tint: null }, { id: 'b2', pts: [[0, 0]], color: '#000000' }], way), items);
+  // order does not matter, and a motif added later keeps its own color
+  const later = applyColorway([{ id: 'c3', src: 'z', tint: '#ffffff' }, { id: 'a1', src: 'a', tint: null }], way);
+  assert.equal(later[0].tint, '#ffffff'); assert.equal(later[1].tint, '#112233');
 });
 test('every text exists in all six languages', () => {
   for (const [k, row] of Object.entries(S)) assert.ok(row.length === LANGS.length && row.every(Boolean), k);
+});
+test('moving an item into the first tile leaves the endless pattern unchanged', () => {
+  // The drawn result of one copy is the 2×2 matrix of scale(sx,sy)·rotate·flip plus its centre.
+  const drawn = (type, it) => instances(type, it.x, it.y, 100, 4 * T, 4 * T).filter(a => a.x > T && a.x < 3 * T && a.y > T && a.y < 3 * T).map(a => {
+    const c = Math.cos(it.rot), s = Math.sin(it.rot), f = it.flip ? -1 : 1;
+    return [a.x, a.y, a.sx * c * f, -a.sx * s, a.sy * s * f, a.sy * c].map(v => (Math.round(v * 100) / 100 + 0).toFixed(2)).join();
+  }).sort();
+  for (const type of Object.keys(REPEATS)) for (const [x, y] of [[-30, 400], [930, 400], [400, -30], [400, 930], [1000, 1900], [2500, -700]]) {
+    const it = { x, y, rot: 0.4, flip: false }, moved = place(type, it);
+    assert.ok(moved.x >= 0 && moved.x <= T && moved.y >= 0 && moved.y <= T, type);
+    assert.deepEqual(drawn(type, moved), drawn(type, it), `${type} ${x},${y}`);
+  }
+});
+test('a design above the limit is refused, never trimmed', () => {
+  const items = n => Array.from({ length: n }, () => ({ pts: [[0, 0]] }));
+  assert.equal(cleanProject({ items: items(MAX_ITEMS) }).items.length, MAX_ITEMS);
+  assert.throws(() => cleanProject({ items: items(MAX_ITEMS + 1) }), /too big/);
 });
