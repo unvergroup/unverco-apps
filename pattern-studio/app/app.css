@@ -66,9 +66,12 @@ dialog form{margin-top:12px;text-align:right}
 .chips button{flex:0 0 auto}
 button[aria-pressed=true]{border-color:var(--gold)}
 #libq{flex:1;min-width:0;min-height:44px;font-size:16px}
-#libgrid,#templates{max-height:360px;overflow:auto;margin-top:8px;grid-auto-rows:max-content;align-content:start}
+#libgrid,#templates{margin-top:8px}
 #templates:empty{display:none}
 .metalbtn{width:44px;min-height:44px;padding:0;border:2px solid var(--gold)}
+#edit{touch-action:pan-y}
+#docname{margin:10px 0 0;text-align:center;font-weight:600;color:var(--gold);overflow-wrap:anywhere}
+#newname{min-height:44px;font-size:16px}
 @media print{
   body{background:#fff;padding:0}
   body>*:not(#sheet){display:none!important}

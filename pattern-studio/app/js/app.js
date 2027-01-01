@@ -51,6 +51,12 @@ const starter = i => {
   return applyPalette(base, PALETTES[pal]);
 };
 
+// A ready design dropped into a still empty named design keeps its name.
+function pick(design) {
+  const name = !doc.items.length && doc.name && doc.name === savedName ? doc.name : '';
+  load({ ...design, name });
+  if (name) { setSaved(name); autosave(); }
+}
 const empty = () => ({ name: '', repeat: 'straight', bg: '#f6f1e7', clear: false, items: [], colorways: [] });
 let doc = empty(), sel = -1, past = [], future = [], mode = 'move', drag = null, seed = 1;
 let lang = 'en', off = {};
@@ -63,22 +69,30 @@ function image(src) {
   if (!i) { i = new Image(); i.onload = () => draw(); i.src = src; images.set(src, i); }
   return i;
 }
+// Motifs are drawn from small ready bitmaps: iPhone redraws SVG slowly and closes pages that hold large canvases.
+const CACHE_LIMIT = 40e6, SCREEN = 400;
+let cached = 0, fullSize = false;
 function source(it) {
   const img = image(it.src);
   if (!img.complete || !img.naturalWidth) return null;
-  if (!it.tint) return img;
-  const key = it.tint + it.src;
+  const vector = it.src.startsWith('data:image/svg'), long = Math.max(img.naturalWidth, img.naturalHeight);
+  const want = fullSize ? (vector ? 1600 : Math.min(1600, long)) : Math.min(SCREEN, vector ? SCREEN : long);
+  const key = want + (it.tint || '') + it.src;
   let c = tinted.get(key);
-  if (!c) {
-    const full = 1600 / Math.max(img.naturalWidth, img.naturalHeight), k = it.src.startsWith('data:image/svg') ? full : Math.min(1, full);
-    c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
-    const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height);
-    x.globalCompositeOperation = 'source-in'; x.fillStyle = paintStyle(x, it.tint, 0, 0, c.width, c.height); x.fillRect(0, 0, c.width, c.height);
-    tinted.set(key, c);
-    while (tinted.size > 48) tinted.delete(tinted.keys().next().value);
+  if (c) { tinted.delete(key); tinted.set(key, c); return c; }
+  c = document.createElement('canvas');
+  const k = want / long; c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height);
+  if (it.tint) { x.globalCompositeOperation = 'source-in'; x.fillStyle = paintStyle(x, it.tint, 0, 0, c.width, c.height); x.fillRect(0, 0, c.width, c.height); }
+  tinted.set(key, c); cached += c.width * c.height * 4;
+  while (cached > CACHE_LIMIT && tinted.size > 1) {
+    const [old, cv] = tinted.entries().next().value;
+    tinted.delete(old); cached -= cv.width * cv.height * 4; cv.width = cv.height = 0;
   }
   return c;
 }
+// Files are painted from full-size bitmaps; the screen goes back to small ones.
+function sharp(fn) { const was = fullSize; fullSize = true; try { return fn(); } finally { fullSize = was; } }
 function box(img, size) {
   const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, k = size / Math.max(w, h);
   return [w * k, h * k];
@@ -146,6 +160,7 @@ function tileCanvas(long) {
 const clone = d => ({ ...d, items: d.items.map(i => ({ ...i })), colorways: [...d.colorways] });
 function snap() { past.push(clone(doc)); if (past.length > 60) past.shift(); future = []; }
 function sync() {
+  $('docname').textContent = doc.name; $('docname').hidden = !doc.name;
   $('repeat').value = doc.repeat; $('bg').value = doc.bg; $('clear').checked = doc.clear; $('pname').value = doc.name;
   const cur = doc.items[sel];
   document.querySelectorAll('[data-sel]').forEach(b => b.disabled = !cur);
@@ -170,9 +185,10 @@ function sync() {
 }
 function commit(fn) { drag = pinch = null; snap(); fn(); sync(); draw(); autosave(); }
 function change(fn) { if (doc.items[sel]) commit(() => fn(doc.items[sel])); }
-let savedName = '';
-function load(next) { savedName = ''; commit(() => { doc = next; sel = -1; }); }
-function travel(from, to) { if (!from.length) return; drag = pinch = null; savedName = ''; to.push(clone(doc)); doc = from.pop(); sel = -1; sync(); draw(); autosave(); }
+let savedName = '', held = '';
+const setSaved = n => { savedName = n; pref('ps-saved', n); };
+function load(next) { setSaved(''); held = ''; commit(() => { doc = next; sel = -1; }); }
+function travel(from, to) { if (!from.length) return; drag = pinch = null; to.push(clone(doc)); doc = from.pop(); const linked = savedName || held; if (linked && doc.name === linked) setSaved(linked); else { held = linked; setSaved(''); } sel = -1; sync(); draw(); autosave(); }
 const say = key => $('msg').textContent = key ? t(lang, key) : '';
 
 // ---------- storage ----------
@@ -188,15 +204,17 @@ async function store(mode, fn) {
 }
 // Queued at once (IndexedDB keeps the order), so a change made just before closing is not lost.
 function autosave() {
-  store('readwrite', s => s.put(clone(doc), 'current')).catch(() => say('full'));
+  const copy = clone(doc);
+  store('readwrite', s => s.put(copy, 'current')).catch(() => say('full'));
+  if (copy.name && copy.name === savedName) store('readwrite', s => s.put(copy, 'n:' + copy.name)).catch(() => say('full'));
 }
 async function listProjects() {
   const keys = (await store('readonly', s => s.getAllKeys())).filter(k => k.startsWith('n:'));
   $('plist').replaceChildren(...keys.map(k => {
     const li = document.createElement('li'), name = document.createElement('span'), open = document.createElement('button'), del = document.createElement('button');
     name.textContent = k.slice(2); open.textContent = t(lang, 'open'); del.textContent = t(lang, 'del');
-    open.onclick = async () => { try { load(cleanProject(await store('readonly', s => s.get(k)))); savedName = k.slice(2); say(); } catch { say('badfile'); } $('dlg-projects').close(); };
-    del.onclick = async () => { if (confirm(t(lang, 'del') + ': ' + k.slice(2))) { await store('readwrite', s => s.delete(k)); listProjects(); } };
+    open.onclick = async () => { try { await keep(); load({ ...cleanProject(await store('readonly', s => s.get(k))), name: k.slice(2) }); setSaved(k.slice(2)); autosave(); say(); } catch { say('badfile'); } $('dlg-projects').close(); };
+    del.onclick = async () => { if (confirm(t(lang, 'del') + ': ' + k.slice(2))) { await store('readwrite', s => s.delete(k)); if (k.slice(2) === savedName || k.slice(2) === held) { setSaved(''); held = ''; doc.name = ''; sync(); autosave(); } listProjects(); } };
     li.append(name, open, del); return li;
   }));
 }
@@ -211,7 +229,7 @@ const fileName = ext => (doc.name.replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-
 const ready = () => Promise.all(doc.items.filter(i => i.src).map(i => image(i.src).decode().catch(() => {})));
 export async function exportCanvas(long) {
   await ready();
-  return tileCanvas(long);
+  return sharp(() => tileCanvas(long));
 }
 const canvasBytes = async (cv, dpi = +$('dpi').value) => {
   const blob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
@@ -224,7 +242,7 @@ function sheetCanvas(long, across) {
   const c = cv.getContext('2d');
   if (!c) throw new Error('canvas');
   const unit = across * REPEATS[doc.repeat].w, k = long / unit;
-  c.setTransform(k, 0, 0, k, 0, 0); paint(c, unit, unit);
+  c.setTransform(k, 0, 0, k, 0, 0); sharp(() => paint(c, unit, unit));
   return cv;
 }
 async function packBytes() {
@@ -265,7 +283,7 @@ export async function svgText() {
       inner = `<polyline transform="scale(${n(scaleOf(it))})" points="${pts.map(p => n(p[0]) + ',' + n(p[1])).join(' ')}" fill="none" stroke="${metalOf(it.color) ? `url(#${it.color.slice(6)})` : it.color}" stroke-width="${it.width}" stroke-dasharray="${DASH[it.dash || 0].map(v => v * it.width).join(' ') || 'none'}" stroke-linecap="round" stroke-linejoin="round"/>`;
       if (metalOf(it.color)) grads.add(it.color.slice(6));
     } else {
-      const src = source(it);
+      const src = sharp(() => source(it));
       if (!src) continue;
       const key = (it.tint || '') + it.src;
       if (!defs.has(key)) {
@@ -347,6 +365,9 @@ $('edit').onpointerdown = e => {
   }
   sync(); draw();
 };
+$('edit').addEventListener('touchstart', e => {
+  if (mode === 'brush' || e.touches.length > 1 || hit(...pos(e.touches[0]))) e.preventDefault();
+}, { passive: false });
 $('edit').onpointermove = e => {
   if (!fingers.has(e.pointerId)) return;
   const [x, y] = pos(e);
@@ -398,7 +419,7 @@ const button = (label, child, onclick) => { const b = document.createElement('bu
 async function buildGalleries() {
   await Promise.all(SAMPLES.map(s => image(s).decode().catch(() => {})));
   $('shapes').replaceChildren(...SAMPLES.map((src, i) => { const m = document.createElement('img'); m.src = src; m.alt = ''; m.width = m.height = 44; const b = button(`${t(lang, 'shape')} ${i + 1}`, m, () => add(src)); b.dataset.add = i; return b; }));
-  $('starters').replaceChildren(...STARTERS.map((_, i) => { const b = button(`${t(lang, 'starters')} ${i + 1}`, thumb(starter(i), 160), () => load(starter(i))); b.dataset.starter = i; return b; }));
+  $('starters').replaceChildren(...STARTERS.map((_, i) => { const b = button(`${t(lang, 'starters')} ${i + 1}`, thumb(starter(i), 160), () => pick(starter(i))); b.dataset.starter = i; return b; }));
   const ALL = [...PALETTES, ...MORE_PALETTES];
   const swatch = (pal, i) => {
     const cv = document.createElement('canvas'); cv.width = cv.height = 80;
@@ -487,7 +508,7 @@ function buildMetals() {
 // ---------- motif library ----------
 let found = [], shown = 0, cat = -1;
 function moreMotifs() {
-  const next = found.slice(shown, shown + 60); shown += next.length;
+  const next = found.slice(shown, shown + (matchMedia('(max-width:600px)').matches ? 30 : 60)); shown += next.length;
   $('libgrid').append(...next.map(i => { const m = document.createElement('img'); m.src = motifSrc(i); m.alt = ''; m.width = m.height = 44; m.loading = 'lazy'; const b = button(MOTIFS[i][0], m, () => add(motifSrc(i))); if (lang !== 'en') { b.title = ''; b.setAttribute('aria-label', t(lang, 'library') + ' ' + (i + 1)); } b.dataset.lib = i; return b; }));
   $('moremotifs').hidden = shown >= found.length;
 }
@@ -512,16 +533,15 @@ async function moreTemplates() {
   $('moretpl').hidden = tplShown >= TEMPLATE_COUNT;
   for (let i = from; i < tplShown; i++) {
     const design = template(i), holder = document.createElement('span');
-    const b = button(`${t(lang, 'starters')} ${i + 7}`, holder, () => load(template(i))); b.dataset.template = i; $('templates').append(b);
+    const b = button(`${t(lang, 'starters')} ${i + 7}`, holder, () => pick(template(i))); b.dataset.template = i; $('templates').append(b);
     Promise.all(design.items.map(x => image(x.src).decode().catch(() => {}))).then(() => holder.replaceWith(thumb(design, 160)));
   }
 }
 $('moretpl').onclick = moreTemplates;
 
 // ---------- colour tools ----------
-let shownPals = 48, hueFrom = null;
-$('hue').oninput = e => { if (!hueFrom) { snap(); hueFrom = clone(doc); } doc = hueShift(hueFrom, +e.target.value); draw(); };
-$('hue').onchange = () => { hueFrom = null; $('hue').value = 0; sync(); autosave(); };
+let shownPals = 48;
+$('hue').onchange = e => { const deg = +e.target.value; e.target.value = 0; if (deg) commit(() => { doc = hueShift(doc, deg); }); };
 $('lucky').onclick = () => commit(() => { doc = applyPalette(doc, randomPalette()); });
 $('photopal').onchange = async e => {
   const f = e.target.files[0]; e.target.value = '';
@@ -554,8 +574,8 @@ $('preset').onchange = e => { const p = PRESETS[e.target.value]; if (p) { $('siz
 $('sheetpng').onclick = () => once(async () => { await ready(); download(await pngBlob(sheetCanvas(+$('size').value, +$('across').value)), fileName('png').replace('.png', '-sheet.png')); });
 $('pack').onclick = () => once(async () => download(new Blob([await packBytes()], { type: 'application/zip' }), fileName('zip')));
 
-$('file').onchange = e => {
-  for (const f of e.target.files) {
+function addFiles(files) {
+  for (const f of files) {
     const r = new FileReader();
     r.onload = async () => {
       // Large photos are reduced once, so saving and undo stay light.
@@ -573,8 +593,8 @@ $('file').onchange = e => {
     };
     r.readAsDataURL(f);
   }
-  e.target.value = '';
-};
+}
+$('file').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
 const setMode = m => { mode = m; $('m-move').setAttribute('aria-pressed', m === 'move'); $('m-brush').setAttribute('aria-pressed', m === 'brush'); };
 $('m-move').onclick = () => setMode('move');
 $('m-brush').onclick = () => setMode('brush');
@@ -614,7 +634,7 @@ $('print').onclick = () => once(async () => {
   const sheet = document.createElement('canvas'); sheet.width = 2400; sheet.height = 3000;
   await ready();
   const c = sheet.getContext('2d'), k = 2400 / (3 * T);
-  c.setTransform(k, 0, 0, k, 0, 0); paint(c, 3 * T, 3000 / k);
+  c.setTransform(k, 0, 0, k, 0, 0); sharp(() => paint(c, 3 * T, 3000 / k));
   $('sheet').src = sheet.toDataURL('image/png'); await $('sheet').decode(); window.print();
 });
 
@@ -624,37 +644,58 @@ $('pname').onchange = e => { doc.name = e.target.value.slice(0, 60); autosave();
 $('psave').onclick = async () => {
   const name = $('pname').value.trim().slice(0, 60) || new Date().toISOString().slice(0, 16).replace('T', ' ');
   try { if (name !== savedName && await store('readonly', s => s.count('n:' + name)) && !confirm(t(lang, 'overwrite') + ': ' + name)) return; } catch { return say('full'); }
-  doc.name = savedName = name;
+  doc.name = name; setSaved(name);
   sync(); autosave();
   try { await store('readwrite', s => s.put(clone(doc), 'n:' + doc.name)); listProjects(); } catch { say('full'); }
 };
-$('pnew').onclick = () => { if (!doc.items.length || confirm(t(lang, 'replace'))) { load(empty()); $('dlg-projects').close(); } };
+$('pnew').onclick = async () => { if (doc.items.length && !confirm(t(lang, 'replace'))) return; try { await keep(); } catch { return say('full'); } load(empty()); $('dlg-projects').close(); };
 $('backup').onclick = () => download(new Blob([JSON.stringify(doc)], { type: 'application/json' }), fileName('json'));
 $('restore').onchange = async e => {
   const f = e.target.files[0]; e.target.value = '';
   if (!f) return;
-  try { const p = cleanProject(JSON.parse(await f.text())); load(p); say(); }
+  try { const p = cleanProject(JSON.parse(await f.text())); await keep(); load(p); say(); }
   catch (err) { say(err.message === 'too big' ? 'limit' : 'badfile'); }
   $('dlg-projects').close();
 };
 
 // ---------- home, new project, update ----------
-const VERSION = '3.0.1';
+const VERSION = '3.1.0';
 // The current design is kept under My projects before a new one starts, so nothing is lost.
-async function freshProject() {
-  if (doc.items.length) {
-    const name = doc.name || new Date().toLocaleString('sv').slice(0, 19);
-    try { await store('readwrite', s => s.put({ ...clone(doc), name }, 'n:' + name)); } catch { return say('full'); }
+const stamp = () => new Date().toLocaleString('sv').slice(0, 19);
+// Before the design on screen is replaced: make sure it is in My projects, never on top of a different one.
+async function keep() {
+  if (!doc.items.length) return;
+  const copy = clone(doc), base = copy.name || stamp(), same = d => JSON.stringify({ ...cleanProject(d), name: '' }) === JSON.stringify({ ...cleanProject(clone(copy)), name: '' });
+  let name = base;
+  for (let k = 2; name !== savedName || copy.name !== savedName; k++) {
+    const old = await store('readonly', s => s.get('n:' + name));
+    if (!old) break;
+    if (same(old)) return;
+    name = base + ' ' + k;
   }
-  load(empty()); $('dlg-home').close(); showView('design'); showTab('add');
+  await store('readwrite', s => s.put({ ...copy, name }, 'n:' + name));
 }
+async function freshProject(wanted = '') {
+  let name = '';
+  try {
+    await keep();
+    const base = wanted.trim().slice(0, 56) || stamp();
+    name = base;
+    for (let k = 2; await store('readonly', s => s.count('n:' + name)); k++) name = base + ' ' + k;
+  } catch { say('full'); return false; }
+  load({ ...empty(), name }); setSaved(name); autosave(); $('dlg-home').close(); $('dlg-new').close(); showView('design'); showTab('add');
+  return true;
+}
+function askNew() { $('dlg-home').close(); $('newname').value = ''; $('dlg-new').showModal(); }
+$('n-blank').onclick = () => freshProject($('newname').value);
+$('n-file').onchange = async e => { const files = [...e.target.files]; if (!files.length) return; if (await freshProject($('newname').value)) addFiles(files); e.target.value = ''; };
 function openHome() {
-  $('h-starters').replaceChildren(...(off.templates ? [] : STARTERS.map((_, i) => button(`${t(lang, 'starters')} ${i + 1}`, thumb(starter(i), 160), async () => { await freshProject(); load(starter(i)); }))));
+  $('h-starters').replaceChildren(...(off.templates ? [] : STARTERS.map((_, i) => button(`${t(lang, 'starters')} ${i + 1}`, thumb(starter(i), 160), async () => { await freshProject(); pick(starter(i)); }))));
   $('version').textContent = 'v' + VERSION;
   $('dlg-home').showModal();
 }
 $('home').onclick = openHome;
-$('new').onclick = $('h-new').onclick = freshProject;
+$('new').onclick = $('h-new').onclick = askNew;
 $('h-continue').onclick = () => $('dlg-home').close();
 $('h-projects').onclick = () => { $('dlg-home').close(); listProjects(); $('dlg-projects').showModal(); };
 $('update').onclick = async () => {
@@ -683,7 +724,7 @@ function applyLang() {
   for (const o of $('repeat').options) o.textContent = t(lang, o.value);
   buildMetals(); buildLibrary(); buildFonts();
   for (const id of ['undo', 'redo']) { $(id).setAttribute('aria-label', t(lang, id)); $(id).title = t(lang, id); }
-  say(); sync(); buildGalleries();
+  $('notice').hidden = true; say(); sync(); buildGalleries();
 }
 function applyFeatures() {
   document.querySelectorAll('[data-f]').forEach(e => e.hidden = !!off[e.dataset.f]);
@@ -709,15 +750,16 @@ async function start() {
   $('lang').value = lang;
   let last = null;
   try { last = await store('readonly', s => s.get('current')); } catch { /* private mode: start fresh */ }
-  if (last) { try { doc = cleanProject(last); } catch { doc = empty(); } }
+  if (last) { try { doc = cleanProject(last); savedName = doc.name && pref('ps-saved') === doc.name ? doc.name : ''; } catch { doc = empty(); } }
   else doc = starter(0);
-  applyFeatures(); applyLang(); renderFeatures(); moreTemplates();
+  applyFeatures(); applyLang(); renderFeatures();
+  new IntersectionObserver((seen, watch) => { if (seen[0].isIntersecting) { watch.disconnect(); if (!tplShown) moreTemplates(); } }).observe($('moretpl'));
   await ready(); drawNow();
   document.body.dataset.ready = '1';
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
 }
 // Read-only hooks for the automated seam check.
-window.__studio = { get doc() { return doc; }, exportCanvas, paint, svgText, setRepeat: r => { doc.repeat = r; sync(); drawNow(); }, strings: S, showTab, showView, packBytes };
+window.__studio = { cacheMB: () => Math.round(cached / 1e6), get doc() { return doc; }, exportCanvas, paint: (c, w, h) => sharp(() => paint(c, w, h)), screenPaint: paint, svgText, setRepeat: r => { doc.repeat = r; sync(); drawNow(); }, strings: S, showTab, showView, packBytes };
 start();
 
 // Telefonda geri/ileri üst kenardan alınır, tuvalin hemen üstüne konur.

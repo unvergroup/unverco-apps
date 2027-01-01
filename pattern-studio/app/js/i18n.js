@@ -48,6 +48,7 @@ export const S = {
   doubleglide: ['Double glide', 'Doppeltes Gleiten', 'Double glissement', 'Doble deslizamiento', '双向滑移', 'Çift kayma'],
   mirrordrop: ['Mirror half drop', 'Spiegel-Halbversatz', 'Miroir décalé', 'Espejo con salto', '镜像半降', 'Aynalı yarım kaydırma'],
   mirrorbrick: ['Mirror brick', 'Spiegel-Verband', 'Miroir en brique', 'Espejo ladrillo', '镜像砖砌', 'Aynalı tuğla'],
+  blank: ['Start empty', 'Leer beginnen', 'Commencer à vide', 'Empezar en blanco', '从空白开始', 'Boş başla'],
   inch: ['in', 'Zoll', 'po', 'pulg.', '英寸', 'inç'],
   limit: ['The design is at its limit. Delete some motifs or lines first.', 'Das Design ist am Limit. Bitte erst Motive oder Linien löschen.', 'La création a atteint sa limite. Supprimez d’abord des motifs ou des traits.', 'El diseño llegó al límite. Elimina antes algunos motivos o trazos.', '设计已达上限，请先删除部分图案或线条。', 'Tasarım sınıra ulaştı. Önce bazı motif veya çizgileri silin.'],
   badimage: ['This image could not be opened. Use PNG, JPEG, WebP, GIF or SVG.', 'Dieses Bild konnte nicht geöffnet werden. Bitte PNG, JPEG, WebP, GIF oder SVG.', 'Impossible d’ouvrir cette image. Utilisez PNG, JPEG, WebP, GIF ou SVG.', 'No se pudo abrir la imagen. Usa PNG, JPEG, WebP, GIF o SVG.', '无法打开此图片，请使用 PNG、JPEG、WebP、GIF 或 SVG。', 'Bu görsel açılamadı. PNG, JPEG, WebP, GIF veya SVG kullanın.'],
