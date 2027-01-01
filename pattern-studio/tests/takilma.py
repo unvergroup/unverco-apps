@@ -1,3 +1,4 @@
+import json
 import re
 """iPhone freeze guards and the named New flow. Red before 3.1.0."""
 import functools, http.server, threading, pathlib, sys, struct, zlib
@@ -73,5 +74,19 @@ with sync_playwright() as p:
         two = pg.context.new_page(); two.goto(f'http://127.0.0.1:{srv.server_port}/index.html'); two.wait_for_selector('body[data-ready]'); two.click('#libgrid button >> nth=3'); two.wait_for_timeout(300); want = two.evaluate('__studio.doc.items.length'); two.close()
         pg.bring_to_front(); pg.evaluate("dispatchEvent(new Event('focus'))"); pg.wait_for_timeout(900); pg.wait_for_selector('body[data-ready]')
         check(f'{n} an old tab takes the newer work', pg.evaluate('__studio.doc.items.length') == want, (want, pg.evaluate('__studio.doc.items.length')))
+        # backup carries every project; restoring adds them without overwriting
+        data = pg.evaluate("() => new Promise(ok => { const r = indexedDB.open('unverco-pattern', 1); r.onsuccess = () => { const s = r.result.transaction('p').objectStore('p'), k = s.getAllKeys(), v = s.getAll(); v.onsuccess = () => ok({ name: 'Y', items: [], projects: k.result.map((x, i) => ({ ...v.result[i], name: x.slice(2) })).filter((d, i) => k.result[i].startsWith('n:')) }); }; })")
+        mine(); pg.click('#backup'); pg.wait_for_timeout(300); pg.keyboard.press('Escape')
+        d = data['projects'][0]; d['name'] = 'B'; before = projects()
+        mine(); pg.set_input_files('#restore', {'name': 'all.json', 'mimeType': 'application/json', 'buffer': json.dumps(data).encode()}); pg.wait_for_timeout(1500)
+        after = projects()
+        check(f'{n} full backup restores without overwriting', all(after.get(k) == v for k, v in before.items() if k != 'n:Y'), (before, after))
+        pg.click('[data-open="dlg-help"]'); pg.click('#lic summary'); pg.wait_for_timeout(600)
+        check(f'{n} licences open inside the app', 'Apache' in pg.inner_text('#lictext')); pg.keyboard.press('Escape')
+        pg.evaluate("__studio.doc.items.length = 0"); pg.click('[data-tab="add"]'); pg.set_input_files('#file', {'name': 'p.png', 'mimeType': 'image/png', 'buffer': PNG}); pg.wait_for_timeout(700)
+        pg.click('[data-tab="export"]'); pg.wait_for_timeout(300)
+        check(f'{n} no block warning before recolouring', pg.locator('#checks [data-code="boxed"]').count() == 0)
+        pg.click('[data-tab="color"]'); pg.click('#lucky'); pg.wait_for_timeout(400); pg.click('[data-tab="export"]'); pg.wait_for_timeout(400)
+        check(f'{n} block warning after recolouring a solid photo', pg.locator('#checks [data-code="boxed"]').count() == 1)
         check(f'{n} no errors', not err, err[:3]); b.close()
 print('PASSED' if not bad else f'FAILED {bad}'); sys.exit(bool(bad))

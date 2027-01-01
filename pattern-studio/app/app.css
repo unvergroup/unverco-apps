@@ -77,3 +77,6 @@ button[aria-pressed=true]{border-color:var(--gold)}
   body>*:not(#sheet){display:none!important}
   #sheet{display:block;width:100%}
 }
+
+#lictext{max-height:40vh;overflow:auto;white-space:pre-wrap;font-size:11px}
+#lic summary{min-height:44px;display:flex;align-items:center;cursor:pointer}

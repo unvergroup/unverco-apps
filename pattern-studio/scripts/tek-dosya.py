@@ -16,6 +16,8 @@ html = re.sub(r'<link rel="manifest".*?>\n|<link rel="icon".*?>\n|<script type="
 html = html.replace('src="icons/icon-180.png"', f'src="{icon}"').replace('href="icons/icon-180.png"', f'href="{icon}"').replace('<link rel="stylesheet" href="app.css">', f'<style>{css}</style>')
 html = html.replace('</body>', f'<script>{js}</script>\n</body>')
 lic = '\n\n'.join(p.read_text(encoding='utf-8') for p in sorted((app / 'licenses').glob('*.txt'))).replace('--', '- -')
+import html as H
+html = html.replace('<pre id="lictext"></pre>', '<pre id="lictext">' + H.escape(lic) + '</pre>')
 html = html.replace('</body>', '<!-- LICENCES\n' + lic + '\n-->\n</body>')
 out = app.parent / 'dist' / 'Pattern-Studio.html'
 out.parent.mkdir(exist_ok=True)

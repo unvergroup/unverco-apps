@@ -189,7 +189,21 @@ function sync() {
   for (const o of $('across').options) o.disabled = (+o.value * R.w) % R.h !== 0;
   if ($('across').selectedOptions[0].disabled) $('across').value = [...'43682'].find(v => (v * R.w) % R.h === 0) || '4';
 }
-function commit(fn) { drag = pinch = null; snap(); fn(); sync(); draw(); autosave(); }
+function commit(fn) { drag = pinch = null; snap(); const before = boxed(); fn(); sync(); draw(); autosave(); if (boxed() > before) notice('boxed'); }
+const corners = new Map(); // picture -> has it a solid background?
+function solid(src) {
+  if (src.startsWith('data:image/svg')) return false;
+  if (!corners.has(src)) {
+    const img = image(src);
+    if (!img.naturalWidth) return false;
+    const cv = document.createElement('canvas'); cv.width = cv.height = 16;
+    const c = cv.getContext('2d', { willReadFrequently: true }); c.drawImage(img, 0, 0, 16, 16);
+    const d = c.getImageData(0, 0, 16, 16).data;
+    corners.set(src, [3, 63, 963, 1023].every(i => d[i] > 250));
+  }
+  return corners.get(src);
+}
+const boxed = () => doc.items.filter(i => i.src && i.tint && solid(i.src)).length;
 function change(fn) { if (doc.items[sel]) commit(() => fn(doc.items[sel])); }
 let savedName = '';
 const setSaved = n => { savedName = n; pref('ps-saved', n); };
@@ -282,6 +296,7 @@ function preflight() {
   const score = sharpness();
   $('sharpness').textContent = `${t(lang, 'sharp')}: ${score}%`; $('fixsharp').hidden = score >= 100;
   if (score < 100) found.push('lowres');
+  if (boxed()) found.push('boxed');
   if (iOS && pw * ph > 16777216) found.push('toobig');
   $('checks').replaceChildren(...(found.length ? found : ['ok']).map(key => { const li = document.createElement('li'); li.textContent = t(lang, key); li.dataset.code = key; return li; }));
 }
@@ -627,6 +642,12 @@ function pixels() {
 }
 const sharpness = () => Math.floor(Math.min(100, ...pixels().map(p => p.have / p.need * 100)));
 $('fixsharp').onclick = () => commit(() => { for (const p of pixels()) if (p.need > p.have) p.it.size = Math.floor(p.have / p.perUnit); });
+const LICENCES = ['other', 'material-design-icons', 'fonts'];
+$('lic').ontoggle = async () => {
+  if (!$('lic').open || $('lictext').textContent) return;
+  const parts = await Promise.all(LICENCES.map(n => fetch(`licenses/${n}.txt`).then(r => r.ok ? r.text() : '').catch(() => '')));
+  $('lictext').textContent = parts.join('\n\n');
+};
 const setMode = m => { mode = m; $('m-move').setAttribute('aria-pressed', m === 'move'); $('m-brush').setAttribute('aria-pressed', m === 'brush'); };
 $('m-move').onclick = () => setMode('move');
 $('m-brush').onclick = () => setMode('brush');
@@ -681,25 +702,37 @@ $('psave').onclick = async () => {
   try { await store('readwrite', s => s.put(clone(doc), 'n:' + doc.name)); listProjects(); } catch { say('full'); }
 };
 $('pnew').onclick = async () => { if (doc.items.length && !confirm(t(lang, 'replace'))) return; try { await keep(); } catch { return say('full'); } load(empty()); $('dlg-projects').close(); };
-$('backup').onclick = () => download(new Blob([JSON.stringify(doc)], { type: 'application/json' }), fileName('json'));
+// The backup holds the design on screen and every project in My projects, so a new device gets all of it.
+async function backupText() {
+  const keys = (await store('readonly', s => s.getAllKeys())).filter(k => k.startsWith('n:')), projects = [];
+  for (const k of keys) projects.push({ ...await store('readonly', s => s.get(k)), name: k.slice(2) });
+  return JSON.stringify({ ...doc, projects });
+}
+$('backup').onclick = () => once(async () => download(new Blob([await backupText()], { type: 'application/json' }), fileName('json')));
 $('restore').onchange = async e => {
   const f = e.target.files[0]; e.target.value = '';
   if (!f) return;
-  try { const p = cleanProject(JSON.parse(await f.text())); try { await keep(); } catch { return say('full'); } load(p); say(); }
+  try {
+    const data = JSON.parse(await f.text()), p = cleanProject(data);
+    // a broken project inside a backup is skipped; none ever replaces a different project of the same name
+    const others = (Array.isArray(data.projects) ? data.projects.slice(0, 500) : []).flatMap(d => { try { return [cleanProject(d)]; } catch { return []; } });
+    try { await keep(); for (const d of others) await keep(d); } catch { return say('full'); }
+    load(p); say();
+  }
   catch (err) { say(err.message === 'too big' ? 'limit' : 'badfile'); }
   $('dlg-projects').close();
 };
 
 // ---------- home, new project, update ----------
-const VERSION = '3.3.0';
+const VERSION = '3.4.0';
 // The current design is kept under My projects before a new one starts, so nothing is lost.
 const stamp = () => new Date().toLocaleString('sv').slice(0, 19);
 // Before the design on screen is replaced: make sure it is in My projects, never on top of a different one.
-async function keep() {
-  if (!doc.items.length) return;
-  const copy = clone(doc), base = copy.name || stamp(), same = d => JSON.stringify({ ...cleanProject(d), name: '' }) === JSON.stringify({ ...cleanProject(clone(copy)), name: '' });
+async function keep(design = doc) {
+  if (!design.items.length) return;
+  const copy = clone(design), base = copy.name || stamp(), same = d => JSON.stringify({ ...cleanProject(d), name: '' }) === JSON.stringify({ ...cleanProject(clone(copy)), name: '' });
   let name = base;
-  for (let k = 2; name !== savedName || copy.name !== savedName; k++) {
+  for (let k = 2; design !== doc || name !== savedName || copy.name !== savedName; k++) {
     const old = await store('readonly', s => s.get('n:' + name));
     if (!old) break;
     if (same(old)) return;
@@ -737,7 +770,10 @@ $('update').onclick = async () => {
   try {
     await reg.update();
     const next = reg.installing || reg.waiting;
-    if (!next) return notice('latest', ' (v' + VERSION + ')');
+    if (!next) {
+      const sw = await (await fetch('sw.js', { cache: 'no-store' })).text();
+      return sw.includes(`'pattern-studio-${VERSION}'`) ? notice('latest', ' (v' + VERSION + ')') : location.reload();
+    }
     const done = () => { if (next.state === 'activated') location.reload(); };
     next.addEventListener('statechange', done); done();
   } catch { notice('noupdate'); }
