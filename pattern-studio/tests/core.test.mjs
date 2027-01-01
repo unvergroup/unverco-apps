@@ -40,7 +40,7 @@ test('imported files are cleaned', () => {
   assert.throws(() => cleanProject({}));
   const p = cleanProject({ repeat: '__proto__', bg: 'red;x', items: [{ src: 'https://example.com/x.png' }, { src: 'javascript:alert(1)' }, { src: 'data:image/png;base64,AA', tint: '"><script>', x: 1e99 }, { pts: [[1, 2], ['a']], color: 'url(x)' }] });
   assert.equal(p.repeat, 'straight'); assert.equal(p.bg, '#f6f1e7'); assert.equal(p.items.length, 2);
-  assert.equal(p.items[0].tint, null); assert.equal(p.items[0].x, 2 * T); assert.equal(p.items[1].color, '#333333');
+  assert.equal(p.items[0].tint, null); assert.equal(p.items[0].x, 4 * T); assert.equal(p.items[1].color, '#333333');
 });
 test('a colorway restores colors', () => {
   const items = [{ id: 'a1', src: 'a', tint: '#112233' }, { id: 'b2', pts: [[0, 0]], color: '#445566' }];
@@ -69,4 +69,14 @@ test('a design above the limit is refused, never trimmed', () => {
   const items = n => Array.from({ length: n }, () => ({ pts: [[0, 0]] }));
   assert.equal(cleanProject({ items: items(MAX_ITEMS) }).items.length, MAX_ITEMS);
   assert.throws(() => cleanProject({ items: items(MAX_ITEMS + 1) }), /too big/);
+});
+test('every repeat fills its period exactly once', () => {
+  for (const [type, R] of Object.entries(REPEATS)) {
+    assert.equal(R.cells.length * T * T, R.w * R.h, type);
+    for (let i = 0; i < 400; i++) {
+      const x = (i * 131.7) % (R.w - 1) + 0.13, y = (i * 77.3) % (R.h - 1) + 0.29;
+      const hits = instances(type, T / 2, T / 2, T / 2, R.w, R.h).filter(a => Math.abs(x - a.x) < T / 2 && Math.abs(y - a.y) < T / 2).length;
+      assert.equal(hits, 1, `${type} ${x},${y}`);
+    }
+  }
 });

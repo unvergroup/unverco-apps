@@ -1,10 +1,12 @@
 import { T, REPEATS, instances, tileSize, wrap, scatter, rng, setDpi, cleanProject, colorsOf, applyColorway, symmetry, PALETTES, applyPalette, zip, MAX_ITEMS, MAX_POINTS, uid, pointCount, place } from './core.js';
 import { PRODUCTS, drawMockup } from './mockup.js';
 import { LANGS, S, t } from './i18n.js';
+import { CATS, MOTIFS, MORE_PALETTES, FONTS } from './lib.js';
+import { METALS, motifSrc, hueShift, randomPalette, paletteFrom, template, TEMPLATE_COUNT, search } from './more.js';
 
 const $ = id => document.getElementById(id);
-const FEATURES = ['templates', 'text', 'brush', 'symmetry', 'auto', 'palettes', 'colorways', 'mockups', 'preflight', 'pack', 'svg', 'print'];
-const FEATURE_LABEL = { templates: 'starters', text: 'text', brush: 'brush', symmetry: 'symmetry', auto: 'auto', palettes: 'palettes', colorways: 'colorways', mockups: 'vProduct', preflight: 'check', pack: 'pack', svg: 'svg', print: 'print' };
+const FEATURES = ['templates', 'text', 'brush', 'symmetry', 'auto', 'palettes', 'colorways', 'mockups', 'preflight', 'pack', 'svg', 'print', 'library', 'fonts', 'metal', 'colortools'];
+const FEATURE_LABEL = { templates: 'starters', text: 'text', brush: 'brush', symmetry: 'symmetry', auto: 'auto', palettes: 'palettes', colorways: 'colorways', mockups: 'vProduct', preflight: 'check', pack: 'pack', svg: 'svg', print: 'print', library: 'library', fonts: 'fonts', metal: 'metal', colortools: 'colortools' };
 
 const svgSrc = s => 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="-100 -100 200 200">' + s + '</svg>');
 const SAMPLES = [
@@ -71,7 +73,7 @@ function source(it) {
     const full = 1600 / Math.max(img.naturalWidth, img.naturalHeight), k = it.src.startsWith('data:image/svg') ? full : Math.min(1, full);
     c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
     const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height);
-    x.globalCompositeOperation = 'source-in'; x.fillStyle = it.tint; x.fillRect(0, 0, c.width, c.height);
+    x.globalCompositeOperation = 'source-in'; x.fillStyle = paintStyle(x, it.tint, 0, 0, c.width, c.height); x.fillRect(0, 0, c.width, c.height);
     tinted.set(key, c);
     while (tinted.size > 48) tinted.delete(tinted.keys().next().value);
   }
@@ -85,11 +87,21 @@ const reach = it => it.pts ? it.size * 0.71 + it.width * scaleOf(it) : it.size *
 const scaleOf = it => it.pts ? it.size / it.base : 1;
 
 // ---------- painting ----------
+const metalOf = v => typeof v === 'string' && v.startsWith('metal:') ? METALS[v.slice(6)] : null;
+// A flat colour stays as it is; a metal becomes a diagonal band of light and shade.
+function paintStyle(c, value, x0, y0, x1, y1) {
+  const stops = metalOf(value);
+  if (!stops) return value?.startsWith('metal:') ? '#b8902f' : value;
+  const g = c.createLinearGradient(x0, y0, x1, y1);
+  stops.forEach((s, i) => g.addColorStop(i / (stops.length - 1), s));
+  return g;
+}
+const DASH = [[], [3, 2.2], [0.01, 2]];
 function paintItem(c, it, at) {
   c.save(); c.globalAlpha = it.a ?? 1; c.translate(at.x, at.y); c.scale(at.sx, at.sy); c.rotate(it.rot); c.scale(it.flip ? -1 : 1, 1);
   if (it.pts) {
     const k = scaleOf(it);
-    c.scale(k, k); c.strokeStyle = c.fillStyle = it.color; c.lineWidth = it.width; c.lineCap = c.lineJoin = 'round';
+    c.scale(k, k); c.strokeStyle = c.fillStyle = paintStyle(c, it.color, -it.base / 2, -it.base / 2, it.base / 2, it.base / 2); c.setLineDash(DASH[it.dash || 0].map(v => v * it.width)); c.lineWidth = it.width; c.lineCap = c.lineJoin = 'round';
     c.beginPath();
     if (it.pts.length === 1) { c.arc(it.pts[0][0], it.pts[0][1], it.width / 2, 0, 7); c.fill(); }
     else { it.pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); }
@@ -114,7 +126,7 @@ function drawNow() {
   paint(e, T, T);
   const it = doc.items[sel];
   if ($('edges').checked) { e.strokeStyle = 'rgba(128,128,128,.7)'; e.lineWidth = 2; e.setLineDash([6, 8]); e.strokeRect(1, 1, T - 2, T - 2); e.setLineDash([]); }
-  if (it) { e.strokeStyle = '#d8b45a'; e.lineWidth = 5; e.setLineDash([14, 9]); e.strokeRect(it.x - it.size / 2, it.y - it.size / 2, it.size, it.size); e.setLineDash([]); }
+  if (it) { e.strokeStyle = '#d8b45a'; e.lineWidth = 5; e.setLineDash([14, 9]); const [at = it] = instances(doc.repeat, it.x, it.y, 0, T, T); e.strokeRect(at.x - it.size / 2, at.y - it.size / 2, it.size, it.size); e.setLineDash([]); }
   const p = $('preview').getContext('2d'), n = +$('zoom').value;
   if (view === 'repeat') { p.setTransform(1 / n, 0, 0, 1 / n, 0, 0); paint(p, T * n, T * n); p.setTransform(1, 0, 0, 1, 0, 0); }
   const m = $('mini').getContext('2d');
@@ -152,9 +164,9 @@ function sync() {
   const fmt = v => v.toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   $('inches').textContent = `${fmt(w / dpi)} × ${fmt(h / dpi)} ${t(lang, 'inch')} (${fmt(w / dpi * 2.54)} × ${fmt(h / dpi * 2.54)} cm) · ${w} × ${h} px`;
   // A brick sheet only tiles with an even number of repeats.
-  const odd = doc.repeat === 'brick';
-  for (const o of $('across').options) o.disabled = odd && +o.value % 2 === 1;
-  if ($('across').selectedOptions[0].disabled) $('across').value = '4';
+  const R = REPEATS[doc.repeat];
+  for (const o of $('across').options) o.disabled = (+o.value * R.w) % R.h !== 0;
+  if ($('across').selectedOptions[0].disabled) $('across').value = [...'43682'].find(v => (v * R.w) % R.h === 0) || '4';
 }
 function commit(fn) { drag = pinch = null; snap(); fn(); sync(); draw(); autosave(); }
 function change(fn) { if (doc.items[sel]) commit(() => fn(doc.items[sel])); }
@@ -244,13 +256,14 @@ function preflight() {
 export async function svgText() {
   await ready();
   const { w, h } = REPEATS[doc.repeat], [pw, ph] = tileSize(doc.repeat, +$('size').value), dpi = +$('dpi').value;
-  const defs = new Map(), n = v => +v.toFixed(3);
+  const defs = new Map(), grads = new Set(), n = v => +v.toFixed(3);
   let body = doc.clear ? '' : `<rect width="${w}" height="${h}" fill="${doc.bg}"/>`;
   for (const it of doc.items) {
     let inner;
     if (it.pts) {
       const pts = it.pts.length === 1 ? [it.pts[0], it.pts[0]] : it.pts;
-      inner = `<polyline transform="scale(${n(scaleOf(it))})" points="${pts.map(p => n(p[0]) + ',' + n(p[1])).join(' ')}" fill="none" stroke="${it.color}" stroke-width="${it.width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      inner = `<polyline transform="scale(${n(scaleOf(it))})" points="${pts.map(p => n(p[0]) + ',' + n(p[1])).join(' ')}" fill="none" stroke="${metalOf(it.color) ? `url(#${it.color.slice(6)})` : it.color}" stroke-width="${it.width}" stroke-dasharray="${DASH[it.dash || 0].map(v => v * it.width).join(' ') || 'none'}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      if (metalOf(it.color)) grads.add(it.color.slice(6));
     } else {
       const src = source(it);
       if (!src) continue;
@@ -267,7 +280,7 @@ export async function svgText() {
   }
   const esc = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   const d = [...defs.values()].map(x => `<image id="${x.id}" x="${n(-x.w / 2)}" y="${n(-x.h / 2)}" width="${n(x.w)}" height="${n(x.h)}" href="${esc(x.href)}"/>`).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${n(pw / dpi)}in" height="${n(ph / dpi)}in" viewBox="0 0 ${w} ${h}" overflow="hidden"><defs>${d}</defs>${body}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${n(pw / dpi)}in" height="${n(ph / dpi)}in" viewBox="0 0 ${w} ${h}" overflow="hidden"><defs>${[...grads].map(g => `<linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1">${METALS[g].map((s, i, a) => `<stop offset="${i / (a.length - 1)}" stop-color="${s}"/>`).join('')}</linearGradient>`).join('')}${d}</defs>${body}</svg>`;
 }
 let busy = false;
 async function once(fn) {
@@ -300,8 +313,9 @@ function finishStroke(pts) {
   const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
   const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
   const size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys), 30);
-  return { id: uid(), pts: pts.map(p => [p[0] - cx, p[1] - cy]), size, base: size, width: +$('width').value, color: $('ink').value, a: 1, ...place(doc.repeat, { x: cx, y: cy }) };
+  return { id: uid(), pts: pts.map(p => [p[0] - cx, p[1] - cy]), size, base: size, width: +$('width').value, color: strokeInk, dash: +$('dash').value, a: 1, ...place(doc.repeat, { x: cx, y: cy }) };
 }
+let strokeInk = '#33518c';
 const fingers = new Map();
 let pinch = null;
 const spread = () => { const [p, q] = [...fingers.values()]; return { d: Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, a: Math.atan2(q[1] - p[1], q[0] - p[0]) }; };
@@ -385,12 +399,16 @@ async function buildGalleries() {
   await Promise.all(SAMPLES.map(s => image(s).decode().catch(() => {})));
   $('shapes').replaceChildren(...SAMPLES.map((src, i) => { const m = document.createElement('img'); m.src = src; m.alt = ''; m.width = m.height = 44; const b = button(`${t(lang, 'shape')} ${i + 1}`, m, () => add(src)); b.dataset.add = i; return b; }));
   $('starters').replaceChildren(...STARTERS.map((_, i) => { const b = button(`${t(lang, 'starters')} ${i + 1}`, thumb(starter(i), 160), () => load(starter(i))); b.dataset.starter = i; return b; }));
-  $('palettes').replaceChildren(...PALETTES.map((pal, i) => {
+  const ALL = [...PALETTES, ...MORE_PALETTES];
+  const swatch = (pal, i) => {
     const cv = document.createElement('canvas'); cv.width = cv.height = 80;
     const c = cv.getContext('2d'); c.fillStyle = pal.bg; c.fillRect(0, 0, 80, 80);
     pal.c.forEach((col, k) => { c.fillStyle = col; c.beginPath(); c.arc(22 + (k % 2) * 36, 22 + (k >> 1) * 36, 14, 0, 7); c.fill(); });
     const b = button(`${t(lang, 'palette')} ${i + 1}`, cv, () => commit(() => { doc = applyPalette(doc, pal); })); b.dataset.palette = i; return b;
-  }));
+  };
+  $('palettes').replaceChildren(...ALL.slice(0, shownPals).map(swatch));
+  $('morepals').hidden = shownPals >= ALL.length; $('palcount').textContent = ALL.length;
+  $('morepals').onclick = () => { const from = shownPals; shownPals += 48; $('palettes').append(...ALL.slice(from, shownPals).map((p, k) => swatch(p, from + k))); $('morepals').hidden = shownPals >= ALL.length; };
   $('products').replaceChildren(...PRODUCTS.map(p => { const b = document.createElement('button'); b.textContent = t(lang, p); b.dataset.product = p; b.setAttribute('aria-pressed', p === product); b.onclick = () => { product = p; document.querySelectorAll('[data-product]').forEach(x => x.setAttribute('aria-pressed', x.dataset.product === p)); draw(); }; return b; }));
 }
 function showView(v) {
@@ -422,14 +440,101 @@ slider('r-size', (i, v) => i.size = v);
 slider('r-angle', (i, v) => i.rot = v * Math.PI / 180);
 slider('r-alpha', (i, v) => i.a = v / 100);
 
-$('addtext').onclick = () => {
+let font = '', textPaint = '';
+async function loadFont(title) {
+  const f = FONTS.find(x => x[0] === title);
+  if (!f || f.loaded) return;
+  f.loaded = Promise.all(f[1].map(file => new FontFace(title, `url("${file.startsWith('data:') ? file : 'fonts/' + file}")`, { unicodeRange: file.includes('latin-ext') ? 'U+0100-02BA,U+02BD-02C5,U+1E00-1E9F' : 'U+0000-00FF,U+0131,U+0152-0153,U+2000-206F' }).load().then(face => document.fonts.add(face)))).catch(() => { f.loaded = null; });
+  await f.loaded;
+}
+$('addtext').onclick = async () => {
   const word = $('word').value.trim();
   if (!word) return;
-  const cv = document.createElement('canvas'), c = cv.getContext('2d'), font = '700 220px Georgia, serif';
-  c.font = font; cv.width = Math.min(2000, Math.ceil(c.measureText(word).width) + 60); cv.height = 300;
-  c.font = font; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = $('ink').value; c.fillText(word, cv.width / 2, 150, cv.width - 40);
+  await loadFont(font);
+  const cv = document.createElement('canvas'), c = cv.getContext('2d'), face = font ? `220px "${font}", Georgia, serif` : '700 220px Georgia, serif';
+  c.font = face; cv.width = Math.min(2000, Math.ceil(c.measureText(word).width) + 120); cv.height = 360;
+  c.font = face; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = $('ink').value; c.fillText(word, cv.width / 2, 180, cv.width - 80);
   add(cv.toDataURL('image/png'));
+  change(i => { i.size = 520; if (textPaint && !off.metal) i.tint = textPaint; });
+  $('word').blur();
 };
+function buildFonts() {
+  $('fontlist').replaceChildren(...['', ...FONTS.map(f => f[0])].map(name => {
+    const b = document.createElement('button'); b.textContent = name || 'Georgia'; b.dataset.font = name; b.setAttribute('aria-pressed', name === font);
+    b.style.fontFamily = name ? `"${name}"` : 'Georgia';
+    b.onclick = () => { font = name; document.querySelectorAll('[data-font]').forEach(x => x.setAttribute('aria-pressed', x.dataset.font === name)); };
+    loadFont(name); return b;
+  }));
+}
+// Metal swatches: the text box gets the finish for the next word, the others paint the selection (or every motif).
+function buildMetals() {
+  for (const host of document.querySelectorAll('[data-metals]')) {
+    const forText = host.dataset.metals === 'text';
+    host.replaceChildren(...['', ...Object.keys(METALS)].map(key => {
+      const value = key ? 'metal:' + key : '';
+      const b = document.createElement('button'); b.className = 'metalbtn'; b.title = t(lang, key || 'plain'); b.setAttribute('aria-label', b.title); b.dataset.metal = key;
+      if (key) b.style.background = `linear-gradient(135deg, ${METALS[key].join(',')})`; else b.textContent = '⊘';
+      b.onclick = () => {
+        if (forText) { textPaint = value; host.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); return; }
+        const paintIt = i => i.pts ? { ...i, color: value || $('ink').value } : { ...i, tint: value || null };
+        commit(() => { doc.items = doc.items.map((i, k) => sel < 0 || k === sel ? paintIt(i) : i); });
+        strokeInk = value || $('ink').value;
+      };
+      return b;
+    }));
+  }
+}
+
+// ---------- motif library ----------
+let found = [], shown = 0, cat = -1;
+function moreMotifs() {
+  const next = found.slice(shown, shown + 60); shown += next.length;
+  $('libgrid').append(...next.map(i => { const m = document.createElement('img'); m.src = motifSrc(i); m.alt = ''; m.width = m.height = 44; m.loading = 'lazy'; const b = button(MOTIFS[i][0], m, () => add(motifSrc(i))); if (lang !== 'en') { b.title = ''; b.setAttribute('aria-label', t(lang, 'library') + ' ' + (i + 1)); } b.dataset.lib = i; return b; }));
+  $('moremotifs').hidden = shown >= found.length;
+}
+function runSearch() {
+  found = search($('libq').value, cat); shown = 0; $('libgrid').replaceChildren(); $('libcount').textContent = found.length; moreMotifs();
+}
+function buildLibrary() {
+  $('cats').replaceChildren(...['all', ...CATS].map((c, k) => {
+    const b = document.createElement('button'); b.textContent = t(lang, 'cat_' + c); b.setAttribute('aria-pressed', cat === k - 1);
+    b.onclick = () => { cat = k - 1; $('cats').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); runSearch(); };
+    return b;
+  }));
+  $('libq').placeholder = t(lang, 'search'); runSearch();
+}
+$('libq').oninput = runSearch;
+$('moremotifs').onclick = moreMotifs;
+
+// ---------- ready templates ----------
+let tplShown = 0;
+async function moreTemplates() {
+  const from = tplShown; tplShown = Math.min(TEMPLATE_COUNT, tplShown + 12);
+  $('moretpl').hidden = tplShown >= TEMPLATE_COUNT;
+  for (let i = from; i < tplShown; i++) {
+    const design = template(i), holder = document.createElement('span');
+    const b = button(`${t(lang, 'starters')} ${i + 7}`, holder, () => load(template(i))); b.dataset.template = i; $('templates').append(b);
+    Promise.all(design.items.map(x => image(x.src).decode().catch(() => {}))).then(() => holder.replaceWith(thumb(design, 160)));
+  }
+}
+$('moretpl').onclick = moreTemplates;
+
+// ---------- colour tools ----------
+let shownPals = 48, hueFrom = null;
+$('hue').oninput = e => { if (!hueFrom) { snap(); hueFrom = clone(doc); } doc = hueShift(hueFrom, +e.target.value); draw(); };
+$('hue').onchange = () => { hueFrom = null; $('hue').value = 0; sync(); autosave(); };
+$('lucky').onclick = () => commit(() => { doc = applyPalette(doc, randomPalette()); });
+$('photopal').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const bmp = await createImageBitmap(f), cv = document.createElement('canvas'); cv.width = cv.height = 80;
+    const c = cv.getContext('2d', { willReadFrequently: true }); c.drawImage(bmp, 0, 0, 80, 80);
+    const pal = paletteFrom(c.getImageData(0, 0, 80, 80).data);
+    if (pal) commit(() => { doc = applyPalette(doc, pal); });
+  } catch { say('badimage'); }
+};
+
 $('ink').oninput = $('ink2').oninput = e => { $('ink').value = $('ink2').value = e.target.value; };
 $('knock').onclick = async () => {
   const it = doc.items[sel];
@@ -535,7 +640,7 @@ $('restore').onchange = async e => {
 };
 
 // ---------- home, new project, update ----------
-const VERSION = '2.1.0';
+const VERSION = '3.0.0';
 // The current design is kept under My projects before a new one starts, so nothing is lost.
 async function freshProject() {
   if (doc.items.length) {
@@ -576,6 +681,8 @@ function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(lang, e.dataset.t));
   document.querySelectorAll('[data-a]').forEach(e => e.setAttribute('aria-label', t(lang, e.dataset.a)));
+  for (const o of $('repeat').options) o.textContent = t(lang, o.value);
+  buildMetals(); buildLibrary(); buildFonts();
   for (const id of ['undo', 'redo']) { $(id).setAttribute('aria-label', t(lang, id)); $(id).title = t(lang, id); }
   say(); sync(); buildGalleries();
 }
@@ -605,7 +712,7 @@ async function start() {
   try { last = await store('readonly', s => s.get('current')); } catch { /* private mode: start fresh */ }
   if (last) { try { doc = cleanProject(last); } catch { doc = empty(); } }
   else doc = starter(0);
-  applyFeatures(); applyLang(); renderFeatures();
+  applyFeatures(); applyLang(); renderFeatures(); moreTemplates();
   await ready(); drawNow();
   document.body.dataset.ready = '1';
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');

@@ -44,7 +44,7 @@
     <label data-v="design" class="check"><input id="edges" type="checkbox" checked> <span data-t="seams"></span></label>
     <label><span data-t="repeat"></span> <select id="repeat">
       <option value="straight" data-t="straight"></option><option value="halfdrop" data-t="halfdrop"></option>
-      <option value="brick" data-t="brick"></option><option value="mirror" data-t="mirror"></option></select></label>
+      <option value="brick" data-t="brick"></option><option value="mirror" data-t="mirror"></option><option value="thirddrop" data-t="thirddrop"></option><option value="thirdrise" data-t="thirdrise"></option><option value="quarterdrop" data-t="quarterdrop"></option><option value="thirdbrick" data-t="thirdbrick"></option><option value="quarterbrick" data-t="quarterbrick"></option><option value="flipx" data-t="flipx"></option><option value="flipy" data-t="flipy"></option><option value="turn" data-t="turn"></option><option value="glidex" data-t="glidex"></option><option value="glidey" data-t="glidey"></option><option value="mirrorstep" data-t="mirrorstep"></option><option value="mirrorturn" data-t="mirrorturn"></option><option value="doubleglide" data-t="doubleglide"></option><option value="mirrordrop" data-t="mirrordrop"></option><option value="mirrorbrick" data-t="mirrorbrick"></option></select></label>
     <label data-v="repeat" hidden><span data-t="zoom"></span> <select id="zoom"><option value="2">2 × 2</option><option value="3" selected>3 × 3</option><option value="5">5 × 5</option></select></label>
   </div>
   <div class="bar" data-v="product" hidden>
@@ -63,11 +63,19 @@
 
   <div data-panel="add">
     <div class="bar"><label class="btn primary"><span data-t="add"></span><input id="file" type="file" accept="image/*" multiple></label></div>
+    <div data-f="library"><h2><span data-t="library"></span> · <output id="libcount"></output></h2>
+      <div class="bar"><input id="libq" type="search" data-a="search" autocomplete="off"></div>
+      <div id="cats" class="bar chips"></div>
+      <div id="libgrid" class="grid"></div>
+      <div class="bar"><button id="moremotifs" data-t="more"></button></div></div>
     <h2 data-t="shapes"></h2>
     <div id="shapes" class="grid"></div>
     <div data-f="text"><h2 data-t="text"></h2>
-      <div class="bar"><input id="word" maxlength="24" data-a="text"><button id="addtext" data-t="addtext"></button></div></div>
-    <div data-f="templates"><h2 data-t="starters"></h2><div id="starters" class="grid big"></div></div>
+      <div class="bar"><input id="word" maxlength="24" data-a="text"><button id="addtext" data-t="addtext"></button></div>
+      <div data-f="fonts"><div id="fontlist" class="bar chips"></div></div>
+      <div data-f="metal"><div class="bar" data-metals="text"></div></div></div>
+    <div data-f="templates"><h2 data-t="starters"></h2><div id="starters" class="grid big"></div>
+      <div id="templates" class="grid big"></div><div class="bar"><button id="moretpl" data-t="more"></button></div></div>
   </div>
 
   <div data-panel="edit" hidden>
@@ -79,9 +87,10 @@
     <div data-f="brush">
       <div class="bar">
         <label><span data-t="width"></span> <input id="width" type="range" min="2" max="80" value="14"></label>
+        <label><span data-t="line"></span> <select id="dash"><option value="0">───</option><option value="1">‒ ‒ ‒</option><option value="2">• • •</option></select></label>
       </div>
       <div class="bar" data-f="symmetry">
-        <label><span data-t="symmetry"></span> <select id="sym"><option value="1">1</option><option value="2">2</option><option value="4">4</option><option value="6">6</option><option value="8">8</option></select></label>
+        <label><span data-t="symmetry"></span> <select id="sym"><option value="1">1</option><option value="2">2</option><option value="4">4</option><option value="6">6</option><option value="8">8</option><option value="12">12</option><option value="16">16</option></select></label>
         <label class="check"><input id="symmirror" type="checkbox"> <span data-t="mirrorbrush"></span></label>
       </div>
     </div>
@@ -98,6 +107,7 @@
       <button id="back" data-t="back" data-sel></button><button id="knock" data-t="knockout" data-sel></button>
       <button id="del" data-t="del" data-sel></button>
     </div>
+    <div data-f="metal"><h2 data-t="metal"></h2><div class="bar" data-metals="sel"></div></div>
     <p class="note" data-t="gestures"></p>
     <p class="note" data-t="photonote"></p>
     <div class="bar" data-f="auto">
@@ -111,7 +121,10 @@
       <label><span data-t="bg"></span> <input id="bg" type="color" value="#f6f1e7"></label>
       <label class="check"><input id="clear" type="checkbox"> <span data-t="clear"></span></label>
     </div>
-    <div data-f="palettes"><h2 data-t="palettes"></h2><div id="palettes" class="grid big"></div></div>
+    <div data-f="metal"><h2 data-t="metal"></h2><div class="bar" data-metals="all"></div></div>
+    <div data-f="colortools"><div class="bar"><label><span data-t="hue"></span> <input id="hue" type="range" min="-180" max="180" value="0"></label></div>
+      <div class="bar"><button id="lucky" data-t="lucky"></button><label class="btn"><span data-t="photopal"></span><input id="photopal" type="file" accept="image/*"></label></div></div>
+    <div data-f="palettes"><h2><span data-t="palettes"></span> · <output id="palcount"></output></h2><div id="palettes" class="grid big"></div><div class="bar"><button id="morepals" data-t="more"></button></div></div>
     <div class="bar"><label><span data-t="color"></span> <input id="ink2" type="color" value="#33518c"></label><button id="recolor" data-t="recolor" data-sel></button><button id="original" data-t="original" data-sel></button></div>
     <div data-f="colorways"><h2 data-t="colorways"></h2>
       <div class="bar"><button id="savecw" data-t="savecw"></button><span id="ways" class="bar"></span></div></div>
@@ -165,6 +178,7 @@
 <dialog id="dlg-help">
   <h2 data-t="help"></h2>
   <p data-t="h4"></p><p data-t="h1"></p><p data-t="gestures"></p><p data-t="h2"></p><p data-t="h3"></p>
+  <p class="note">Fluent Emoji © Microsoft (MIT) · Material Design Icons (Apache 2.0) · nice-color-palettes (MIT) · Google Fonts (SIL OFL)</p>
   <form method="dialog"><button data-t="close"></button></form>
 </dialog>
 </body>

@@ -7,7 +7,22 @@ export const REPEATS = {
   straight: { w: T, h: T, cells: [cell(0, 0)] },
   halfdrop: { w: 2 * T, h: T, cells: [cell(0, 0), cell(T, T / 2)] },
   brick: { w: T, h: 2 * T, cells: [cell(0, 0), cell(T / 2, T)] },
-  mirror: { w: 2 * T, h: 2 * T, cells: [cell(0, 0), cell(2 * T, 0, -1, 1), cell(0, 2 * T, 1, -1), cell(2 * T, 2 * T, -1, -1)] }
+  mirror: { w: 2 * T, h: 2 * T, cells: [cell(0, 0), cell(2 * T, 0, -1, 1), cell(0, 2 * T, 1, -1), cell(2 * T, 2 * T, -1, -1)] },
+  thirddrop: { w: 3 * T, h: T, cells: [cell(0, 0), cell(T, T / 3), cell(2 * T, 2 * T / 3)] },
+  thirdrise: { w: 3 * T, h: T, cells: [cell(0, 0), cell(T, 2 * T / 3), cell(2 * T, T / 3)] },
+  quarterdrop: { w: 4 * T, h: T, cells: [cell(0, 0), cell(T, T / 4), cell(2 * T, T / 2), cell(3 * T, 3 * T / 4)] },
+  thirdbrick: { w: T, h: 3 * T, cells: [cell(0, 0), cell(T / 3, T), cell(2 * T / 3, 2 * T)] },
+  quarterbrick: { w: T, h: 4 * T, cells: [cell(0, 0), cell(T / 4, T), cell(T / 2, 2 * T), cell(3 * T / 4, 3 * T)] },
+  flipx: { w: 2 * T, h: T, cells: [cell(0, 0), cell(2 * T, 0, -1, 1)] },
+  flipy: { w: T, h: 2 * T, cells: [cell(0, 0), cell(0, 2 * T, 1, -1)] },
+  turn: { w: 2 * T, h: T, cells: [cell(0, 0), cell(2 * T, T, -1, -1)] },
+  glidex: { w: 2 * T, h: T, cells: [cell(0, 0), cell(T, T, 1, -1)] },
+  glidey: { w: T, h: 2 * T, cells: [cell(0, 0), cell(T, T, -1, 1)] },
+  mirrorstep: { w: 2 * T, h: 2 * T, cells: [cell(0, 0), cell(2 * T, 0, -1, 1), cell(T, T), cell(T, T, -1, 1)] },
+  mirrorturn: { w: 2 * T, h: 2 * T, cells: [cell(0, 0), cell(2 * T, 0, -1, 1), cell(T, 2 * T, 1, -1), cell(T, 2 * T, -1, -1)] },
+  doubleglide: { w: 2 * T, h: 2 * T, cells: [cell(0, 0), cell(2 * T, 2 * T, -1, -1), cell(T, T, 1, -1), cell(T, T, -1, 1)] },
+  mirrordrop: { w: 4 * T, h: 2 * T, cells: [0, 1].flatMap(k => [cell(2 * T * k, T * k), cell(2 * T * k + 2 * T, T * k, -1, 1), cell(2 * T * k, T * k + 2 * T, 1, -1), cell(2 * T * k + 2 * T, T * k + 2 * T, -1, -1)]) },
+  mirrorbrick: { w: 2 * T, h: 4 * T, cells: [0, 1].flatMap(k => [cell(T * k, 2 * T * k), cell(T * k + 2 * T, 2 * T * k, -1, 1), cell(T * k, 2 * T * k + 2 * T, 1, -1), cell(T * k + 2 * T, 2 * T * k + 2 * T, -1, -1)]) }
 };
 
 // Every copy of one item (centre x,y, half-extent r) that can touch the rectangle (0,0)-(w,h).
@@ -26,7 +41,7 @@ export function instances(type, x, y, r, w, h) {
 
 // Integer pixel size of the repeating tile; `long` is the longer side.
 export function tileSize(type, long) {
-  const { w, h } = REPEATS[type], even = Math.round(long / 2) * 2;
+  const { w, h } = REPEATS[type], step = 2 * Math.max(w, h) / Math.min(w, h), even = Math.round(long / step) * step;
   return w >= h ? [even, even * h / w] : [even * w / h, even];
 }
 
@@ -38,15 +53,17 @@ export const uid = () => Math.random().toString(36).slice(2, 10) || 'a';
 export const pointCount = items => items.reduce((n, i) => n + (i.pts ? i.pts.length : 0), 0);
 // Moves an item to the equivalent spot inside the first tile of its repeat, so the endless pattern does not change.
 export function place(type, it) {
-  let { x, y, rot = 0, flip = false } = it;
-  if (type === 'halfdrop') { const k = Math.floor(x / T); x -= k * T; y = mod(y - k * T / 2, T); }
-  else if (type === 'brick') { const k = Math.floor(y / T); y -= k * T; x = mod(x - k * T / 2, T); }
-  else if (type === 'mirror') {
-    x = mod(x, 2 * T); y = mod(y, 2 * T);
-    if (x > T) { x = 2 * T - x; rot = -rot; flip = !flip; }
-    if (y > T) { y = 2 * T - y; rot = Math.PI - rot; flip = !flip; }
-  } else { x = wrap(x); y = wrap(y); }
-  return { x, y, rot, flip };
+  const { x, y, rot = 0, flip = false } = it, R = REPEATS[type];
+  // Undo each cell's move; the one that lands on the first tile is the answer.
+  for (const c of R.cells) {
+    let u = mod(c.sx * (x - c.ox), R.w), v = mod(c.sy * (y - c.oy), R.h);
+    if (u > R.w - 1e-6) u = 0;
+    if (v > R.h - 1e-6) v = 0;
+    if (u > T + 1e-6 || v > T + 1e-6) continue;
+    const turned = c.sx < 0 && c.sy < 0 ? rot + Math.PI : c.sx < 0 ? -rot : c.sy < 0 ? Math.PI - rot : rot;
+    return { x: Math.min(u, T), y: Math.min(v, T), rot: turned, flip: c.sx * c.sy < 0 ? !flip : flip };
+  }
+  return { x: wrap(x), y: wrap(y), rot, flip };
 }
 
 export function rng(seed) {
@@ -94,6 +111,7 @@ export function setDpi(png, dpi) {
 }
 
 const HEX = /^#[0-9a-f]{6}$/i;
+const PAINT = /^(#[0-9a-f]{6}|metal:[a-z]{1,12})$/i;
 const num = (v, lo, hi, d) => Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d;
 // Accepts only what the app itself writes; anything else in an imported file is dropped.
 export function cleanProject(p) {
@@ -105,17 +123,17 @@ export function cleanProject(p) {
     if (!i || typeof i !== 'object') return [];
     let id = typeof i.id === 'string' && /^[a-z0-9]{1,12}$/.test(i.id) && !seen.has(i.id) ? i.id : uid();
     seen.add(id);
-    const base = { id, x: num(i.x, -T, 2 * T, T / 2), y: num(i.y, -T, 2 * T, T / 2), size: num(i.size, 1, 2 * T, 240), rot: num(i.rot, -1000, 1000, 0), flip: !!i.flip, a: num(i.a, 0.05, 1, 1) };
-    if (typeof i.src === 'string' && /^data:image\/(png|jpeg|webp|gif|svg\+xml)[;,]/.test(i.src)) return [{ ...base, src: i.src, tint: HEX.test(i.tint) ? i.tint : null }];
+    const base = { id, x: num(i.x, -T, 4 * T, T / 2), y: num(i.y, -T, 4 * T, T / 2), size: num(i.size, 1, 2 * T, 240), rot: num(i.rot, -1000, 1000, 0), flip: !!i.flip, a: num(i.a, 0.05, 1, 1) };
+    if (typeof i.src === 'string' && /^data:image\/(png|jpeg|webp|gif|svg\+xml)[;,]/.test(i.src)) return [{ ...base, src: i.src, tint: PAINT.test(i.tint) ? i.tint : null }];
     if (Array.isArray(i.pts)) {
       const pts = i.pts.filter(q => Array.isArray(q) && Number.isFinite(q[0]) && Number.isFinite(q[1])).map(q => [q[0], q[1]]);
-      return pts.length ? [{ ...base, pts, base: num(i.base, 1, 2 * T, base.size), width: num(i.width, 1, 200, 12), color: HEX.test(i.color) ? i.color : '#333333' }] : [];
+      return pts.length ? [{ ...base, pts, base: num(i.base, 1, 2 * T, base.size), width: num(i.width, 1, 200, 12), color: PAINT.test(i.color) ? i.color : '#333333', dash: num(i.dash, 0, 2, 0) }] : [];
     }
     return [];
   });
   const colorways = (Array.isArray(p.colorways) ? p.colorways : []).slice(0, 12)
     .filter(c => c && HEX.test(c.bg) && c.colors && typeof c.colors === 'object')
-    .map(c => ({ bg: c.bg, colors: Object.fromEntries(Object.entries(c.colors).filter(([k]) => /^[a-z0-9]{1,12}$/.test(k)).slice(0, MAX_ITEMS).map(([k, v]) => [k, HEX.test(v) ? v : null])) }));
+    .map(c => ({ bg: c.bg, colors: Object.fromEntries(Object.entries(c.colors).filter(([k]) => /^[a-z0-9]{1,12}$/.test(k)).slice(0, MAX_ITEMS).map(([k, v]) => [k, PAINT.test(v) ? v : null])) }));
   return { name: String(p.name ?? '').slice(0, 60), repeat: Object.hasOwn(REPEATS, p.repeat) ? p.repeat : 'straight',
     bg: HEX.test(p.bg) ? p.bg : '#f6f1e7', clear: !!p.clear, items, colorways };
 }
