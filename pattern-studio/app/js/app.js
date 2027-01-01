@@ -576,3 +576,12 @@ async function start() {
 // Read-only hooks for the automated seam check.
 window.__studio = { get doc() { return doc; }, exportCanvas, paint, svgText, setRepeat: r => { doc.repeat = r; sync(); drawNow(); }, strings: S, showTab, showView, packBytes };
 start();
+
+// Telefonda geri/ileri üst kenardan alınır, tuvalin hemen üstüne konur.
+const phone = matchMedia('(max-width:600px)');
+const placeHist = () => {
+  const u = document.getElementById('undo'), r = document.getElementById('redo');
+  if (phone.matches) document.getElementById('hist').append(u, r);
+  else document.querySelector('header .grow').after(u, r);
+};
+phone.addEventListener('change', placeHist); placeHist();

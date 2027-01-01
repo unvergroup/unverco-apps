@@ -1,7 +1,7 @@
 *{box-sizing:border-box}
 :root{--bg:#0a0b0f;--panel:#14161d;--line:#2a2e3a;--gold:#d8b45a;--text:#f1efe9;--mute:#a8a6a0}
-body{margin:0;font:15px system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(1200px 600px at 20% -10%,#1c1f2b,var(--bg) 60%) fixed;background-color:var(--bg);color:var(--text);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-header{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+body{margin:0;font:15px system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(1200px 600px at 20% -10%,#1c1f2b,var(--bg) 60%) fixed;background-color:var(--bg);color:var(--text);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--line)}
 header strong{color:var(--gold);font-size:18px;letter-spacing:.02em}
 .logo{width:44px;height:44px;border-radius:10px}
 .grow{flex:1}
@@ -55,6 +55,11 @@ dialog form{margin-top:12px;text-align:right}
 #sheet{display:none}
 @media(max-width:400px){.tabs button{font-size:12px;padding:0}}
 @media(orientation:landscape) and (max-height:500px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.board{min-width:0;max-width:min(100%,calc(100vh - 70px))}}
+/* iPhone ana ekran: durum çubuğu altında kalmasın; geri/ileri parmağa yakın */
+@media (display-mode: standalone) and (max-width:600px){header{padding-top:max(calc(10px + env(safe-area-inset-top)),62px)}}
+#hist{display:flex;gap:10px;justify-content:center;margin-bottom:10px}
+#hist:empty{display:none}
+#hist button{min-width:72px;min-height:48px;font-size:22px}
 @media print{
   body{background:#fff;padding:0}
   body>*:not(#sheet){display:none!important}
