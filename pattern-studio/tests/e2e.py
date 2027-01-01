@@ -67,7 +67,7 @@ with sync_playwright() as p:
             r = page.evaluate(SEAM, repeat)
             check(f'{engine} {repeat} seam', r['seam'] < .003, r); check(f'{engine} {repeat} svg=png', r['svg'] < .02, r)
         n = count()
-        tab('edit'); page.click('#auto'); check(f'{engine} auto arrange', count() > n - 1 and count() >= 12, count())
+        tab('edit'); page.click('#auto'); check(f'{engine} auto arrange', count() == 12 + page.evaluate('__studio.doc.items.filter(i => i.pts).length'), count())
         page.click('#undo'); check(f'{engine} undo', count() == n)
         tab('color'); page.click('.way'); check(f'{engine} colorway keeps brush', page.evaluate('__studio.doc.items.every(i => !i.pts || i.base > 0)'))
         page.click('[data-palette="1"]'); check(f'{engine} palette', page.evaluate('__studio.doc.bg') == '#0f1b2d')
