@@ -27,10 +27,25 @@ label{display:block;font-size:13px;color:#AEB9DD;min-width:0}
 .row{display:flex;flex-wrap:wrap;gap:8px}.sw{display:flex;align-items:center;gap:12px;min-height:44px;color:#fff;font-size:16px}.sw input{width:24px;height:24px}
 nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:#070d24;padding:8px 8px calc(8px + env(safe-area-inset-bottom));gap:6px}
 nav button{font-size:12px;padding:0 2px;line-height:1.15}nav button[aria-current]{background:#F5C451;color:#14224A;font-weight:700}
-#print{margin-bottom:10px}
+.rep{margin:4px 0 10px}section .rep{margin:10px 0 0}section .row .rep{margin:0}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:5;background:#F5C451;color:#14224A;font-weight:700;border-radius:10px;padding:12px;text-align:center}
+#sheet{max-width:720px;margin:0 auto;padding:0 12px}
+body.report main,body.report nav,body.report header{display:none}
+.rbar{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0;position:sticky;top:0;background:#0A1230}
+.rbar button{flex:1}
+#paper{background:#fff;color:#000;border-radius:8px;padding:16px;overflow-wrap:anywhere}
+.rhead{display:flex;gap:10px;align-items:center;margin-bottom:12px}.rhead img{width:48px;height:48px}
+#paper h2{color:#000;margin:0;font-size:17px}#paper h3{font-size:15px;margin:14px 0 6px}
+#paper table{width:100%;border-collapse:collapse;font-size:12px}#paper th,#paper td{border-bottom:1px solid #ccc;padding:4px 3px;text-align:left;vertical-align:top}
+#paper .num{text-align:right}#paper .strong th,#paper .strong td{font-weight:700;border-top:2px solid #000}
+#paper .total{display:flex;justify-content:space-between;font-weight:700;border-top:2px solid #000;padding:4px 3px;font-size:12px}
+#paper .bar i{background:#0f7a4c}#paper .bar.neg i{background:#c0502a}
+#paper .note{margin-top:12px;font-size:12px}
 @media print{
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-nav,#upd,.noprint,#notice{display:none!important}
+nav,#upd,.noprint,#notice,#toast,.rbar{display:none!important}
+body.report #sheet{max-width:none;padding:0}body.report #paper{border-radius:0;padding:0}
+#paper tr,#paper .bar{break-inside:avoid}#paper h3{break-after:avoid}
 body{background:#fff;color:#000;padding:0;font-size:13px}
 h1,h2,.card b,.card span,.hint,.bar span,.cols small,section p{color:#000!important}
 .card,section{background:#fff;border:1px solid #999;margin:8px 0}

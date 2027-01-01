@@ -4146,7 +4146,7 @@
           "label": "Ozet",
           "steps": [
             {
-              "click": "#print"
+              "click": "main [data-report=summary]"
             },
             {
               "sleep": 500
