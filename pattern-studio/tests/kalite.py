@@ -1,5 +1,7 @@
 """Print quality and the single-file build: it opens, large exports stay sharp, Turkish letters use the chosen font."""
-import pathlib, subprocess, sys
+import pathlib, struct, subprocess, sys, zlib
+_c = lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d))
+PNG = b'\x89PNG\r\n\x1a\n' + _c(b'IHDR', struct.pack('>IIBBBBB', 40, 40, 8, 2, 0, 0, 0)) + _c(b'IDAT', zlib.compress(b''.join(b'\x00' + b'\x30\x60\x90' * 40 for _ in range(40)))) + _c(b'IEND', b'')
 from playwright.sync_api import sync_playwright
 root = pathlib.Path(__file__).parent.parent
 subprocess.run([sys.executable, str(root / 'scripts/tek-dosya.py')], check=True, capture_output=True)
@@ -22,5 +24,15 @@ with sync_playwright() as p:
         pg.evaluate("document.fonts.ready"); pg.wait_for_timeout(800)
         faces = pg.evaluate("[...document.fonts].filter(f => f.family.includes('Pacifico')).map(f => f.unicodeRange)")
         check(f'{n} latin-ext font part keeps its range', any('U+100' in r.upper() or 'U+0100' in r.upper() for r in faces), len(faces))
+        # print sharpness: new text is 100 %, a small photo blown up is reported and fixed with one button
+        pg.evaluate("__studio.doc.items.length = 0")
+        pg.click('[data-tab="add"]'); pg.fill('#word', 'Ay'); pg.click('#addtext'); pg.wait_for_timeout(1200)
+        pg.click('[data-tab="export"]'); pg.wait_for_timeout(600)
+        check(f'{n} a short word is print sharp', '100%' in pg.inner_text('#sharpness'), pg.inner_text('#sharpness'))
+        pg.click('[data-tab="add"]'); pg.set_input_files('#file', {'name': 'a.png', 'mimeType': 'image/png', 'buffer': PNG}); pg.wait_for_timeout(700)
+        pg.click('[data-tab="export"]'); pg.wait_for_timeout(600)
+        check(f'{n} a tiny photo is reported', pg.locator('#checks [data-code="lowres"]').count() == 1 and pg.locator('#fixsharp').is_visible(), pg.inner_text('#sharpness'))
+        pg.click('#fixsharp'); pg.wait_for_timeout(600)
+        check(f'{n} one button makes it sharp', '100%' in pg.inner_text('#sharpness') and pg.locator('#fixsharp').is_hidden(), pg.inner_text('#sharpness'))
         check(f'{n} no errors', not err, err[:3]); b.close()
 print('PASSED' if not bad else f'FAILED {bad}'); sys.exit(bool(bad))

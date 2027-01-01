@@ -84,7 +84,7 @@ function source(it, need) {
   if (c) { tinted.delete(key); tinted.set(key, c); return c; }
   c = document.createElement('canvas');
   const k = want / long; c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
-  const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height);
+  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height);
   if (it.tint) { x.globalCompositeOperation = 'source-in'; x.fillStyle = paintStyle(x, it.tint, 0, 0, c.width, c.height); x.fillRect(0, 0, c.width, c.height); }
   tinted.set(key, c); cached += c.width * c.height * 4;
   while (cached > CACHE_LIMIT && tinted.size > 1) {
@@ -114,7 +114,7 @@ function paintStyle(c, value, x0, y0, x1, y1) {
 }
 const DASH = [[], [3, 2.2], [0.01, 2]];
 function paintItem(c, it, at) {
-  c.save(); c.globalAlpha = it.a ?? 1; c.translate(at.x, at.y); c.scale(at.sx, at.sy); c.rotate(it.rot); c.scale(it.flip ? -1 : 1, 1);
+  c.save(); c.imageSmoothingQuality = 'high'; c.globalAlpha = it.a ?? 1; c.translate(at.x, at.y); c.scale(at.sx, at.sy); c.rotate(it.rot); c.scale(it.flip ? -1 : 1, 1);
   if (it.pts) {
     const k = scaleOf(it);
     c.scale(k, k); c.strokeStyle = c.fillStyle = paintStyle(c, it.color, -it.base / 2, -it.base / 2, it.base / 2, it.base / 2); c.setLineDash(DASH[it.dash || 0].map(v => v * it.width)); c.lineWidth = it.width; c.lineCap = c.lineJoin = 'round';
@@ -270,8 +270,7 @@ async function packBytes() {
 }
 const pngBlob = async cv => new Blob([await canvasBytes(cv)], { type: 'image/png' });
 function preflight() {
-  const found = [], [pw] = tileSize(doc.repeat, +$('size').value), k = pw / REPEATS[doc.repeat].w;
-  if (doc.items.some(i => { if (!i.src || i.src.startsWith('data:image/svg')) return false; const m = image(i.src); return m.complete && Math.max(m.naturalWidth, m.naturalHeight) * 1.25 < i.size * k; })) found.push('lowres');
+  const found = [], [pw, ph] = tileSize(doc.repeat, +$('size').value);
   const cv = document.createElement('canvas'); cv.width = cv.height = 90;
   const c = cv.getContext('2d', { willReadFrequently: true }), clear = doc.clear, bg = doc.bg;
   doc.clear = true; c.setTransform(0.1, 0, 0, 0.1, 0, 0); paint(c, T, T); doc.clear = clear; doc.bg = bg;
@@ -280,6 +279,10 @@ function preflight() {
   if (used < 8100 * 0.06) found.push('sparse');
   if (doc.clear) found.push('transparent');
   if (+$('dpi').value < 150 && $('preset').value !== 'web') found.push('lowdpi');
+  const score = sharpness();
+  $('sharpness').textContent = `${t(lang, 'sharp')}: ${score}%`; $('fixsharp').hidden = score >= 100;
+  if (score < 100) found.push('lowres');
+  if (iOS && pw * ph > 16777216) found.push('toobig');
   $('checks').replaceChildren(...(found.length ? found : ['ok']).map(key => { const li = document.createElement('li'); li.textContent = t(lang, key); li.dataset.code = key; return li; }));
 }
 export async function svgText() {
@@ -485,8 +488,10 @@ $('addtext').onclick = async () => {
   if (!word) return;
   await loadFont(font);
   const cv = document.createElement('canvas'), c = cv.getContext('2d'), face = font ? `660px "${font}", Georgia, serif` : '700 660px Georgia, serif';
-  c.font = face; cv.width = Math.min(5000, Math.ceil(c.measureText(word).width) + 360); cv.height = 1080;
-  c.font = face; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = $('ink').value; c.fillText(word, cv.width / 2, 540, cv.width - 240);
+  c.font = face;
+  const wide = c.measureText(word).width + 360, k = Math.min(2.5, Math.max(1, 3600 / wide)); // a short word gets more pixels
+  cv.width = Math.min(5000, Math.ceil(wide * k)); cv.height = Math.ceil(1080 * k);
+  c.font = face.replace('660px', Math.round(660 * k) + 'px'); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = $('ink').value; c.fillText(word, cv.width / 2, cv.height / 2, cv.width - 240 * k);
   add(cv.toDataURL('image/png'), { size: 520, tint: textPaint && !off.metal ? textPaint : null });
   $('word').blur();
 };
@@ -607,6 +612,21 @@ function addFiles(files) {
   }
 }
 $('file').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
+// Print sharpness = the pixels a picture or text really has / the pixels it covers in the export (its effective resolution).
+const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent));
+function pixels() {
+  const [pw] = tileSize(doc.repeat, +$('size').value), perUnit = pw / REPEATS[doc.repeat].w;
+  return doc.items.flatMap(it => {
+    if (!it.src) return [];
+    const img = image(it.src);
+    if (!img.naturalWidth) { img.decode().then(() => { if (tab === 'export') preflight(); }, () => {}); return []; }
+    const vector = it.src.startsWith('data:image/svg');
+    const have = vector ? (it.tint ? EXPORT : Infinity) : Math.max(img.naturalWidth, img.naturalHeight);
+    return [{ it, have, need: it.size * perUnit, perUnit }];
+  });
+}
+const sharpness = () => Math.floor(Math.min(100, ...pixels().map(p => p.have / p.need * 100)));
+$('fixsharp').onclick = () => commit(() => { for (const p of pixels()) if (p.need > p.have) p.it.size = Math.floor(p.have / p.perUnit); });
 const setMode = m => { mode = m; $('m-move').setAttribute('aria-pressed', m === 'move'); $('m-brush').setAttribute('aria-pressed', m === 'brush'); };
 $('m-move').onclick = () => setMode('move');
 $('m-brush').onclick = () => setMode('brush');
@@ -671,7 +691,7 @@ $('restore').onchange = async e => {
 };
 
 // ---------- home, new project, update ----------
-const VERSION = '3.2.0';
+const VERSION = '3.3.0';
 // The current design is kept under My projects before a new one starts, so nothing is lost.
 const stamp = () => new Date().toLocaleString('sv').slice(0, 19);
 // Before the design on screen is replaced: make sure it is in My projects, never on top of a different one.
