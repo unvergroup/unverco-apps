@@ -10,7 +10,7 @@ icon = 'data:image/png;base64,' + base64.b64encode((app / 'icons/icon-180.png').
 html = read('index.html')
 html = html.replace("script-src 'self'; style-src 'self'", f"script-src {h(js)}; style-src {h(css)}")
 html = re.sub(r'<link rel="manifest".*?>\n|<link rel="icon".*?>\n|<script type="module".*?</script>\n', '', html)
-html = html.replace('href="icons/icon-180.png"', f'href="{icon}"').replace('<link rel="stylesheet" href="app.css">', f'<style>{css}</style>')
+html = html.replace('src="icons/icon-180.png"', f'src="{icon}"').replace('href="icons/icon-180.png"', f'href="{icon}"').replace('<link rel="stylesheet" href="app.css">', f'<style>{css}</style>')
 html = html.replace('</body>', f'<script>{js}</script>\n</body>')
 out = app.parent / 'dist' / 'Pattern-Studio.html'
 out.write_text(html, encoding='utf-8')
