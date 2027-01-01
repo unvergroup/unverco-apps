@@ -4149,7 +4149,7 @@
               "click": "main [data-report=summary]"
             },
             {
-              "sleep": 500
+              "click": "#rprint"
             }
           ],
           "pages": 1,

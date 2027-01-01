@@ -112,7 +112,7 @@ function translateNames(from, to) {
 function notice() { const n = $("notice"); n.hidden = canSave; n.textContent = canSave ? "" : S().nosave; }
 function render() {
   const s = S();
-  document.documentElement.lang = st.lang; document.title = s.title; closeReport(); $("title").textContent = s.title; $("upd").setAttribute("aria-label", s.update);
+  document.documentElement.lang = st.lang; document.title = s.title; $("title").textContent = s.title; $("upd").setAttribute("aria-label", s.update);
   notice();
   if (!CONFIG.ACTIVE) { $("view").innerHTML = `<p class="warn">${s.paused}</p>`; $("nav").innerHTML = ""; return; }
   $("view").innerHTML = views[tab](s, calc(st.data, st.lang));
@@ -122,43 +122,69 @@ function render() {
 }
 function widths(root) { root.querySelectorAll("[data-w]").forEach(e => e.style.width = e.dataset.w + "%"); }
 function toast(msg, ms = 4000) { const t = $("toast"); t.textContent = msg; t.hidden = !msg; clearTimeout(toast.timer); if (msg && ms) toast.timer = setTimeout(() => { t.hidden = true; }, ms); }
+let sharing = false, back = { y: 0, el: null };
 function openReport(id) {
   const s = S(), doc = buildReport(id, { s, st, r: calc(st.data, st.lang), money });
   const name = `money-dashboard-2027-${id}.pdf`;
+  back = { y: scrollY, el: document.activeElement };
   /* The PDF is built while the preview opens, so that sharing starts directly from the tap (iOS needs that). */
   const pdf = docToPdf({ doc, header: { name: "UNVERCO", logo: "icons/icon-192.png" }, mark: "UNVERCO", paper: /-(US|CA|MX)$/i.test(navigator.language || "") ? "letter" : "a4", title: doc.title });
   report = { doc, name, pdf, bytes: null };
+  sharing = false;
   const mine = report;
   pdf.then(b => { mine.bytes = b; }).catch(() => {});
   $("paper").innerHTML = reportHtml(doc); widths($("paper"));
   $("rprint").textContent = s.printNow; $("rpdf").textContent = s.pdf; $("rclose").textContent = s.close;
   $("sheet").hidden = false; document.body.classList.add("report"); scrollTo(0, 0);
+  history.pushState({ report: true }, ""); /* the Android back button closes the report, not the app */
+  $("rclose").focus({ preventScroll: true });
 }
-function closeReport() { report = null; $("sheet").hidden = true; document.body.classList.remove("report"); }
+function closeReport() {
+  if (!report) return;
+  report = null; $("sheet").hidden = true; document.body.classList.remove("report");
+  scrollTo(0, back.y);
+  if (back.el && back.el.isConnected) back.el.focus({ preventScroll: true });
+}
+function leaveReport() { closeReport(); if (history.state && history.state.report) history.back(); }
+history.scrollRestoration = "manual"; /* closeReport puts the page back where it was */
+addEventListener("popstate", closeReport);
+addEventListener("keydown", e => { if (e.key === "Escape" && report) leaveReport(); });
 async function savePdf() {
-  const cur = report; if (!cur) return;
+  const cur = report; if (!cur || sharing) return; /* a second tap while the share sheet is open does nothing */
+  sharing = true;
   try {
     const data = cur.bytes || await cur.pdf;
     await deliverFile({ filename: cur.name, data, mime: "application/pdf", title: cur.doc.title }, { share: needsFileDelivery() || matchMedia("(pointer: coarse)").matches });
   } catch (e) { toast(S().fail); }
+  if (report === cur) sharing = false;
 }
 async function printReport() {
   if (!report) return;
   if (needsFileDelivery()) return savePdf(); /* iPhone home-screen app ignores window.print() */
   await printDocument({ title: report.doc.title });
 }
+/* Waits until the new worker has taken over. The old offline copy is never deleted here. */
+const activated = w => new Promise(done => {
+  if (w.state === "activated") return done(true);
+  const timer = setTimeout(() => done(false), 30000);
+  w.addEventListener("statechange", () => { if (w.state === "activated" || w.state === "redundant") { clearTimeout(timer); done(w.state === "activated"); } });
+});
 async function checkUpdate() {
   const s = S();
   toast(s.checking, 0);
-  let next;
-  try { next = (await (await fetch("version.json?" + Date.now(), { cache: "no-store" })).json()).version; } catch (e) { return toast(s.offline); }
+  let res, next;
+  try { res = await fetch("version.json?" + Date.now(), { cache: "no-store" }); } catch (e) { return toast(s.offline); }
+  try { if (res.ok) next = (await res.json()).version; } catch (e) { /* handled below */ }
+  if (!next) return toast(s.later);
   if (next === BUILD) return toast(`${s.latest} (v${BUILD})`);
   toast(s.updating, 0);
-  try { const reg = await navigator.serviceWorker.getRegistration(); await reg.update(); } catch (e) { /* the reload below still fetches the new files */ }
-  setTimeout(async () => {
-    try { for (const k of await caches.keys()) if (k.startsWith("unverco-money-") && !k.endsWith(next)) await caches.delete(k); } catch (e) { /* nothing cached */ }
-    location.reload();
-  }, 6000);
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    await reg.update();
+    const w = reg.installing || reg.waiting;
+    if (w ? await activated(w) : await caches.has("unverco-money-" + next)) return location.reload();
+  } catch (e) { /* said below */ }
+  toast(s.later);
 }
 const set = (path, v) => { const k = path.split("."), last = k.pop(); k.reduce((o, p) => o[p], st.data)[last] = v; };
 function refresh() {
@@ -173,7 +199,7 @@ document.addEventListener("change", e => {
   const t = e.target;
   if (t.id === "lang") { translateNames(I18N[st.lang], I18N[t.value]); st.lang = t.value; save(); render(); }
   else if (t.id === "cur") { st.cur = t.value; save(); render(); }
-  else if (t.dataset.sw) { st.show[t.dataset.sw] = t.checked; save(); }
+  else if (t.dataset.sw) { const k = t.dataset.sw; st.show[k] = t.checked; save(); render(); document.querySelector(`[data-sw="${k}"]`).focus({ preventScroll: true }); }
   else if (t.id === "file" && t.files[0]) t.files[0].text().then(x => { const next = merge(st, JSON.parse(x)); if (confirm(S().sure)) { st = next; save(); render(); } }).catch(() => alert(S().bad));
 });
 document.addEventListener("click", e => {
@@ -186,7 +212,7 @@ document.addEventListener("click", e => {
   else if (b.dataset.report) openReport(b.dataset.report);
   else if (b.id === "rprint") printReport();
   else if (b.id === "rpdf") savePdf();
-  else if (b.id === "rclose") closeReport();
+  else if (b.id === "rclose") leaveReport();
   else if (b.id === "smp") { if (confirm(s.sure)) { st.data = sample(s); save(); tab = "dash"; render(); } }
   else if (b.id === "clr") { if (confirm(s.sure)) { st.data = blank(); save(); tab = "dash"; render(); } }
   else if (b.id === "inst" && installEvent) { installEvent.prompt(); installEvent = null; render(); }

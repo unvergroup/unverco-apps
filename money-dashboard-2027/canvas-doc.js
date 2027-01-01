@@ -232,11 +232,13 @@ export function layoutDoc({ doc, header = {}, mark = "", paper = "letter" }, mea
     if (sec.kind === "table") (roll ? tableRoll : tableWide)(sec);
     else if (sec.kind === "kv") kvRows(sec.rows ?? []);
     else if (sec.kind === "bars") {
-      const lh = Math.round(S.body * S.lh), labelW = Math.round(cw * 0.3), valW = Math.round(cw * 0.24), barW = cw - labelW - valW - S.pad * 4;
+      const lh = Math.round(S.body * S.lh), labelW = Math.round(cw * 0.3);
+      const valW = Math.min(cw - labelW - S.pad * 4, Math.max(cw * 0.24, ...sec.rows.map((r) => measure(str(r[1]), font(S.body)))));
+      const barW = Math.max(0, cw - labelW - valW - S.pad * 4);
       for (const [k, v, f, neg] of sec.rows) {
         ensure(lh + S.pad);
         text(left, y + S.body, wrapText(k, font(S.body), labelW, measure)[0], font(S.body));
-        if (f > 0) ops.push({ t: "rect", x: left + labelW + S.pad * 2, y: y + Math.round(S.body * 0.2), w: Math.max(4, Math.round(barW * Math.min(1, f))), h: Math.round(S.body * 0.8), color: neg ? "#c0502a" : "#0f7a4c" });
+        if (f > 0 && barW > 4) ops.push({ t: "rect", x: left + labelW + S.pad * 2, y: y + Math.round(S.body * 0.2), w: Math.max(4, Math.round(barW * Math.min(1, f))), h: Math.round(S.body * 0.8), color: neg ? "#c0502a" : "#0f7a4c" });
         text(right, y + S.body, str(v), font(S.body), { align: "right" });
         y += lh + S.pad;
       }
