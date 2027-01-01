@@ -1,0 +1,57 @@
+*{box-sizing:border-box}
+:root{--bg:#0a0b0f;--panel:#14161d;--line:#2a2e3a;--gold:#d8b45a;--text:#f1efe9;--mute:#a8a6a0}
+body{margin:0;font:15px system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(1200px 600px at 20% -10%,#1c1f2b,var(--bg) 60%) fixed;background-color:var(--bg);color:var(--text);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+header strong{color:var(--gold);font-size:18px;letter-spacing:.02em}
+.logo{width:44px;height:44px;border-radius:10px}
+.grow{flex:1}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,440px);gap:14px;padding:14px;max-width:1500px;margin:0 auto}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);padding:8px;gap:8px}}
+.stage,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;min-width:0}
+.board{position:relative;max-width:min(100%,calc(100vh - 230px));min-width:min(100%,320px);margin:10px auto 0}
+canvas#edit,canvas#preview,canvas#mock{width:100%;aspect-ratio:1;border-radius:12px;display:block;box-shadow:0 14px 40px rgba(0,0,0,.45);background:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0 0/24px 24px}
+#edit{touch-action:none;cursor:grab}
+#mini{position:absolute;right:10px;bottom:10px;width:24%;border-radius:8px;border:2px solid var(--gold);box-shadow:0 6px 18px rgba(0,0,0,.5);pointer-events:none;background:#fff}
+h2{font-size:12px;margin:16px 0 8px;color:var(--gold);text-transform:uppercase;letter-spacing:.1em}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.view-bar{justify-content:center}
+.seg,.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:#0d0e13;border-radius:12px;padding:4px}
+.seg{max-width:460px;margin:0 auto}
+.seg button,.tabs button{border-color:transparent;background:transparent;padding:0 4px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}
+.grid.big{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
+.grid button{padding:4px;aspect-ratio:1;display:grid;place-items:center;overflow:hidden}
+.grid canvas{width:100%;height:100%;border-radius:6px}
+[hidden]{display:none!important}
+button,select,input,.btn{min-height:44px;min-width:44px;font:inherit}
+button,select,.btn,input[type=number],input:not([type]){padding:0 13px;border-radius:10px;border:1px solid var(--line);background:#1d202a;color:var(--text)}
+button,select,.btn{cursor:pointer}
+button:hover,.btn:hover{border-color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center}
+button[aria-pressed=true],.primary{background:linear-gradient(180deg,#f1d98e,#c89a3c);border-color:#c89a3c;color:#15120a;font-weight:600}
+button:disabled,input:disabled{opacity:.35;cursor:default}
+label{display:inline-flex;gap:8px;align-items:center;min-height:44px;max-width:100%;flex-wrap:wrap}
+input[type=color]{width:44px;height:44px;border:0;background:none;padding:0}
+input[type=file]{display:none}
+input[type=number]{width:80px}
+input[type=range]{max-width:160px;accent-color:var(--gold)}
+.check input{width:22px;height:22px;min-height:0;min-width:0;accent-color:var(--gold)}
+.note{color:var(--mute);font-size:13px;margin:8px 0 0}
+#checks{margin:0;padding-left:18px}
+#checks li{margin:4px 0}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--gold);border-radius:16px;max-width:min(560px,94vw);width:100%}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+dialog form{margin-top:12px;text-align:right}
+#plist{list-style:none;padding:0}
+#plist li{display:flex;gap:6px;margin-top:6px;align-items:center}
+#plist span{flex:1;min-width:0;overflow-wrap:anywhere}
+#features label{display:flex}
+.way{width:44px;padding:0;border:2px solid var(--gold)}
+#msg{min-height:1.4em;color:var(--gold);margin:10px 0 0}
+#sheet{display:none}
+@media print{
+  body{background:#fff;padding:0}
+  body>*:not(#sheet){display:none!important}
+  #sheet{display:block;width:100%}
+}

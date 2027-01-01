@@ -4073,6 +4073,53 @@
           ]
         }
       ]
+    },
+    {
+      "id": "patternstudio",
+      "name": "Pattern Studio",
+      "dir": "pattern-studio/app",
+      "version_regex": "pattern-studio-([0-9.]+)",
+      "version_file": "sw.js",
+      "main": "main",
+      "journey": [
+        {
+          "label": "Acilis",
+          "wait": "body[data-ready]",
+          "check": true,
+          "shot": "01-tasarim"
+        },
+        {
+          "label": "Sekil ekle",
+          "click": "[data-add=\"3\"]"
+        },
+        {
+          "label": "Tekrar",
+          "click": "[data-view=\"repeat\"]",
+          "sleep": 500,
+          "check": true,
+          "shot": "02-tekrar"
+        },
+        {
+          "label": "Urunde",
+          "click": "[data-view=\"product\"]",
+          "sleep": 700,
+          "check": true,
+          "shot": "03-urun"
+        },
+        {
+          "label": "Renk",
+          "click": "[data-tab=\"color\"]",
+          "check": true,
+          "shot": "04-renk"
+        },
+        {
+          "label": "Disa aktar",
+          "click": "[data-tab=\"export\"]",
+          "sleep": 500,
+          "check": true,
+          "shot": "05-disa"
+        }
+      ]
     }
   ]
 }
