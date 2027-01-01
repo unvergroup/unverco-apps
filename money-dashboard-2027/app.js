@@ -1,6 +1,13 @@
 import { CONFIG } from "./config.js";
 import { I18N } from "./lang.js";
 import { calc } from "./calc.js";
+import { REPORTS, reportName, buildReport, reportHtml } from "./report.js";
+import { docToPdf } from "./canvas-doc.js";
+import { printDocument } from "./print.js";
+import { deliverFile, needsFileDelivery } from "./files.js";
+/* Version of this code file; version.json on the server says whether a newer one exists. */
+const BUILD = "1.1.0";
+let report = null;
 const KEY = "unverco-money-2027", $ = id => document.getElementById(id);
 const blank = () => ({ income: { salary: "", side: "", otherin: "" }, expenses: [{ name: "", cat: -1, amount: "" }], debts: [{ name: "", bal: "", pay: "" }],
   goal: { name: "", target: "", saved: "", month: "" }, months: Array.from({ length: 12 }, () => ({ income: "", spent: "" })) });
@@ -54,11 +61,11 @@ const money = v => (v < 0 && Math.round(-v) > 0 ? "-" : "") + sym() + new Intl.N
 const esc = v => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const inp = (label, path, value, num = true, ph = "") => `<label>${esc(label)}<input data-p="${path}" value="${esc(value)}"${num ? ' inputmode="decimal"' : ""} placeholder="${esc(ph)}" autocomplete="off"></label>`;
 const card = (label, v, color) => `<div class="card"><span>${label}</span><b class="${color}">${v}</b></div>`;
-const printBtn = s => `<button type="button" id="print" class="noprint">${s.print}</button>`;
+const repBtn = (id, s, name) => `<button type="button" class="rep noprint" data-report="${id}">${s.print}${name ? " · " + reportName(id, s) : ""}</button>`;
 const views = {
   dash(s, r) {
     const show = st.show;
-    let h = `<p class="hint noprint">${s.hint}</p>` + printBtn(s) + (r.bad && show.warn ? `<p class="warn">${s.warn}</p>` : "") + `<div class="cards">` +
+    let h = `<p class="hint noprint">${s.hint}</p>` + repBtn("summary", s) + (r.bad && show.warn ? `<p class="warn">${s.warn}</p>` : "") + `<div class="cards">` +
       card(s.in, money(r.inc), "k0") + card(s.out, money(r.out), "k1") + card(s.left, money(r.left), "k2") + card(s.subs, money(r.subs), "k3") +
       (show.debts ? card(s.free, r.free, "k4") : "") + (show.goal ? card(s.goalm, r.goal, "k5") : "") + `</div>`;
     const max = Math.max(1, ...r.cats);
@@ -74,26 +81,27 @@ const views = {
   },
   money(s, r) {
     const d = st.data;
-    let h = printBtn(s) + (r.bad && st.show.warn ? `<p class="warn">${s.warn}</p>` : "") + `<section><h2>${s.coming}</h2>` + ["salary", "side", "otherin"].map(k => inp(s[k], "income." + k, d.income[k])).join("") + `</section>`;
+    let h = repBtn("money", s, true) + (r.bad && st.show.warn ? `<p class="warn">${s.warn}</p>` : "") + `<section><h2>${s.coming}</h2>` + ["salary", "side", "otherin"].map(k => inp(s[k], "income." + k, d.income[k])).join("") + `</section>`;
     h += `<section><h2>${s.payfor}</h2>` + d.expenses.map((e, i) => `<div class="line"><span class="full">${inp(s.name, `expenses.${i}.name`, e.name, false)}</span>
       <label>${s.cat}<select data-p="expenses.${i}.cat"><option value="-1">–</option>${[0,1,2,3,4,5,6,7].map(k => `<option value="${k}"${+e.cat === k ? " selected" : ""}>${s["c" + k]}</option>`).join("")}</select></label>
       ${inp(s.pm, `expenses.${i}.amount`, e.amount)}<button type="button" data-rm="expenses.${i}">${s.del}</button></div>`).join("") + `<button type="button" data-add="expenses">${s.add}</button></section>`;
     if (st.show.debts) h += `<section><h2>${s.debts}</h2><p class="hint">${s.dnote}</p>` + d.debts.map((x, i) => `<div class="line"><span class="full">${inp(s.debt, `debts.${i}.name`, x.name, false)}</span>
-      ${inp(s.bal, `debts.${i}.bal`, x.bal)}${inp(s.mpay, `debts.${i}.pay`, x.pay)}<p class="hint">${s.mleft}: <b data-m="${i}">${r.debts[i]}</b></p><button type="button" data-rm="debts.${i}">${s.del}</button></div>`).join("") + `<button type="button" data-add="debts">${s.add}</button></section>`;
-    if (st.show.goal) h += `<section><h2>${s.goal}</h2>${inp(s.name, "goal.name", d.goal.name, false)}${inp(s.target, "goal.target", d.goal.target)}${inp(s.saved, "goal.saved", d.goal.saved)}${inp(s.permonth, "goal.month", d.goal.month)}<p class="hint">${s.togo}: <b id="togo">${r.goal}</b></p></section>`;
+      ${inp(s.bal, `debts.${i}.bal`, x.bal)}${inp(s.mpay, `debts.${i}.pay`, x.pay)}<p class="hint">${s.mleft}: <b data-m="${i}">${r.debts[i]}</b></p><button type="button" data-rm="debts.${i}">${s.del}</button></div>`).join("") + `<button type="button" data-add="debts">${s.add}</button>${repBtn("debts", s, true)}</section>`;
+    if (st.show.goal) h += `<section><h2>${s.goal}</h2>${inp(s.name, "goal.name", d.goal.name, false)}${inp(s.target, "goal.target", d.goal.target)}${inp(s.saved, "goal.saved", d.goal.saved)}${inp(s.permonth, "goal.month", d.goal.month)}<p class="hint">${s.togo}: <b id="togo">${r.goal}</b></p>${repBtn("goal", s, true)}</section>`;
     return h;
   },
   year(s, r) {
-    return printBtn(s) + `<p class="hint noprint">${s.ynote}</p>` + r.year.map((m, k) => `<section class="month"><h2>${s.months[k]}</h2><div class="line">${inp(s.income, `months.${k}.income`, st.data.months[k].income, true, money(r.inc))}${inp(s.spent, `months.${k}.spent`, st.data.months[k].spent, true, money(r.out))}
+    return repBtn("year", s, true) + `<p class="hint noprint">${s.ynote}</p>` + r.year.map((m, k) => `<section class="month"><h2>${s.months[k]}</h2><div class="line">${inp(s.income, `months.${k}.income`, st.data.months[k].income, true, money(r.inc))}${inp(s.spent, `months.${k}.spent`, st.data.months[k].spent, true, money(r.out))}
       <p>${s.leftc}: <b data-l="${k}">${money(m.left)}</b></p><p>${s.cum}: <b data-c="${k}">${money(m.cum)}</b></p></div></section>`).join("");
   },
   set(s) {
     const sw = (k, label) => `<label class="sw"><input type="checkbox" data-sw="${k}"${st.show[k] ? " checked" : ""}>${label}</label>`;
-    return `<section><label>${s.lang}<select id="lang">${[["en","English"],["de","Deutsch"],["fr","Français"],["es","Español"],["zh","中文"],["tr","Türkçe"]].map(l => `<option value="${l[0]}"${st.lang === l[0] ? " selected" : ""}>${l[1]}</option>`).join("")}</select></label>
+    return `<section><h2>${s.reports}</h2><div class="row">${REPORTS.filter(k => (k !== "debts" || st.show.debts) && (k !== "goal" || st.show.goal)).map(k => repBtn(k, s, true)).join("")}</div></section>
+      <section><label>${s.lang}<select id="lang">${[["en","English"],["de","Deutsch"],["fr","Français"],["es","Español"],["zh","中文"],["tr","Türkçe"]].map(l => `<option value="${l[0]}"${st.lang === l[0] ? " selected" : ""}>${l[1]}</option>`).join("")}</select></label>
       <label>${s.cur}<select id="cur">${CURRENCIES.map(c => `<option value="${c}"${sym() === c ? " selected" : ""}>${c || "–"}</option>`).join("")}</select></label></section>
       <section><h2>${s.show}</h2>${sw("charts", s.charts)}${sw("debts", s.debts)}${sw("goal", s.goal)}${sw("warn", s.warnset)}</section>
       <section><h2>${s.install}</h2><p class="hint">${s.ios}</p><p class="hint">${s.android}</p><p class="hint"><b>${s.first}</b></p>${installEvent ? `<button type="button" id="inst">${s.installbtn}</button>` : ""}</section>
-      <section><p class="hint">${s.local}</p><div class="row"><button type="button" id="exp">${s.save}</button><button type="button" id="imp">${s.load}</button><button type="button" id="smp">${s.sample}</button><button type="button" id="clr">${s.clear}</button></div><input type="file" id="file" accept=".json,application/json" hidden><p class="hint">UNVERCO · v${CONFIG.VERSION}</p></section>`;
+      <section><p class="hint">${s.local}</p><div class="row"><button type="button" id="exp">${s.save}</button><button type="button" id="imp">${s.load}</button><button type="button" id="smp">${s.sample}</button><button type="button" id="clr">${s.clear}</button></div><input type="file" id="file" accept=".json,application/json" hidden><p class="hint">UNVERCO · v${BUILD}</p></section>`;
   }
 };
 /* Example names the user did not edit follow the chosen language. */
@@ -112,6 +120,72 @@ function render() {
   document.querySelectorAll("[data-h]").forEach(e => e.style.height = e.dataset.h + "%");
   $("nav").innerHTML = [["dash", s.dash], ["money", s.money], ["year", s.year], ["set", s.set]].map(t => `<button type="button" data-tab="${t[0]}"${t[0] === tab ? ' aria-current="page"' : ""}>${t[1]}</button>`).join("");
 }
+function widths(root) { root.querySelectorAll("[data-w]").forEach(e => e.style.width = e.dataset.w + "%"); }
+function toast(msg, ms = 4000) { const t = $("toast"); t.textContent = msg; t.hidden = !msg; clearTimeout(toast.timer); if (msg && ms) toast.timer = setTimeout(() => { t.hidden = true; }, ms); }
+let sharing = false, back = { y: 0, el: null };
+function openReport(id) {
+  const s = S(), doc = buildReport(id, { s, st, r: calc(st.data, st.lang), money });
+  const name = `money-dashboard-2027-${id}.pdf`;
+  back = { y: scrollY, el: document.activeElement };
+  /* The PDF is built while the preview opens, so that sharing starts directly from the tap (iOS needs that). */
+  const pdf = docToPdf({ doc, header: { name: "UNVERCO", logo: "icons/icon-192.png" }, mark: "UNVERCO", paper: /-(US|CA|MX)$/i.test(navigator.language || "") ? "letter" : "a4", title: doc.title });
+  report = { doc, name, pdf, bytes: null };
+  sharing = false;
+  const mine = report;
+  pdf.then(b => { mine.bytes = b; }).catch(() => {});
+  $("paper").innerHTML = reportHtml(doc); widths($("paper"));
+  $("rprint").textContent = s.printNow; $("rpdf").textContent = s.pdf; $("rclose").textContent = s.close;
+  $("sheet").hidden = false; document.body.classList.add("report"); scrollTo(0, 0);
+  history.pushState({ report: true }, ""); /* the Android back button closes the report, not the app */
+  $("rclose").focus({ preventScroll: true });
+}
+function closeReport() {
+  if (!report) return;
+  report = null; $("sheet").hidden = true; document.body.classList.remove("report");
+  scrollTo(0, back.y);
+  if (back.el && back.el.isConnected) back.el.focus({ preventScroll: true });
+}
+function leaveReport() { closeReport(); if (history.state && history.state.report) history.back(); }
+history.scrollRestoration = "manual"; /* closeReport puts the page back where it was */
+addEventListener("popstate", closeReport);
+addEventListener("keydown", e => { if (e.key === "Escape" && report) leaveReport(); });
+async function savePdf() {
+  const cur = report; if (!cur || sharing) return; /* a second tap while the share sheet is open does nothing */
+  sharing = true;
+  try {
+    const data = cur.bytes || await cur.pdf;
+    await deliverFile({ filename: cur.name, data, mime: "application/pdf", title: cur.doc.title }, { share: needsFileDelivery() || matchMedia("(pointer: coarse)").matches });
+  } catch (e) { toast(S().fail); }
+  if (report === cur) sharing = false;
+}
+async function printReport() {
+  if (!report) return;
+  if (needsFileDelivery()) return savePdf(); /* iPhone home-screen app ignores window.print() */
+  await printDocument({ title: report.doc.title });
+}
+/* Waits until the new worker has taken over. The old offline copy is never deleted here. */
+const activated = w => new Promise(done => {
+  if (w.state === "activated") return done(true);
+  const timer = setTimeout(() => done(false), 30000);
+  w.addEventListener("statechange", () => { if (w.state === "activated" || w.state === "redundant") { clearTimeout(timer); done(w.state === "activated"); } });
+});
+async function checkUpdate() {
+  const s = S();
+  toast(s.checking, 0);
+  let res, next;
+  try { res = await fetch("version.json?" + Date.now(), { cache: "no-store" }); } catch (e) { return toast(s.offline); }
+  try { if (res.ok) next = (await res.json()).version; } catch (e) { /* handled below */ }
+  if (!next) return toast(s.later);
+  if (next === BUILD) return toast(`${s.latest} (v${BUILD})`);
+  toast(s.updating, 0);
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    await reg.update();
+    const w = reg.installing || reg.waiting;
+    if (w ? await activated(w) : await caches.has("unverco-money-" + next)) return location.reload();
+  } catch (e) { /* said below */ }
+  toast(s.later);
+}
 const set = (path, v) => { const k = path.split("."), last = k.pop(); k.reduce((o, p) => o[p], st.data)[last] = v; };
 function refresh() {
   const r = calc(st.data, st.lang);
@@ -125,7 +199,7 @@ document.addEventListener("change", e => {
   const t = e.target;
   if (t.id === "lang") { translateNames(I18N[st.lang], I18N[t.value]); st.lang = t.value; save(); render(); }
   else if (t.id === "cur") { st.cur = t.value; save(); render(); }
-  else if (t.dataset.sw) { st.show[t.dataset.sw] = t.checked; save(); }
+  else if (t.dataset.sw) { const k = t.dataset.sw; st.show[k] = t.checked; save(); render(); document.querySelector(`[data-sw="${k}"]`).focus({ preventScroll: true }); }
   else if (t.id === "file" && t.files[0]) t.files[0].text().then(x => { const next = merge(st, JSON.parse(x)); if (confirm(S().sure)) { st = next; save(); render(); } }).catch(() => alert(S().bad));
 });
 document.addEventListener("click", e => {
@@ -134,15 +208,14 @@ document.addEventListener("click", e => {
   if (b.dataset.tab) { tab = b.dataset.tab; render(); scrollTo(0, 0); }
   else if (b.dataset.add) { st.data[b.dataset.add].push(b.dataset.add === "debts" ? { name: "", bal: "", pay: "" } : { name: "", cat: -1, amount: "" }); save(); render(); }
   else if (b.dataset.rm) { const [k, i] = b.dataset.rm.split("."); st.data[k].splice(+i, 1); save(); render(); }
-  else if (b.id === "upd") {
-    const sw = navigator.serviceWorker;
-    (sw ? sw.getRegistration().then(r => r && r.update().then(() => r)) : Promise.resolve()).catch(() => null)
-      .then(r => { if (r && (r.installing || r.waiting)) setTimeout(() => location.reload(), 8000); else location.reload(); });
-  }
+  else if (b.id === "upd") checkUpdate();
+  else if (b.dataset.report) openReport(b.dataset.report);
+  else if (b.id === "rprint") printReport();
+  else if (b.id === "rpdf") savePdf();
+  else if (b.id === "rclose") leaveReport();
   else if (b.id === "smp") { if (confirm(s.sure)) { st.data = sample(s); save(); tab = "dash"; render(); } }
   else if (b.id === "clr") { if (confirm(s.sure)) { st.data = blank(); save(); tab = "dash"; render(); } }
   else if (b.id === "inst" && installEvent) { installEvent.prompt(); installEvent = null; render(); }
-  else if (b.id === "print") window.print();
   else if (b.id === "imp") $("file").click();
   else if (b.id === "exp") {
     const name = "money-dashboard-2027-backup.json", text = JSON.stringify(st), f = window.File ? new File([text], name, { type: "application/json" }) : null;
