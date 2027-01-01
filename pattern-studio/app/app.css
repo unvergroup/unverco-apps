@@ -1,0 +1,39 @@
+*{box-sizing:border-box}
+:root{--bg:#0e1526;--panel:#17213a;--gold:#d8b45a;--text:#eef1f8}
+body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--text);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 12px;color:var(--gold)}
+.grow{flex:1}
+main{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 12px}
+@media(max-width:760px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border-radius:12px;padding:10px;min-width:0}
+h2{font-size:13px;margin:10px 0 8px;color:var(--gold);text-transform:uppercase}
+.card>h2:first-child{margin-top:0}
+canvas{width:100%;aspect-ratio:1;border-radius:8px;display:block;touch-action:none;background:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0 0/24px 24px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+[hidden]{display:none!important}
+button,select,input,.btn{min-height:44px;font:inherit}
+button,select,.btn,input[type=number],input:not([type]){padding:0 12px;border-radius:8px;border:1px solid #3a4870;background:#22305a;color:var(--text)}
+button,select,.btn{cursor:pointer}
+.btn{display:inline-flex;align-items:center}
+button[aria-pressed=true]{background:var(--gold);color:#101010}
+button:disabled{opacity:.4;cursor:default}
+label{display:inline-flex;gap:6px;align-items:center;min-height:44px;max-width:100%}
+input[type=color]{width:44px;height:44px;border:0;background:none;padding:0}
+input[type=file]{display:none}
+input[type=number]{width:76px}
+input[type=range]{max-width:140px}
+.check input{width:24px;height:24px;min-height:0}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--gold);border-radius:12px;max-width:min(560px,94vw);width:100%}
+dialog form{margin-top:12px;text-align:right}
+#plist{list-style:none;padding:0}
+#plist li{display:flex;gap:6px;margin-top:6px;align-items:center}
+#plist span{flex:1;min-width:0;overflow-wrap:anywhere}
+#features label{display:flex}
+.way{width:44px;padding:0;border:2px solid var(--gold)}
+#msg{min-height:1.4em;padding:0 12px;color:var(--gold)}
+#sheet{display:none}
+@media print{
+  body{background:#fff;padding:0}
+  body>*:not(#sheet){display:none!important}
+  #sheet{display:block;width:100%}
+}
