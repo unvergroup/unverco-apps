@@ -4119,6 +4119,43 @@
           "check": true,
           "shot": "05-disa"
         }
+      ],
+      "persistence": {
+        "label": "Renk varyanti kaydet, sayfayi yenile",
+        "steps": [
+          {
+            "click": "[data-tab=\"color\"]"
+          },
+          {
+            "click": "#savecw"
+          },
+          {
+            "sleep": 800
+          }
+        ],
+        "probe": "#ways",
+        "ready": "body[data-ready]"
+      },
+      "offline": {
+        "ready": "body[data-ready]"
+      },
+      "print": [
+        {
+          "label": "Desen sayfasi",
+          "steps": [
+            {
+              "click": "[data-tab=\"export\"]"
+            },
+            {
+              "click": "#print"
+            },
+            {
+              "sleep": 2000
+            }
+          ],
+          "pages": 1,
+          "minText": 0
+        }
       ]
     }
   ]
