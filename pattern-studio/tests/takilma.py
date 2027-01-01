@@ -14,7 +14,7 @@ PNG = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', 1, 1, 8, 6, 
 with sync_playwright() as p:
     for e in (p.chromium, p.webkit, p.firefox):
         b = e.launch(); kw = {} if e.name == 'firefox' else {'has_touch': True}
-        pg = b.new_page(viewport={'width': 390, 'height': 844}, **kw); err = []; pg.on('pageerror', lambda x: err.append(str(x)))
+        pg = b.new_context(viewport={'width': 390, 'height': 844}, **kw).new_page(); err = []; pg.on('pageerror', lambda x: err.append(str(x)))
         pg.goto(f'http://127.0.0.1:{srv.server_port}/index.html'); pg.wait_for_selector('body[data-ready]', timeout=60000); n = e.name
         inner = pg.evaluate("['libgrid','templates'].filter(i => ['auto','scroll'].includes(getComputedStyle(document.getElementById(i)).overflowY))")
         check(f'{n} no list traps the finger', inner == [], inner)
@@ -63,5 +63,15 @@ with sync_playwright() as p:
         check(f'{n} opening keeps the one on screen', projects().get('n:G') == 1, projects())
         mine(); pg.locator('#plist li', has=pg.locator('span', has_text=re.compile('^A$'))).locator('button').nth(1).click(); pg.wait_for_timeout(500); pg.keyboard.press('Escape'); add(); pg.wait_for_timeout(300)
         check(f'{n} deleted project stays deleted', 'n:A' not in projects(), projects())
+        # second audit: a template copies unsaved work first; undo cannot empty an opened project; a second tab cannot roll work back
+        pg.evaluate("__studio.doc.name = ''"); mine(); pg.fill('#pname', ''); pg.keyboard.press('Escape')
+        new('T'); add(); add(1); mine(); pg.locator('#plist li', has=pg.locator('span', has_text=re.compile('^B$'))).locator('button').nth(0).click(); pg.wait_for_timeout(500)
+        # an empty, unrelated design also called "T" sits in the history right before project T is opened
+        mine(); pg.set_input_files('#restore', {'name': 't.json', 'mimeType': 'application/json', 'buffer': b'{"name":"T","items":[]}'}); pg.wait_for_timeout(500)
+        mine(); pg.locator('#plist li', has=pg.locator('span', has_text=re.compile('^T$'))).locator('button').nth(0).click(); pg.wait_for_timeout(500); pg.click('#undo'); pg.wait_for_timeout(400)
+        check(f'{n} undo cannot empty another project of the same name', projects().get('n:T') == 2, projects())
+        two = pg.context.new_page(); two.goto(f'http://127.0.0.1:{srv.server_port}/index.html'); two.wait_for_selector('body[data-ready]'); two.click('#libgrid button >> nth=3'); two.wait_for_timeout(300); want = two.evaluate('__studio.doc.items.length'); two.close()
+        pg.bring_to_front(); pg.evaluate("dispatchEvent(new Event('focus'))"); pg.wait_for_timeout(900); pg.wait_for_selector('body[data-ready]')
+        check(f'{n} an old tab takes the newer work', pg.evaluate('__studio.doc.items.length') == want, (want, pg.evaluate('__studio.doc.items.length')))
         check(f'{n} no errors', not err, err[:3]); b.close()
 print('PASSED' if not bad else f'FAILED {bad}'); sys.exit(bool(bad))

@@ -51,7 +51,7 @@ export function paletteFrom(data) {
 
 // ---- 216 ready templates: 36 themes × 6 layouts
 const THEMES = ['rose tulip hibiscus blossom', 'leaf herb seedling clover', 'palm cactus evergreen deciduous', 'cat dog paw rabbit', 'fox bear panda koala', 'lion tiger elephant giraffe', 'whale dolphin fish octopus', 'butterfly bee lady beetle bug', 'bird owl flamingo parrot', 'dinosaur sauropod t-rex turtle', 'unicorn rainbow star cloud', 'strawberry cherries lemon watermelon', 'banana pineapple mango kiwi', 'carrot tomato avocado pepper', 'bread croissant pretzel waffle', 'cupcake cake doughnut cookie', 'coffee teacup bubble wine', 'pizza hamburger taco fries', 'rocket saucer planet comet', 'sun moon cloud umbrella', 'snowflake snowman christmas gift', 'pumpkin ghost spider bat', 'heart ribbon bouquet ring', 'balloon party confetti wrapped', 'soccer basketball tennis volleyball', 'guitar violin trumpet musical', 'artist paintbrush crayon palette', 'book pencil scissors ruler', 'car bus bicycle scooter', 'airplane helicopter sailboat ship', 'house castle tent mountain', 'gem crown crystal trophy', 'camera television radio telephone', 'mushroom shell coral rock', 'candle teddy yarn thread', 'dress handbag shoe hat'];
-const pick = (theme, n) => {
+const pickTheme = (theme, n) => {
   const out = [];
   for (const w of THEMES[theme].split(' ')) {
     const i = MOTIFS.findIndex((m, k) => k < COLOUR && !out.includes(k) && m[0].split(' ').includes(w));
@@ -62,7 +62,7 @@ const pick = (theme, n) => {
 };
 export const TEMPLATE_COUNT = THEMES.length * 6;
 export function template(index) {
-  const theme = Math.floor(index / 6), style = index % 6, motifs = pick(theme, 4), pal = MORE_PALETTES[(index * 7) % MORE_PALETTES.length];
+  const theme = Math.floor(index / 6), style = index % 6, motifs = pickTheme(theme, 4), pal = MORE_PALETTES[(index * 7) % MORE_PALETTES.length];
   const m = (k, x, y, size, rot = 0, tint = null) => ({ id: uid(), src: motifSrc(motifs[k % motifs.length]), tint, x, y, size, rot, flip: false, a: 1 });
   const light = hsl(theme * 47, 0.45, 0.94), deep = hsl(theme * 47 + 200, 0.4, 0.17);
   let repeat = 'straight', bg = light, items;
@@ -115,8 +115,10 @@ shoe dress hat|kleidung,vêtement,ropa,衣服,giysi
 mushroom|pilz,champignon,seta,蘑菇,mantar
 shell|muschel,coquillage,concha,贝壳,deniz kabuğu`.split('\n').map(l => { const [en, other] = l.split('|'); return [en.split(' '), other.split(',')]; });
 export function search(query, cat = -1) {
-  const q = query.trim().toLocaleLowerCase('tr').replace(/ı/g, 'i');
-  const plain = s => s.toLocaleLowerCase('tr').replace(/ı/g, 'i');
-  const words = q ? [q, ...WORDS.filter(([, o]) => o.some(w => /[一-鿿]/.test(q) || q.length > 2 ? plain(w).startsWith(q) : plain(w) === q)).flatMap(([en]) => en)] : [];
+  // accents are ignored ("coeur", "arbol"), and a plural finds its word ("flores", "Blumen")
+  const plain = s => s.toLocaleLowerCase('tr').replace(/ı/g, 'i').replace(/œ/g, 'oe').normalize('NFD').replace(/\p{M}/gu, '');
+  const q = plain(query.trim());
+  const match = w => /[\u4e00-\u9fff]/.test(q) || q.length > 2 ? plain(w).startsWith(q) || (plain(w).length > 2 && q.startsWith(plain(w)) && q.length - plain(w).length <= 3) : plain(w) === q;
+  const words = q ? [q, ...WORDS.filter(([, o]) => o.some(match)).flatMap(([en]) => en)] : [];
   return MOTIFS.flatMap((m, i) => (cat < 0 || m[1] === cat) && (!q || words.some(w => m[0].split(' ').some(p => p.startsWith(w)))) ? [i] : []);
 }

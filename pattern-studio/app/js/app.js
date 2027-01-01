@@ -52,7 +52,9 @@ const starter = i => {
 };
 
 // A ready design dropped into a still empty named design keeps its name.
-function pick(design) {
+async function pick(design) {
+  // a design that is not a saved project is copied to My projects before a template takes its place
+  if (!(savedName && doc.name === savedName)) { try { await keep(); } catch { return say('full'); } }
   const name = !doc.items.length && doc.name && doc.name === savedName ? doc.name : '';
   load({ ...design, name });
   if (name) { setSaved(name); autosave(); }
@@ -70,13 +72,13 @@ function image(src) {
   return i;
 }
 // Motifs are drawn from small ready bitmaps: iPhone redraws SVG slowly and closes pages that hold large canvases.
-const CACHE_LIMIT = 40e6, SCREEN = 400;
+const CACHE_LIMIT = 40e6, SCREEN = 1024, EXPORT = 4096, HD = 1.5; // HD: screen canvas pixels per tile unit
 let cached = 0, fullSize = false;
-function source(it) {
+function source(it, need) {
   const img = image(it.src);
   if (!img.complete || !img.naturalWidth) return null;
   const vector = it.src.startsWith('data:image/svg'), long = Math.max(img.naturalWidth, img.naturalHeight);
-  const want = fullSize ? (vector ? 1600 : Math.min(1600, long)) : Math.min(SCREEN, vector ? SCREEN : long);
+  const limit = fullSize ? EXPORT : SCREEN, step = Math.min(limit, Math.ceil(need / 256) * 256), want = vector ? step : Math.min(step, long);
   const key = want + (it.tint || '') + it.src;
   let c = tinted.get(key);
   if (c) { tinted.delete(key); tinted.set(key, c); return c; }
@@ -120,7 +122,7 @@ function paintItem(c, it, at) {
     if (it.pts.length === 1) { c.arc(it.pts[0][0], it.pts[0][1], it.width / 2, 0, 7); c.fill(); }
     else { it.pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); }
   } else {
-    const src = source(it);
+    const m = c.getTransform(), src = source(it, it.size * Math.hypot(m.a, m.b));
     if (src) { const [w, h] = box(src, it.size); c.drawImage(src, -w / 2, -h / 2, w, h); }
   }
   c.restore();
@@ -137,12 +139,13 @@ function draw() {
 }
 function drawNow() {
   const e = $('edit').getContext('2d');
+  e.setTransform(HD, 0, 0, HD, 0, 0);
   paint(e, T, T);
   const it = doc.items[sel];
   if ($('edges').checked) { e.strokeStyle = 'rgba(128,128,128,.7)'; e.lineWidth = 2; e.setLineDash([6, 8]); e.strokeRect(1, 1, T - 2, T - 2); e.setLineDash([]); }
   if (it) { e.strokeStyle = '#d8b45a'; e.lineWidth = 5; e.setLineDash([14, 9]); const [at = it] = instances(doc.repeat, it.x, it.y, 0, T, T); e.strokeRect(at.x - it.size / 2, at.y - it.size / 2, it.size, it.size); e.setLineDash([]); }
   const p = $('preview').getContext('2d'), n = +$('zoom').value;
-  if (view === 'repeat') { p.setTransform(1 / n, 0, 0, 1 / n, 0, 0); paint(p, T * n, T * n); p.setTransform(1, 0, 0, 1, 0, 0); }
+  if (view === 'repeat') { p.setTransform(HD / n, 0, 0, HD / n, 0, 0); paint(p, T * n, T * n); p.setTransform(1, 0, 0, 1, 0, 0); }
   const m = $('mini').getContext('2d');
   m.setTransform(0.1, 0, 0, 0.1, 0, 0); paint(m, 3 * T, 3 * T); m.setTransform(1, 0, 0, 1, 0, 0);
   if (view === 'product') drawMockup($('mock').getContext('2d'), product, tileCanvas(700), +$('pscale').value);
@@ -158,7 +161,10 @@ function tileCanvas(long) {
 
 // ---------- state ----------
 const clone = d => ({ ...d, items: d.items.map(i => ({ ...i })), colorways: [...d.colorways] });
-function snap() { past.push(clone(doc)); if (past.length > 60) past.shift(); future = []; }
+// Every history step remembers which saved project it belonged to, so another design with the same name is never taken for it.
+const mark = () => ({ ...clone(doc), _l: savedName });
+const take = d => { const link = d._l || ''; delete d._l; return link; };
+function snap() { past.push(mark()); if (past.length > 60) past.shift(); future = []; }
 function sync() {
   $('docname').textContent = doc.name; $('docname').hidden = !doc.name;
   $('repeat').value = doc.repeat; $('bg').value = doc.bg; $('clear').checked = doc.clear; $('pname').value = doc.name;
@@ -185,11 +191,11 @@ function sync() {
 }
 function commit(fn) { drag = pinch = null; snap(); fn(); sync(); draw(); autosave(); }
 function change(fn) { if (doc.items[sel]) commit(() => fn(doc.items[sel])); }
-let savedName = '', held = '';
+let savedName = '';
 const setSaved = n => { savedName = n; pref('ps-saved', n); };
-function load(next) { setSaved(''); held = ''; commit(() => { doc = next; sel = -1; }); }
-function travel(from, to) { if (!from.length) return; drag = pinch = null; to.push(clone(doc)); doc = from.pop(); const linked = savedName || held; if (linked && doc.name === linked) setSaved(linked); else { held = linked; setSaved(''); } sel = -1; sync(); draw(); autosave(); }
-const say = key => $('msg').textContent = key ? t(lang, key) : '';
+function load(next) { setSaved(''); commit(() => { doc = next; sel = -1; }); }
+function travel(from, to) { if (!from.length) return; drag = pinch = null; to.push(mark()); doc = from.pop(); setSaved(take(doc)); sel = -1; sync(); draw(); autosave(); }
+const say = key => { $('msg').textContent = key ? t(lang, key) : ''; if (key) notice(key); };
 
 // ---------- storage ----------
 const db = new Promise((ok, no) => {
@@ -202,9 +208,14 @@ async function store(mode, fn) {
   if (mode === 'readwrite') tx.commit?.();
   return new Promise((ok, no) => { tx.oncomplete = () => ok(req.result); tx.onerror = tx.onabort = () => no(tx.error); });
 }
+// A tab left behind by another one reloads before it can write old work over newer work.
+const TAB = String(Math.random()), stored = () => { try { return localStorage.getItem('ps-rev'); } catch { return null; } };
+let rev = stored();
+for (const ev of ['focus', 'visibilitychange']) addEventListener(ev, () => { if (!document.hidden && stored() !== rev) location.reload(); });
 // Queued at once (IndexedDB keeps the order), so a change made just before closing is not lost.
 function autosave() {
   const copy = clone(doc);
+  try { localStorage.setItem('ps-rev', rev = TAB); } catch { /* private mode */ }
   store('readwrite', s => s.put(copy, 'current')).catch(() => say('full'));
   if (copy.name && copy.name === savedName) store('readwrite', s => s.put(copy, 'n:' + copy.name)).catch(() => say('full'));
 }
@@ -213,8 +224,8 @@ async function listProjects() {
   $('plist').replaceChildren(...keys.map(k => {
     const li = document.createElement('li'), name = document.createElement('span'), open = document.createElement('button'), del = document.createElement('button');
     name.textContent = k.slice(2); open.textContent = t(lang, 'open'); del.textContent = t(lang, 'del');
-    open.onclick = async () => { try { await keep(); load({ ...cleanProject(await store('readonly', s => s.get(k))), name: k.slice(2) }); setSaved(k.slice(2)); autosave(); say(); } catch { say('badfile'); } $('dlg-projects').close(); };
-    del.onclick = async () => { if (confirm(t(lang, 'del') + ': ' + k.slice(2))) { await store('readwrite', s => s.delete(k)); if (k.slice(2) === savedName || k.slice(2) === held) { setSaved(''); held = ''; doc.name = ''; sync(); autosave(); } listProjects(); } };
+    open.onclick = async () => { try { const next = { ...cleanProject(await store('readonly', s => s.get(k))), name: k.slice(2) }; try { await keep(); } catch { return say('full'); } load(next); setSaved(k.slice(2)); sync(); autosave(); say(); } catch { say('badfile'); } $('dlg-projects').close(); };
+    del.onclick = async () => { if (confirm(t(lang, 'del') + '\n' + k.slice(2))) { await store('readwrite', s => s.delete(k)); for (const d of [...past, ...future]) if (d._l === k.slice(2)) d._l = ''; if (k.slice(2) === savedName) { setSaved(''); doc.name = ''; sync(); autosave(); } listProjects(); } };
     li.append(name, open, del); return li;
   }));
 }
@@ -283,7 +294,8 @@ export async function svgText() {
       inner = `<polyline transform="scale(${n(scaleOf(it))})" points="${pts.map(p => n(p[0]) + ',' + n(p[1])).join(' ')}" fill="none" stroke="${metalOf(it.color) ? `url(#${it.color.slice(6)})` : it.color}" stroke-width="${it.width}" stroke-dasharray="${DASH[it.dash || 0].map(v => v * it.width).join(' ') || 'none'}" stroke-linecap="round" stroke-linejoin="round"/>`;
       if (metalOf(it.color)) grads.add(it.color.slice(6));
     } else {
-      const src = sharp(() => source(it));
+      const need = it.size * pw / w; // the largest use of a picture decides its resolution
+      const src = sharp(() => source(it, Math.max(need, ...doc.items.filter(o => o.src === it.src && o.tint === it.tint).map(o => o.size * pw / w))));
       if (!src) continue;
       const key = (it.tint || '') + it.src;
       if (!defs.has(key)) {
@@ -346,7 +358,7 @@ $('edit').onpointerdown = e => {
   fingers.set(e.pointerId, [x, y]);
   $('edit').setPointerCapture(e.pointerId);
   if (fingers.size === 2) {
-    if (drag?.pts) { doc = past.pop(); future = drag.redo; sel = -1; }
+    if (drag?.pts) { doc = past.pop(); take(doc); future = drag.redo; sel = -1; }
     drag = null;
     const it = doc.items[sel];
     if (it) pinch = { ...spread(), size: it.size, rot: it.rot, moved: false };
@@ -472,9 +484,9 @@ $('addtext').onclick = async () => {
   const word = $('word').value.trim();
   if (!word) return;
   await loadFont(font);
-  const cv = document.createElement('canvas'), c = cv.getContext('2d'), face = font ? `220px "${font}", Georgia, serif` : '700 220px Georgia, serif';
-  c.font = face; cv.width = Math.min(2000, Math.ceil(c.measureText(word).width) + 120); cv.height = 360;
-  c.font = face; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = $('ink').value; c.fillText(word, cv.width / 2, 180, cv.width - 80);
+  const cv = document.createElement('canvas'), c = cv.getContext('2d'), face = font ? `660px "${font}", Georgia, serif` : '700 660px Georgia, serif';
+  c.font = face; cv.width = Math.min(5000, Math.ceil(c.measureText(word).width) + 360); cv.height = 1080;
+  c.font = face; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = $('ink').value; c.fillText(word, cv.width / 2, 540, cv.width - 240);
   add(cv.toDataURL('image/png'), { size: 520, tint: textPaint && !off.metal ? textPaint : null });
   $('word').blur();
 };
@@ -559,7 +571,7 @@ $('knock').onclick = async () => {
   const it = doc.items[sel];
   if (!it?.src) return;
   const img = image(it.src); await img.decode().catch(() => {});
-  const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), cv = document.createElement('canvas');
+  const k = Math.min(1, 3600 / Math.max(img.naturalWidth, img.naturalHeight)), cv = document.createElement('canvas');
   cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
   const c = cv.getContext('2d', { willReadFrequently: true }); c.drawImage(img, 0, 0, cv.width, cv.height);
   const data = c.getImageData(0, 0, cv.width, cv.height), d = data.data;
@@ -584,12 +596,12 @@ function addFiles(files) {
       const long = Math.max(img.naturalWidth, img.naturalHeight);
       if (f.type === 'image/svg+xml') return add(r.result);
       // Only formats a saved project accepts are kept as they are; others (BMP, AVIF…) become PNG.
-      if (long <= 2000 && /^data:image\/(png|jpeg|webp|gif)[;,]/.test(r.result)) return add(r.result);
-      const c = document.createElement('canvas'), k = Math.min(1, 2000 / long);
+      if (long <= 3600 && /^data:image\/(png|jpeg|webp|gif)[;,]/.test(r.result)) return add(r.result);
+      const c = document.createElement('canvas'), k = Math.min(1, 3600 / long);
       c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      const url = c.toDataURL('image/png');
-      if (url.startsWith('data:image/png')) add(url); else say('badimage');
+      const url = f.type === 'image/jpeg' ? c.toDataURL('image/jpeg', 0.95) : c.toDataURL('image/png');
+      if (/^data:image\/(png|jpeg)/.test(url)) add(url); else say('badimage');
     };
     r.readAsDataURL(f);
   }
@@ -643,7 +655,7 @@ document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { if (b.
 $('pname').onchange = e => { doc.name = e.target.value.slice(0, 60); autosave(); };
 $('psave').onclick = async () => {
   const name = $('pname').value.trim().slice(0, 60) || new Date().toISOString().slice(0, 16).replace('T', ' ');
-  try { if (name !== savedName && await store('readonly', s => s.count('n:' + name)) && !confirm(t(lang, 'overwrite') + ': ' + name)) return; } catch { return say('full'); }
+  try { if (name !== savedName && await store('readonly', s => s.count('n:' + name)) && !confirm(t(lang, 'overwrite') + '\n' + name)) return; } catch { return say('full'); }
   doc.name = name; setSaved(name);
   sync(); autosave();
   try { await store('readwrite', s => s.put(clone(doc), 'n:' + doc.name)); listProjects(); } catch { say('full'); }
@@ -653,13 +665,13 @@ $('backup').onclick = () => download(new Blob([JSON.stringify(doc)], { type: 'ap
 $('restore').onchange = async e => {
   const f = e.target.files[0]; e.target.value = '';
   if (!f) return;
-  try { const p = cleanProject(JSON.parse(await f.text())); await keep(); load(p); say(); }
+  try { const p = cleanProject(JSON.parse(await f.text())); try { await keep(); } catch { return say('full'); } load(p); say(); }
   catch (err) { say(err.message === 'too big' ? 'limit' : 'badfile'); }
   $('dlg-projects').close();
 };
 
 // ---------- home, new project, update ----------
-const VERSION = '3.1.0';
+const VERSION = '3.2.0';
 // The current design is kept under My projects before a new one starts, so nothing is lost.
 const stamp = () => new Date().toLocaleString('sv').slice(0, 19);
 // Before the design on screen is replaced: make sure it is in My projects, never on top of a different one.
@@ -690,7 +702,7 @@ function askNew() { $('dlg-home').close(); $('newname').value = ''; $('dlg-new')
 $('n-blank').onclick = () => freshProject($('newname').value);
 $('n-file').onchange = async e => { const files = [...e.target.files]; if (!files.length) return; if (await freshProject($('newname').value)) addFiles(files); e.target.value = ''; };
 function openHome() {
-  $('h-starters').replaceChildren(...(off.templates ? [] : STARTERS.map((_, i) => button(`${t(lang, 'starters')} ${i + 1}`, thumb(starter(i), 160), async () => { await freshProject(); pick(starter(i)); }))));
+  $('h-starters').replaceChildren(...(off.templates ? [] : STARTERS.map((_, i) => button(`${t(lang, 'starters')} ${i + 1}`, thumb(starter(i), 160), async () => { if (await freshProject()) pick(starter(i)); }))));
   $('version').textContent = 'v' + VERSION;
   $('dlg-home').showModal();
 }

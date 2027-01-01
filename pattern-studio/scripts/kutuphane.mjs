@@ -23,7 +23,7 @@ const WANT = [['Animal', 'nature'], ['Nature', 'nature'], ['Weather', 'nature'],
 const mdi = req('@mdi/svg/meta.json'), all = new Set(mdi.map(i => i.name));
 const VARIANT = /-(outline|off|alert|plus|minus|check|remove|cancel|edit|lock|cog|sync|clock|search|settings|multiple|variant|\d+)(-outline)?$/;
 for (const i of mdi) {
-  if (i.deprecated || i.tags.includes('Brand / Logo') || i.tags.includes('Home Automation')) continue;
+  if (i.deprecated || /xbox|nintendo|pac-man|pokeball|space-invaders|playstation/.test(i.name) || i.tags.includes('Brand / Logo') || i.tags.includes('Home Automation')) continue;
   const w = WANT.find(([tag]) => i.tags.includes(tag));
   const base = i.name.replace(VARIANT, '');
   if (!w || (base !== i.name && all.has(base))) continue;
