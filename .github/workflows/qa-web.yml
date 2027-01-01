@@ -17,6 +17,7 @@ on:
       - 'challenge-studio/**'
       - 'habit-tracker-2027/**'
       - 'workout-tracker/**'
+      - 'money-dashboard-2027/**'
       - 'homeschool-planner/**'
       - 'income-expense-tracker/**'
       - 'resellflow/**'
@@ -56,6 +57,7 @@ on:
       - 'challenge-studio/**'
       - 'habit-tracker-2027/**'
       - 'workout-tracker/**'
+      - 'money-dashboard-2027/**'
       - 'homeschool-planner/**'
       - 'income-expense-tracker/**'
       - 'resellflow/**'
@@ -122,7 +124,7 @@ jobs:
           fetch-depth: 0
       - name: Uygulama surumunu sec (isteğe bağlı)
         if: ${{ github.event.inputs.app_ref != '' }}
-        run: git checkout "${{ github.event.inputs.app_ref }}" -- app-tester autolog bakery-pricing claimtag paycheckplan subscription-finder move-report challenge-studio habit-tracker-2027 homeschool-planner income-expense-tracker resellflow lab-tracker paylog pet-business-tracker quote-and-invoice wedding-guest-list workbench life-organizer linked-notes church-office rental-office vacation-rental-office yacht-office estate-office workout-tracker
+        run: git checkout "${{ github.event.inputs.app_ref }}" -- app-tester autolog bakery-pricing claimtag paycheckplan subscription-finder move-report challenge-studio habit-tracker-2027 homeschool-planner income-expense-tracker resellflow lab-tracker paylog pet-business-tracker quote-and-invoice wedding-guest-list workbench life-organizer linked-notes church-office rental-office vacation-rental-office yacht-office estate-office workout-tracker money-dashboard-2027
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
