@@ -58,6 +58,16 @@ with sync_playwright() as p:
         check(f'{eng} B3 overwrite asks', len(asked) == 1, asked)
         answer[0] = True; g.click('#plist li button'); g.wait_for_timeout(300)
         check(f'{eng} B3 refused overwrite keeps old project', n() == big, (n(), big))
+        # B3b the question is also asked after a reload and after undo
+        for how in ('reload', 'undo'):
+            fresh(); tab('add'); g.click('[data-add="0"]')
+            if how == 'reload':
+                g.click('[data-open="dlg-projects"]'); g.fill('#pname', 'A'); answer[0] = False; g.click('#psave'); g.wait_for_timeout(200); g.click('#dlg-projects form button'); reload()
+            else:
+                g.click('[data-open="dlg-projects"]'); g.click('#plist li button'); g.wait_for_timeout(300); g.click('#undo')
+            asked.clear(); answer[0] = False
+            g.click('[data-open="dlg-projects"]'); g.fill('#pname', 'A'); g.click('#psave'); g.wait_for_timeout(300)
+            check(f'{eng} B3 overwrite asks after {how}', len(asked) == 1, asked); g.click('#dlg-projects form button'); answer[0] = True
         # B4 other formats are kept, broken files are reported
         fresh(); tab('add'); g.set_input_files('#file', str(bmp)); g.wait_for_timeout(500)
         check(f'{eng} B4 bmp added', n() == 1, n()); reload(); check(f'{eng} B4 bmp survives reload', n() == 1, n())

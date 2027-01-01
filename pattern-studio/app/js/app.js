@@ -160,7 +160,7 @@ function commit(fn) { drag = pinch = null; snap(); fn(); sync(); draw(); autosav
 function change(fn) { if (doc.items[sel]) commit(() => fn(doc.items[sel])); }
 let savedName = '';
 function load(next) { savedName = ''; commit(() => { doc = next; sel = -1; }); }
-function travel(from, to) { if (!from.length) return; drag = pinch = null; to.push(clone(doc)); doc = from.pop(); sel = -1; sync(); draw(); autosave(); }
+function travel(from, to) { if (!from.length) return; drag = pinch = null; savedName = ''; to.push(clone(doc)); doc = from.pop(); sel = -1; sync(); draw(); autosave(); }
 const say = key => $('msg').textContent = key ? t(lang, key) : '';
 
 // ---------- storage ----------
@@ -566,7 +566,7 @@ async function start() {
   $('lang').value = lang;
   let last = null;
   try { last = await store('readonly', s => s.get('current')); } catch { /* private mode: start fresh */ }
-  if (last) { try { doc = cleanProject(last); savedName = doc.name; } catch { doc = empty(); } }
+  if (last) { try { doc = cleanProject(last); } catch { doc = empty(); } }
   else doc = starter(0);
   applyFeatures(); applyLang(); renderFeatures();
   await ready(); drawNow();
