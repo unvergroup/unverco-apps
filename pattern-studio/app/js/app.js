@@ -534,6 +534,43 @@ $('restore').onchange = async e => {
   $('dlg-projects').close();
 };
 
+// ---------- home, new project, update ----------
+const VERSION = '2.1.0';
+// The current design is kept under My projects before a new one starts, so nothing is lost.
+async function freshProject() {
+  if (doc.items.length) {
+    const name = doc.name || new Date().toLocaleString('sv').slice(0, 19);
+    try { await store('readwrite', s => s.put({ ...clone(doc), name }, 'n:' + name)); } catch { return say('full'); }
+  }
+  load(empty()); $('dlg-home').close(); showView('design'); showTab('add');
+}
+function openHome() {
+  $('h-starters').replaceChildren(...(off.templates ? [] : STARTERS.map((_, i) => button(`${t(lang, 'starters')} ${i + 1}`, thumb(starter(i), 160), async () => { await freshProject(); load(starter(i)); }))));
+  $('version').textContent = 'v' + VERSION;
+  $('dlg-home').showModal();
+}
+$('home').onclick = openHome;
+$('new').onclick = $('h-new').onclick = freshProject;
+$('h-continue').onclick = () => $('dlg-home').close();
+$('h-projects').onclick = () => { $('dlg-home').close(); listProjects(); $('dlg-projects').showModal(); };
+$('update').onclick = async () => {
+  const reg = location.protocol.startsWith('http') && 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null;
+  if (!reg) return notice('fileupdate');
+  notice('updating');
+  try {
+    await reg.update();
+    const next = reg.installing || reg.waiting;
+    if (!next) return notice('latest', ' (v' + VERSION + ')');
+    const done = () => { if (next.state === 'activated') location.reload(); };
+    next.addEventListener('statechange', done); done();
+  } catch { notice('noupdate'); }
+};
+let noticeTimer;
+function notice(key, extra = '') {
+  const n = $('notice'); n.textContent = t(lang, key) + extra; n.hidden = false;
+  clearTimeout(noticeTimer); noticeTimer = setTimeout(() => n.hidden = true, 5000);
+}
+
 // ---------- language and features ----------
 function applyLang() {
   document.documentElement.lang = lang;

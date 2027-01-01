@@ -1,6 +1,13 @@
 // Order in every row: English, German, French, Spanish, Chinese, Turkish.
 export const LANGS = [['en', 'English'], ['de', 'Deutsch'], ['fr', 'Français'], ['es', 'Español'], ['zh', '中文'], ['tr', 'Türkçe']];
 export const S = {
+  home: ['Home', 'Start', 'Accueil', 'Inicio', '主页', 'Ana Sayfa'],
+  update: ['Update', 'Aktualisieren', 'Mettre à jour', 'Actualizar', '更新', 'Güncelle'],
+  resume: ['Continue design', 'Weiter gestalten', 'Reprendre', 'Continuar', '继续设计', 'Tasarıma devam'],
+  latest: ['You have the latest version.', 'Du hast die neueste Version.', 'Vous avez la dernière version.', 'Tienes la última versión.', '已是最新版本。', 'En güncel sürümü kullanıyorsunuz.'],
+  updating: ['Updating…', 'Wird aktualisiert…', 'Mise à jour…', 'Actualizando…', '正在更新…', 'Güncelleniyor…'],
+  noupdate: ['Could not check. Connect to the internet and try again.', 'Prüfung nicht möglich. Bitte mit dem Internet verbinden.', 'Vérification impossible. Connectez-vous à Internet.', 'No se pudo comprobar. Conéctate a internet.', '无法检查，请连接网络后重试。', 'Denetlenemedi. İnternete bağlanıp yeniden deneyin.'],
+  fileupdate: ['This is the downloaded file. Get the newest file from your Etsy Purchases page.', 'Dies ist die heruntergeladene Datei. Hol die neueste Datei unter „Käufe“ bei Etsy.', 'Ceci est le fichier téléchargé. Récupérez le plus récent dans vos achats Etsy.', 'Este es el archivo descargado. Descarga el más reciente desde tus compras de Etsy.', '这是下载版文件。请在 Etsy 购买记录中下载最新文件。', 'Bu indirilen dosya. En yeni dosyayı Etsy Satın Alımlar sayfanızdan indirin.'],
   inch: ['in', 'Zoll', 'po', 'pulg.', '英寸', 'inç'],
   limit: ['The design is at its limit. Delete some motifs or lines first.', 'Das Design ist am Limit. Bitte erst Motive oder Linien löschen.', 'La création a atteint sa limite. Supprimez d’abord des motifs ou des traits.', 'El diseño llegó al límite. Elimina antes algunos motivos o trazos.', '设计已达上限，请先删除部分图案或线条。', 'Tasarım sınıra ulaştı. Önce bazı motif veya çizgileri silin.'],
   badimage: ['This image could not be opened. Use PNG, JPEG, WebP, GIF or SVG.', 'Dieses Bild konnte nicht geöffnet werden. Bitte PNG, JPEG, WebP, GIF oder SVG.', 'Impossible d’ouvrir cette image. Utilisez PNG, JPEG, WebP, GIF ou SVG.', 'No se pudo abrir la imagen. Usa PNG, JPEG, WebP, GIF o SVG.', '无法打开此图片，请使用 PNG、JPEG、WebP、GIF 或 SVG。', 'Bu görsel açılamadı. PNG, JPEG, WebP, GIF veya SVG kullanın.'],

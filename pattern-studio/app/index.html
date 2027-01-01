@@ -18,6 +18,9 @@
   <strong>UNVERCO Pattern Studio</strong>
   <span class="grow"></span>
   <button id="undo" aria-keyshortcuts="Control+Z">↶</button><button id="redo" aria-keyshortcuts="Control+Y">↷</button>
+  <button id="home">⌂ <span data-t="home"></span></button>
+  <button id="new">＋ <span data-t="newp"></span></button>
+  <button id="update">⟳ <span data-t="update"></span></button>
   <button data-open="dlg-projects" data-t="projects"></button>
   <button data-open="dlg-settings" data-t="settings"></button>
   <button data-open="dlg-help" data-t="help"></button>
@@ -138,8 +141,15 @@
   <p id="msg" role="status"></p>
 </aside>
 </main>
+<p id="notice" role="status" hidden></p>
 <img id="sheet" alt="">
 
+<dialog id="dlg-home">
+  <h2 data-t="home"></h2>
+  <div class="bar"><button id="h-continue" class="primary" data-t="resume"></button><button id="h-new">＋ <span data-t="newp"></span></button><button id="h-projects" data-t="projects"></button></div>
+  <h2 data-t="starters"></h2><div id="h-starters" class="grid big"></div>
+  <p class="note" id="version"></p>
+</dialog>
 <dialog id="dlg-projects">
   <h2 data-t="projects"></h2>
   <div class="bar"><label><span data-t="name"></span> <input id="pname" maxlength="60"></label><button id="psave" data-t="save"></button><button id="pnew" data-t="newp"></button></div>

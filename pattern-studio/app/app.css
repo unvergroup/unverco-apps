@@ -60,6 +60,8 @@ dialog form{margin-top:12px;text-align:right}
 #hist{display:flex;gap:10px;justify-content:center;margin-bottom:10px}
 #hist:empty{display:none}
 #hist button{min-width:72px;min-height:48px;font-size:22px}
+#notice{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9;margin:0;padding:14px;border:1px solid var(--gold);border-radius:12px;background:var(--panel);text-align:center}
+#notice[hidden]{display:none}
 @media print{
   body{background:#fff;padding:0}
   body>*:not(#sheet){display:none!important}
