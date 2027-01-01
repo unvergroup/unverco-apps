@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#0e1526">
+<title>UNVERCO Pattern Studio</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<header>
+  <img src="icons/icon-180.png" alt="" class="logo">
+  <strong>UNVERCO Pattern Studio</strong>
+  <span class="grow"></span>
+  <button id="undo" aria-keyshortcuts="Control+Z">↶</button><button id="redo" aria-keyshortcuts="Control+Y">↷</button>
+  <button data-open="dlg-projects" data-t="projects"></button>
+  <button data-open="dlg-settings" data-t="settings"></button>
+  <button data-open="dlg-help" data-t="help"></button>
+  <select id="lang" data-a="language"></select>
+</header>
+<main>
+<section class="stage">
+  <div class="seg">
+    <button data-view="design" data-t="vDesign" aria-pressed="true"></button>
+    <button data-view="repeat" data-t="vRepeat" aria-pressed="false"></button>
+    <button data-view="product" data-t="vProduct" data-f="mockups" aria-pressed="false"></button>
+  </div>
+  <div class="board">
+    <canvas id="edit" width="900" height="900"></canvas>
+    <canvas id="preview" width="900" height="900" hidden></canvas>
+    <canvas id="mock" width="900" height="900" hidden></canvas>
+  </div>
+  <div class="bar view-bar">
+    <canvas id="mini" width="270" height="270" aria-hidden="true"></canvas>
+    <label data-v="design" class="check"><input id="edges" type="checkbox" checked> <span data-t="seams"></span></label>
+    <label><span data-t="repeat"></span> <select id="repeat">
+      <option value="straight" data-t="straight"></option><option value="halfdrop" data-t="halfdrop"></option>
+      <option value="brick" data-t="brick"></option><option value="mirror" data-t="mirror"></option></select></label>
+    <label data-v="repeat" hidden><span data-t="zoom"></span> <select id="zoom"><option value="2">2 × 2</option><option value="3" selected>3 × 3</option><option value="5">5 × 5</option></select></label>
+  </div>
+  <div class="bar" data-v="product" hidden>
+    <span id="products" class="bar"></span>
+    <label><span data-t="scale"></span> <input id="pscale" type="range" min="1" max="10" value="3"></label>
+    <p class="note" data-t="mocknote"></p>
+  </div>
+</section>
+<aside class="panel">
+  <nav class="tabs">
+    <button data-tab="add" data-t="tabAdd" aria-pressed="true"></button>
+    <button data-tab="edit" data-t="tabEdit" aria-pressed="false"></button>
+    <button data-tab="color" data-t="tabColor" aria-pressed="false"></button>
+    <button data-tab="export" data-t="tabExport" aria-pressed="false"></button>
+  </nav>
+
+  <div data-panel="add">
+    <div class="bar"><label class="btn primary"><span data-t="add"></span><input id="file" type="file" accept="image/*" multiple></label></div>
+    <h2 data-t="shapes"></h2>
+    <div id="shapes" class="grid"></div>
+    <div data-f="text"><h2 data-t="text"></h2>
+      <div class="bar"><input id="word" maxlength="24" data-a="text"><button id="addtext" data-t="addtext"></button></div></div>
+    <div data-f="templates"><h2 data-t="starters"></h2><div id="starters" class="grid big"></div></div>
+  </div>
+
+  <div data-panel="edit" hidden>
+    <div class="bar">
+      <button id="m-move" data-t="move" aria-pressed="true"></button>
+      <button id="m-brush" data-t="brush" data-f="brush" aria-pressed="false"></button>
+    </div>
+    <div class="bar"><label><span data-t="color"></span> <input id="ink" type="color" value="#33518c"></label></div>
+    <div data-f="brush">
+      <div class="bar">
+        <label><span data-t="width"></span> <input id="width" type="range" min="2" max="80" value="14"></label>
+      </div>
+      <div class="bar" data-f="symmetry">
+        <label><span data-t="symmetry"></span> <select id="sym"><option value="1">1</option><option value="2">2</option><option value="4">4</option><option value="6">6</option><option value="8">8</option></select></label>
+        <label class="check"><input id="symmirror" type="checkbox"> <span data-t="mirrorbrush"></span></label>
+      </div>
+    </div>
+    <p class="note" id="selhint" data-t="selecthint"></p>
+    <div class="bar">
+      <label><span data-t="size"></span> <input id="r-size" type="range" min="30" max="900" data-sel></label>
+      <label><span data-t="angle"></span> <input id="r-angle" type="range" min="0" max="359" data-sel></label>
+      <label><span data-t="opacity"></span> <input id="r-alpha" type="range" min="5" max="100" data-sel></label>
+    </div>
+    <div class="bar">
+      <button id="smaller" data-t="smaller" data-sel></button><button id="bigger" data-t="bigger" data-sel></button>
+      <button id="rotate" data-t="rotate" data-sel></button><button id="flip" data-t="flip" data-sel></button>
+      <button id="copy" data-t="copy" data-sel></button><button id="front" data-t="front" data-sel></button>
+      <button id="back" data-t="back" data-sel></button><button id="knock" data-t="knockout" data-sel></button>
+      <button id="del" data-t="del" data-sel></button>
+    </div>
+    <p class="note" data-t="gestures"></p>
+    <p class="note" data-t="photonote"></p>
+    <div class="bar" data-f="auto">
+      <label><span data-t="count"></span> <input id="count" type="number" min="2" max="100" value="12"></label>
+      <button id="auto" data-t="auto"></button>
+    </div>
+  </div>
+
+  <div data-panel="color" hidden>
+    <div class="bar">
+      <label><span data-t="bg"></span> <input id="bg" type="color" value="#f6f1e7"></label>
+      <label class="check"><input id="clear" type="checkbox"> <span data-t="clear"></span></label>
+    </div>
+    <div data-f="palettes"><h2 data-t="palettes"></h2><div id="palettes" class="grid big"></div></div>
+    <div class="bar"><label><span data-t="color"></span> <input id="ink2" type="color" value="#33518c"></label><button id="recolor" data-t="recolor" data-sel></button><button id="original" data-t="original" data-sel></button></div>
+    <div data-f="colorways"><h2 data-t="colorways"></h2>
+      <div class="bar"><button id="savecw" data-t="savecw"></button><span id="ways" class="bar"></span></div></div>
+  </div>
+
+  <div data-panel="export" hidden>
+    <div class="bar"><label><span data-t="preset"></span> <select id="preset">
+      <option value="custom" data-t="custom"></option><option value="paper" data-t="paper"></option><option value="fabric" data-t="fabric"></option>
+      <option value="wallroll" data-t="wallroll"></option><option value="web" data-t="web"></option></select></label></div>
+    <div class="bar">
+      <label><span data-t="pixels"></span> <select id="size"><option>2048</option><option selected>3600</option><option>4096</option><option>6000</option><option>8192</option></select></label>
+      <label>DPI <select id="dpi"><option>72</option><option>150</option><option selected>300</option></select></label>
+    </div>
+    <p class="note"><span data-t="printsize"></span>: <output id="inches"></output></p>
+    <div data-f="preflight"><h2 data-t="check"></h2><ul id="checks"></ul></div>
+    <div class="bar">
+      <button id="png" class="primary" data-t="tilepng"></button>
+      <button id="svg" data-t="svg" data-f="svg"></button>
+      <button id="print" data-t="print" data-f="print"></button>
+    </div>
+    <div class="bar">
+      <label><span data-t="across"></span> <select id="across"><option>2</option><option>3</option><option selected>4</option><option>6</option><option>8</option></select></label>
+      <button id="sheetpng" data-t="sheetpng"></button>
+      <button id="pack" data-t="pack" data-f="pack"></button>
+    </div>
+  </div>
+  <p id="msg" role="status"></p>
+</aside>
+</main>
+<img id="sheet" alt="">
+
+<dialog id="dlg-projects">
+  <h2 data-t="projects"></h2>
+  <div class="bar"><label><span data-t="name"></span> <input id="pname" maxlength="60"></label><button id="psave" data-t="save"></button><button id="pnew" data-t="newp"></button></div>
+  <ul id="plist"></ul>
+  <div class="bar"><button id="backup" data-t="backup"></button><label class="btn"><span data-t="restore"></span><input id="restore" type="file" accept=".json,application/json"></label></div>
+  <form method="dialog"><button data-t="close"></button></form>
+</dialog>
+<dialog id="dlg-settings">
+  <h2 data-t="settings"></h2>
+  <div id="features"></div>
+  <form method="dialog"><button data-t="close"></button></form>
+</dialog>
+<dialog id="dlg-help">
+  <h2 data-t="help"></h2>
+  <p data-t="h4"></p><p data-t="h1"></p><p data-t="gestures"></p><p data-t="h2"></p><p data-t="h3"></p>
+  <form method="dialog"><button data-t="close"></button></form>
+</dialog>
+</body>
+</html>
