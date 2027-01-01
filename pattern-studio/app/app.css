@@ -23,6 +23,7 @@ h2{font-size:12px;margin:16px 0 8px;color:var(--gold);text-transform:uppercase;l
 .grid button{padding:4px;aspect-ratio:1;display:grid;place-items:center;overflow:hidden}
 .grid canvas{width:100%;height:100%;border-radius:6px}
 [hidden]{display:none!important}
+select{-webkit-appearance:menulist-button}
 button,select,input,.btn{min-height:44px;min-width:44px;font:inherit}
 button,select,.btn,input[type=number],input:not([type]){padding:0 13px;border-radius:10px;border:1px solid var(--line);background:#1d202a;color:var(--text)}
 button,select,.btn{cursor:pointer}
