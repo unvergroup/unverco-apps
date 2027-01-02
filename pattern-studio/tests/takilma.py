@@ -88,5 +88,13 @@ with sync_playwright() as p:
         check(f'{n} no block warning before recolouring', pg.locator('#checks [data-code="boxed"]').count() == 0)
         pg.click('[data-tab="color"]'); pg.click('#lucky'); pg.wait_for_timeout(400); pg.click('[data-tab="export"]'); pg.wait_for_timeout(400)
         check(f'{n} block warning after recolouring a solid photo', pg.locator('#checks [data-code="boxed"]').count() == 1)
+        # trying templates one after another must not fill My projects
+        pg.evaluate("document.querySelectorAll('dialog[open]').forEach(d => d.close())"); new('Sablon'); pg.click('[data-tab="add"]'); pg.locator('#moretpl').scroll_into_view_if_needed(); pg.wait_for_timeout(600)
+        pg.click('#new'); pg.fill('#newname', ''); pg.click('#n-blank'); pg.wait_for_timeout(300); pg.evaluate("__studio.doc.name = ''")
+        pg.click('[data-tab="add"]'); pg.locator('#moretpl').scroll_into_view_if_needed(); pg.wait_for_timeout(600); pg.locator('[data-template]').nth(0).click(); pg.wait_for_timeout(300); count = len(projects())
+        for i in (1, 2, 3): pg.locator('[data-template]').nth(i).click(); pg.wait_for_timeout(300)
+        check(f'{n} untouched templates are not copied', len(projects()) == count, (count, len(projects())))
+        new('Bag'); add(); mine(); pg.locator('#plist li', has=pg.locator('span', has_text=re.compile('^B$'))).locator('button').nth(0).click(); pg.wait_for_timeout(500); pg.click('#undo'); pg.wait_for_timeout(300); pg.click('[data-tab="add"]'); add(1); pg.wait_for_timeout(300)
+        check(f'{n} undo returns to the linked project', projects().get('n:Bag') == 2, projects())
         check(f'{n} no errors', not err, err[:3]); b.close()
 print('PASSED' if not bad else f'FAILED {bad}'); sys.exit(bool(bad))

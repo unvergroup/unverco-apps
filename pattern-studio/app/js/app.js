@@ -58,6 +58,7 @@ async function pick(design) {
   const name = !doc.items.length && doc.name && doc.name === savedName ? doc.name : '';
   load({ ...design, name });
   if (name) { setSaved(name); autosave(); }
+  untouched = look(doc);
 }
 const empty = () => ({ name: '', repeat: 'straight', bg: '#f6f1e7', clear: false, items: [], colorways: [] });
 let doc = empty(), sel = -1, past = [], future = [], mode = 'move', drag = null, seed = 1;
@@ -207,7 +208,8 @@ const boxed = () => doc.items.filter(i => i.src && i.tint && solid(i.src)).lengt
 function change(fn) { if (doc.items[sel]) commit(() => fn(doc.items[sel])); }
 let savedName = '';
 const setSaved = n => { savedName = n; pref('ps-saved', n); };
-function load(next) { setSaved(''); commit(() => { doc = next; sel = -1; }); }
+// the link is cleared after the history step is taken, so Undo returns to a design that is still linked to its project
+function load(next) { commit(() => { setSaved(''); doc = next; sel = -1; }); }
 function travel(from, to) { if (!from.length) return; drag = pinch = null; to.push(mark()); doc = from.pop(); setSaved(take(doc)); sel = -1; sync(); draw(); autosave(); }
 const say = key => { $('msg').textContent = key ? t(lang, key) : ''; if (key) notice(key); };
 
@@ -724,12 +726,14 @@ $('restore').onchange = async e => {
 };
 
 // ---------- home, new project, update ----------
-const VERSION = '3.4.0';
+const VERSION = '3.4.1';
 // The current design is kept under My projects before a new one starts, so nothing is lost.
 const stamp = () => new Date().toLocaleString('sv').slice(0, 19);
 // Before the design on screen is replaced: make sure it is in My projects, never on top of a different one.
+let untouched = '';
+const look = d => JSON.stringify([d.repeat, d.bg, d.items.map(({ id, ...rest }) => rest)]);
 async function keep(design = doc) {
-  if (!design.items.length) return;
+  if (!design.items.length || look(design) === untouched) return;
   const copy = clone(design), base = copy.name || stamp(), same = d => JSON.stringify({ ...cleanProject(d), name: '' }) === JSON.stringify({ ...cleanProject(clone(copy)), name: '' });
   let name = base;
   for (let k = 2; design !== doc || name !== savedName || copy.name !== savedName; k++) {
