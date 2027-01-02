@@ -7,6 +7,12 @@ import { byCategory, monthRange, monthlyTable, totals, yearRange, yearsOf } from
 import { buildSample } from "../logic/sample.js";
 import { bar, disclaimer, labels, loadData, selectField, fill } from "./common.js";
 import { openEntryForm } from "./entries.js";
+import { openInvoiceForm } from "./invoices.js";
+import { businessForm } from "./manage.js";
+import { MAX_BUSINESSES } from "../logic/schema.js";
+import { requestPrint } from "../../../core/print.js";
+import { plDoc } from "../print/docs.js";
+import { renderDoc } from "../print/render.js";
 
 let chosenYear = null;
 
@@ -63,19 +69,22 @@ export async function mountDashboard(ctx, root) {
 
     const sample = guard(async () => {
       const s = buildSample(today, t, data.business.id);
-      await ctx.store.transactMany(["entries", "trips"], (tx) => {
+      await ctx.store.transactMany(["entries", "trips", "invoices"], (tx) => {
         for (const e of s.entries) tx.add("entries", e);
         for (const tr of s.trips) tx.add("trips", tr);
+        const paid = tx.add("entries", s.paid.entry);
+        s.invoices.forEach((v, i) => tx.add("invoices", i === s.paid.index ? { ...v, paidOn: s.paid.entry.date, entryId: paid.id } : v));
       });
       // Isletme adi hic degistirilmemisse (varsayilan "My business") ornek isletmenin uydurma adi verilir; ornek veri kalkinca geri alinir.
       if (data.business.name === t("biz.defaultName")) await ctx.business.update(data.business.id, { name: t("sample.businessName"), line1: t("sample.businessLine"), line2: "" });
       ctx.notify(t("sample.loaded", { n: formatNumber(s.entries.length) }), "success");
       await draw("#dash-kpi-month");
     });
-    const hasSample = data.entries.some((e) => e.source === "sample") || data.trips.some((tr) => tr.source === "sample");
+    const hasSample = data.entries.some((e) => e.source === "sample") || data.trips.some((tr) => tr.source === "sample") || data.invoices.some((v) => v.source === "sample");
     const removeSample = guard(async () => {
       if (!(await ctx.confirm({ title: t("sample.removeTitle"), message: t("sample.removeText") }))) return;
-      await ctx.store.transactMany(["entries", "trips"], (tx) => {
+      await ctx.store.transactMany(["entries", "trips", "invoices"], (tx) => {
+        for (const v of tx.list("invoices").filter((x) => x.source === "sample" && x.businessId === data.business.id)) tx.remove("invoices", v.id);
         for (const e of tx.list("entries").filter((x) => x.source === "sample" && x.businessId === data.business.id)) tx.remove("entries", e.id);
         for (const tr of tx.list("trips").filter((x) => x.source === "sample" && x.businessId === data.business.id)) tx.remove("trips", tr.id);
       });
@@ -88,7 +97,13 @@ export async function mountDashboard(ctx, root) {
       h("div", { class: "screen-head" }, h("h2", { text: t("dash.title") }), h("p", { class: "muted biz-chip", id: "dash-biz", text: data.business.name })),
       h("div", { class: "row action-row" },
         button({ id: "dash-add-income", label: t("entry.addIncome"), variant: "primary", glyph: "plus", onClick: async () => { if (await openEntryForm(ctx, { type: "income" })) await draw("#dash-add-income"); } }),
-        button({ id: "dash-add-expense", label: t("entry.addExpense"), variant: "primary", glyph: "plus", onClick: async () => { if (await openEntryForm(ctx, { type: "expense" })) await draw("#dash-add-expense"); } })),
+        button({ id: "dash-add-expense", label: t("entry.addExpense"), variant: "primary", glyph: "plus", onClick: async () => { if (await openEntryForm(ctx, { type: "expense" })) await draw("#dash-add-expense"); } }),
+        data.ledger.features.invoices === false ? null : button({ id: "dash-add-invoice", label: t("inv.add"), glyph: "plus", onClick: async () => { if (await openInvoiceForm(ctx)) ctx.navigate("invoices"); } }),
+        data.businesses.length < MAX_BUSINESSES ? button({ id: "dash-new-business", label: t("biz.add"), glyph: "plus", onClick: async () => { if (await businessForm(ctx, null)) await draw("#dash-new-business"); } }) : null,
+        button({ id: "dash-print", label: t("report.print"), glyph: "print", exportAction: true, onClick: guard(async () => {
+          const doc = { ...plDoc(L, { entries: data.entries, year, now: new Date() }), punct: { colon: t("punct.colon"), sep: t("punct.sep") } };
+          await requestPrint(ctx, { title: doc.title, build: (paper) => renderDoc(doc, paper), doc });
+        }) })),
       data.entries.length ? null : h("section", { class: "card stack", id: "dash-empty" },
         emptyState({ title: t("dash.emptyTitle"), text: t("dash.emptyText") }),
         h("div", { class: "row" }, button({ id: "sample-load", label: t("sample.load"), onClick: sample })),

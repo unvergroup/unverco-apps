@@ -35,8 +35,8 @@ export async function ensureBase(ctx) {
 /** Etkin isletmenin verisi + kategoriler. */
 export async function loadData(ctx) {
   const business = await ensureBase(ctx);
-  const [entries, trips, categories, businesses, ledger] = await Promise.all([
-    ctx.store.list("entries"), ctx.store.list("trips"), ctx.store.list("categories"), ctx.business.list(), ctx.ledger.get(),
+  const [entries, trips, invoices, categories, businesses, ledger] = await Promise.all([
+    ctx.store.list("entries"), ctx.store.list("trips"), ctx.store.list("invoices"), ctx.store.list("categories"), ctx.business.list(), ctx.ledger.get(),
   ]);
   const catById = new Map(categories.map((c) => [c.id, c]));
   const nm = await namerFor(ctx); // kayitli hazir icerik secili dilde gosterilir
@@ -46,6 +46,7 @@ export async function loadData(ctx) {
     allEntries: entries.map((e) => nm.entry(e)),
     entries: loc,
     trips: ofBusiness(trips, business.id).map((t) => nm.trip(t)),
+    invoices: ofBusiness(invoices, business.id).map((v) => nm.invoice(v)),
     catName: (id) => categoryLabel(catById.get(id), ctx.i18n.t),
   };
 }
@@ -68,6 +69,7 @@ export function labels(ctx, data) {
     unit: data.ledger.distanceUnit,
     digits: ctx.i18n.digits,
     currency: ctx.i18n.currency,
+    decimal: ctx.i18n.decimal,
   };
 }
 

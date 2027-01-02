@@ -57,7 +57,9 @@ export async function mountMileage(ctx, root) {
     const data = await loadData(ctx);
     const y = Number(todayIso().slice(0, 4));
     const years = yearsOf([data.trips], y);
-    const year = years.includes(chosenYear) ? chosenYear : y;
+    // Yil secilmediyse: bu yilda yolculuk yoksa en son yolculugun yili (ocakta ekran bos gorunmesin).
+    const last = data.trips.reduce((m, tr) => Math.max(m, Number(tr.date.slice(0, 4))), 0);
+    const year = years.includes(chosenYear) ? chosenYear : data.trips.some((tr) => tr.date.startsWith(String(y))) || !last ? y : last;
     const unit = data.ledger.distanceUnit;
     const u = t(`unit.${unit}`);
     const rate = data.ledger.rateMilli;

@@ -1,13 +1,14 @@
 // Income & Expense Tracker veri semasi: koleksiyonlar, sinirlar, hazir kategoriler, dogrulama ve temizleme. Saf; DOM / ag yok.
 // Tutarlar en kucuk birimin TAMSAYISIdir (cent). Mesafe ONDALIK BIR basamakli sayi olarak onda bir tamsayi tutulur (miles10: 12.5 mi = 125).
 import { isIsoDate } from "../../../core/dates.js";
+import { MAX_ITEMS, MAX_QTY100, invoiceTotal } from "./invoice.js";
 
-export const COLLECTIONS = Object.freeze({ entries: "entries", categories: "categories", trips: "trips", businesses: "businesses" });
+export const COLLECTIONS = Object.freeze({ entries: "entries", categories: "categories", trips: "trips", businesses: "businesses", invoices: "invoices" });
 
-export const RECORD_LIMITS = Object.freeze({ entries: 20000, categories: 200, trips: 10000, businesses: 5 });
+export const RECORD_LIMITS = Object.freeze({ entries: 20000, categories: 200, trips: 10000, businesses: 5, invoices: 2000 });
 export const MAX_BUSINESSES = 5;
 export const MAX_AMOUNT = 10 ** 11; // 1 milyar USD (en kucuk birimde)
-export const TEXT_LIMITS = Object.freeze({ party: 120, note: 500, categoryName: 60, purpose: 160, businessName: 120, businessLine: 160 });
+export const TEXT_LIMITS = Object.freeze({ party: 120, note: 500, categoryName: 60, purpose: 160, businessName: 120, businessLine: 160, invoiceNumber: 30, clientInfo: 300, itemDesc: 160, extraLabel: 40 });
 
 // Fis fotografi: cihazda kucultulur; tek fis ust siniri ve tum fislerin toplam ust siniri (yedek dosyasi 10 MB altinda kalsin).
 export const MAX_RECEIPT_CHARS = 200_000;
@@ -65,6 +66,26 @@ export function validateTrip(t) {
   return { valid: Object.keys(errors).length === 0, errors };
 }
 
+export function validateInvoice(v) {
+  const errors = {};
+  if (!str(v.number)) errors.number = "required";
+  else if (str(v.number).length > TEXT_LIMITS.invoiceNumber) errors.number = "too_long";
+  if (!isIsoDate(v.date)) errors.date = "required";
+  if (v.dueDate && !isIsoDate(v.dueDate)) errors.dueDate = "invalid";
+  if (!str(v.client)) errors.client = "required";
+  else if (str(v.client).length > TEXT_LIMITS.party) errors.client = "too_long";
+  if (str(v.clientInfo).length > TEXT_LIMITS.clientInfo) errors.clientInfo = "too_long";
+  if (str(v.note).length > TEXT_LIMITS.note) errors.note = "too_long";
+  if (!Array.isArray(v.items) || !v.items.length || v.items.length > MAX_ITEMS) errors.items = "required";
+  else if (!isAmount(invoiceTotal(v))) errors.total = "invalid";
+  return { valid: Object.keys(errors).length === 0, errors };
+}
+
+const money0 = (v) => (Number.isSafeInteger(v) && v >= 0 && v <= MAX_AMOUNT ? v : 0);
+const cleanItems = (list) => (Array.isArray(list) ? list : []).slice(0, MAX_ITEMS)
+  .filter((it) => it && typeof it === "object" && Number.isSafeInteger(it.qty100) && it.qty100 > 0 && it.qty100 <= MAX_QTY100)
+  .map((it) => ({ desc: str(it.desc).slice(0, TEXT_LIMITS.itemDesc), qty100: it.qty100, price: money0(it.price) }));
+
 export function validateCategoryName(name) {
   const n = str(name);
   if (!n) return "required";
@@ -99,6 +120,21 @@ export function cleanRecord(collection, raw, { keepMeta = true } = {}) {
       purpose: str(r.purpose).slice(0, TEXT_LIMITS.purpose),
       miles10: Number.isSafeInteger(r.miles10) && r.miles10 > 0 && r.miles10 <= 1_000_000 ? r.miles10 : 0,
       note: str(r.note).slice(0, TEXT_LIMITS.note),
+      source: r.source === "sample" ? "sample" : "",
+    };
+  } else if (collection === "invoices") {
+    rec = {
+      businessId: str(r.businessId),
+      number: str(r.number).slice(0, TEXT_LIMITS.invoiceNumber),
+      date: isIsoDate(r.date) ? r.date : new Date().toISOString().slice(0, 10),
+      dueDate: isIsoDate(r.dueDate) ? r.dueDate : "",
+      client: str(r.client).slice(0, TEXT_LIMITS.party),
+      clientInfo: str(r.clientInfo).slice(0, TEXT_LIMITS.clientInfo),
+      items: cleanItems(r.items),
+      extra: { label: str(r.extra?.label).slice(0, TEXT_LIMITS.extraLabel), amount: money0(r.extra?.amount) },
+      note: str(r.note).slice(0, TEXT_LIMITS.note),
+      paidOn: isIsoDate(r.paidOn) ? r.paidOn : "",
+      entryId: str(r.entryId),
       source: r.source === "sample" ? "sample" : "",
     };
   } else if (collection === "categories") {

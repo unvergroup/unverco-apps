@@ -22,6 +22,9 @@ export function createNamer(all, lang) {
     businessName: (s) => (bizDefault.has(s) ? text("biz.defaultName") : s),
     entry(e) { return e.source === "sample" ? { ...e, party: this.sampleText(e.party), note: this.sampleText(e.note) } : e; },
     trip(t) { return t.source === "sample" ? { ...t, purpose: this.sampleText(t.purpose), note: this.sampleText(t.note) } : t; },
+    invoice(v) {
+      return v.source === "sample" ? { ...v, client: this.sampleText(v.client), note: this.sampleText(v.note), items: v.items.map((it) => ({ ...it, desc: this.sampleText(it.desc) })) } : v;
+    },
     business(b) {
       if (!b || typeof b.name !== "string") return b;
       return { ...b, name: this.businessName(b.name), line1: bizLine.has(b.line1) ? text("sample.businessLine") : b.line1 };

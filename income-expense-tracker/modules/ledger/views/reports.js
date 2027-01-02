@@ -15,14 +15,17 @@ const pick = { year: null, month: null };
 export async function mountReports(ctx, root, param) {
   const { t } = ctx.i18n;
   const guard = guardWrite((e) => ctx.fail(e));
-  const id = REPORTS.includes(param) ? param : "pl";
+  const shown = REPORTS.filter((r) => r !== "mileage" || ctx.features?.mileage !== false);
+  const id = shown.includes(param) ? param : "pl";
 
   const draw = async (focusSel) => {
     const data = await loadData(ctx);
     const today = todayIso();
     const cy = Number(today.slice(0, 4));
     const years = yearsOf([data.entries, data.trips], cy);
-    const year = years.includes(pick.year) ? pick.year : cy;
+    // Kilometre raporu: bu yil henuz yolculuk yoksa (ocak basi) son yolculuk yili acilir, kilometre ekraniyla ayni.
+    const tripYear = id === "mileage" && data.trips.length && !data.trips.some((x) => x.date.startsWith(`${cy}-`)) ? Number(data.trips.map((x) => x.date).sort().at(-1).slice(0, 4)) : cy;
+    const year = years.includes(pick.year) ? pick.year : tripYear;
     const month = pick.month ?? Number(today.slice(5, 7));
     const L = labels(ctx, data);
     const args = { entries: data.entries, trips: data.trips, year, month, rateMilli: data.ledger.rateMilli, now: new Date() };
@@ -30,7 +33,7 @@ export async function mountReports(ctx, root, param) {
     const title = `${doc.title} · ${doc.period}`;
 
     const tabs = h("nav", { class: "report-tabs", "aria-label": t("reports.choose") },
-      ...REPORTS.map((r) => h("a", { class: "chip", id: `report-tab-${r}`, href: `#/reports/${r}`, "aria-current": r === id ? "page" : "false", text: t(`reports.tab.${r}`) })));
+      ...shown.map((r) => h("a", { class: "chip", id: `report-tab-${r}`, href: `#/reports/${r}`, "aria-current": r === id ? "page" : "false", text: t(`reports.tab.${r}`) })));
     const yearSel = selectField({ id: "report-year", label: t("dash.year"), value: String(year), options: years.map((v) => ({ value: String(v), label: String(v) })), onChange: (v) => { pick.year = Number(v); draw("#report-year"); } });
     const monthSel = id === "month" ? selectField({ id: "report-month", label: t("report.month"), value: String(month), options: Array.from({ length: 12 }, (_, i) => ({ value: String(i + 1), label: L.monthName(i + 1) })), onChange: (v) => { pick.month = Number(v); draw("#report-month"); } }) : null;
     const range = id === "month" ? monthRange(year, month) : yearRange(year);
