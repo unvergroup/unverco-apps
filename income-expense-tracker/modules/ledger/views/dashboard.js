@@ -109,7 +109,7 @@ export async function mountDashboard(ctx, root) {
         h("div", { class: "row" }, button({ id: "sample-load", label: t("sample.load"), onClick: sample })),
         h("p", { class: "muted", text: t("sample.hint") })),
       h("div", { class: "kpi-grid" },
-        card("dash-kpi-month", t("dash.thisMonth", { month: `${L.monthName(m)} ${y}` }), tm),
+        card("dash-kpi-month", t("dash.thisMonth", { month: ctx.i18n.formatDate(new Date(y, m - 1, 1), { month: "long", year: "numeric" }) }), tm),
         card("dash-kpi-year", t("dash.thisYear", { year }), ty)),
       h("div", { class: "row year-row" }, yearSel.element),
       h("div", { class: "kpi-grid" }, bars("expense", "dash-cat-expense"), bars("income", "dash-cat-income")),

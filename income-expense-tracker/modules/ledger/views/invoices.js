@@ -18,7 +18,9 @@ const plain = (minor, dec) => localizeNumber(formatMinorPlain(minor), dec);
 export async function printInvoice(ctx, data, inv) {
   const L = labels(ctx, data);
   const status = invoiceStatus(inv, new Set(data.entries.map((e) => e.id)), todayIso());
-  const doc = invoiceDoc(L, { invoice: inv, paid: status === "paid" });
+  // Odeme tarihi, kullanicinin duzeltmis olabilecegi bagli gelir kaydindan okunur.
+  const linked = data.entries.find((e) => e.id === inv.entryId);
+  const doc = invoiceDoc(L, { invoice: linked ? { ...inv, paidOn: linked.date } : inv, paid: status === "paid" });
   await requestPrint(ctx, { title: doc.title, build: (paper) => renderDoc(doc, paper), doc });
 }
 
@@ -117,8 +119,11 @@ export async function openInvoiceForm(ctx, { invoice = null } = {}) {
       if (invoice) {
         await ctx.store.transactMany(["invoices", "entries"], (tx) => {
           tx.update("invoices", invoice.id, clean);
-          // Odenmis fatura duzenlenirse bagli gelir kaydinin tutari ve karsi tarafi da guncellenir.
-          if (clean.paidOn && tx.get("entries", clean.entryId)) tx.update("entries", clean.entryId, { amount: invoiceTotal(clean), party: clean.client });
+          // Odenmis faturada yalniz degisen tutar / musteri bagli gelir kaydina yazilir; kayitta elle yapilan duzeltme korunur.
+          const patch = {};
+          if (invoiceTotal(clean) !== invoiceTotal(invoice)) patch.amount = invoiceTotal(clean);
+          if (clean.client !== invoice.client) patch.party = clean.client;
+          if (clean.paidOn && Object.keys(patch).length && tx.get("entries", clean.entryId)) tx.update("entries", clean.entryId, patch);
         });
       } else await ctx.store.add("invoices", clean, { check: (n) => { if (n >= RECORD_LIMITS.invoices) throw Object.assign(new Error("limit"), { code: "limit_reached" }); } });
       ctx.notify(t(invoice ? "msg.saved" : "msg.created"), "success");
@@ -173,6 +178,7 @@ export async function mountInvoices(ctx, root) {
         h("div", { class: "row inv-actions" },
           Object.assign(button({ label: t("inv.print"), glyph: "print", exportAction: true, onClick: guard(async () => printInvoice(ctx, data, v)) }), { className: "btn btn-secondary inv-print" }),
           button({ label: t(s === "paid" ? "inv.markUnpaid" : "inv.markPaid"), glyph: "check", onClick: guard(async () => {
+            if (s === "paid" && !(await ctx.confirm({ title: t("inv.unpaidTitle"), message: t("inv.unpaidText") }))) return;
             await setPaid(ctx, v, s !== "paid");
             ctx.notify(t(s === "paid" ? "inv.unpaidDone" : "inv.paidDone"), "success");
             await draw();

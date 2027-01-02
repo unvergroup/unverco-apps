@@ -238,7 +238,7 @@ async function main() {
     if (!ctx.store || !ctx.ledger || backupDismissed) { bar.replaceChildren(); return; }
     try {
       const led = await ctx.ledger.get();
-      const n = (await ctx.store.count("entries")) + (await ctx.store.count("trips"));
+      const n = (await ctx.store.count("entries")) + (await ctx.store.count("trips")) + (await ctx.store.count("invoices"));
       const last = led.lastBackupAt ? Date.parse(led.lastBackupAt) : null;
       const due = last === null || (Date.now() - last) / 86400000 >= led.backupEveryDays;
       if (!n || !due) { bar.replaceChildren(); return; }
