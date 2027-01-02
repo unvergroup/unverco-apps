@@ -5,7 +5,7 @@ import { button, field, h } from "../../../core/ui.js";
 import { MAX_BUSINESSES, OTHER_KEY, RECORD_LIMITS, TEXT_LIMITS, TYPES, categoryLabel, validateCategoryName } from "../logic/schema.js";
 import { errText, loadData, openForm, withId } from "./common.js";
 
-async function businessForm(ctx, biz) {
+export async function businessForm(ctx, biz) {
   const { t } = ctx.i18n;
   const name = withId(field({ label: t("biz.name"), value: biz?.name ?? "", maxlength: TEXT_LIMITS.businessName, required: true, autocomplete: "organization" }), "biz-name");
   const line1 = withId(field({ label: t("biz.line1"), value: biz?.line1 ?? "", maxlength: TEXT_LIMITS.businessLine, hint: t("biz.lineHint") }), "biz-line1");

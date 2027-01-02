@@ -43,10 +43,11 @@ export function createBusinesses(store, ledger, { defaultName = "My business" } 
     async setActive(id) { await ledger.save({ activeBusinessId: id }); },
     // Isletmeyi ve ona bagli butun kayitlari / yolculuklari TEK atomik islemde siler. Son isletme silinemez.
     async remove(id) {
-      await store.transactMany([BUSINESSES, "entries", "trips"], (tx) => {
+      await store.transactMany([BUSINESSES, "entries", "trips", "invoices"], (tx) => {
         if (tx.count(BUSINESSES) <= 1) throw new BusinessError("last_business");
         for (const e of tx.list("entries").filter((r) => r.businessId === id)) tx.remove("entries", e.id);
         for (const t of tx.list("trips").filter((r) => r.businessId === id)) tx.remove("trips", t.id);
+        for (const v of tx.list("invoices").filter((r) => r.businessId === id)) tx.remove("invoices", v.id);
         tx.remove(BUSINESSES, id);
       });
       const s = await ledger.get();

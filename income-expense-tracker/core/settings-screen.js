@@ -38,6 +38,16 @@ export async function renderSettings(container, ctx) {
     await ctx.refresh();
   }));
 
+  // ---- Ozellikler (ac / kapa): kapatilan bolum menuden ve raporlardan kalkar, kayitlar silinmez ----
+  const feature = (key, label) => {
+    const box = h("input", { type: "checkbox", id: `set-feature-${key}`, checked: led.features[key] !== false });
+    box.addEventListener("change", guard(async () => { await ctx.ledger.save({ features: { ...(await ctx.ledger.get()).features, [key]: box.checked } }); saved(); await ctx.refresh(); }));
+    return h("label", { class: "check", for: box.id }, box, h("span", { text: label }));
+  };
+  const features = h("div", { class: "card stack", id: "set-features" },
+    h("h3", { text: t("set.features") }), feature("invoices", t("nav.invoices")), feature("mileage", t("nav.mileage")),
+    h("p", { class: "field-hint", text: t("set.featuresHint") }));
+
   // ---- Yazdirma ----
   const paper = select({ id: "set-paper", label: t("set.paper"), value: led.paper, options: PAPERS.map((p) => ({ value: p, label: t(`set.paper.${p}`) })) });
   const markBox = h("input", { type: "checkbox", id: "set-brand-mark", checked: led.brandMark === true });
@@ -101,7 +111,7 @@ export async function renderSettings(container, ctx) {
 
   container.replaceChildren(
     h("h2", { text: t("settings.title") }),
-    businesses, categories, mileage, printing, format, data,
+    businesses, categories, features, ...(led.features.mileage !== false ? [mileage] : []), printing, format, data,
     h("div", { class: "card stack", id: "set-help" },
       h("h3", { text: t("set.help") }),
       h("p", { class: "muted", text: t("set.helpText") }),

@@ -4,7 +4,7 @@ import { h } from "../../../core/ui.js";
 import { QR_WEB_MODULES, QR_WEB_PATH } from "../qr-web.js";
 
 const NS = "http://www.w3.org/2000/svg";
-const STEPS = 5;
+const STEPS = 6;
 
 /** Telefonda acma QR'i gosterilir mi (kisa adres tanimliysa). */
 export const showsPhone = (ctx) => Boolean(ctx.config.shortUrl);

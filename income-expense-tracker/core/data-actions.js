@@ -45,7 +45,7 @@ export function sanitizeAppData(data, { lang = "en" } = {}) {
   const catById = new Map(out.categories.map((c) => [c.id, c]));
   const bizIds = new Set(out.businesses.map((b) => b.id));
   const firstBiz = out.businesses[0]?.id ?? "";
-  for (const col of ["entries", "trips"]) {
+  for (const col of ["entries", "trips", "invoices"]) {
     out[col] = out[col].map((r) => {
       let rec = r;
       if (!bizIds.has(rec.businessId) && firstBiz) { rec = { ...rec, businessId: firstBiz }; repaired++; }
@@ -54,7 +54,7 @@ export function sanitizeAppData(data, { lang = "en" } = {}) {
         if (!cat || cat.type !== rec.type) { rec = { ...rec, categoryId: `cat-${OTHER_KEY[rec.type]}` }; repaired++; }
       }
       return rec;
-    }).filter((r) => (col === "entries" ? r.amount > 0 : r.miles10 > 0) || (dropped++, false));
+    }).filter((r) => (col === "entries" ? r.amount > 0 : col === "trips" ? r.miles10 > 0 : r.items.length > 0) || (dropped++, false));
   }
   const led = Array.isArray(data[LEDGER_COLLECTION]) ? data[LEDGER_COLLECTION].find((r) => r && r.id === LEDGER_ID) : null;
   out[LEDGER_COLLECTION] = led ? [{ ...sanitizeLedger(led, lang), seeded: true, id: LEDGER_ID, createdAt: ts(led.createdAt), updatedAt: ts(led.updatedAt) }] : [];
@@ -73,7 +73,7 @@ export function rescaleDataset(data, from, to) {
     if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, /^(price|amount)$|Minor$/.test(k) ? sc(x) : walk(x)]));
     return v;
   };
-  return { data: { ...data, entries: walk(data.entries ?? []) }, changed: true };
+  return { data: { ...data, entries: walk(data.entries ?? []), ...(data.invoices ? { invoices: walk(data.invoices) } : {}) }, changed: true };
 }
 
 export async function rescaleStoreForCurrency(store, from, to) {
@@ -88,7 +88,7 @@ export async function usage(store) {
   const data = await store.exportAll();
   const bytes = byteLength(JSON.stringify(data));
   const receiptChars = (data.entries ?? []).reduce((n, e) => n + (typeof e.receipt === "string" ? e.receipt.length : 0), 0);
-  return { entries: (data.entries ?? []).length, trips: (data.trips ?? []).length, receipts: (data.entries ?? []).filter((e) => e.receipt).length, receiptChars, bytes };
+  return { entries: (data.entries ?? []).length, trips: (data.trips ?? []).length, invoices: (data.invoices ?? []).length, receipts: (data.entries ?? []).filter((e) => e.receipt).length, receiptChars, bytes };
 }
 
 export async function backupNow(ctx) {

@@ -71,6 +71,7 @@ export function defaultLedgerSettings(lang = "en") {
     lastBackupAt: null,
     rateMilli: null, // kilometre orani (binde bir para birimi); null = oran girilmedi, tutar gosterilmez
     distanceUnit: "mi",
+    features: { invoices: true, mileage: true }, // Ayarlar > Ozellikler: kapatilan bolum menuden ve ekranlardan kalkar, veri silinmez
     seeded: false, // hazir kategoriler bir kez yazildi mi
   };
 }
@@ -94,6 +95,7 @@ export function sanitizeLedger(raw, lang = "en") {
     lastBackupAt: typeof r.lastBackupAt === "string" && !Number.isNaN(Date.parse(r.lastBackupAt)) ? r.lastBackupAt : null,
     rateMilli: Number.isSafeInteger(r.rateMilli) && r.rateMilli > 0 && r.rateMilli <= 100000 ? r.rateMilli : null,
     distanceUnit: UNITS.includes(r.distanceUnit) ? r.distanceUnit : d.distanceUnit,
+    features: { invoices: r.features?.invoices !== false, mileage: r.features?.mileage !== false },
     seeded: r.seeded === true,
   };
 }

@@ -1,6 +1,6 @@
 // Ornek veri (uydurma ama gercekci; gercek kisi / marka adi YOK): serbest calisan bir tasarimcinin son 12 ayi.
 // Saf ve belirlenimci (rastgele yok): ayni "bugun" ile hep ayni kayitlar uretilir. Kayitlar source: "sample" tasir; tek dugmeyle silinir.
-import { addMonths, daysInMonth, toIso } from "../../../core/dates.js";
+import { addDays, addMonths, daysInMonth, toIso } from "../../../core/dates.js";
 
 // [gun, tur, kategori anahtari, karsi taraf (sozluk anahtari), tutar cent, odeme, not anahtari, kapsam]
 const MONTHLY = [
@@ -52,5 +52,18 @@ export function buildSample(today, t, businessId) {
       if (date <= today) trips.push({ businessId, date, purpose: t(purpose), miles10: miles10 + (m % 3) * 10, note: "", source: "sample" });
     }
   }
-  return { entries, trips };
+  // Faturalar: biri odenmis (kendi gelir kaydina bagli: entryRef, cagiran yeni kimligi yazar), biri acik, biri gecikmis.
+  const inv = (n, ago, dueIn, party, desc, price, extra = {}) => {
+    const date = addDays(today, -ago);
+    return { businessId, number: `INV-${String(n).padStart(4, "0")}`, date, dueDate: addDays(date, dueIn), client: t(party), clientInfo: "",
+      items: [{ desc: t(desc), qty100: 100, price }], extra: { label: "", amount: 0 }, note: "", paidOn: "", entryId: "", source: "sample", ...extra };
+  };
+  const invoices = [
+    inv(1, 45, 14, "sample.party.agency", "sample.note.brand", 240000),
+    inv(2, 30, 14, "sample.party.dental", "sample.note.website", 98000),
+    inv(3, 6, 14, "sample.party.bakery", "sample.note.logo", 145000),
+  ];
+  const paidEntry = { businessId, type: "income", date: addDays(today, -35), amount: 240000, categoryId: "cat-services", party: t("sample.party.agency"),
+    method: "bank", note: t("sample.note.brand"), scope: "business", receipt: "", source: "sample" };
+  return { entries, trips, invoices, paid: { index: 0, entry: paidEntry } };
 }

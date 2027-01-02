@@ -727,3 +727,20 @@ input[type="date"], input[type="time"], input[type="month"], input[type="week"],
 /* 16 Ara 2026: iOS Safari select ve tarih alaninda min-height yok sayar (olculdu 25-27 px): sabit yukseklik.
    Dil secici ve coklu secim haric. Denetim: araclar/hizli-on-kontrol.py duragan kural (hata defteri Ek 17). */
 select:not(.lang-select):not([multiple]), input[type="date"], input[type="time"], input[type="month"] { height: var(--tap, 44px); box-sizing: border-box; }
+
+/* Faturalar (1.2.0) */
+.inv-items { display: flex; flex-direction: column; gap: var(--space-3); }
+.inv-item { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--r-m); }
+.inv-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); align-items: start; }
+.inv-pair input { inline-size: 100%; min-inline-size: 0; }
+.inv-total { font-weight: 700; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+.inv-actions { padding: 0 var(--space-4) var(--space-3); }
+.inv-badge { flex: none; font-size: var(--fs-xs); font-weight: 700; padding: 2px var(--space-2); border-radius: 999px; border: 1px solid var(--border-strong); color: var(--text); }
+.inv-badge.is-paid { color: var(--income); border-color: var(--income); }
+.inv-badge.is-overdue { color: var(--expense); border-color: var(--expense); }
+@media (max-width: 420px) {
+  .inv-row .entry-btn { flex-wrap: wrap; }
+  .inv-row .entry-main { flex-basis: 100%; }
+  .inv-row .entry-amt { margin-inline-start: auto; }
+}
+@media (max-width: 359px) { .main-nav { padding-inline: 0; } .nav-link { padding-inline: 0; letter-spacing: -0.01em; } .nav-text { font-size: .625rem; } }

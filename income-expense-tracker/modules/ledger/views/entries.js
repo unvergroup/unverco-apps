@@ -4,13 +4,16 @@ import { addMonths, todayIso } from "../../../core/dates.js";
 import { downloadText } from "../../../core/files.js";
 import { formatMinorPlain } from "../../../core/money.js";
 import { localizeNumber, parseMoneyText } from "../../../core/number-input.js";
+import { requestPrint } from "../../../core/print.js";
 import { guardWrite } from "../../../core/safe.js";
+import { entriesDoc } from "../print/docs.js";
+import { renderDoc } from "../print/render.js";
 import { button, emptyState, field, h } from "../../../core/ui.js";
 import { icon } from "../../../core/icons.js";
 import { filterEntries, monthRange, totals, yearRange } from "../logic/calc.js";
 import { entriesCsv } from "../logic/csv.js";
 import { METHODS, OTHER_KEY, RECORD_LIMITS, RECEIPTS_BUDGET_CHARS, TEXT_LIMITS, categoryLabel, cleanRecord, validateEntry } from "../logic/schema.js";
-import { categoriesOf, disclaimer, errText, loadData, openForm, segmented, selectField, withId, fill } from "./common.js";
+import { categoriesOf, disclaimer, errText, labels, loadData, openForm, segmented, selectField, withId, fill } from "./common.js";
 import { openImport } from "./import.js";
 import { resizePhoto } from "./receipt.js";
 
@@ -187,7 +190,11 @@ export async function mountEntries(ctx, root) {
         button({ id: "add-income", label: t("entry.addIncome"), variant: "primary", glyph: "plus", onClick: async () => { if (await openEntryForm(ctx, { type: "income" })) await draw("#add-income"); } }),
         button({ id: "add-expense", label: t("entry.addExpense"), variant: "primary", glyph: "plus", onClick: async () => { if (await openEntryForm(ctx, { type: "expense" })) await draw("#add-expense"); } }),
         button({ id: "import-csv", label: t("import.button"), glyph: "download", onClick: async () => { if (await openImport(ctx)) { state.period = "all"; await draw("#import-csv"); } } }),
-        button({ id: "export-csv", label: t("csv.export"), exportAction: true, onClick: guard(async () => exportEntriesCsv(ctx, data, rows, range)) })),
+        button({ id: "export-csv", label: t("csv.export"), exportAction: true, onClick: guard(async () => exportEntriesCsv(ctx, data, rows, range)) }),
+        button({ id: "entries-print", label: t("report.print"), glyph: "print", exportAction: true, onClick: guard(async () => {
+          const doc = entriesDoc(labels(ctx, data), { entries: rows, period: t(`period.${state.period}`), now: new Date() });
+          await requestPrint(ctx, { title: doc.title, build: (paper) => renderDoc(doc, paper), doc });
+        }) })),
       h("div", { class: "card filters", id: "entries-filters" },
         sel("filter-period", t("filter.period"), state.period, PERIODS.map((p) => ({ value: p, label: t(`period.${p}`) })), "period"),
         sel("filter-type", t("entry.type"), state.type, [{ value: "", label: t("common.all") }, { value: "income", label: t("type.income") }, { value: "expense", label: t("type.expense") }], "type"),

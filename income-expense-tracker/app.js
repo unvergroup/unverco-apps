@@ -24,16 +24,18 @@ import { mountEntries } from "./modules/ledger/views/entries.js";
 import { mountMileage } from "./modules/ledger/views/mileage.js";
 import { mountReports } from "./modules/ledger/views/reports.js";
 import { mountHelp } from "./modules/ledger/views/help.js";
+import { mountInvoices } from "./modules/ledger/views/invoices.js";
 import { ensureBase, namerFor } from "./modules/ledger/views/common.js";
 import { MIGRATIONS } from "./modules/ledger/logic/migrations.js";
 import { icon as iconSvg } from "./core/icons.js";
 
 // Ana ekranlar (gezinme sirasi). Ayarlar (#/settings) cekirdek ekrandir; gezinmenin son simgesidir.
 const SCREENS = [
-  { id: "dashboard", icon: "chart", labelKey: "nav.dashboard", mount: mountDashboard },
+  { id: "dashboard", icon: "home", labelKey: "nav.dashboard", mount: mountDashboard },
   { id: "entries", icon: "list", labelKey: "nav.entries", mount: mountEntries },
-  { id: "mileage", icon: "car", labelKey: "nav.mileage", mount: mountMileage },
-  { id: "reports", icon: "report", labelKey: "nav.reports", mount: mountReports },
+  { id: "invoices", icon: "report", labelKey: "nav.invoices", mount: mountInvoices, feature: "invoices" },
+  { id: "mileage", icon: "car", labelKey: "nav.mileage", mount: mountMileage, feature: "mileage" },
+  { id: "reports", icon: "chart", labelKey: "nav.reports", mount: mountReports },
   { id: "help", icon: "help", labelKey: "help.title", mount: mountHelp, hidden: true }, // gezinmede simgesi yok; baslik dugmesinden ve Ayarlar'dan acilir
 ];
 // Alt gezinme KISA etiket kullanir (nav.short.<id>); yoksa uzun etiket. Sayfa basliklari uzun halini korur.
@@ -63,6 +65,8 @@ async function main() {
   let unmount = null; // acik ekranin temizlik islevi (varsa)
   let reload = null; // baska sekmede veri degisince cagrilacak yenileme islevi
   let shown = 0; // hizli gezinmede eski cizim yeniyi ezmesin
+  let features = { invoices: true, mileage: true }; // Ayarlar > Ozellikler
+  const enabled = (s) => !s.feature || features[s.feature] !== false;
   let volatile = false; // depolama calismiyor: veri yalniz bu oturumda bellekte
   let backupDismissed = false; // "Later": yalniz bu oturum
 
@@ -219,7 +223,7 @@ async function main() {
     const hp = document.getElementById("top-help");
     hp.setAttribute("aria-label", t("help.open")); hp.title = t("help.open");
     if (route.name === "help") hp.setAttribute("aria-current", "page"); else hp.removeAttribute("aria-current");
-    nav.replaceChildren(...NAV.map((s) => h("a", { class: "nav-link", id: `nav-${s.id}`, href: `#/${s.id}`, "aria-current": route.name === s.id ? "page" : "false" },
+    nav.replaceChildren(...NAV.filter(enabled).map((s) => h("a", { class: "nav-link", id: `nav-${s.id}`, href: `#/${s.id}`, "aria-current": route.name === s.id ? "page" : "false" },
       h("span", { class: "nav-icon" }, iconSvg(s.icon, { size: 24 })), h("span", { class: "nav-text", text: navLabel(t, s) }))));
     const vol = document.getElementById("volatile-note");
     vol.hidden = !volatile;
@@ -234,7 +238,7 @@ async function main() {
     if (!ctx.store || !ctx.ledger || backupDismissed) { bar.replaceChildren(); return; }
     try {
       const led = await ctx.ledger.get();
-      const n = (await ctx.store.count("entries")) + (await ctx.store.count("trips"));
+      const n = (await ctx.store.count("entries")) + (await ctx.store.count("trips")) + (await ctx.store.count("invoices"));
       const last = led.lastBackupAt ? Date.parse(led.lastBackupAt) : null;
       const due = last === null || (Date.now() - last) / 86400000 >= led.backupEveryDays;
       if (!n || !due) { bar.replaceChildren(); return; }
@@ -254,6 +258,13 @@ async function main() {
     if (keyOf(to) !== keyOf(route)) closeAllDialogs(); // baska ekrana gecerken acik pencereler iptal sayilip kapanir
     route = to;
     reload = null;
+    if (ctx.ledger) {
+      try { features = (await ctx.ledger.get()).features; } catch (e) { console.error(e); }
+      if (mine !== shown) return;
+    }
+    const wanted = SCREENS.find((s) => s.id === to.name);
+    if (wanted && !enabled(wanted)) { location.hash = `#/${DEFAULT_SCREEN}`; return; } // kapali bolumun adresi ana sayfaya doner
+    ctx.features = features;
     panel.dataset.screen = to.name;
     if (unmount) {
       try { unmount(); } catch (e) { console.error(e); }

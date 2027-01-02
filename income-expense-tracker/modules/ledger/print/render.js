@@ -39,7 +39,8 @@ function section(sec, paper, punct) {
     return h("div", { class: "rc-sec" }, heading, h("table", { class: "rc-totals pl-kv" }, h("tbody", {},
       sec.rows.map(([k, v, strong]) => h("tr", { class: strong ? "is-total" : undefined }, h("td", { text: k }), h("td", { class: "num", text: v }))))));
   }
-  return h("div", { class: "rc-sec" }, heading, h("p", { class: sec.kind === "empty" ? "rc-text pl-empty" : "rc-note", text: sec.text }));
+  // Cok satirli metin (alici adresi, odeme bilgisi): her satir ayri paragraf.
+  return h("div", { class: "rc-sec" }, heading, ...String(sec.text ?? "").split("\n").map((line) => h("p", { class: sec.kind === "empty" ? "rc-text pl-empty" : "rc-note", text: line })));
 }
 
 export function renderDoc(doc, paper = "letter") {

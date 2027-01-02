@@ -2,7 +2,7 @@
 // Strateji: once onbellek; yoksa ag; yalniz ayni kaynak (origin) GET istekleri. Uygulama hicbir yere veri gondermez.
 // Onbellege tum JS / CSS dosyalari, tum dil dosyalari, manifest VE simge dosyalari girer (asagidaki PRECACHE listesi).
 const PRODUCT = "unvercoiet";
-const VERSION = "1.1.2";
+const VERSION = "1.2.0";
 const CACHE = PRODUCT + "-v" + VERSION;
 const PRECACHE = [
   "./",
@@ -47,6 +47,7 @@ const PRECACHE = [
   "modules/ledger/qr-web.js",
   "modules/ledger/logic/calc.js",
   "modules/ledger/logic/csv.js",
+  "modules/ledger/logic/invoice.js",
   "modules/ledger/logic/localize.js",
   "modules/ledger/logic/migrations.js",
   "modules/ledger/logic/mileage.js",
@@ -59,6 +60,7 @@ const PRECACHE = [
   "modules/ledger/views/entries.js",
   "modules/ledger/views/help.js",
   "modules/ledger/views/import.js",
+  "modules/ledger/views/invoices.js",
   "modules/ledger/views/manage.js",
   "modules/ledger/views/mileage.js",
   "modules/ledger/views/receipt.js",

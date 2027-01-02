@@ -10,7 +10,7 @@ import { RECORD_LIMITS } from "../modules/ledger/logic/schema.js";
 
 // Income & Expense Tracker yedegi: uygulama kimligi ve veri koleksiyonlari (cagiranlar config.appId verir; bunlar varsayilandir).
 export const APP_ID = "unvercoiet";
-export const BACKUP_COLLECTIONS = Object.freeze(["businesses", "categories", "entries", "trips"]);
+export const BACKUP_COLLECTIONS = Object.freeze(["businesses", "categories", "entries", "trips", "invoices"]);
 
 export class BackupError extends Error {
   constructor(code, message) {
