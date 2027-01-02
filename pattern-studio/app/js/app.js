@@ -225,13 +225,14 @@ async function store(mode, fn) {
   return new Promise((ok, no) => { tx.oncomplete = () => ok(req.result); tx.onerror = tx.onabort = () => no(tx.error); });
 }
 // A tab left behind by another one reloads before it can write old work over newer work.
-const TAB = String(Math.random()), stored = () => { try { return localStorage.getItem('ps-rev'); } catch { return null; } };
+const TAB = String(Math.random()); let writes = 0;
+const stored = () => { try { return localStorage.getItem('ps-rev'); } catch { return null; } };
 let rev = stored();
 for (const ev of ['focus', 'visibilitychange']) addEventListener(ev, () => { if (!document.hidden && stored() !== rev) location.reload(); });
 // Queued at once (IndexedDB keeps the order), so a change made just before closing is not lost.
 function autosave() {
   const copy = clone(doc);
-  try { localStorage.setItem('ps-rev', rev = TAB); } catch { /* private mode */ }
+  try { localStorage.setItem('ps-rev', rev = TAB + ':' + ++writes); } catch { /* private mode */ }
   store('readwrite', s => s.put(copy, 'current')).catch(() => say('full'));
   if (copy.name && copy.name === savedName) store('readwrite', s => s.put(copy, 'n:' + copy.name)).catch(() => say('full'));
 }
@@ -337,7 +338,7 @@ async function once(fn) {
   if (busy) return;
   busy = true; say('working');
   await new Promise(r => setTimeout(r, 30));
-  try { await fn(); say('done'); } catch (e) { console.warn(e); say('toobig'); } finally { busy = false; }
+  try { await fn(); say('done'); } catch (e) { console.warn(e); say('failed'); } finally { busy = false; }
 }
 
 // ---------- editing ----------
@@ -726,7 +727,7 @@ $('restore').onchange = async e => {
 };
 
 // ---------- home, new project, update ----------
-const VERSION = '3.4.1';
+const VERSION = '3.4.2';
 // The current design is kept under My projects before a new one starts, so nothing is lost.
 const stamp = () => new Date().toLocaleString('sv').slice(0, 19);
 // Before the design on screen is replaced: make sure it is in My projects, never on top of a different one.
