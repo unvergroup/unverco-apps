@@ -548,7 +548,7 @@ function moreMotifs() {
   $('moremotifs').hidden = shown >= found.length;
 }
 function runSearch() {
-  found = search($('libq').value, cat); shown = 0; $('libgrid').replaceChildren(); $('libcount').textContent = found.length; moreMotifs();
+  found = search($('libq').value, cat, lang); shown = 0; $('libgrid').replaceChildren(); $('libcount').textContent = found.length; moreMotifs();
 }
 function buildLibrary() {
   $('cats').replaceChildren(...['all', ...CATS].map((c, k) => {
@@ -645,7 +645,7 @@ function pixels() {
 }
 const sharpness = () => Math.floor(Math.min(100, ...pixels().map(p => p.have / p.need * 100)));
 $('fixsharp').onclick = () => commit(() => { for (const p of pixels()) if (p.need > p.have) p.it.size = Math.floor(p.have / p.perUnit); });
-const LICENCES = ['other', 'material-design-icons', 'fonts'];
+const LICENCES = ['other', 'material-design-icons', 'fonts', 'unicode'];
 $('lic').ontoggle = async () => {
   if (!$('lic').open || $('lictext').textContent) return;
   const parts = await Promise.all(LICENCES.map(n => fetch(`licenses/${n}.txt`).then(r => r.ok ? r.text() : '').catch(() => '')));
@@ -727,7 +727,7 @@ $('restore').onchange = async e => {
 };
 
 // ---------- home, new project, update ----------
-const VERSION = '3.4.2';
+const VERSION = '3.4.3';
 // The current design is kept under My projects before a new one starts, so nothing is lost.
 const stamp = () => new Date().toLocaleString('sv').slice(0, 19);
 // Before the design on screen is replaced: make sure it is in My projects, never on top of a different one.

@@ -1,6 +1,7 @@
 // Metallic finishes, colour tools, ready templates and motif search words. No DOM here.
 import { T, scatter, uid } from './core.js';
 import { MOTIFS, COLOUR, MORE_PALETTES } from './lib.js';
+import { NAMES } from './arama.js';
 
 export const METALS = {
   gold: ['#8a6a1f', '#f7e08a', '#b8902f', '#fff3bd', '#9c7723'],
@@ -114,11 +115,22 @@ balloon party|ballon,ballon,globo,气球,balon
 shoe dress hat|kleidung,vêtement,ropa,衣服,giysi
 mushroom|pilz,champignon,seta,蘑菇,mantar
 shell|muschel,coquillage,concha,贝壳,deniz kabuğu`.split('\n').map(l => { const [en, other] = l.split('|'); return [en.split(' '), other.split(',')]; });
-export function search(query, cat = -1) {
-  // accents are ignored ("coeur", "arbol"), and a plural finds its word ("flores", "Blumen")
-  const plain = s => s.toLocaleLowerCase('tr').replace(/ı/g, 'i').replace(/œ/g, 'oe').normalize('NFD').replace(/\p{M}/gu, '');
-  const q = plain(query.trim());
-  const match = w => /[\u4e00-\u9fff]/.test(q) || q.length > 2 ? plain(w).startsWith(q) || (plain(w).length > 2 && q.startsWith(plain(w)) && q.length - plain(w).length <= 3) : plain(w) === q;
-  const words = q ? [q, ...WORDS.filter(([, o]) => o.some(match)).flatMap(([en]) => en)] : [];
-  return MOTIFS.flatMap((m, i) => (cat < 0 || m[1] === cat) && (!q || words.some(w => m[0].split(' ').some(p => p.startsWith(w)))) ? [i] : []);
+// accents are ignored ("coeur", "arbol"), and a plural finds its word ("flores", "Blumen")
+const plain = s => s.toLocaleLowerCase('tr').replace(/ı/g, 'i').replace(/œ/g, 'oe').normalize('NFD').replace(/\p{M}/gu, '');
+const isHan = s => /[\u4e00-\u9fff]/.test(s);
+const wordHit = (w, q) => isHan(q) ? w.includes(q) : q.length > 2 ? w.startsWith(q) || (w.length > 2 && q.startsWith(w) && q.length - w.length <= 3) : w === q;
+const wordIndexes = {};
+// every motif's words: its English name, its name in the interface language and that language's whole names
+function wordIndex(lang) {
+  return wordIndexes[lang] ||= MOTIFS.map((m, i) => {
+    const names = (NAMES[lang]?.[i] || '').split(';').map(plain);
+    return { en: plain(m[0]).split(' '), own: names.flatMap(n => [n, ...n.split(/[\s'’-]+/)]) };
+  });
+}
+export function search(query, cat = -1, lang = 'en') {
+  const q = plain(query.trim()), list = wordIndex(lang);
+  // each word typed must be found; the whole phrase may also be a name of its own ("deniz kabuğu")
+  const terms = (q ? [q, ...q.split(/\s+/)] : []).map(t => ({ t, cat: WORDS.filter(([, o]) => o.some(w => wordHit(plain(w), t))).flatMap(([en]) => en) }));
+  const found = (m, { t, cat: words }) => m.en.some(w => w.startsWith(t) || words.some(x => w.startsWith(x))) || m.own.some(w => wordHit(w, t));
+  return MOTIFS.flatMap((m, i) => (cat < 0 || m[1] === cat) && (!q || found(list[i], terms[0]) || terms.length > 2 && terms.slice(1).every(t => found(list[i], t))) ? [i] : []);
 }

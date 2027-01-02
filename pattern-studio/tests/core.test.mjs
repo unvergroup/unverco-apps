@@ -80,3 +80,9 @@ test('every repeat fills its period exactly once', () => {
     }
   }
 });
+
+test('a motif is found by its name in every language', async () => {
+  const { search } = await import('../app/js/more.js'); const { MOTIFS } = await import('../app/js/lib.js');
+  for (const [q, lang, name] of [['limon', 'tr', 'lemon'], ['kara kedi', 'tr', 'black cat'], ['Zitrone', 'de', 'lemon'], ['citron', 'fr', 'lemon'], ['limón', 'es', 'lemon'], ['柠檬', 'zh', 'lemon']])
+    assert.ok(search(q, -1, lang).some(i => MOTIFS[i][0] === name), `${lang} ${q}`);
+});

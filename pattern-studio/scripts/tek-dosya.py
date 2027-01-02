@@ -2,7 +2,7 @@
 import base64, hashlib, pathlib, re
 app = pathlib.Path(__file__).parent.parent / 'app'
 read = lambda n: (app / n).read_text(encoding='utf-8')
-js = '\n'.join(re.sub(r'^export ', '', re.sub(r'^import .*$', '', read(f'js/{n}.js'), flags=re.M), flags=re.M) for n in ('core', 'i18n', 'mockup', 'lib', 'more', 'app'))
+js = '\n'.join(re.sub(r'^export ', '', re.sub(r'^import .*$', '', read(f'js/{n}.js'), flags=re.M), flags=re.M) for n in ('core', 'i18n', 'mockup', 'lib', 'arama', 'more', 'app'))
 for f in (app / 'fonts').glob('*.woff2'):
     js = js.replace(f'"{f.name}"', '"data:font/woff2;' + ('subset=latin-ext;' if 'latin-ext' in f.name else '') + 'base64,' + base64.b64encode(f.read_bytes()).decode() + '"')
 js = '(()=>{\n' + js + '\n})();'

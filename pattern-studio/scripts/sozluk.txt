@@ -1,0 +1,495 @@
+accessibility|Barrierefreiheit,accessibilité,accesibilidad,无障碍,erişilebilirlik
+account|Konto,compte,cuenta,账户,hesap
+acoustic|akustisch,acoustique,acústico,原声,akustik
+airballoon|Heißluftballon,montgolfière,globo aerostático,热气球,sıcak hava balonu
+airport|Flughafen,aéroport,aeropuerto,机场,havalimanı
+album|Album,album,álbum,相册,albüm
+alert|Warnung,alerte,alerta,警报,uyarı
+allergy|Allergie,allergie,alergia,过敏,alerji
+angry|wütend,fâché,enfadado,生气,kızgın
+apple|Apfel,pomme,manzana,苹果,elma
+archive|Archiv,archive,archivo,归档,arşiv
+arrow|Pfeil,flèche,flecha,箭头,ok
+atom|Atom,atome,átomo,原子,atom
+award|Auszeichnung,récompense,premio,奖,ödül
+back|zurück,retour,atrás,返回,geri
+bacteria|Bakterien,bactérie,bacteria,细菌,bakteri
+badge|Abzeichen,badge,insignia,徽章,rozet
+bag|Tasche/Beutel,sac,bolsa/bolso,包,çanta
+baguette|Baguette,baguette,baguete,法棍,baget
+ball|Ball,balle/ballon,pelota/balón,球,top
+ballet|Ballett,ballet,ballet,芭蕾,bale
+barley|Gerste,orge,cebada,大麦,arpa
+barn|Scheune,grange,granero,谷仓,ahır
+barrow|Schubkarre,brouette,carretilla,手推车,el arabası
+battle|Kampf,bataille,batalla,战斗,savaş
+beach|Strand,plage,playa,海滩,plaj/kumsal
+bee|Biene,abeille,abeja,蜜蜂,arı
+beehive|Bienenstock,ruche,colmena,蜂箱,kovan
+beer|Bier,bière,cerveza,啤酒,bira
+bike|Fahrrad,vélo,bicicleta,自行车,bisiklet
+blade|Klinge,lame,cuchilla,刀片,bıçak ağzı
+blood|Blut,sang,sangre,血,kan
+boat|Boot,bateau,barco,船,tekne/kayık
+bolt|Blitz/Schraube,éclair/boulon,rayo/perno,闪电/螺栓,şimşek/cıvata
+book|Buch,livre,libro,书,kitap
+bottle|Flasche,bouteille,botella,瓶子,şişe
+bow|Schleife/Bogen,nœud/arc,lazo/arco,弓/蝴蝶结,yay/fiyonk
+bowl|Schüssel,bol,cuenco,碗,kase
+box|Kiste/Schachtel,boîte,caja,盒子,kutu
+boxing|Boxen,boxe,boxeo,拳击,boks
+bread|Brot,pain,pan,面包,ekmek
+bridge|Brücke,pont,puente,桥,köprü
+broom|Besen,balai,escoba,扫帚,süpürge
+brush|Pinsel/Bürste,pinceau/brosse,pincel/cepillo,刷子,fırça
+bugle|Horn,clairon,corneta,号角,borazan
+building|Gebäude,bâtiment,edificio,建筑,bina
+bulldozer|Bulldozer,bulldozer,excavadora,推土机,buldozer
+bus|Bus,bus,autobús,公交车,otobüs
+cake|Kuchen/Torte,gâteau,tarta/pastel,蛋糕,pasta/kek
+can|Dose,canette,lata,罐,teneke kutu
+candycane|Zuckerstange,sucre d'orge,bastón de caramelo,拐杖糖,baston şeker
+cane|Stock,canne,bastón,手杖,baston
+car|Auto,voiture,coche/carro,汽车,araba
+card|Karte,carte,tarjeta,卡片,kart
+cards|Spielkarten,cartes,cartas,扑克牌,iskambil
+cart|Wagen,chariot,carrito,推车,sepet/el arabası
+cassette|Kassette,cassette,casete,磁带,kaset
+caution|Vorsicht,attention,precaución,注意,dikkat
+chef|Koch,chef,chef,厨师,aşçı
+chess|Schach,échecs,ajedrez,国际象棋,satranç
+chest|Truhe,coffre,cofre,宝箱,sandık
+chili|Chili,piment,chile,辣椒,acı biber
+chip|Chip,puce,chip,芯片,çip
+church|Kirche,église,iglesia,教堂,kilise
+circle|Kreis,cercle,círculo,圆,daire/çember
+city|Stadt,ville,ciudad,城市,şehir
+cleat|Stollenschuh,crampon,taco,钉鞋,krampon
+clef|Notenschlüssel,clé de sol,clave,谱号,nota anahtarı
+clipboard|Klemmbrett,presse-papiers,portapapeles,剪贴板,pano
+cloud|Wolke,nuage,nube,云,bulut
+clouds|Wolken,nuages,nubes,云,bulutlar
+cloudy|bewölkt,nuageux,nublado,多云,bulutlu
+clover|Klee,trèfle,trébol,三叶草,yonca
+club|Kreuz/Schläger,trèfle/club,trébol/palo,梅花/球杆,sinek/sopa
+cocktail|Cocktail,cocktail,cóctel,鸡尾酒,kokteyl
+coffee|Kaffee,café,café,咖啡,kahve
+compost|Kompost,compost,compost,堆肥,kompost
+cone|Kegel,cône,cono,锥,koni
+container|Behälter,conteneur,contenedor,集装箱,konteyner
+controller|Controller,manette,mando,手柄,oyun kolu
+cool|cool,cool,genial,酷,havalı
+corn|Mais,maïs,maíz,玉米,mısır
+cotton|Baumwolle,coton,algodón,棉花,pamuk
+country|Land,pays,país,国家,ülke
+cow|Kuh,vache,vaca,奶牛,inek
+cowboy|Cowboy,cow-boy,vaquero,牛仔,kovboy
+crane|Kran,grue,grúa,起重机,vinç
+cream|Sahne/Eis,crème,crema/nata,奶油,krema
+crescent|Mondsichel,croissant de lune,media luna,新月,hilal
+cross|Kreuz,croix,cruz,十字,haç/çarpı
+crossbones|Knochen,os croisés,tibias,交叉骨,korsan kemiği
+cry|weinen,pleurer,llorar,哭,ağlayan
+crystal|Kristall,cristal,cristal,水晶,kristal
+cube|Würfel,cube,cubo,立方体,küp
+cup|Tasse/Becher,tasse,taza,杯子,fincan/bardak
+cupcake|Cupcake,cupcake,magdalena,纸杯蛋糕,kapkek
+curling|Curling,curling,curling,冰壶,curling
+cutter|Messer,cutter,cúter,切割器,maket bıçağı
+cycle|Kreislauf,cycle,ciclo,循环,döngü
+cylinder|Zylinder,cylindre,cilindro,圆柱,silindir
+dance|Tanz,danse,baile,舞蹈,dans
+dark|dunkel,sombre,oscuro,暗,koyu
+delivery|Lieferung,livraison,entrega,配送,teslimat
+devil|Teufel,diable,diablo,恶魔,şeytan
+diabetes|Diabetes,diabète,diabetes,糖尿病,diyabet
+diamond|Diamant/Raute,diamant/losange,diamante/rombo,钻石,elmas/karo
+diaper|Windel,couche,pañal,尿布,bebek bezi
+dice|Würfel,dé,dado,骰子,zar
+disc|Scheibe,disque,disco,圆盘,disk
+diving|Tauchen,plongée,buceo,潜水,dalış
+doctor|Arzt,médecin,médico,医生,doktor
+download|Herunterladen,télécharger,descargar,下载,indir
+drama|Theater,théâtre,teatro,戏剧,tiyatro
+draw|zeichnen,dessin,dibujar,绘画,çizim
+drink|Getränk,boisson,bebida,饮料,içecek
+drone|Drohne,drone,dron,无人机,drone
+drumstick|Keule,pilon,muslo,鸡腿,but/baget
+dumbbell|Hantel,haltère,mancuerna,哑铃,dambıl
+dust|Staub,poussière,polvo,灰尘,toz
+earbuds|Ohrhörer,écouteurs,auriculares,耳机,kulaklık
+easter|Ostern,pâques,pascua,复活节,paskalya
+edge|Rand,bord,borde,边缘,kenar
+emergency|Notfall,urgence,emergencia,急救,acil
+emoticon|Smiley,émoticône,emoticono,表情,yüz ifadesi
+escalator|Rolltreppe,escalator,escalera mecánica,扶梯,yürüyen merdiven
+estate|Kombi,break,familiar,旅行车,steyşın
+ev|Elektroauto,voiture électrique,coche eléctrico,电动车,elektrikli araç
+excavator|Bagger,pelleteuse,excavadora,挖掘机,ekskavatör/kepçe
+eyedropper|Pipette,pipette,cuentagotas,滴管,damlalık
+face|Gesicht,visage,cara,脸,yüz
+factory|Fabrik,usine,fábrica,工厂,fabrika
+fast|schnell,rapide,rápido,快速,hızlı
+fedora|Hut,chapeau,sombrero,礼帽,fötr şapka
+feet|Füße,pieds,pies,脚,ayak
+fencing|Fechten/Zaun,escrime/clôture,esgrima/valla,击剑/围栏,eskrim/çit
+field|Feld,champ,campo,田野,tarla/alan
+file|Datei,fichier,archivo,文件,dosya
+filter|Filter,filtre,filtro,过滤器,filtre
+fin|Flosse,aileron,aleta,鳍,yüzgeç
+firework|Feuerwerk,feu d'artifice,fuegos artificiales,烟花,havai fişek
+fish|Fisch,poisson,pez,鱼,balık
+fishbowl|Aquarium,bocal,pecera,鱼缸,akvaryum
+flag|Flagge,drapeau,bandera,旗帜,bayrak
+flash|Blitz,flash,flash,闪光,flaş
+flask|Kolben,flacon,matraz,烧瓶,matara
+flippers|Flossen,palmes,aletas,脚蹼,palet
+flower|Blume,fleur,flor,花,çiçek
+folder|Ordner,dossier,carpeta,文件夹,klasör
+food|Essen,nourriture,comida,食物,yemek
+football|Fußball,football,fútbol,足球,futbol
+forest|Wald,forêt,bosque,森林,orman
+fork|Gabel,fourchette,tenedor,叉子,çatal
+forklift|Gabelstapler,chariot élévateur,carretilla elevadora,叉车,forklift
+fragile|zerbrechlich,fragile,frágil,易碎,kırılabilir
+fries|Pommes,frites,patatas fritas,薯条,patates kızartması
+frown|traurig,triste,triste,皱眉,üzgün
+fruit|Obst,fruit,fruta,水果,meyve
+gamepad|Gamepad,manette,mando,手柄,oyun kolu
+gas|Gas/Benzin,gaz/essence,gas/gasolina,燃气,gaz/benzin
+gate|Tor,portail,portón,大门,kapı
+gift|Geschenk,cadeau,regalo,礼物,hediye
+glass|Glas,verre,vaso,玻璃杯,bardak
+glove|Handschuh,gant,guante,手套,eldiven
+go|Go,go,go,围棋,go
+gold|Gold,or,oro,黄金,altın
+golf|Golf,golf,golf,高尔夫,golf
+gondola|Gondel,gondole,góndola,贡多拉,gondol
+grain|Getreide,céréale,cereal,谷物,tahıl
+grapes|Trauben,raisin,uvas,葡萄,üzüm
+grass|Gras,herbe,hierba,草,çimen/ot
+grave|Grab,tombe,tumba,坟墓,mezar
+grill|Grill,barbecue,parrilla,烧烤,mangal/ızgara
+gymnastics|Turnen,gymnastique,gimnasia,体操,jimnastik
+hail|Hagel,grêle,granizo,冰雹,dolu
+half|halb,demi,medio,半,yarım
+hall|Halle,salle,sala,大厅,salon
+halloween|Halloween,halloween,halloween,万圣节,cadılar bayramı
+hand|Hand,main,mano,手,el
+happy|glücklich,heureux,feliz,开心,mutlu
+hat|Hut/Mütze,chapeau,sombrero/gorro,帽子,şapka
+headphones|Kopfhörer,casque,auriculares,耳机,kulaklık
+hearing|Gehör,audition,audición,听力,işitme
+heart|Herz,cœur,corazón,心,kalp
+helmet|Helm,casque,casco,头盔,kask
+hexagon|Sechseck,hexagone,hexágono,六边形,altıgen
+highway|Autobahn,autoroute,autopista,高速公路,otoyol
+hiking|Wandern,randonnée,senderismo,徒步,doğa yürüyüşü
+hockey|Hockey,hockey,hockey,曲棍球,hokey
+hoop|Reifen/Korb,cerceau/panier,aro/canasta,圈,çember/pota
+horseshoe|Hufeisen,fer à cheval,herradura,马蹄铁,nal
+hot|heiß,chaud,caliente,热,sıcak
+hour|Stunde,heure,hora,小时,saat
+human|Mensch,humain,persona,人,insan
+hurricane|Orkan,ouragan,huracán,飓风,kasırga
+image|Bild,image,imagen,图片,resim/görsel
+intermodal|Container,conteneur,contenedor,集装箱,konteyner
+island|Insel,île,isla,岛,ada
+jeepney|Jeepney,jeepney,jeepney,吉普尼,cipni
+jump|springen,saut,salto,跳,atlama
+karate|Karate,karaté,karate,空手道,karate
+kart|Kart,kart,kart,卡丁车,karting
+kayaking|Kajak,kayak,kayak,皮划艇,kano
+keg|Fass,fût,barril,酒桶,fıçı
+kettlebell|Kugelhantel,kettlebell,pesa rusa,壶铃,girya
+king|König,roi,rey,国王,kral/şah
+knife|Messer,couteau,cuchillo,刀,bıçak
+knight|Ritter/Springer,chevalier/cavalier,caballero/caballo,骑士,şövalye/at
+ladybug|Marienkäfer,coccinelle,mariquita,瓢虫,uğur böceği
+lag|Verzögerung,latence,retraso,延迟,gecikme
+land|Land,terre,tierra,陆地,kara
+landing|Landung,atterrissage,aterrizaje,降落,iniş
+launch|Start,lancement,lanzamiento,发射,fırlatma
+leaf|Blatt,feuille,hoja,叶子,yaprak
+leek|Lauch,poireau,puerro,韭葱,pırasa
+library|Bibliothek,bibliothèque,biblioteca,图书馆,kütüphane
+lifebuoy|Rettungsring,bouée,salvavidas,救生圈,can simidi
+light|Licht,lumière,luz,灯光,ışık
+lightning|Blitz,éclair,relámpago,闪电,şimşek/yıldırım
+limousine|Limousine,limousine,limusina,豪华轿车,limuzin
+line|Linie,ligne,línea,线,çizgi
+lingerie|Unterwäsche,lingerie,lencería,内衣,iç çamaşırı
+liquid|Flüssigkeit,liquide,líquido,液体,sıvı
+liquor|Schnaps,alcool,licor,烈酒,içki
+looks|Blick,regard,mirada,表情,bakış
+lotion|Lotion,lotion,loción,乳液,losyon
+mace|Streitkolben,masse,maza,钉头锤,topuz
+machine|Maschine,machine,máquina,机器,makine
+magic|Zauber,magie,magia,魔法,sihir/büyü
+male|männlich,homme,hombre,男,erkek
+maple|Ahorn,érable,arce,枫叶,akçaağaç
+marker|Markierung,repère,marcador,标记,işaret
+martial|Kampfsport,arts martiaux,artes marciales,武术,dövüş
+mask|Maske,masque,máscara,面具,maske
+math|Mathematik,maths,matemáticas,数学,matematik
+measure|messen,mesure,medida,测量,ölçü
+medal|Medaille,médaille,medalla,奖牌,madalya
+medical|medizinisch,médical,médico,医疗,tıbbi
+medication|Medikament,médicament,medicamento,药,ilaç
+meditation|Meditation,méditation,meditación,冥想,meditasyon
+menorah|Menora,menorah,menorá,烛台,menora
+metronome|Metronom,métronome,metrónomo,节拍器,metronom
+midi|MIDI,midi,midi,迷笛,midi
+military|Militär,militaire,militar,军事,askeri
+molecule|Molekül,molécule,molécula,分子,molekül
+moon|Mond,lune,luna,月亮,ay
+moonset|Monduntergang,coucher de lune,puesta de luna,月落,ay batışı
+moped|Moped,mobylette,ciclomotor,轻便摩托车,mopet
+mother|Mutter,mère,madre,妈妈,anne
+motorbike|Motorrad,moto,moto,摩托车,motosiklet
+muffin|Muffin,muffin,magdalena,松饼,muffin
+mug|Becher,mug,taza,马克杯,kupa
+music|Musik,musique,música,音乐,müzik
+nail|Nagel,clou/ongle,clavo/uña,钉子,çivi/tırnak
+natural|natürlich,naturel,natural,天然,doğal
+nature|Natur,nature,naturaleza,自然,doğa
+necklace|Halskette,collier,collar,项链,kolye
+needle|Nadel,aiguille,aguja,针,iğne
+night|Nacht,nuit,noche,夜晚,gece
+noodles|Nudeln,nouilles,fideos,面条,erişte
+note|Note,note,nota,音符,nota
+nurse|Krankenpfleger,infirmière,enfermera,护士,hemşire
+nut|Nuss,noix,nuez,坚果,fındık/somun
+nutrition|Ernährung,nutrition,nutrición,营养,beslenme
+ocarina|Okarina,ocarina,ocarina,陶笛,okarina
+octagon|Achteck,octogone,octágono,八边形,sekizgen
+office|Büro,bureau,oficina,办公室,ofis
+orbit|Umlaufbahn,orbite,órbita,轨道,yörünge
+ornament|Schmuck,ornement,adorno,装饰,süs
+paint|Farbe,peinture,pintura,颜料,boya
+palette|Palette,palette,paleta,调色板,palet
+palm|Palme,palmier,palmera,棕榈,palmiye
+paragliding|Gleitschirm,parapente,parapente,滑翔伞,yamaç paraşütü
+parking|Parkplatz,parking,aparcamiento,停车,otopark
+party|Party,fête,fiesta,派对,parti
+passenger|Fahrgast,passager,pasajero,乘客,yolcu
+pasta|Nudeln,pâtes,pasta,意面,makarna
+paste|Paste,pâte,pasta,糊,macun
+paw|Pfote,patte,pata,爪印,pati
+pawn|Bauer,pion,peón,兵,piyon
+peanut|Erdnuss,cacahuète,cacahuete,花生,yer fıstığı
+pedal|Pedal,pédale,pedal,踏板,pedal
+penny|Hochrad,grand-bi,velocípedo,大小轮自行车,eski bisiklet
+pentagon|Fünfeck,pentagone,pentágono,五边形,beşgen
+people|Menschen,personnes,personas,人们,insanlar
+piano|Klavier,piano,piano,钢琴,piyano
+pickup|Pick-up,pick-up,camioneta,皮卡,kamyonet
+pier|Steg,jetée,muelle,码头,iskele
+pine|Kiefer/Tanne,pin/sapin,pino,松树,çam
+pipe|Rohr,tuyau,tubo,管子,boru
+pitchfork|Mistgabel,fourche,horca,草叉,yaba
+plane|Flugzeug,avion,avión,飞机,uçak
+pliers|Zange,pince,alicates,钳子,pense
+podium|Podium,podium,podio,领奖台,podyum
+poker|Poker,poker,póquer,扑克,poker
+pole|Stange,poteau,poste,杆,direk
+police|Polizei,police,policía,警察,polis
+pollen|Pollen,pollen,polen,花粉,polen
+polo|Polo,polo,polo,马球,polo
+poop|Haufen,crotte,caca,便便,kaka
+popper|Partyknaller,cotillon,confeti,彩炮,konfeti
+poppy|Mohn,coquelicot,amapola,罂粟花,gelincik
+port|Hafen,port,puerto,港口,liman
+pot|Topf,pot,olla/maceta,锅/花盆,tencere/saksı
+power|Strom,énergie,energía,电源,güç
+prescription|Rezept,ordonnance,receta,处方,reçete
+puck|Puck,palet,disco,冰球,pak
+pulse|Puls,pouls,pulso,脉搏,nabız
+pumpkin|Kürbis,citrouille,calabaza,南瓜,balkabağı
+puzzle|Puzzle,puzzle,rompecabezas,拼图,yapboz
+pyramid|Pyramide,pyramide,pirámide,金字塔,piramit
+queen|Königin,reine,reina,王后,vezir/kraliçe
+question|Frage,question,pregunta,问号,soru
+racing|Rennen,course,carreras,赛车,yarış
+racquetball|Racquetball,racquetball,ráquetbol,壁球,raketbol
+radiology|Röntgen,radiologie,radiología,放射,röntgen
+railroad|Eisenbahn,chemin de fer,ferrocarril,铁路,demiryolu
+rainy|regnerisch,pluvieux,lluvioso,下雨,yağmurlu
+rake|Rechen,râteau,rastrillo,耙子,tırmık
+rectangle|Rechteck,rectangle,rectángulo,长方形,dikdörtgen
+rhombus|Raute,losange,rombo,菱形,eşkenar dörtgen
+rice|Reis,riz,arroz,米饭,pirinç/pilav
+rickshaw|Rikscha,pousse-pousse,rickshaw,人力车,çekçek
+rivet|Niete,rivet,remache,铆钉,perçin
+road|Straße,route,carretera,道路,yol
+rodent|Nagetier,rongeur,roedor,啮齿动物,kemirgen
+roller|Rolle,rouleau,rodillo,滚筒,rulo
+rollerblade|Inlineskate,roller,patines en línea,直排轮,paten
+rook|Turm,tour,torre,车,kale
+rope|Seil,corde,cuerda,绳子,halat/ip
+rowing|Rudern,aviron,remo,划船,kürek
+rugby|Rugby,rugby,rugby,橄榄球,ragbi
+ruler|Lineal,règle,regla,尺子,cetvel
+run|laufen,course,correr,跑步,koşu
+rv|Wohnmobil,camping-car,autocaravana,房车,karavan
+sack|Sack,sac,saco,麻袋,çuval
+sad|traurig,triste,triste,难过,üzgün
+safety|Sicherheit,sécurité,seguridad,安全,güvenlik
+sail|Segel,voile,vela,帆,yelken
+sauce|Soße,sauce,salsa,酱,sos
+sausage|Wurst,saucisse,salchicha,香肠,sosis
+saw|Säge,scie,sierra,锯子,testere
+scale|Waage,balance,báscula,秤,terazi/tartı
+scoreboard|Anzeigetafel,tableau des scores,marcador,记分牌,skor tabelası
+screw|Schraube,vis,tornillo,螺丝,vida
+script|Schriftrolle,parchemin,pergamino,卷轴,parşömen
+scuba|Tauchen,plongée,buceo,潜水,tüplü dalış
+seed|Samen,graine,semilla,种子,tohum
+shaker|Streuer,salière,salero,调味瓶,tuzluk
+shape|Form,forme,forma,形状,şekil
+sheep|Schaf,mouton,oveja,羊,koyun
+shoe|Schuh,chaussure,zapato,鞋,ayakkabı
+sick|krank,malade,enfermo,生病,hasta
+sickle|Sichel,faucille,hoz,镰刀,orak
+sign|Schild,panneau,señal,标志,tabela
+silo|Silo,silo,silo,筒仓,silo
+silver|Silber,argent,plata,银,gümüş
+silverware|Besteck,couverts,cubiertos,餐具,çatal bıçak
+sink|Waschbecken,évier,fregadero,水槽,lavabo
+skate|Schlittschuh,patin,patín,溜冰,paten
+skateboarding|Skateboard,skateboard,monopatín,滑板,kaykay
+ski|Ski,ski,esquí,滑雪,kayak
+skip|überspringen,sauter,saltar,跳过,atla
+sledding|Schlitten,luge,trineo,雪橇,kızak
+slice|Scheibe,tranche,rebanada,切片,dilim
+small|klein,petit,pequeño,小,küçük
+sneaker|Turnschuh,basket,zapatilla,运动鞋,spor ayakkabı
+snorkel|Schnorchel,tuba,esnórquel,浮潜,şnorkel
+snowboard|Snowboard,snowboard,snowboard,单板滑雪,snowboard
+snowmobile|Schneemobil,motoneige,moto de nieve,雪地摩托,kar motosikleti
+snowshoeing|Schneeschuh,raquettes,raquetas de nieve,雪鞋,kar ayakkabısı
+snowy|verschneit,enneigé,nevado,下雪,karlı
+soccer|Fußball,football,fútbol,足球,futbol
+social|sozial,social,social,社交,sosyal
+soda|Limo,soda,refresco,汽水,gazoz
+soy|Soja,soja,soja,大豆,soya
+spa|Wellness,spa,spa,水疗,spa
+spade|Pik,pique,pica,黑桃,maça
+speaker|Lautsprecher,haut-parleur,altavoz,音箱,hoparlör
+spear|Speer,lance,lanza,矛,mızrak
+sphere|Kugel,sphère,esfera,球体,küre
+spirit|Geist,esprit,espíritu,精神,ruh
+sports|Sport,sport,deporte,运动,spor
+spray|Spray,spray,aerosol,喷雾,sprey
+sprout|Spross,pousse,brote,嫩芽,filiz
+square|Quadrat,carré,cuadrado,正方形,kare
+stairs|Treppe,escalier,escaleras,楼梯,merdiven
+steak|Steak,steak,filete,牛排,biftek
+steam|Dampf,vapeur,vapor,蒸汽,buhar
+sticker|Aufkleber,autocollant,pegatina,贴纸,çıkartma
+sticks|Stäbe,bâtons,palos,棍子,çubuk
+stocking|Strumpf,chaussette,calcetín navideño,圣诞袜,yılbaşı çorabı
+stomach|Magen,estomac,estómago,胃,mide
+stone|Stein,pierre,piedra,石头,taş
+store|Laden,magasin,tienda,商店,mağaza/dükkan
+storefront|Schaufenster,vitrine,escaparate,店面,vitrin
+strategy|Strategie,stratégie,estrategia,策略,strateji
+subway|U-Bahn,métro,metro,地铁,metro
+sugar|Zucker,sucre,azúcar,糖,şeker
+suitcase|Koffer,valise,maleta,行李箱,bavul/valiz
+sunny|sonnig,ensoleillé,soleado,晴天,güneşli
+swim|schwimmen,nage,nadar,游泳,yüzme
+switch|Schalter,interrupteur,interruptor,开关,anahtar
+sword|Schwert,épée,espada,剑,kılıç
+table|Tisch,table,mesa,桌子,masa
+takeoff|Start,décollage,despegue,起飞,kalkış
+takeout|Essen zum Mitnehmen,à emporter,para llevar,外卖,paket servis
+tank|Panzer,char,tanque,坦克,tank
+tape|Klebeband,ruban adhésif,cinta,胶带,bant
+tea|Tee,thé,té,茶,çay
+tee|Tee,tee,tee,球座,golf tee
+temperature|Temperatur,température,temperatura,温度,sıcaklık
+temple|Tempel,temple,templo,寺庙,tapınak
+text|Text,texte,texto,文字,metin
+theme|Thema,thème,tema,主题,tema
+tie|Krawatte,cravate,corbata,领带,kravat
+timer|Timer,minuteur,temporizador,计时器,zamanlayıcı
+tire|Reifen,pneu,neumático,轮胎,lastik
+tools|Werkzeug,outils,herramientas,工具,alet
+torch|Fackel,torche,antorcha,火炬,meşale
+tortoise|Schildkröte,tortue,tortuga,乌龟,kaplumbağa
+tournament|Turnier,tournoi,torneo,锦标赛,turnuva
+tow|Abschleppen,remorquage,remolque,拖车,çekici
+tower|Turm,tour,torre,塔,kule
+town|Ort,ville,pueblo,小镇,kasaba
+track|Gleis/Bahn,piste/voie,pista/vía,轨道,ray/pist
+traffic|Verkehr,circulation,tráfico,交通,trafik
+trailer|Anhänger,remorque,remolque,拖挂车,römork
+treasure|Schatz,trésor,tesoro,宝藏,hazine
+tree|Baum,arbre,árbol,树,ağaç
+triangle|Dreieck,triangle,triángulo,三角形,üçgen
+truck|Lastwagen,camion,camión,卡车,kamyon
+tshirt|T-Shirt,t-shirt,camiseta,T恤,tişört
+tsunami|Tsunami,tsunami,tsunami,海啸,tsunami
+tube|Röhre,tube,tubo,管,tüp
+tunnel|Tunnel,tunnel,túnel,隧道,tünel
+turbine|Turbine,éolienne,turbina,风力涡轮机,rüzgar türbini
+underwear|Unterwäsche,sous-vêtement,ropa interior,内裤,iç çamaşırı
+unicycle|Einrad,monocycle,monociclo,独轮车,tek tekerlek
+van|Transporter,fourgonnette,furgoneta,面包车,minibüs
+vintage|Retro,vintage,antiguo,复古,nostaljik
+virus|Virus,virus,virus,病毒,virüs
+walk|gehen,marche,caminar,步行,yürüyüş
+walker|Gehhilfe,déambulateur,andador,助行器,yürüteç
+warehouse|Lager,entrepôt,almacén,仓库,depo
+wash|waschen,lavage,lavado,清洗,yıkama
+water|Wasser,eau,agua,水,su
+wave|Welle,vague,ola,波浪,dalga
+waves|Wellen,vagues,olas,波浪,dalgalar
+weather|Wetter,météo,tiempo,天气,hava durumu
+web|Spinnennetz,toile,telaraña,网,örümcek ağı
+weight|Gewicht,poids,peso,重量,ağırlık
+wheelchair|Rollstuhl,fauteuil roulant,silla de ruedas,轮椅,tekerlekli sandalye
+whistle|Pfeife,sifflet,silbato,哨子,düdük
+white|weiß,blanc,blanco,白色,beyaz
+windsock|Windsack,manche à air,manga de viento,风向袋,rüzgar tulumu
+windy|windig,venteux,ventoso,有风,rüzgarlı
+wine|Wein,vin,vino,葡萄酒,şarap
+wink|zwinkern,clin d'œil,guiño,眨眼,göz kırpma
+wizard|Zauberer,magicien,mago,巫师,büyücü
+yoga|Yoga,yoga,yoga,瑜伽,yoga
+blackbird|Amsel,merle,mirlo,黑鸟,karatavuk
+piata|Piñata,piñata,piñata,皮纳塔,pinyata
+artboard|Zeichenfläche,plan de travail,mesa de trabajo,画板,çizim yüzeyi
+atv|Quad,quad,cuatrimoto,全地形车,atv
+aurora|Polarlicht,aurore,aurora,极光,kutup ışıkları
+beaker|Messbecher,bécher,vaso de precipitados,烧杯,beher
+beekeeper|Imker,apiculteur,apicultor,养蜂人,arıcı
+biathlon|Biathlon,biathlon,biatlón,冬季两项,biatlon
+billiards|Billard,billard,billar,台球,bilardo
+broadcast|Sendung,diffusion,emisión,广播,yayın
+cannabis|Hanf,chanvre,cáñamo,大麻叶,kenevir
+carabiner|Karabiner,mousqueton,mosquetón,登山扣,karabina
+checkerboard|Schachbrett,damier,tablero,棋盘,dama tahtası
+cheese|Käse,fromage,queso,奶酪,peynir
+decagram|Zehnstern,étoile à dix branches,estrella de diez puntas,十角星,on köşeli yıldız
+domain|Domäne,domaine,dominio,域名,alan adı
+drawing|Zeichnung,dessin,dibujo,图画,çizim
+ellipse|Ellipse,ellipse,elipse,椭圆,elips
+gesture|Geste,geste,gesto,手势,el hareketi
+gradient|Verlauf,dégradé,degradado,渐变,renk geçişi
+handball|Handball,handball,balonmano,手球,hentbol
+hexagram|Sechsstern,hexagramme,hexagrama,六角星,altı köşeli yıldız
+hololens|Datenbrille,casque de réalité mixte,gafas de realidad mixta,全息眼镜,sanal gerçeklik gözlüğü
+hops|Hopfen,houblon,lúpulo,啤酒花,şerbetçiotu
+kabaddi|Kabaddi,kabaddi,kabaddi,卡巴迪,kabaddi
+lambda|Lambda,lambda,lambda,拉姆达,lambda
+octagram|Achtstern,octagramme,octagrama,八角星,sekiz köşeli yıldız
+octahedron|Oktaeder,octaèdre,octaedro,八面体,sekiz yüzlü
+reproduction|Fortpflanzung,reproduction,reproducción,繁殖,üreme
+scooter|Roller,trottinette,patinete,踏板车,skuter
+tangram|Tangram,tangram,tangram,七巧板,tangram
+terrain|Gelände,terrain,terreno,地形,arazi
+transit|Nahverkehr,transports,transporte,公交换乘,toplu taşıma
+triforce|Dreieck,triangle,triángulo,三角,üçgen
+up|oben,haut,arriba,向上,yukarı
